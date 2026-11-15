@@ -7255,6 +7255,25 @@ KP.game({
     this.show(ctx, end);
     return ctx.wait(260);
   },
+  /* ---------- 말과 효과음이 겹치지 않게 (2026-11-15) ----------
+     말하는 중에 단추를 누르면 말을 멈추고 동작 소리를, 정해진 차례에서는 말이 끝난 뒤에 소리 나는 동작을 함 */
+  /** 말하기 — 끝나는 때를 기억해 둠 */
+  talk(ctx, text) {
+    const p = (ctx.talking = ctx.say(text));
+    return p;
+  },
+  /** 하던 말 멈추기 (아이가 단추를 눌렀을 때) */
+  quiet(ctx) {
+    ctx.talking = null;
+    KP.voice.stop();
+  },
+  /** 하던 말이 끝날 때까지 기다림 (최대 max ms). 음성 파일을 늦게 받아 말이 늦게 시작된 때를 대비해 실제로 조용해졌는지도 확인 */
+  async hush(ctx, max) {
+    if (!ctx.talking) return;
+    const end = Date.now() + (max || 6000);
+    await Promise.race([ctx.talking, ctx.wait(max || 6000)]);
+    while (KP.voice.busy() && Date.now() < end) await ctx.wait(80);
+  },
   /** 장면 바꾸기 */
   setScene(ctx, key) {
     ctx.scene.dataset.s = key;
@@ -7320,6 +7339,7 @@ KP.game({
     // 로봇을 콕 누르면 삐리삐리 폴짝
     const A = KP.audio;
     KP.u.replay(ctx.bot, "hop");
+    if (KP.voice.busy()) return; // 말하는 중에는 폴짝만
     [0, 90, 180].forEach((t, i) => ctx.after(t, () => A.note(["E5", "G5", "C6"][i], { inst: "bell", dur: 0.18, vol: 0.22 })));
   },
   /** 효과 그림 하나: 로봇 상자 안 (x%, y%) 에 cls 애니메이션으로 ms 동안 */
@@ -7377,9 +7397,9 @@ KP.game({
     if (cmd === "hello") {
       self.show(ctx, c + "-hello");
       cls("wob", 1500);
-      KP.voice.say("안녕!");
+      ctx.after(380, () => KP.voice.say("안녕!"));
       [0, 160].forEach((t, i) => ctx.after(t, () => A.note(["G5", "C6"][i], { inst: "bell", dur: 0.2, vol: 0.2 })));
-      await ctx.wait(1650);
+      await ctx.wait(1750);
       return back();
     }
     if (cmd === "go") {
@@ -7516,9 +7536,9 @@ KP.game({
         self.setWho(ctx, c);
         U.replay(ctx.bot, "in");
         ctx.me = { c, t1: -1, t2: -1 };
-        ctx.say(ctx.CH[c].veh + " 로봇! " + ctx.CH[c].name + "!");
+        self.talk(ctx, ctx.CH[c].veh + " 로봇! " + ctx.CH[c].name + "!");
         self.load(ctx, self.names(ctx, c, true).concat(ctx.TOOLS.map((t) => c + "-" + t[3])));
-        await ctx.wait(1300);
+        await Promise.all([ctx.wait(1300), self.hush(ctx)]); // 이름을 다 말한 뒤에 다음 말
         if (tok !== ctx.tok) return;
         ctx.busy = false;
         tools();
@@ -7544,10 +7564,13 @@ KP.game({
           ctx.hint(null);
           picked.push(i);
           b.classList.add("sel");
+          self.quiet(ctx);
           KP.audio.sfx("snap");
           ctx.me.t1 = picked[0];
           ctx.me.t2 = picked[1] != null ? picked[1] : picked[0];
-          ctx.say(t[1] + "!");
+          self.talk(ctx, t[1] + "!");
+          await self.hush(ctx, 2500); // 도구 이름을 말한 뒤에 써 봄
+          if (tok !== ctx.tok) return;
           await self.act(ctx, picked.length === 1 ? "T1" : "T2"); // 고른 도구를 바로 써 봄
           if (tok !== ctx.tok) return;
           ctx.busy = false;
@@ -7570,7 +7593,9 @@ KP.game({
       // 변신 쇼 (틀릴 수 없는 판 → 단계·열쇠 별 없음)
       ctx.busy = true;
       const c = ctx.me.c;
-      ctx.say("짜잔! " + U.josa(ctx.CH[c].veh, "으로/로") + " 변신!");
+      self.talk(ctx, "짜잔! " + U.josa(ctx.CH[c].veh, "으로/로") + " 변신!");
+      await self.hush(ctx);
+      if (tok !== ctx.tok) return;
       await self.morph(ctx, c + "-tf-veh", c + "-veh");
       await ctx.wait(700);
       if (tok !== ctx.tok) return;
@@ -7646,6 +7671,7 @@ KP.game({
         KP.audio.unlock();
         ctx.busy = true;
         ctx.hint(null);
+        self.quiet(ctx); // 곰돌이 말을 멈추고 로봇이 움직임
         const hit = k === seq[idx],
           fin = hit && idx === seq.length - 1;
         KP.audio.sfx(hit ? "good" : "tap");
@@ -7712,6 +7738,7 @@ KP.game({
           if (ctx.busy || tok !== ctx.tok) return;
           KP.audio.unlock();
           ctx.busy = true;
+          self.quiet(ctx);
           onPick(v, b);
         });
         ctx.bar.appendChild(b);
@@ -7759,8 +7786,9 @@ KP.game({
           await self.morph(ctx, ctx.HMODE[m][3], ctx.HMODE[m][2]);
           if (tok !== ctx.tok) return;
           U.replay(ctx.bot, "no");
+          ctx.talking = null;
           ctx.miss(b, ctx.HMODE[m][1] + "! 여기서는 못 가요! 다시 골라 봐요!");
-          await ctx.wait(800);
+          await ctx.wait(3600); // 말이 끝난 뒤에 철컥철컥 돌아옴
           if (tok !== ctx.tok) return;
           await self.morph(ctx, ctx.HMODE[m][3], "h-robot", true);
           ctx.busy = false;
@@ -7779,7 +7807,6 @@ KP.game({
         veh = c === "h" ? ctx.HMODE[mode][2] : c + "-veh";
       await self.morph(ctx, sheet, veh);
       if (tok !== ctx.tok) return;
-      ctx.say(st.done);
       ctx.bot.classList.add("going");
       if (c === "p" || c === "f") [0, 300, 600, 900].forEach((t, i) => ctx.after(t, () => A.note(i % 2 ? "A5" : "E5", { inst: "bell", dur: 0.22, vol: 0.18 }))); // 삐뽀삐뽀
       else if (ctx.CH[c].fly) A.tone(220, { to: 700, dur: 1.2, vol: 0.1, type: "triangle" });
@@ -7819,7 +7846,10 @@ KP.game({
       A.sfx("sparkle");
       self.fx(ctx, key === "fire" || key === "rock" ? "✨" : "💖", 50, 10, "f-rise", 900);
       ctx.score.add();
-      await ctx.wait(600);
+      await ctx.wait(500);
+      if (tok !== ctx.tok) return;
+      self.talk(ctx, st.done); // 가는 소리·일하는 소리가 끝난 뒤에 말함
+      await self.hush(ctx);
       if (tok !== ctx.tok) return;
       ctx.round++;
       const big = ctx.round % 4 === 0;
