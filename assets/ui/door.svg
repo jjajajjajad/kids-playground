@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="door-mint" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6ee7b7"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="door-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#fde047"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <rect x="22" y="16" width="52" height="68" rx="8"/>
+    <path d="M25 19L60 25V71L25 77Z"/>
+  </g>
+  <!-- 문틀 및 내부의 따스한 빛 -->
+  <rect x="22" y="16" width="52" height="68" rx="8" fill="#78350f" stroke="#451a03" stroke-width="3"/>
+  <rect x="26" y="20" width="44" height="60" rx="4" fill="url(#door-light)"/>
+  <!-- 살짝 열린 민트색 문짝 -->
+  <path d="M25 19L60 25V71L25 77Z" fill="url(#door-mint)" stroke="#064e3b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 문짝 장식 패널 -->
+  <path d="M30 25L54 29V43L30 41Z" fill="#a7f3d0" stroke="#064e3b" stroke-width="2"/>
+  <path d="M30 47L54 49V65L30 69Z" fill="#a7f3d0" stroke="#064e3b" stroke-width="2"/>
+  <!-- 노란 둥근 문고리 -->
+  <circle cx="52" cy="49" r="4" fill="#fde047" stroke="#b45309" stroke-width="2"/>
+  <circle cx="51" cy="48" r="1.2" fill="#ffffff"/>
+  <!-- 틈새로 새어 나오는 반짝임 -->
+  <path d="M68 38L69.5 42L74 43.5L69.5 45L68 49L66.5 45L62 43.5L66.5 42Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

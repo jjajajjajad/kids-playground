@@ -149,11 +149,11 @@ KP.game({
       ["sun", "☀️"], ["bus", "🚌"], ["nut", "🥜"], ["bug", "🐛"], ["cup", "☕"], ["bed", "🛏️"], ["hen", "🐔"],
     ];
     const modes = U.el("div", "abModes");
-    ctx.bLearn = U.btn(KP.E("📖") + "배우기", "abMode");
-    ctx.bSound = U.btn(KP.E("👂") + "소리", "abMode");
-    ctx.bQuiz = U.btn(KP.E("❓") + "퀴즈", "abMode");
-    ctx.bSpell = U.btn(KP.E("🧩") + "단어 만들기", "abMode");
-    ctx.bWrite = U.btn(KP.E("🖊️") + "쓰기", "abMode");
+    ctx.bLearn = U.btn(KP.ui("learn", "📖") + "배우기", "abMode");
+    ctx.bSound = U.btn(KP.ui("listen", "👂") + "소리", "abMode");
+    ctx.bQuiz = U.btn(KP.ui("quiz", "❓") + "퀴즈", "abMode");
+    ctx.bSpell = U.btn(KP.ui("puzzle", "🧩") + "단어 만들기", "abMode");
+    ctx.bWrite = U.btn(KP.ui("write", "🖊️") + "쓰기", "abMode");
     modes.append(ctx.bLearn, ctx.bSound, ctx.bSpell, ctx.bWrite, ctx.bQuiz);
     ctx.tap(ctx.bSound, () => this.mode(ctx, "sound"));
     ctx.tap(ctx.bSpell, () => this.mode(ctx, "spell"));
@@ -174,7 +174,7 @@ KP.game({
     });
     ctx.vLearn.append(ctx.grid, ctx.spot);
     // 알파벳 노래: 배우기 카드 맨 앞
-    ctx.bSong = U.btn(KP.E("🎵") + "<span>알파벳 노래</span>", "abSongBtn");
+    ctx.bSong = U.btn(KP.ui("song", "🎵") + "<span>알파벳 노래</span>", "abSongBtn");
     ctx.tap(ctx.bSong, () => this.song(ctx));
     ctx.grid.appendChild(ctx.bSong);
     ctx.songEl = U.el("div", "abSong");
@@ -300,8 +300,8 @@ KP.game({
     const pic = U.btn(KP.E(em) + '<span class="abW">' + w + "</span>", "abSpotPic");
     row.append(ch, pic);
     const btns = U.el("div", "abSpotBtns");
-    const bWrite = U.btn(KP.E("✍️") + " 따라 쓰기", "btn big primary");
-    const bNext = U.btn(KP.E("🔄") + " 다른 낱말", "btn big");
+    const bWrite = U.btn(KP.ui("write", "✍️") + " 따라 쓰기", "btn big primary");
+    const bNext = U.btn(KP.ui("redo", "🔄") + " 다른 낱말", "btn big");
     if (ws.length > 1) btns.append(bWrite, bNext);
     else btns.append(bWrite);
     box.append(row, btns);
@@ -355,8 +355,8 @@ KP.game({
     row.append(ch, pic);
     const sEl = U.el("div", "abSnd", KP.E("🔊") + " " + s + " · " + s + " · " + w);
     const btns = U.el("div", "abSpotBtns");
-    const bWrite = U.btn(KP.E("✍️") + " 따라 쓰기", "btn big primary");
-    const bNext = U.btn(KP.E("🔄") + " 다른 낱말", "btn big");
+    const bWrite = U.btn(KP.ui("write", "✍️") + " 따라 쓰기", "btn big primary");
+    const bNext = U.btn(KP.ui("redo", "🔄") + " 다른 낱말", "btn big");
     if (ws.length > 1) btns.append(bWrite, bNext);
     else btns.append(bWrite);
     box.append(row, sEl, btns);
@@ -420,7 +420,7 @@ KP.game({
       });
       el.appendChild(row);
     });
-    const bStop = U.btn(KP.E("⏹️") + " 그만", "btn big");
+    const bStop = U.btn(KP.ui("stop", "⏹️") + " 그만", "btn big");
     ctx.tap(bStop, () => {
       KP.audio.sfx("back");
       KP.voice.stop();

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="srch-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="srch-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+    <linearGradient id="srch-handle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <rect x="54" y="54" width="15" height="30" rx="7" transform="rotate(-45 61.5 69)"/>
+    <circle cx="42" cy="40" r="25"/>
+  </g>
+  <!-- 노란 굵은 손잡이 -->
+  <rect x="54" y="54" width="15" height="30" rx="7" fill="url(#srch-handle)" stroke="#9a3412" stroke-width="3" transform="rotate(-45 61.5 69)"/>
+  <rect x="58" y="50" width="8" height="6" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="2" transform="rotate(-45 62 53)"/>
+  <!-- 돋보기 렌즈 외곽 파란 테두리 -->
+  <circle cx="42" cy="40" r="25" fill="url(#srch-rim)" stroke="#1e3a8a" stroke-width="3.5"/>
+  <!-- 투명 하늘색 유리알 -->
+  <circle cx="42" cy="40" r="18" fill="url(#srch-glass)"/>
+  <!-- 렌즈 반사 하이라이트 호 -->
+  <path d="M28 36 A 14 14 0 0 1 44 24" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="48" cy="27" r="1.8" fill="#ffffff"/>
+  <!-- 돋보기 안에서 발견한 반짝이 별 -->
+  <path d="M42 37L43.5 41L48 42L43.5 43L42 47L40.5 43L36 42L40.5 41Z" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+</svg>

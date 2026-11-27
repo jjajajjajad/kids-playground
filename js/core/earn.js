@@ -128,7 +128,7 @@
   /* ---------- 그리기: 놀이 상단 열쇠 칸 + 홈 열쇠 버튼 ---------- */
   function slotsHTML(n, max) {
     let h = '<span class="kStars">';
-    for (let i = 0; i < max; i++) h += '<i class="' + (i < n ? "on" : "") + '">' + (i < n ? KP.E("⭐") : "") + "</i>";
+    for (let i = 0; i < max; i++) h += '<i class="' + (i < n ? "on" : "") + '">' + (i < n ? KP.ui("star", "⭐") : "") + "</i>";
     return h + "</span>";
   }
   function barHTML(f) {
@@ -138,11 +138,11 @@
     const s = st(),
       c = cfg();
     const f = E.doorFrac();
-    if (f >= 0 && !KP.gate.adultOpen()) return { cls: "open", html: KP.E("🔓") + barHTML(f) };
-    if (KP.gate.adultOpen()) return { cls: "adult", html: KP.E("🔓") };
-    if (capLeft(s) <= 0) return { cls: "done", html: KP.E("🚪") + '<span class="kZz">' + KP.E("💤") + "</span>" };
+    if (f >= 0 && !KP.gate.adultOpen()) return { cls: "open", html: KP.ui("unlock", "🔓") + barHTML(f) };
+    if (KP.gate.adultOpen()) return { cls: "adult", html: KP.ui("unlock", "🔓") };
+    if (capLeft(s) <= 0) return { cls: "done", html: KP.ui("door", "🚪") + '<span class="kZz">' + KP.ui("sleep", "💤") + "</span>" };
     const full = s.stars >= c.earnStars;
-    return { cls: full ? "full" : "", html: KP.E(full ? "🚪" : "🔑") + slotsHTML(s.stars, c.earnStars) };
+    return { cls: full ? "full" : "", html: (full ? KP.ui("door", "🚪") : KP.ui("key", "🔑")) + slotsHTML(s.stars, c.earnStars) };
   }
   function paint(el) {
     if (!el) return;

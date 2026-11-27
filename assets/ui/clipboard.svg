@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="clipboard-board" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <linearGradient id="clipboard-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="clipboard-r1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="clipboard-r2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="clipboard-r3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰 스티커 테두리 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <rect x="33" y="13" width="30" height="15" rx="5"/>
+    <rect x="18" y="20" width="60" height="66" rx="10"/>
+  </g>
+  <!-- 보드 본체 -->
+  <rect x="18" y="20" width="60" height="66" rx="10" fill="url(#clipboard-board)" stroke="#b45309" stroke-width="3"/>
+  <path d="M23 26V80" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+  <!-- 상단 집게 -->
+  <rect x="33" y="13" width="30" height="15" rx="5" fill="url(#clipboard-blue)" stroke="#1e3a8a" stroke-width="2.5"/>
+  <circle cx="48" cy="18" r="3" fill="#ffffff"/>
+  <!-- 색상 칸 1, 2, 3 -->
+  <circle cx="30" cy="38" r="4.5" fill="url(#clipboard-r1)" stroke="#881337" stroke-width="1.5"/>
+  <rect x="38" y="34" width="32" height="8" rx="4" fill="url(#clipboard-r1)" stroke="#881337" stroke-width="1.5"/>
+  <circle cx="30" cy="52" r="4.5" fill="url(#clipboard-r2)" stroke="#78350f" stroke-width="1.5"/>
+  <rect x="38" y="48" width="32" height="8" rx="4" fill="url(#clipboard-r2)" stroke="#78350f" stroke-width="1.5"/>
+  <circle cx="30" cy="66" r="4.5" fill="url(#clipboard-r3)" stroke="#064e3b" stroke-width="1.5"/>
+  <rect x="38" y="62" width="32" height="8" rx="4" fill="url(#clipboard-r3)" stroke="#064e3b" stroke-width="1.5"/>
+</svg>

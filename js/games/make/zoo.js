@@ -606,8 +606,8 @@
         pal.classList.toggle("mine3", mine.length > 2);
         // 도구: 크레파스(직접 칠하기) · 붓기(부위 한 번에) · 지우개 + 굵기
         const tools = U.el("div", "zpTools" + (ctx.tool === "fill" ? " noSize" : ""));
-        [["brush", "🖍️", "크레파스"], ["fill", "🪣", "붓기"], ["erase", "🧽", "지우개"]].forEach(([k, em, nm]) => {
-          const b = U.btn(KP.E(em) + "<span>" + nm + "</span>", "zpTool" + (ctx.tool === k ? " sel" : ""));
+        [["brush", "🖍️", "크레파스", "crayon"], ["fill", "🪣", "붓기", "bucket"], ["erase", "🧽", "지우개", "eraser"]].forEach(([k, em, nm, ui]) => {
+          const b = U.btn(KP.ui(ui, em) + "<span>" + nm + "</span>", "zpTool" + (ctx.tool === k ? " sel" : ""));
           b.addEventListener("click", () => {
             ctx.tool = k;
             KP.audio.sfx("tap");
@@ -688,7 +688,8 @@
       ctx.renderPal();
 
       /* 버튼 (그림 + 짧은 이름) */
-      const mk = (em, label, cls = "") => U.btn(KP.E(em) + "<span>" + label + "</span>", "zpB " + cls);
+      const UIK = { "↩️": "undo", "🗑️": "trash" }; // 조작 단추만 스티커 아이콘
+      const mk = (em, label, cls = "") => U.btn((UIK[em] ? KP.ui(UIK[em], em) : KP.E(em)) + "<span>" + label + "</span>", "zpB " + cls);
       const bBack = mk("🐾", "다른 동물");
       const bUndo = mk("↩️", "되돌리기");
       const bMagic = mk("🪄", "마법 색칠");
@@ -1599,11 +1600,11 @@
       ctx.count.addEventListener("click", () => this.openHouse(ctx));
       W.appendChild(ctx.count);
 
-      const bPaint = U.btn(KP.E("🖌️") + " 새 친구 색칠하기", "btn primary");
-      const bTreat = U.btn(KP.E("🍎") + " 간식 주기", "btn");
-      const bCall = U.btn(KP.E("📣") + " 모두 모여라", "btn");
+      const bPaint = U.btn(KP.ui("brush", "🖌️") + " 새 친구 색칠하기", "btn primary");
+      const bTreat = U.btn(KP.ui("apple", "🍎") + " 간식 주기", "btn");
+      const bCall = U.btn(KP.ui("megaphone", "📣") + " 모두 모여라", "btn");
       const bMode = U.btn("", "btn");
-      const bFind = U.btn(KP.E("🔍") + " 찾기 놀이", "btn");
+      const bFind = U.btn(KP.ui("search", "🔍") + " 찾기 놀이", "btn");
       bar.append(bPaint, bTreat, bCall, bFind, bMode);
       ctx.bFind = bFind;
       ctx.bPaint = bPaint;
@@ -1619,7 +1620,7 @@
       bCall.addEventListener("click", () => !houseOpen() && this.callAll(ctx));
       bFind.addEventListener("click", () => !houseOpen() && (ctx.find ? this.findEnd(ctx, false) : this.findStart(ctx)));
       // 🏞️ 배경 바꾸기 (3D 동물원 — 날마다 바뀌고, 고른 배경은 그날 하루 기억)
-      const bgB = U.btn(KP.E("🏞️"), "z3BgBtn");
+      const bgB = U.btn(KP.ui("scene", "🏞️"), "z3BgBtn");
       W.appendChild(bgB);
       bgB.addEventListener("click", () => {
         if (!ctx.z3 || !ctx.use3d || houseOpen()) return;
@@ -1890,7 +1891,7 @@
         // 모두 집에서 쉬는 중
         ctx.say("친구들이 집에서 쉬고 있어요. 집에서 데려와요!");
         const em = U.el("div", "zEmpty", '<div class="big-em">' + KP.E("🏠") + "</div><div>친구들이 집에서 쉬고 있어요</div>");
-        const go = U.btn(KP.E("🏠") + " 집에서 데려오기", "btn big primary");
+        const go = U.btn(KP.ui("home", "🏠") + " 집에서 데려오기", "btn big primary");
         go.addEventListener("click", () => this.openHouse(ctx));
         em.appendChild(go);
         W.appendChild(em);
@@ -1901,7 +1902,7 @@
       if (!items.length) {
         ctx.say("아직 동물원이 비어 있어요. 색칠 공방에서 동물을 색칠해서 보내 주세요!");
         const em = U.el("div", "zEmpty", '<div class="big-em">' + KP.E("🐻") + "</div><div>동물 친구를 데려와요!</div>");
-        const go = U.btn(KP.E("🖌️") + " 색칠하러 가기", "btn big primary");
+        const go = U.btn(KP.ui("brush", "🖌️") + " 색칠하러 가기", "btn big primary");
         go.addEventListener("click", () => KP.open("zoopaint"));
         em.appendChild(go);
         W.appendChild(em);
@@ -1977,7 +1978,7 @@
       const EM = { dino: "🦖", lion: "🦁", elephant: "🐘", rabbit: "🐰", bear: "🐻", pig: "🐷", dog: "🐶", fish: "🐟", bird: "🐦", butterfly: "🦋", turtle: "🐢", doll: "🧸" };
       const box = U.el("div", "zHouse");
       const top = U.el("div", "zhTop", '<div class="zhTitle">' + KP.E("🏠") + " 동물 친구 집</div>");
-      const bClose = U.btn(KP.E("🎪") + " 동물원으로", "btn primary zhClose");
+      const bClose = U.btn(KP.ui("tent", "🎪") + " 동물원으로", "btn primary zhClose");
       top.appendChild(bClose);
       const filt = U.el("div", "zhFilter");
       const grid = U.el("div", "zhGrid");
@@ -2005,7 +2006,7 @@
       const cardOf = (x) => {
         const c = U.btn("", "zhCard " + (x.rest ? "rest" : "play"));
         c.innerHTML = '<div class="zhPic">' + KP.zooThumb(x) + '</div><div class="zhState">' + (x.rest ? KP.E("💤") + " 쉬는 중" : KP.E("☀️") + " 노는 중") + "</div>";
-        const fav = U.btn(KP.E("👑"), "zhFav" + (x.fav ? " on" : ""));
+        const fav = U.btn(KP.ui("crown", "👑"), "zhFav" + (x.fav ? " on" : ""));
         c.appendChild(fav);
         fav.addEventListener("click", async (e) => {
           e.stopPropagation();
@@ -2058,7 +2059,7 @@
     },
     restButton(ctx, a, x, y, hide) {
       U.$$(".zDel", ctx.W).forEach((e) => e.remove());
-      const b = U.btn(KP.E("💤") + " 집에서 쉬기", "zDel");
+      const b = U.btn(KP.ui("sleep", "💤") + " 집에서 쉬기", "zDel");
       b.style.left = x + "px";
       b.style.top = y + "px";
       ctx.W.appendChild(b);

@@ -131,7 +131,8 @@ KP.game({
       ig = inkCv.getContext("2d"),
       gg = glossCv.getContext("2d");
 
-    const mk = (em, label, cls = "") => U.btn(KP.E(em) + "<span>" + label + "</span>", "dcB " + cls);
+    const UIK = { "💾": "save", "🧽": "eraser" }; // 조작 단추만 스티커 아이콘
+    const mk = (em, label, cls = "") => U.btn((UIK[em] ? KP.ui(UIK[em], em) : KP.E(em)) + "<span>" + label + "</span>", "dcB " + cls);
     const bFold = mk("📄", "접기", "main");
     const bFly = mk("🐛", "나비 만들기", "hide");
     const bSave = mk("💾", "저장");

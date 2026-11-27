@@ -905,7 +905,7 @@ KP.game({
         im.src = url;
       });
     const paintMe = () => {
-      bMe.innerHTML = ctx.me ? '<img alt="" src="' + KP.safeImg(ctx.me.img) + '">' : KP.E("🧒");
+      bMe.innerHTML = ctx.me ? '<img alt="" src="' + KP.safeImg(ctx.me.img) + '">' : KP.ui("kid", "🧒");
     };
     const useMe = async (rec) => {
       if (!rec) {
@@ -964,7 +964,7 @@ KP.game({
           openPick();
         });
       });
-      tile(KP.E("📷"), "새 얼굴", false, async () => {
+      tile(KP.ui("camera", "📷"), "새 얼굴", false, async () => {
         KP.audio.unlock();
         const url = await KP.faceCrop.pick();
         if (!url || !ctx._active) return;
@@ -1527,7 +1527,7 @@ KP.game({
       const st = ctx.mz;
       const cs = (st.pair && ctx.CHASERS[st.pair[1]]) || ["🦊"];
       // 그림 버튼: 술래 얼굴 + 💤(쉬는 중) / 💨(술래잡기 중) — 글을 몰라도 스스로 켜고 끌 수 있게
-      ctx.bChase.innerHTML = KP.E(cs[0]) + KP.E(on ? "💨" : "💤");
+      ctx.bChase.innerHTML = KP.E(cs[0]) + (on ? KP.ui("dash", "💨") : KP.ui("sleep", "💤"));
       ctx.bChase.setAttribute("aria-label", on ? "술래잡기 끄기" : "술래잡기 켜기");
       ctx.bChase.classList.toggle("on", on);
       ctx.bChase.style.display = ctx.level >= 2 ? "" : "none";

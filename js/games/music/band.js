@@ -316,7 +316,7 @@ KP.game({
     // 🎶 마음대로 연주 — 문제 없이 원하는 친구를 넣고 빼며 듣기
     let jam = KP.store.get("band:free", false) === true;
     const gJam = U.el("div", "bnGrp");
-    const bJam = U.btn(KP.E("🎶"), "bnB");
+    const bJam = U.btn(KP.ui("song", "🎶"), "bnB");
     bJam.setAttribute("aria-label", "마음대로 연주");
     gJam.appendChild(bJam);
     ctx.tap(bJam, () => {
@@ -336,7 +336,7 @@ KP.game({
       if (jam) ctx.say("마음대로 연주해요!", "동물 친구들을 콕 눌러 보세요!");
       else ctx.say("동물 친구를 무대에 올려 봐요!", "동물 친구를 눌러 봐요!");
     }
-    const bEar = U.btn(KP.E("👂"), "bnEar");
+    const bEar = U.btn(KP.ui("listen", "👂"), "bnEar");
     paintSel();
 
     /* ---------- 대기석 카드 ---------- */

@@ -117,7 +117,7 @@ KP.game({
       return [id, b];
     });
     const bBlack = U.btn('<i style="display:inline-block;width:.9em;height:1.2em;background:#2a2540;border-radius:0 0 5px 5px;vertical-align:-.2em"></i><span> 검은 건반</span>', "btn pn-ib");
-    const bSong = U.btn(KP.E("🌟") + "<span>따라 치기</span>", "btn pn-ib pn-song");
+    const bSong = U.btn(KP.ui("follow", "🌟") + "<span>따라 치기</span>", "btn pn-ib pn-song");
     top.append(bBlack, bSong);
     const choir = U.el("div", "pn-choir");
     const singers = CHOIR.map((e) => {
@@ -127,7 +127,7 @@ KP.game({
     });
     const prog = U.el("div", "pn-prog");
     const dots = U.el("div", "pn-dots");
-    const bStop = U.btn(KP.E("✖️") + " 그만", "btn");
+    const bStop = U.btn(KP.ui("close", "✖️") + " 그만", "btn");
     prog.append(dots, bStop);
     const keysEl = U.el("div", "pn-keys");
     const keyEls = KEYS.map(([n, sol, col], i) => {
@@ -382,7 +382,7 @@ KP.game({
         });
         cards.appendChild(c);
       });
-      const close = U.btn(KP.E("↩️") + " 돌아가기", "btn");
+      const close = U.btn(KP.ui("undo", "↩️") + " 돌아가기", "btn");
       ctx.tap(close, () => picker.classList.remove("show"));
       picker.append(cards, close);
       picker.classList.add("show");

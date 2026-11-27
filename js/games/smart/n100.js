@@ -104,10 +104,10 @@ KP.game({
     ctx.CC = ["#ff5b6e", "#ff9f1c", "#e6a700", "#3fbf6a", "#14b8a6", "#2f95f5", "#5b7cfa", "#8a63ee", "#d94fc2", "#ff7452"];
     ctx.colorOf = (n) => ctx.CC[Math.floor((n - 1) / 10) % 10];
     const modes = U.el("div", "n1Modes");
-    ctx.bChart = U.btn(KP.E("💯") + "100판", "n1Mode");
-    ctx.bTens = U.btn(KP.E("🔟") + "10씩 세기", "n1Mode");
-    ctx.bQuiz = U.btn(KP.E("❓") + "퀴즈", "n1Mode");
-    ctx.bWrite = U.btn(KP.E("📝") + "쓰기", "n1Mode");
+    ctx.bChart = U.btn(KP.ui("board100", "💯") + "100판", "n1Mode");
+    ctx.bTens = U.btn(KP.ui("ten", "🔟") + "10씩 세기", "n1Mode");
+    ctx.bQuiz = U.btn(KP.ui("quiz", "❓") + "퀴즈", "n1Mode");
+    ctx.bWrite = U.btn(KP.ui("write", "📝") + "쓰기", "n1Mode");
     modes.append(ctx.bChart, ctx.bTens, ctx.bQuiz, ctx.bWrite);
     ctx.tap(ctx.bChart, () => self.mode(ctx, "chart"));
     ctx.tap(ctx.bTens, () => self.mode(ctx, "tens"));

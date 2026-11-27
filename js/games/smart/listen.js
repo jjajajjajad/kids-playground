@@ -39,7 +39,7 @@ KP.game({
       .lsBub{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--coral);color:#fff;font-size:clamp(18px,2.4vw,24px);padding:4px 12px;border-radius:999px;white-space:nowrap;animation:popIn .3s}
     `);
     ctx.top = U.el("div", "lsTop");
-    ctx.spk = U.btn(KP.E("🔊") + "<small>다시 듣기</small>", "lsSpk");
+    ctx.spk = U.btn(KP.ui("speaker", "🔊") + "<small>다시 듣기</small>", "lsSpk");
     ctx.top.appendChild(ctx.spk);
     ctx.grid = U.el("div", "lsGrid");
     ctx.body.append(ctx.top, ctx.grid);

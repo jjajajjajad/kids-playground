@@ -202,6 +202,12 @@ KP.EPRE={"abacus":1,"artist-palette":1,"balance-scale":1,"balloon":1,"basket":1,
     KP.ICON_ART && KP.ICON_ART.includes(key) && hasWebp()
       ? '<img class="e eart ' + cls + '" src="assets/icons/' + key + '.webp" alt="" draggable="false">'
       : KP.E(emoji, cls, true);
+  /** 놀이 화면 안 작은 단추 그림(2026-11-28, Gemini 시안 '미니 스티커 팝' SVG — assets/ui/<key>.svg).
+   *  목록은 빌드가 KP.UI_ICONS 로 넣음. 없는 키는 이모지(KP.E)로. 놀이 내용 그림(문제·보상)에는 쓰지 말 것 — 단추·탭·표시용 */
+  KP.ui = (key, emoji, cls = "") =>
+    KP.UI_ICONS && KP.UI_ICONS.includes(key)
+      ? '<img class="e eui ' + cls + '" src="assets/ui/' + key + '.svg" alt="" draggable="false">'
+      : KP.E(emoji, cls);
   /** 이모지 하나를 담은 요소 */
   KP.Eel = (ch, cls = "") => {
     const span = document.createElement("span");
@@ -2007,8 +2013,8 @@ KP.EPRE={"abacus":1,"artist-palette":1,"balance-scale":1,"balloon":1,"basket":1,
     if (!ctx._active || U.$(".gameFail", ctx.root)) return;
     const box = U.el("div", "gameFail", '<div class="gfEm">' + KP.E("🙈") + '</div><div class="gfTxt">앗, 놀이를 여는 중에 문제가 생겼어요</div>');
     const row = U.el("div", "gfBtns");
-    const bRetry = U.btn(KP.E("🔄") + " 다시 하기", "btn big primary");
-    const bHome = U.btn(KP.E("🏠") + " 홈으로", "btn big");
+    const bRetry = U.btn(KP.ui("redo", "🔄") + " 다시 하기", "btn big primary");
+    const bHome = U.btn(KP.ui("home", "🏠") + " 홈으로", "btn big");
     // 문제가 생긴 화면은 버리고 다음에 열 때 처음부터 새로 만듦
     const drop = () => {
       if (screens[ctx.id] === ctx) delete screens[ctx.id];
@@ -2071,14 +2077,14 @@ KP.EPRE={"abacus":1,"artist-palette":1,"balance-scale":1,"balloon":1,"basket":1,
     root.style.setProperty("--soft", def.cat === cat.id ? cat.soft : KP.SOFT_DEFAULT);
 
     const bar = U.el("header", "bar");
-    const homeBtn = U.btn(KP.E("🏠"), "barBtn home");
-    const title = U.el("div", "title", KP.E(def.icon) + "<span>" + def.name + "</span>");
+    const homeBtn = U.btn(KP.ui("home", "🏠"), "barBtn home");
+    const title = U.el("div", "title", KP.art(def.id, def.icon) + "<span>" + def.name + "</span>");
     const right = U.el("div", "barRight");
     const lvDots = U.el("div", "lvDots");
     lvDots.setAttribute("aria-hidden", "true");
     const lvBadge = U.el("div", "pill lvPill");
-    const scorePill = U.el("div", "pill scorePill", KP.E(def.score || "⭐") + "<b>0</b>");
-    const stPill = U.el("div", "pill stickerPill", KP.E("📒") + "<b>0</b>");
+    const scorePill = U.el("div", "pill scorePill", (def.score && def.score !== "⭐" ? KP.E(def.score) : KP.ui("star", "⭐")) + "<b>0</b>");
+    const stPill = U.el("div", "pill stickerPill", KP.art("stickers", "📒") + "<b>0</b>");
     const keyPill = U.el("div", "pill keyPill"); // 열쇠 별 / 문 남은 시간
     keyPill.style.display = "none";
     if (!def.score) scorePill.style.display = "none";
@@ -2087,7 +2093,7 @@ KP.EPRE={"abacus":1,"artist-palette":1,"balance-scale":1,"balloon":1,"basket":1,
 
     const bubble = U.el("div", "bubble");
     const bubbleTxt = U.el("div", "bubbleTxt");
-    bubble.append(U.el("span", "bubbleMascot", KP.E(KP.MASCOT)), bubbleTxt, U.el("span", "bubbleSpk", KP.E("🔊")));
+    bubble.append(U.el("span", "bubbleMascot", KP.E(KP.MASCOT)), bubbleTxt, U.el("span", "bubbleSpk", KP.ui("speaker", "🔊")));
     if (!def.bubble) bubble.style.display = "none";
 
     const stage = U.el("main", "stage");
@@ -2387,7 +2393,7 @@ KP.EPRE={"abacus":1,"artist-palette":1,"balance-scale":1,"balloon":1,"basket":1,
         const lv = KP.level.get(def.id);
         if (def.levels > 1) {
           lvBadge.style.display = "";
-          lvBadge.innerHTML = KP.E("🏅") + "<b>" + Math.min(lv.lvl, def.levels) + "단계</b>";
+          lvBadge.innerHTML = KP.ui("medal", "🏅") + "<b>" + Math.min(lv.lvl, def.levels) + "단계</b>";
           // 다음 단계까지: 연속 3번 성공하면 단계가 오른다 (win 의 규칙과 같음)
           if (lv.lvl < def.levels) {
             const n = Math.min(3, lv.streak || 0);
@@ -4274,10 +4280,10 @@ void main(){
         ctx.spot = U.el("div", "hwSpot");
         ctx.board.append(ctx.gcv, ctx.icv, ctx.spot);
         ctx.side = U.el("div", "hwSide");
-        ctx.bShow = U.btn(KP.E("👀") + " 다시 보기", "btn");
-        ctx.bAgain = U.btn(KP.E("🔄") + " 지우기", "btn");
-        ctx.bDone = U.btn(KP.E("👍") + " 다 썼어요", "btn primary");
-        ctx.bBook = U.btn(KP.E("📒") + " 목차", "btn");
+        ctx.bShow = U.btn(KP.ui("look", "👀") + " 다시 보기", "btn");
+        ctx.bAgain = U.btn(KP.ui("redo", "🔄") + " 지우기", "btn");
+        ctx.bDone = U.btn(KP.ui("thumbs", "👍") + " 다 썼어요", "btn primary");
+        ctx.bBook = U.btn(KP.ui("hm-dex", "📒") + " 목차", "btn");
         ctx.side.append(ctx.bShow, ctx.bAgain, ctx.bDone, ctx.bBook);
         ctx.line = U.el("div", "hwLine");
         page.append(ctx.model, ctx.board, ctx.side, ctx.line);
@@ -4318,7 +4324,7 @@ void main(){
         /* ---- 목차 화면 ---- */
         const book = U.el("div", "hwBook");
         const go = U.el("div", "hwGo");
-        ctx.bGo = U.btn(KP.E("✏️") + " 이어서 쓰기", "btn big primary");
+        ctx.bGo = U.btn(KP.ui("write", "✏️") + " 이어서 쓰기", "btn big primary");
         go.appendChild(ctx.bGo);
         book.appendChild(go);
         ctx.tap(ctx.bGo, () => self.openItem(ctx, self.nextIdx(ctx)));
@@ -4330,7 +4336,7 @@ void main(){
           box.appendChild(head);
           if (s.fold) {
             // 양이 많은 묶음은 접어 둠 — [펼쳐 보기]를 누르거나 차례가 오면 펼침
-            const bOpen = U.btn(KP.E("👀") + " 펼쳐 보기", "btn hwFold");
+            const bOpen = U.btn(KP.ui("look", "👀") + " 펼쳐 보기", "btn hwFold");
             head.appendChild(bOpen);
             ctx.tap(bOpen, () => {
               KP.audio.sfx("open");
@@ -5228,9 +5234,9 @@ void main(){
         const seal = U.el("div", "hwSeal", word.replace(" ", "<br>") + "<small>" + (it.kind === "line" ? it.name : it.label) + "</small>");
         const starsEl = U.el("div", "hwStars", [1, 2, 3].map((n) => '<span class="' + (n <= stars ? "" : "off") + '">' + KP.E("⭐") + "</span>").join(""));
         const row = U.el("div", "hwRes");
-        const bRe = U.btn(KP.E("🔄") + " 한 번 더", "btn big");
-        const bNext = U.btn("다음 " + KP.E("▶️"), "btn big primary");
-        const bList = U.btn(KP.E("📒") + " 목차", "btn big");
+        const bRe = U.btn(KP.ui("redo", "🔄") + " 한 번 더", "btn big");
+        const bNext = U.btn("다음 " + KP.ui("next", "▶️"), "btn big primary");
+        const bList = U.btn(KP.ui("hm-dex", "📒") + " 목차", "btn big");
         row.append(bRe, bNext, bList);
         // 다리 카드 (cfg.bridge: 그 글자의 그림·낱말 + 다른 놀이로 가는 단추) — 도장 옆에
         const br = cfg.bridge ? cfg.bridge(it) : null;
@@ -6560,7 +6566,7 @@ void main(){
   /* ---------- 그리기: 놀이 상단 열쇠 칸 + 홈 열쇠 버튼 ---------- */
   function slotsHTML(n, max) {
     let h = '<span class="kStars">';
-    for (let i = 0; i < max; i++) h += '<i class="' + (i < n ? "on" : "") + '">' + (i < n ? KP.E("⭐") : "") + "</i>";
+    for (let i = 0; i < max; i++) h += '<i class="' + (i < n ? "on" : "") + '">' + (i < n ? KP.ui("star", "⭐") : "") + "</i>";
     return h + "</span>";
   }
   function barHTML(f) {
@@ -6570,11 +6576,11 @@ void main(){
     const s = st(),
       c = cfg();
     const f = E.doorFrac();
-    if (f >= 0 && !KP.gate.adultOpen()) return { cls: "open", html: KP.E("🔓") + barHTML(f) };
-    if (KP.gate.adultOpen()) return { cls: "adult", html: KP.E("🔓") };
-    if (capLeft(s) <= 0) return { cls: "done", html: KP.E("🚪") + '<span class="kZz">' + KP.E("💤") + "</span>" };
+    if (f >= 0 && !KP.gate.adultOpen()) return { cls: "open", html: KP.ui("unlock", "🔓") + barHTML(f) };
+    if (KP.gate.adultOpen()) return { cls: "adult", html: KP.ui("unlock", "🔓") };
+    if (capLeft(s) <= 0) return { cls: "done", html: KP.ui("door", "🚪") + '<span class="kZz">' + KP.ui("sleep", "💤") + "</span>" };
     const full = s.stars >= c.earnStars;
-    return { cls: full ? "full" : "", html: KP.E(full ? "🚪" : "🔑") + slotsHTML(s.stars, c.earnStars) };
+    return { cls: full ? "full" : "", html: (full ? KP.ui("door", "🚪") : KP.ui("key", "🔑")) + slotsHTML(s.stars, c.earnStars) };
   }
   function paint(el) {
     if (!el) return;
@@ -9195,10 +9201,10 @@ varying float vAO; varying float vFront; varying float vSide; varying float vBac
       img.src = im.src;
       box.append(img, U.el("div", "fcRing"));
       const row = U.el("div", "fcRow");
-      const bOut = U.btn(KP.E("➖"), "btn"),
-        bIn = U.btn(KP.E("➕"), "btn"),
-        bNo = U.btn(KP.E("✖") + " 그만", "btn"),
-        bOk = U.btn(KP.E("✔️") + " 이 얼굴로", "btn primary");
+      const bOut = U.btn(KP.ui("minus", "➖"), "btn"),
+        bIn = U.btn(KP.ui("plus", "➕"), "btn"),
+        bNo = U.btn(KP.ui("close", "✖") + " 그만", "btn"),
+        bOk = U.btn(KP.ui("check", "✔️") + " 이 얼굴로", "btn primary");
       row.append(bOut, bIn, bNo, bOk);
       ov.append(txt, box, row);
       document.body.appendChild(ov);

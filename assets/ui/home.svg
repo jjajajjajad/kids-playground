@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="home-roof" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="home-wall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#fde047"/>
+    </linearGradient>
+    <linearGradient id="home-door" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <rect x="25" y="22" width="10" height="18" rx="3"/>
+    <circle cx="28" cy="16" r="4"/>
+    <rect x="22" y="46" width="52" height="34" rx="7"/>
+    <path d="M14 46L44 19C46.5 16.8 49.5 16.8 52 19L82 46C84 48 83 51 80 51H16C13 51 12 48 14 46Z"/>
+  </g>
+  <!-- 굴뚝과 연기 -->
+  <rect x="25" y="22" width="10" height="18" rx="3" fill="#f97316" stroke="#9a3412" stroke-width="3"/>
+  <circle cx="28" cy="16" r="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <!-- 집 벽체 -->
+  <rect x="22" y="46" width="52" height="34" rx="7" fill="url(#home-wall)" stroke="#92400e" stroke-width="3"/>
+  <!-- 빨간 지붕 -->
+  <path d="M14 46L44 19C46.5 16.8 49.5 16.8 52 19L82 46C84 48 83 51 80 51H16C13 51 12 48 14 46Z" fill="url(#home-roof)" stroke="#991b1b" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M46 22L20 45" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+  <!-- 다락방 둥근 창문 -->
+  <circle cx="48" cy="35" r="6" fill="#67e8f9" stroke="#ffffff" stroke-width="2.5"/>
+  <path d="M48 29V41M42 35H54" stroke="#ffffff" stroke-width="1.5"/>
+  <!-- 문과 손잡이 -->
+  <path d="M40 80V60C40 56 43 53 48 53C53 53 56 56 56 60V80H40Z" fill="url(#home-door)" stroke="#78350f" stroke-width="2.5"/>
+  <circle cx="52" cy="68" r="2.5" fill="#fde047" stroke="#78350f" stroke-width="1"/>
+  <!-- 반짝이 -->
+  <path d="M78 18L79.5 22L84 23.5L79.5 25L78 29L76.5 25L72 23.5L76.5 22Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

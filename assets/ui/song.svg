@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="song-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d8b4fe"/>
+      <stop offset="50%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#7e22ce"/>
+    </linearGradient>
+    <linearGradient id="song-spark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <ellipse cx="32" cy="65" rx="13" ry="10" transform="rotate(-15 32 65)"/>
+    <ellipse cx="66" cy="55" rx="13" ry="10" transform="rotate(-15 66 55)"/>
+    <rect x="40" y="24" width="8" height="42" rx="4"/>
+    <rect x="74" y="14" width="8" height="42" rx="4"/>
+    <polygon points="40,24 82,14 82,27 40,37"/>
+  </g>
+  <!-- 연결 기둥 및 들보 -->
+  <polygon points="40,24 82,14 82,27 40,37" fill="url(#song-body)" stroke="#4c1d95" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="40" y="25" width="8" height="41" rx="4" fill="url(#song-body)" stroke="#4c1d95" stroke-width="3"/>
+  <rect x="74" y="15" width="8" height="41" rx="4" fill="url(#song-body)" stroke="#4c1d95" stroke-width="3"/>
+  <!-- 음표 머리 (왼쪽/오른쪽) -->
+  <g transform="rotate(-15 32 65)">
+    <ellipse cx="32" cy="65" rx="13" ry="10" fill="url(#song-body)" stroke="#4c1d95" stroke-width="3"/>
+    <ellipse cx="30" cy="62" rx="7" ry="4" fill="#ffffff" opacity="0.5"/>
+    <circle cx="37" cy="65" r="2" fill="#ffffff" opacity="0.8"/>
+  </g>
+  <g transform="rotate(-15 66 55)">
+    <ellipse cx="66" cy="55" rx="13" ry="10" fill="url(#song-body)" stroke="#4c1d95" stroke-width="3"/>
+    <ellipse cx="64" cy="52" rx="7" ry="4" fill="#ffffff" opacity="0.5"/>
+    <circle cx="71" cy="55" r="2" fill="#ffffff" opacity="0.8"/>
+  </g>
+  <!-- 들보 하이라이트 -->
+  <path d="M42 27 L80 18" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+  <!-- 반짝이 -->
+  <path d="M19 22L21 27L26 29L21 31L19 36L17 31L12 29L17 27Z" fill="url(#song-spark)" stroke="#b45309" stroke-width="1.2"/>
+</svg>

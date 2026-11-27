@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="aba-frame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="aba-red" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff7b72"/><stop offset="100%" stop-color="#e11d48"/></linearGradient>
+    <linearGradient id="aba-yellow" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#eab308"/></linearGradient>
+    <linearGradient id="aba-green" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#86efac"/><stop offset="100%" stop-color="#16a34a"/></linearGradient>
+    <linearGradient id="aba-blue" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
+    <linearGradient id="aba-purple" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#d8b4fe"/><stop offset="100%" stop-color="#9333ea"/></linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <rect x="14" y="14" width="68" height="68" rx="14" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 주판 원목 프레임 외곽 -->
+  <rect x="14" y="14" width="68" height="68" rx="14" fill="url(#aba-frame)" stroke="#78350f" stroke-width="3"/>
+  <!-- 주판 내부 공간 -->
+  <rect x="23" y="23" width="50" height="50" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <!-- 쇠 철사 3줄 -->
+  <line x1="23" y1="33" x2="73" y2="33" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="23" y1="48" x2="73" y2="48" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="23" y1="63" x2="73" y2="63" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 첫째 줄 구슬 (빨강, 노랑) -->
+  <rect x="30" y="28" width="10" height="10" rx="4" fill="url(#aba-red)" stroke="#881337" stroke-width="1.8"/>
+  <circle cx="33" cy="31" r="1.5" fill="#ffffff" opacity="0.8"/>
+  <rect x="42" y="28" width="10" height="10" rx="4" fill="url(#aba-yellow)" stroke="#854d0e" stroke-width="1.8"/>
+  <circle cx="45" cy="31" r="1.5" fill="#ffffff" opacity="0.8"/>
+  <!-- 둘째 줄 구슬 (초록, 파랑) -->
+  <rect x="48" y="43" width="10" height="10" rx="4" fill="url(#aba-green)" stroke="#14532d" stroke-width="1.8"/>
+  <circle cx="51" cy="46" r="1.5" fill="#ffffff" opacity="0.8"/>
+  <rect x="60" y="43" width="10" height="10" rx="4" fill="url(#aba-blue)" stroke="#0c4a6e" stroke-width="1.8"/>
+  <circle cx="63" cy="46" r="1.5" fill="#ffffff" opacity="0.8"/>
+  <!-- 셋째 줄 구슬 (보라) -->
+  <rect x="34" y="58" width="10" height="10" rx="4" fill="url(#aba-purple)" stroke="#581c87" stroke-width="1.8"/>
+  <circle cx="37" cy="61" r="1.5" fill="#ffffff" opacity="0.8"/>
+  <!-- 상단 프레임 하이라이트 -->
+  <path d="M22 19 H74" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+</svg>

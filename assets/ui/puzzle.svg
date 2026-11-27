@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="puzzle-pink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#db2777"/>
+    </linearGradient>
+    <linearGradient id="puzzle-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <path d="M24 24H44C46 24 48 26 48 28V40C52 38 58 41 58 48C58 55 52 58 48 56V68C48 70 46 72 44 72H24C20 72 18 70 18 66V30C18 26 20 24 24 24Z"/>
+    <path d="M48 28C48 26 50 24 52 24H72C76 24 78 26 78 30V66C78 70 76 72 72 72H52C50 72 48 70 48 68V56C52 58 58 55 58 48C58 41 52 38 48 40V28Z"/>
+  </g>
+  <!-- 왼쪽 분홍 퍼즐 조각 (볼록 돌기) -->
+  <path d="M24 24H44C46 24 48 26 48 28V40C52 38 58 41 58 48C58 55 52 58 48 56V68C48 70 46 72 44 72H24C20 72 18 70 18 66V30C18 26 20 24 24 24Z" fill="url(#puzzle-pink)" stroke="#9f1239" stroke-width="3"/>
+  <rect x="22" y="28" width="18" height="6" rx="3" fill="#ffffff" opacity="0.45"/>
+  <!-- 오른쪽 하늘 퍼즐 조각 (오목 홈) -->
+  <path d="M48 28C48 26 50 24 52 24H72C76 24 78 26 78 30V66C78 70 76 72 72 72H52C50 72 48 70 48 68V56C52 58 58 55 58 48C58 41 52 38 48 40V28Z" fill="url(#puzzle-blue)" stroke="#0369a1" stroke-width="3"/>
+  <rect x="54" y="28" width="18" height="6" rx="3" fill="#ffffff" opacity="0.45"/>
+  <!-- 착 맞물리는 별빛 -->
+  <path d="M48 14L49.5 18L54 19.5L49.5 21L48 25L46.5 21L42 19.5L46.5 18Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

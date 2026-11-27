@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="minus-sky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰 스티커 테두리 -->
+  <line x1="22" y1="48" x2="74" y2="48" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
+  <!-- 외곽선 및 본체 -->
+  <line x1="22" y1="48" x2="74" y2="48" stroke="#0369a1" stroke-width="18" stroke-linecap="round"/>
+  <line x1="22" y1="48" x2="74" y2="48" stroke="url(#minus-sky)" stroke-width="12" stroke-linecap="round"/>
+  <!-- 상단 하이라이트 -->
+  <line x1="26" y1="44" x2="68" y2="44" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="28" cy="44" r="1.5" fill="#ffffff"/>
+</svg>

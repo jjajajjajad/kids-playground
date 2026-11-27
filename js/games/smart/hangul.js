@@ -205,9 +205,9 @@ KP.game({
     const modes = U.el("div", "hgModes");
     ctx.bCons = U.btn('<b class="hgTabCh">ㄱ</b>자음', "hgMode");
     ctx.bVow = U.btn('<b class="hgTabCh">ㅏ</b>모음', "hgMode");
-    ctx.bMerge = U.btn(KP.E("🧲") + "글자 합체", "hgMode"); // 새 놀이 '글자 합체'(hmerge)로
-    ctx.bQuiz = U.btn(KP.E("❓") + "퀴즈", "hgMode");
-    ctx.bWrite = U.btn(KP.E("✍️") + "쓰기", "hgMode");
+    ctx.bMerge = U.btn(KP.ui("hm-merge", "🧲") + "글자 합체", "hgMode"); // 새 놀이 '글자 합체'(hmerge)로
+    ctx.bQuiz = U.btn(KP.ui("quiz", "❓") + "퀴즈", "hgMode");
+    ctx.bWrite = U.btn(KP.ui("write", "✍️") + "쓰기", "hgMode");
     modes.append(ctx.bCons, ctx.bVow, ctx.bMerge, ctx.bWrite, ctx.bQuiz);
     ctx.tap(ctx.bWrite, () => {
       KP.audio.sfx("open");
@@ -334,8 +334,8 @@ KP.game({
       row.append(col, pic);
     } else row.append(U.el("span", "hgCh", c), pic);
     const btns = U.el("div", "hgBtns");
-    const bWrite = U.btn(KP.E("✍️") + "따라 쓰기", "btn big primary");
-    const bNext = U.btn(KP.E("🔄") + "다른 낱말", "btn big");
+    const bWrite = U.btn(KP.ui("write", "✍️") + "따라 쓰기", "btn big primary");
+    const bNext = U.btn(KP.ui("redo", "🔄") + "다른 낱말", "btn big");
     btns.append(bWrite, bNext);
     box.append(row, btns);
     ctx.spot.appendChild(box);
