@@ -357,7 +357,8 @@ img.e,
   -webkit-overflow-scrolling: touch;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  grid-auto-rows: clamp(132px, 21vh, 176px);
+  --rowH: clamp(132px, 21vh, 176px);
+  grid-auto-rows: var(--rowH);
   grid-auto-flow: row dense;
   gap: 18px 16px;
   padding: 12px 24px 30px 8px;
@@ -421,6 +422,66 @@ img.e,
   text-align: center;
   line-height: 1.15;
 }
+/* 탭 안 칸 나누기(공부 탭): 줄 높이를 자동으로 바꾸고 카드에 높이를 줌 → 제목 띠는 얇게 */
+.grid.secs {
+  grid-auto-rows: auto;
+  grid-auto-flow: row; /* dense 면 아래 칸 카드가 위 칸 빈자리로 끌려 올라감 */
+}
+.grid.secs > .card {
+  height: var(--rowH);
+}
+.grid.secs > .card.hero {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  flex-direction: row;
+  justify-content: center;
+  gap: 18px;
+  padding-top: 16px;
+}
+.grid.secs > .card.hero .cIco {
+  font-size: calc(var(--rowH) * 0.55);
+}
+.secHead {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 -4px;
+  padding: 6px 18px 6px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sec);
+  color: var(--night);
+  font: inherit;
+  font-weight: 800;
+  font-size: clamp(22px, 2.8vw, 30px);
+  box-shadow: 0 4px 0 rgba(47, 58, 102, 0.12);
+  justify-self: start;
+  min-width: 46%;
+}
+.secHead .sIco {
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1em;
+  flex: none;
+}
+.secHead .sIco b {
+  font-size: 0.6em;
+  letter-spacing: -0.02em;
+}
+.secHead .sIco .e {
+  width: 1.15em;
+  height: 1.15em;
+}
+/* 칸마다 카드 색을 달리 — 숫자는 노랑, 한글은 분홍, 영어는 하늘 */
+.grid.secs > .card[data-sec="num"]:not(.hero) { background: #ffe9a8; box-shadow: 0 7px 0 #e9b43c; }
+.grid.secs > .card[data-sec="han"]:not(.hero) { background: #ffd3e1; box-shadow: 0 7px 0 #e9799d; }
+.grid.secs > .card[data-sec="eng"]:not(.hero) { background: #cfe8ff; box-shadow: 0 7px 0 #5ea8e6; }
 .card.hero {
   grid-column: span 2;
   grid-row: span 2;
@@ -1376,7 +1437,8 @@ img.e,
   }
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: 116px;
+    --rowH: 116px;
+    grid-auto-rows: var(--rowH);
     gap: 14px 10px;
     padding: 10px 12px 24px;
   }
@@ -1679,7 +1741,8 @@ img.e,
   .tab .tShort { display: inline; white-space: nowrap; }
   .grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    grid-auto-rows: clamp(100px, 29vh, 118px);
+    --rowH: clamp(100px, 29vh, 118px);
+    grid-auto-rows: var(--rowH);
     gap: 12px 10px;
     padding: 8px 14px 20px;
   }
@@ -1819,4 +1882,8 @@ img.e,
   from { transform: translate(var(--x), var(--y)) scale(1.2) rotate(0); opacity: 1; }
   85% { opacity: 1; }
   to { transform: translate(calc(min(46vw, 260px) * 0.34), calc(min(64vw, 360px) * 0.14)) scale(0.2) rotate(540deg); opacity: 0; }
+}
+/* 칸 제목 띠: 낮은 화면(폰 가로)·좁은 화면에서는 얇게 */
+@media (max-height: 500px), (max-width: 480px) {
+  .secHead { font-size: 19px; margin: 4px 0 -2px; padding: 3px 14px 3px 5px; min-width: 40%; }
 }

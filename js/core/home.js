@@ -566,7 +566,7 @@
     }
     const ROT = [1.5, -1, 2, -2, 1, -1.5, -1, 2, -0.5, 1.2, -1.8, 0.6];
     const lastId = KP.store.get("lastGame", "");
-    ids.forEach((id, i) => {
+    const card1 = (id, i) => {
       const g = KP.GAMES[id];
       const isHero = id === hero;
       const card = U.btn(
@@ -592,7 +592,47 @@
         setTimeout(() => KP.open(id), 140);
       });
       grid.appendChild(card);
-    });
+    };
+    // 칸 나누기(공부 탭: 숫자·한글·영어): 오늘의 도전 띠 → 칸마다 제목 띠 + 놀이
+    const subs = KP.SUBS && KP.SUBS[cat];
+    grid.classList.toggle("secs", !!subs);
+    if (subs) {
+      let n = 0;
+      if (hero && ids[0] === hero) card1(ids.shift(), n++);
+      const rest = ids.slice();
+      subs
+        .map((sb) => [sb, sb.games.filter((g) => rest.includes(g) || g === hero)])
+        .concat([[{ id: "etc", name: "그 밖에", icon: "✏️", color: "#d9e6f5" }, rest.filter((g) => !subs.some((sb) => sb.games.includes(g)))]])
+        .forEach(([sb, list]) => {
+          if (!list.length) return;
+          const h = U.btn('<span class="sIco">' + (sb.txt ? "<b>" + sb.txt + "</b>" : KP.E(sb.icon, "", true)) + '</span><span class="sName">' + sb.name + "</span>", "secHead");
+          h.style.setProperty("--sec", sb.color);
+          h.dataset.sub = sb.id;
+          h.addEventListener("click", () => KP.voice.say(sb.name)); // 제목을 누르면 읽어 줌
+          grid.appendChild(h);
+          list.forEach((id) => {
+            if (id === hero) {
+              // 오늘의 도전은 맨 위에 있음 — 제자리에는 작은 카드로 한 번 더 (어디 있는지 알게)
+              const g = KP.GAMES[id];
+              const c = U.btn('<span class="cIco">' + KP.E(g.icon, "", true) + '</span><span class="cName">' + g.name + "</span>", "card");
+              c.style.setProperty("--i", n);
+              c.style.setProperty("--rot", ROT[n++ % ROT.length] + "deg");
+              c.dataset.sec = sb.id;
+              c.addEventListener("click", () => {
+                if (c.dataset.busy) return; // 연타 시 두 번 열리지 않게 (위 카드와 같음)
+                c.dataset.busy = "1";
+                setTimeout(() => delete c.dataset.busy, 1000);
+                KP.audio.sfx("open");
+                KP.voice.hold(g.name);
+                U.replay(c, "press");
+                setTimeout(() => KP.open(id), 140);
+              });
+              grid.appendChild(c);
+            } else card1(id, n++);
+            grid.lastChild.dataset.sec = sb.id;
+          });
+        });
+    } else ids.forEach(card1);
     U.$(".stickerBtn b", home).textContent = KP.stickers.count();
     KP.earn && KP.earn.render();
     U.$(".musicBtn", home).classList.toggle("off", !s.bgm);

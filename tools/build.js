@@ -103,6 +103,11 @@ fs.mkdirSync(P("js", "gen"), { recursive: true });
     bad = new Set();
   tsv.split("\n").forEach((l) => {
     const [t, , url] = l.split("\t");
+    // 앱 안에 둔 음성(assets/voice/ — 잘라 만든 조각 등, 2026-11-28 '셋'): 서버 검사 없이 그대로
+    if (t && url && /^assets\/voice\/[\w.-]+\.(wav|mp3)$/.test(url.trim())) {
+      if (!fs.existsSync(P(...url.trim().split("/")))) throw new Error("voice-clips.tsv 의 앱 안 음성 파일이 없습니다: " + url.trim());
+      return void (clips[t.trim()] = url.trim());
+    }
     if (!t || !url || !/^https:\/\//.test(url.trim())) return;
     const host = new URL(url.trim()).host;
     if (!media.has(host) || !conn.has(host)) return void bad.add(host);
@@ -112,7 +117,9 @@ fs.mkdirSync(P("js", "gen"), { recursive: true });
     throw new Error("음성 주소의 서버(" + [...bad].join(", ") + ")가 tools/index.template.html 의 CSP(media-src, connect-src)에 없습니다. 템플릿 CSP에 추가하거나 voice-clips.tsv 주소를 고치세요.");
   fs.writeFileSync(
     P("js", "gen", "clips.js"),
-    "/* 자동 생성 — tools/voice-clips.tsv (ElevenLabs 음성, Higgsfield 생성) */\nKP.VOICE_CLIPS=" + JSON.stringify(clips) + ";\nKP.VOICE_CACHE=" + JSON.stringify(VOICE_CACHE) + ";\n"
+    "/* 자동 생성 — tools/voice-clips.tsv (ElevenLabs 음성, Higgsfield 생성) */\nKP.VOICE_CLIPS=" + JSON.stringify(clips) + ";\nKP.VOICE_CACHE=" + JSON.stringify(VOICE_CACHE) + ";\n" +
+      // 앱 안 음성은 전체 주소로 바꿔 둠 — 저장소(Cache) 열쇠가 전체 주소라, 상대 주소면 '받아 둔 것'으로 못 알아보고 정리 때 지워 버림
+      "(function(M){for(var k in M)if(!/^https?:/.test(M[k]))M[k]=new URL(M[k],location.href).href;})(KP.VOICE_CLIPS);\n"
   );
   console.log(" 자연 음성 " + Object.keys(clips).length + "개");
 }
@@ -185,7 +192,7 @@ const precache = [
   "manifest.webmanifest",
   ...versioned,
   ...walk(P("fonts"), [".woff2"]).map((f) => "fonts/" + path.basename(f)),
-  ...walk(P("assets"), [".svg", ".png", ".jpg", ".webp", ".mp3", ".m4a", ".glb", ".bin"]).map((f) => path.relative(ROOT, f).split(path.sep).join("/")),
+  ...walk(P("assets"), [".svg", ".png", ".jpg", ".webp", ".mp3", ".m4a", ".wav", ".glb", ".bin"]).map((f) => path.relative(ROOT, f).split(path.sep).join("/")),
   ...walk(P("vendor"), [".js"]).map((f) => "vendor/" + path.basename(f)), // 3D 동물원(Three.js) — 필요할 때만 불러오지만 오프라인용으로 미리 저장
   ...walk(P("icons"), [".png"]).map((f) => "icons/" + path.basename(f)),
 ];
