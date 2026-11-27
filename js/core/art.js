@@ -12,9 +12,21 @@
   try {
     webp = document.createElement("canvas").toDataURL("image/webp").indexOf("data:image/webp") === 0;
   } catch (e) {}
+  // 사파리(iPad·iPhone)는 위 방법으로 판별이 안 돼 늘 잠깐 늦게 알게 됨 → 홈이 먼저 이모지로 그려지고
+  // 다른 화면에 갔다 와야 새 그림이 보였음. 지난번 결과를 KP.store 에 기억해 두고(아래 hasWebp), 늦게 알게 되면 홈을 다시 그림
+  // (store.js 는 이 파일 뒤에 읽히므로 기억한 값은 그릴 때 확인)
+  const hasWebp = () => webp || !!(KP.store && KP.store.get("webp", false));
   try {
     const im = new Image();
-    im.onload = () => { if (im.width === 1) webp = true; };
+    im.onload = () => {
+      if (im.width !== 1) return;
+      const before = hasWebp(); // 기억해 두기 전에 확인 (먼저 저장하면 늘 '이미 앎'이 되어 다시 그리지 않음)
+      if (KP.store) KP.store.set("webp", true);
+      if (webp) return;
+      webp = true;
+      const h = document.getElementById("home");
+      if (!before && h && h.classList.contains("on") && KP.renderHome) KP.renderHome();
+    };
     im.src = "data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==";
   } catch (e) {}
   const seg =
@@ -54,7 +66,7 @@
   /** 홈 버튼 그림(2026-11-28, 힉스필드 스티커 그림 assets/icons/<key>.webp) — 없으면 이모지(KP.E pre)로.
    *  key: 놀이 id · "TAB-<탭 id>" · "stickers" · "gallery" · "TOP-music". 목록은 빌드가 KP.ICON_ART 로 넣음 */
   KP.art = (key, emoji, cls = "") =>
-    KP.ICON_ART && KP.ICON_ART.includes(key) && webp
+    KP.ICON_ART && KP.ICON_ART.includes(key) && hasWebp()
       ? '<img class="e eart ' + cls + '" src="assets/icons/' + key + '.webp" alt="" draggable="false">'
       : KP.E(emoji, cls, true);
   /** 이모지 하나를 담은 요소 */
