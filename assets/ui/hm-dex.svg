@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="bookCover" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#7e22ce"/>
+    </linearGradient>
+    <linearGradient id="starGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <rect x="18" y="14" width="60" height="68" rx="12"/>
+    <path d="M48 76V86L54 82L60 86V76"/>
+  </g>
+  <!-- 책갈피 리본 -->
+  <path d="M50 72V86L56 82L62 86V72H50Z" fill="#f43f5e" stroke="#9f1239" stroke-width="2.5"/>
+  <!-- 양장본 책 표지 -->
+  <rect x="18" y="14" width="60" height="68" rx="12" fill="url(#bookCover)" stroke="#4c1d95" stroke-width="3.5"/>
+  <!-- 책등 밴드 -->
+  <path d="M28 14V82" stroke="#581c87" stroke-width="3"/>
+  <path d="M22 17V79" stroke="#ffffff" stroke-width="2.5" opacity="0.4" stroke-linecap="round"/>
+  <!-- 표지 중앙 황금별 엠블럼 -->
+  <circle cx="53" cy="46" r="17" fill="#ffffff" opacity="0.25"/>
+  <path d="M53 34L56.5 42L65 43L58.5 49L60.5 57L53 52.5L45.5 57L47.5 49L41 43L49.5 42Z" fill="url(#starGold)" stroke="#a16207" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 반짝이 -->
+  <circle cx="68" cy="26" r="2.5" fill="#fef08a"/>
+</svg>

@@ -253,8 +253,8 @@ KP.game({
       rowTp.appendChild(b);
       return b;
     });
-    const bUndo = U.btn(KP.E("↩️") + "<span>빼기</span>", "ic-b");
-    const bPic = U.btn(KP.E("📸") + "<span>사진</span>", "ic-b");
+    const bUndo = U.btn(KP.ui("undo", "↩️") + "<span>빼기</span>", "ic-b");
+    const bPic = U.btn(KP.ui("camera", "📸") + "<span>사진</span>", "ic-b");
     const bServe = U.btn(KP.E("🤲") + "<span>드리기</span>", "ic-b serve");
     rowAc.append(bUndo, bPic, bServe);
     function markSel() {

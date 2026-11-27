@@ -76,8 +76,8 @@ KP.game({
     const wrap = U.el("div", "mb");
     const songsEl = U.el("div", "mb-songs");
     const modes = U.el("div", "mb-modes");
-    const bListen = U.btn(KP.E("🎧") + " 듣기", "btn mb-mode");
-    const bMine = U.btn(KP.E("👆") + " 내가 연주", "btn mb-mode");
+    const bListen = U.btn(KP.ui("headphones", "🎧") + " 듣기", "btn mb-mode");
+    const bMine = U.btn(KP.ui("tap", "👆") + " 내가 연주", "btn mb-mode");
     modes.append(bListen, bMine);
     const stage = U.el("div", "mb-stage");
     const box = U.el("div", "mb-box");

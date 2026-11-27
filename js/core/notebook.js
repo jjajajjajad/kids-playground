@@ -150,10 +150,10 @@
         ctx.spot = U.el("div", "hwSpot");
         ctx.board.append(ctx.gcv, ctx.icv, ctx.spot);
         ctx.side = U.el("div", "hwSide");
-        ctx.bShow = U.btn(KP.E("👀") + " 다시 보기", "btn");
-        ctx.bAgain = U.btn(KP.E("🔄") + " 지우기", "btn");
-        ctx.bDone = U.btn(KP.E("👍") + " 다 썼어요", "btn primary");
-        ctx.bBook = U.btn(KP.E("📒") + " 목차", "btn");
+        ctx.bShow = U.btn(KP.ui("look", "👀") + " 다시 보기", "btn");
+        ctx.bAgain = U.btn(KP.ui("redo", "🔄") + " 지우기", "btn");
+        ctx.bDone = U.btn(KP.ui("thumbs", "👍") + " 다 썼어요", "btn primary");
+        ctx.bBook = U.btn(KP.ui("hm-dex", "📒") + " 목차", "btn");
         ctx.side.append(ctx.bShow, ctx.bAgain, ctx.bDone, ctx.bBook);
         ctx.line = U.el("div", "hwLine");
         page.append(ctx.model, ctx.board, ctx.side, ctx.line);
@@ -194,7 +194,7 @@
         /* ---- 목차 화면 ---- */
         const book = U.el("div", "hwBook");
         const go = U.el("div", "hwGo");
-        ctx.bGo = U.btn(KP.E("✏️") + " 이어서 쓰기", "btn big primary");
+        ctx.bGo = U.btn(KP.ui("write", "✏️") + " 이어서 쓰기", "btn big primary");
         go.appendChild(ctx.bGo);
         book.appendChild(go);
         ctx.tap(ctx.bGo, () => self.openItem(ctx, self.nextIdx(ctx)));
@@ -206,7 +206,7 @@
           box.appendChild(head);
           if (s.fold) {
             // 양이 많은 묶음은 접어 둠 — [펼쳐 보기]를 누르거나 차례가 오면 펼침
-            const bOpen = U.btn(KP.E("👀") + " 펼쳐 보기", "btn hwFold");
+            const bOpen = U.btn(KP.ui("look", "👀") + " 펼쳐 보기", "btn hwFold");
             head.appendChild(bOpen);
             ctx.tap(bOpen, () => {
               KP.audio.sfx("open");
@@ -1104,9 +1104,9 @@
         const seal = U.el("div", "hwSeal", word.replace(" ", "<br>") + "<small>" + (it.kind === "line" ? it.name : it.label) + "</small>");
         const starsEl = U.el("div", "hwStars", [1, 2, 3].map((n) => '<span class="' + (n <= stars ? "" : "off") + '">' + KP.E("⭐") + "</span>").join(""));
         const row = U.el("div", "hwRes");
-        const bRe = U.btn(KP.E("🔄") + " 한 번 더", "btn big");
-        const bNext = U.btn("다음 " + KP.E("▶️"), "btn big primary");
-        const bList = U.btn(KP.E("📒") + " 목차", "btn big");
+        const bRe = U.btn(KP.ui("redo", "🔄") + " 한 번 더", "btn big");
+        const bNext = U.btn("다음 " + KP.ui("next", "▶️"), "btn big primary");
+        const bList = U.btn(KP.ui("hm-dex", "📒") + " 목차", "btn big");
         row.append(bRe, bNext, bList);
         // 다리 카드 (cfg.bridge: 그 글자의 그림·낱말 + 다른 놀이로 가는 단추) — 도장 옆에
         const br = cfg.bridge ? cfg.bridge(it) : null;

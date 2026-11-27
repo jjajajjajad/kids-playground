@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="key-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="50%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M48 13L52 23H63L54 29L57 40L48 34L39 40L42 29L33 23H44Z"/>
+    <rect x="43" y="32" width="10" height="46" rx="5"/>
+    <rect x="48" y="58" width="14" height="7" rx="3"/>
+    <rect x="48" y="69" width="18" height="7" rx="3"/>
+  </g>
+  <!-- 열쇠 대 -->
+  <rect x="43" y="32" width="10" height="46" rx="5" fill="url(#key-gold)" stroke="#92400e" stroke-width="3"/>
+  <!-- 열쇠 톱니 -->
+  <rect x="48" y="58" width="14" height="7" rx="3" fill="url(#key-gold)" stroke="#92400e" stroke-width="2.5"/>
+  <rect x="48" y="69" width="18" height="7" rx="3" fill="url(#key-gold)" stroke="#92400e" stroke-width="2.5"/>
+  <!-- 별 모양 손잡이 헤드 -->
+  <path d="M48 13L52 23H63L54 29L57 40L48 34L39 40L42 29L33 23H44Z" fill="url(#key-gold)" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="48" cy="28" r="4.5" fill="#ffffff" stroke="#92400e" stroke-width="2"/>
+  <!-- 광택 하이라이트 -->
+  <rect x="45" y="36" width="2.5" height="34" rx="1" fill="#ffffff" opacity="0.6"/>
+  <!-- 반짝이 -->
+  <path d="M68 15L69.5 19L74 20.5L69.5 22L68 26L66.5 22L62 20.5L66.5 19Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

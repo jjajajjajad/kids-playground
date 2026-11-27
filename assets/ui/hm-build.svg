@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="headYellow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd166"/>
+      <stop offset="100%" stop-color="#f77f00"/>
+    </linearGradient>
+    <linearGradient id="woodHandle" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e9c46a"/>
+      <stop offset="100%" stop-color="#b5832a"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <rect x="42" y="32" width="12" height="52" rx="6" transform="rotate(-35 48 58)"/>
+    <rect x="22" y="16" width="52" height="26" rx="10" transform="rotate(-35 48 29)"/>
+  </g>
+  <!-- 통통한 나무 자루 -->
+  <rect x="42" y="32" width="12" height="52" rx="6" fill="url(#woodHandle)" stroke="#744a10" stroke-width="3" transform="rotate(-35 48 58)"/>
+  <!-- 망치 헤드 (모서리가 둥근 뿅망치 스타일) -->
+  <g transform="rotate(-35 48 29)">
+    <rect x="22" y="16" width="52" height="26" rx="10" fill="url(#headYellow)" stroke="#c45a00" stroke-width="3.5"/>
+    <ellipse cx="26" cy="29" rx="3.5" ry="8" fill="#fcbf49" stroke="#c45a00" stroke-width="2"/>
+    <path d="M33 21H64" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+    <circle cx="68" cy="24" r="2" fill="#ffffff"/>
+  </g>
+  <!-- 팡 튀는 별똥별 효과 -->
+  <path d="M18 20L21 27L28 29L21 31L18 38L15 31L8 29L15 27Z" fill="#ff006e" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="28" cy="14" r="3" fill="#ffbe0b"/>
+  <path d="M76 46L78 50L82 51L78 52L76 56L74 52L70 51L74 50Z" fill="#06d6a0"/>
+</svg>

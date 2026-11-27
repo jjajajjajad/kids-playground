@@ -97,12 +97,12 @@ KP.game({
       ["#8e5cf7", "보라"], ["#ff6fae", "분홍"], ["#9a5b2e", "갈색"], ["#ffd0a6", "살구색"], ["#9aa0ad", "회색"], ["#222631", "검정"], ["#ffffff", "하양"],
     ];
     const TOOLS = [
-      { id: "crayon", em: "🖍️", name: "크레용" },
-      { id: "marker", em: "🖊️", name: "사인펜" },
+      { id: "crayon", em: "🖍️", ui: "crayon", name: "크레용" },
+      { id: "marker", em: "🖊️", ui: "write", name: "사인펜" },
       { id: "rainbow", em: "🌈", name: "무지개 펜" },
       { id: "glitter", em: "✨", name: "반짝이 펜" },
       { id: "stamp", em: "⭐", name: "도장" },
-      { id: "eraser", em: "🧽", name: "지우개" },
+      { id: "eraser", em: "🧽", ui: "eraser", name: "지우개" },
     ];
     const STAMPS = [
       ["⭐", "별"], ["❤️", "하트"], ["🌸", "꽃"], ["🦋", "나비"], ["🐶", "강아지"], ["🐱", "고양이"], ["🐰", "토끼"],
@@ -154,7 +154,7 @@ KP.game({
 
     const toolBtns = {};
     TOOLS.forEach((t) => {
-      const b = U.btn(KP.E(t.em), "dw-tool");
+      const b = U.btn(t.ui ? KP.ui(t.ui, t.em) : KP.E(t.em), "dw-tool");
       b.dataset.t = t.id;
       ctx.tap(b, () => selectTool(t.id, true));
       toolsEl.appendChild(b);
@@ -175,10 +175,10 @@ KP.game({
       sizesEl.appendChild(b);
       return b;
     });
-    const bUndo = U.btn(KP.E("↩️"), "dw-act");
-    const bClear = U.btn(KP.E("🗑️"), "dw-act");
+    const bUndo = U.btn(KP.ui("undo", "↩️"), "dw-act");
+    const bClear = U.btn(KP.ui("trash", "🗑️"), "dw-act");
     const bPaper = U.btn('<span class="dw-paperIco"></span>', "dw-act");
-    const bSave = U.btn(KP.E("💾"), "dw-act save");
+    const bSave = U.btn(KP.ui("save", "💾"), "dw-act save");
     actsEl.append(bUndo, bClear, bPaper, bSave);
 
     function renderPal() {

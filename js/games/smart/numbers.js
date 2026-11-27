@@ -80,10 +80,10 @@ KP.game({
     ctx.CC = ["#ff5b6e", "#ff9f1c", "#f5b800", "#3fbf6a", "#14b8a6", "#2f95f5", "#5b7cfa", "#8a63ee", "#d94fc2", "#ff7452"];
     // 모드 버튼
     const modes = U.el("div", "nbModes");
-    ctx.bLearn = U.btn(KP.E("📖") + "배우기", "nbMode");
-    ctx.bQuiz = U.btn(KP.E("❓") + "퀴즈", "nbMode");
-    ctx.bWrite = U.btn(KP.E("📝") + "쓰기 공책", "nbMode go");
-    ctx.b100 = U.btn(KP.E("🧮") + "100까지", "nbMode go");
+    ctx.bLearn = U.btn(KP.ui("learn", "📖") + "배우기", "nbMode");
+    ctx.bQuiz = U.btn(KP.ui("quiz", "❓") + "퀴즈", "nbMode");
+    ctx.bWrite = U.btn(KP.ui("write", "📝") + "쓰기 공책", "nbMode go");
+    ctx.b100 = U.btn(KP.ui("abacus", "🧮") + "100까지", "nbMode go");
     modes.append(ctx.bLearn, ctx.bQuiz, ctx.bWrite, ctx.b100);
     // 다른 놀이로 가는 버튼: 두 번 눌러야 이동 (첫 번째는 반짝 + "쓰기 공책! 한 번 더!")
     let armed = null,

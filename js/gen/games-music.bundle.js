@@ -319,7 +319,7 @@ KP.game({
     // 🎶 마음대로 연주 — 문제 없이 원하는 친구를 넣고 빼며 듣기
     let jam = KP.store.get("band:free", false) === true;
     const gJam = U.el("div", "bnGrp");
-    const bJam = U.btn(KP.E("🎶"), "bnB");
+    const bJam = U.btn(KP.ui("song", "🎶"), "bnB");
     bJam.setAttribute("aria-label", "마음대로 연주");
     gJam.appendChild(bJam);
     ctx.tap(bJam, () => {
@@ -339,7 +339,7 @@ KP.game({
       if (jam) ctx.say("마음대로 연주해요!", "동물 친구들을 콕 눌러 보세요!");
       else ctx.say("동물 친구를 무대에 올려 봐요!", "동물 친구를 눌러 봐요!");
     }
-    const bEar = U.btn(KP.E("👂"), "bnEar");
+    const bEar = U.btn(KP.ui("listen", "👂"), "bnEar");
     paintSel();
 
     /* ---------- 대기석 카드 ---------- */
@@ -1384,7 +1384,7 @@ KP.game({
     /* ---------- 화면 ---------- */
     const wrap = U.el("div", "dr");
     const top = U.el("div", "dr-top");
-    const bAcc = U.btn(KP.E("🎵") + " 반주 켜기", "btn dr-acc");
+    const bAcc = U.btn(KP.ui("song", "🎵") + " 반주 켜기", "btn dr-acc");
     const TEMPOS = [["🐢", 84, "느리게"], ["🚶", 104, "보통"], ["🐇", 126, "빠르게"]];
     let tempo = KP.store.get("drum:tempo", 104);
     const tpBtns = TEMPOS.map(([em, bpm, name]) => {
@@ -1471,7 +1471,7 @@ KP.game({
       accHits = 0;
       renderGoal();
       bAcc.classList.add("on");
-      bAcc.innerHTML = KP.E("⏹️") + " 반주 끄기";
+      bAcc.innerHTML = KP.ui("stop", "⏹️") + " 반주 끄기";
       accT = ctx.every(40, tick);
       tick();
     }
@@ -1480,7 +1480,7 @@ KP.game({
       accT = 0;
       acc = null;
       bAcc.classList.remove("on");
-      bAcc.innerHTML = KP.E("🎵") + " 반주 켜기";
+      bAcc.innerHTML = KP.ui("song", "🎵") + " 반주 켜기";
       lightEls.forEach((l) => l.classList.remove("on"));
       padEls.forEach((el) => el.classList.remove("beat", "goal"));
       goalEl.classList.remove("on");
@@ -1741,7 +1741,7 @@ KP.game({
     ];
 
     const stage = U.el("div", "in-stage");
-    const bListen = U.btn(KP.E("🔊") + "<span>다시 듣기</span>", "in-listen");
+    const bListen = U.btn(KP.ui("speaker", "🔊") + "<span>다시 듣기</span>", "in-listen");
     stage.appendChild(bListen);
     const ans = U.el("div", "qAns");
     ctx.body.append(stage, ans);
@@ -1915,8 +1915,8 @@ KP.game({
     const wrap = U.el("div", "mb");
     const songsEl = U.el("div", "mb-songs");
     const modes = U.el("div", "mb-modes");
-    const bListen = U.btn(KP.E("🎧") + " 듣기", "btn mb-mode");
-    const bMine = U.btn(KP.E("👆") + " 내가 연주", "btn mb-mode");
+    const bListen = U.btn(KP.ui("headphones", "🎧") + " 듣기", "btn mb-mode");
+    const bMine = U.btn(KP.ui("tap", "👆") + " 내가 연주", "btn mb-mode");
     modes.append(bListen, bMine);
     const stage = U.el("div", "mb-stage");
     const box = U.el("div", "mb-box");
@@ -2360,7 +2360,7 @@ KP.game({
       return [id, b];
     });
     const bBlack = U.btn('<i style="display:inline-block;width:.9em;height:1.2em;background:#2a2540;border-radius:0 0 5px 5px;vertical-align:-.2em"></i><span> 검은 건반</span>', "btn pn-ib");
-    const bSong = U.btn(KP.E("🌟") + "<span>따라 치기</span>", "btn pn-ib pn-song");
+    const bSong = U.btn(KP.ui("follow", "🌟") + "<span>따라 치기</span>", "btn pn-ib pn-song");
     top.append(bBlack, bSong);
     const choir = U.el("div", "pn-choir");
     const singers = CHOIR.map((e) => {
@@ -2370,7 +2370,7 @@ KP.game({
     });
     const prog = U.el("div", "pn-prog");
     const dots = U.el("div", "pn-dots");
-    const bStop = U.btn(KP.E("✖️") + " 그만", "btn");
+    const bStop = U.btn(KP.ui("close", "✖️") + " 그만", "btn");
     prog.append(dots, bStop);
     const keysEl = U.el("div", "pn-keys");
     const keyEls = KEYS.map(([n, sol, col], i) => {
@@ -2625,7 +2625,7 @@ KP.game({
         });
         cards.appendChild(c);
       });
-      const close = U.btn(KP.E("↩️") + " 돌아가기", "btn");
+      const close = U.btn(KP.ui("undo", "↩️") + " 돌아가기", "btn");
       ctx.tap(close, () => picker.classList.remove("show"));
       picker.append(cards, close);
       picker.classList.add("show");
@@ -3051,7 +3051,7 @@ KP.game({
       /* ---------- 화면 ---------- */
       const wrap = U.el("div", "rp");
       const top = U.el("div", "rp-top");
-      const bMenu = U.btn(KP.E("📋") + " 놀이 고르기", "btn rp-mini");
+      const bMenu = U.btn(KP.ui("clipboard", "📋") + " 놀이 고르기", "btn rp-mini");
       const ear = U.el("div", "rp-ear", '<span class="e">' + KP.E("👂") + '</span><span class="t">마이크 꺼짐</span><span class="rp-meter"><i></i></span>');
       top.append(bMenu, ear);
       const mid = U.el("div", "rp-mid");
@@ -3063,7 +3063,7 @@ KP.game({
       // 🎮 노래 게임 화면: 위 진행 막대(토끼가 깃발까지) + 8줄 떨어지는 음표
       const lanes = U.el("div", "rp-lanes");
       const gbar = U.el("div", "rp-gbar");
-      const bListen = U.btn(KP.E("👂") + " 들어 보기", "btn rp-listen");
+      const bListen = U.btn(KP.ui("listen", "👂") + " 들어 보기", "btn rp-listen");
       const track = U.el("div", "rp-track", '<i></i><span class="rp-runner">' + KP.E("🐰") + "</span>");
       const score = U.el("div", "rp-score", KP.E("⭐") + " 0");
       gbar.append(bListen, track, U.el("span", "rp-goal", KP.E("🥕")), score);
@@ -3213,8 +3213,8 @@ KP.game({
         "<h3>" + KP.E("🎹") + " 진짜 피아노를 쳐 볼까요?</h3>" +
         "<p>피아노(키보드·실로폰) 바로 옆에 아이패드를 세워 두고 아래 단추를 눌러 주세요.<br>마이크를 허용하면 아이가 친 음을 알아들어요. 주변이 조용할수록 잘 들어요.</p>";
       const sRow = U.el("div", "rp-row");
-      const bMic = U.btn(KP.E("🎤") + " 피아노 소리 듣기 시작", "btn big primary");
-      const bNoMic = U.btn(KP.E("👆") + " 마이크 없이 화면 건반으로", "btn");
+      const bMic = U.btn(KP.ui("mic", "🎤") + " 피아노 소리 듣기 시작", "btn big primary");
+      const bNoMic = U.btn(KP.ui("tap", "👆") + " 마이크 없이 화면 건반으로", "btn");
       sRow.append(bMic, bNoMic);
       const sMsg = U.el("p", "", "");
       ovStart.append(sRow, sMsg);
@@ -4047,14 +4047,14 @@ KP.game({
     /* ---------- 화면 ---------- */
     const wrap = U.el("div", "xy");
     const top = U.el("div", "xy-top");
-    const bSong = U.btn(KP.E("🌟") + " 따라 치기", "btn xy-b xy-song");
-    const bRec = U.btn(KP.E("🔴") + " 녹음", "btn xy-b xy-rec");
-    const bPlay = U.btn(KP.E("▶️") + " 듣기", "btn xy-b xy-play");
+    const bSong = U.btn(KP.ui("follow", "🌟") + " 따라 치기", "btn xy-b xy-song");
+    const bRec = U.btn(KP.ui("record", "🔴") + " 녹음", "btn xy-b xy-rec");
+    const bPlay = U.btn(KP.ui("next", "▶️") + " 듣기", "btn xy-b xy-play");
     const st = U.el("div", "xy-st");
     top.append(bSong, bRec, bPlay, st);
     const prog = U.el("div", "xy-prog");
     const dots = U.el("div", "xy-dots");
-    const bStop = U.btn(KP.E("✖️") + " 그만", "btn xy-b");
+    const bStop = U.btn(KP.ui("close", "✖️") + " 그만", "btn xy-b");
     prog.append(dots, bStop);
     const picker = U.el("div", "xy-pick");
     const board = U.el("div", "xy-board");
@@ -4186,7 +4186,7 @@ KP.game({
       ctx.cancel(rec.quietT);
       rec = null;
       bRec.classList.remove("on");
-      bRec.innerHTML = KP.E("🔴") + " 녹음";
+      bRec.innerHTML = KP.ui("record", "🔴") + " 녹음";
       if (list.length) {
         saved = list;
         KP.store.set("xylo:rec", saved);
@@ -4208,7 +4208,7 @@ KP.game({
       playGen++; // 앞 노래 완성 마무리(채가 다시 쳐 주기·축하)가 남아 있으면 취소
       rec = { t0: performance.now(), list: [], quietT: 0 };
       bRec.classList.add("on");
-      bRec.innerHTML = KP.E("⏹️") + " 그만";
+      bRec.innerHTML = KP.ui("stop", "⏹️") + " 그만";
       st.innerHTML = KP.E("🎵") + " 0";
       A.note("A5", { inst: "bell", dur: 0.3, vol: 0.15 });
       KP.voice.say("녹음 시작! 실로폰을 쳐 봐요.");
@@ -4222,7 +4222,7 @@ KP.game({
       playing = false;
       playGen++;
       bPlay.classList.remove("on");
-      bPlay.innerHTML = KP.E("▶️") + " 듣기";
+      bPlay.innerHTML = KP.ui("next", "▶️") + " 듣기";
     }
     ctx.tap(bPlay, () => {
       if (rec) return stopRec(); // 녹음 중이면 끝내고 바로 들려줌
@@ -4243,7 +4243,7 @@ KP.game({
       playing = true;
       const gen = ++playGen;
       bPlay.classList.add("on");
-      bPlay.innerHTML = KP.E("⏹️") + " 멈춤";
+      bPlay.innerHTML = KP.ui("stop", "⏹️") + " 멈춤";
       ctx.hint(null);
       const t0 = saved[0][1];
       saved.forEach(([i, t]) => ctx.after(t - t0 + 250, () => gen === playGen && hit(i)));
@@ -4412,7 +4412,7 @@ KP.game({
         });
         cards.appendChild(c);
       });
-      const close = U.btn(KP.E("↩️") + " 돌아가기", "btn");
+      const close = U.btn(KP.ui("undo", "↩️") + " 돌아가기", "btn");
       ctx.tap(close, () => picker.classList.remove("show"));
       picker.append(cards, close);
       picker.classList.add("show");

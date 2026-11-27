@@ -459,9 +459,9 @@ KP.game({
     const opts = U.el("div", "fc-opts");
     const colors = U.el("div", "fc-colors");
     const acts = U.el("div", "fc-acts");
-    const bRand = U.btn(KP.E("🎲") + '<span class="t"> 랜덤</span>', "btn fc-act");
-    const bPhoto = U.btn(KP.E("📸") + '<span class="t"> 사진 찍기</span>', "btn primary fc-act");
-    const bAlbum = U.btn(KP.E("📒") + '<span class="t"> 앨범</span>', "btn fc-act fc-albumBtn");
+    const bRand = U.btn(KP.ui("dice", "🎲") + '<span class="t"> 랜덤</span>', "btn fc-act");
+    const bPhoto = U.btn(KP.ui("camera", "📸") + '<span class="t"> 사진 찍기</span>', "btn primary fc-act");
+    const bAlbum = U.btn(KP.ui("hm-dex", "📒") + '<span class="t"> 앨범</span>', "btn fc-act fc-albumBtn");
     acts.append(bRand, bPhoto, bAlbum);
     panel.append(line, tabs, opts, colors, acts);
     wrap.append(stage, panel);
@@ -957,10 +957,10 @@ KP.game({
         grid.appendChild(p);
       });
       const bar = U.el("div", "fc-obar");
-      const bNew = U.btn(KP.E("➕") + '<span class="t"> 새 얼굴</span>', "btn");
+      const bNew = U.btn(KP.ui("plus", "➕") + '<span class="t"> 새 얼굴</span>', "btn");
       const famN = FAM.filter((k) => friends.some((x) => x.who === k)).length;
       const bFam = U.btn(KP.E("🏡") + '<span class="t"> 가족 사진</span>', "btn primary");
-      const bClose = U.btn(KP.E("↩️"), "btn");
+      const bClose = U.btn(KP.ui("undo", "↩️"), "btn");
       ctx.tap(bNew, () => newFace(null));
       ctx.tap(bFam, () => familyPhoto(bFam));
       ctx.tap(bClose, () => {

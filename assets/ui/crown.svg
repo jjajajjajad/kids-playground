@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="crwn-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+    <linearGradient id="crwn-ruby" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff7b89"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <circle cx="22" cy="28" r="5"/>
+    <circle cx="48" cy="18" r="6"/>
+    <circle cx="74" cy="28" r="5"/>
+    <path d="M22 30 L34 50 L48 20 L62 50 L74 30 L74 72 C74 76 70 78 66 78 H30 C26 78 22 76 22 72 Z"/>
+  </g>
+  <!-- 왕관 본체 -->
+  <path d="M22 30 L34 50 L48 20 L62 50 L74 30 L74 72 C74 76 70 78 66 78 H30 C26 78 22 76 22 72 Z" fill="url(#crwn-gold)" stroke="#854d0e" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 하단 밴드 라인 -->
+  <rect x="22" y="66" width="52" height="10" rx="3" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+  <!-- 꼭짓점 3개의 루비 보석 구슬 -->
+  <circle cx="22" cy="28" r="5" fill="url(#crwn-ruby)" stroke="#881337" stroke-width="2"/>
+  <circle cx="21" cy="26" r="1.5" fill="#ffffff"/>
+  <circle cx="48" cy="18" r="6" fill="url(#crwn-ruby)" stroke="#881337" stroke-width="2.5"/>
+  <circle cx="46.5" cy="16" r="2" fill="#ffffff"/>
+  <circle cx="74" cy="28" r="5" fill="url(#crwn-ruby)" stroke="#881337" stroke-width="2"/>
+  <circle cx="73" cy="26" r="1.5" fill="#ffffff"/>
+  <!-- 중앙 하트/마름모 루비 보석 -->
+  <polygon points="48,46 54,54 48,62 42,54" fill="url(#crwn-ruby)" stroke="#881337" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="47" cy="51" r="1.5" fill="#ffffff"/>
+  <!-- 골드 광택 하이라이트 -->
+  <path d="M30 68 H66" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="34" cy="38" r="2" fill="#ffffff" opacity="0.9"/>
+</svg>

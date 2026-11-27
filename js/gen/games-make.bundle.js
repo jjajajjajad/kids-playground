@@ -134,7 +134,8 @@ KP.game({
       ig = inkCv.getContext("2d"),
       gg = glossCv.getContext("2d");
 
-    const mk = (em, label, cls = "") => U.btn(KP.E(em) + "<span>" + label + "</span>", "dcB " + cls);
+    const UIK = { "💾": "save", "🧽": "eraser" }; // 조작 단추만 스티커 아이콘
+    const mk = (em, label, cls = "") => U.btn((UIK[em] ? KP.ui(UIK[em], em) : KP.E(em)) + "<span>" + label + "</span>", "dcB " + cls);
     const bFold = mk("📄", "접기", "main");
     const bFly = mk("🐛", "나비 만들기", "hide");
     const bSave = mk("💾", "저장");
@@ -2195,12 +2196,12 @@ KP.game({
       ["#8e5cf7", "보라"], ["#ff6fae", "분홍"], ["#9a5b2e", "갈색"], ["#ffd0a6", "살구색"], ["#9aa0ad", "회색"], ["#222631", "검정"], ["#ffffff", "하양"],
     ];
     const TOOLS = [
-      { id: "crayon", em: "🖍️", name: "크레용" },
-      { id: "marker", em: "🖊️", name: "사인펜" },
+      { id: "crayon", em: "🖍️", ui: "crayon", name: "크레용" },
+      { id: "marker", em: "🖊️", ui: "write", name: "사인펜" },
       { id: "rainbow", em: "🌈", name: "무지개 펜" },
       { id: "glitter", em: "✨", name: "반짝이 펜" },
       { id: "stamp", em: "⭐", name: "도장" },
-      { id: "eraser", em: "🧽", name: "지우개" },
+      { id: "eraser", em: "🧽", ui: "eraser", name: "지우개" },
     ];
     const STAMPS = [
       ["⭐", "별"], ["❤️", "하트"], ["🌸", "꽃"], ["🦋", "나비"], ["🐶", "강아지"], ["🐱", "고양이"], ["🐰", "토끼"],
@@ -2252,7 +2253,7 @@ KP.game({
 
     const toolBtns = {};
     TOOLS.forEach((t) => {
-      const b = U.btn(KP.E(t.em), "dw-tool");
+      const b = U.btn(t.ui ? KP.ui(t.ui, t.em) : KP.E(t.em), "dw-tool");
       b.dataset.t = t.id;
       ctx.tap(b, () => selectTool(t.id, true));
       toolsEl.appendChild(b);
@@ -2273,10 +2274,10 @@ KP.game({
       sizesEl.appendChild(b);
       return b;
     });
-    const bUndo = U.btn(KP.E("↩️"), "dw-act");
-    const bClear = U.btn(KP.E("🗑️"), "dw-act");
+    const bUndo = U.btn(KP.ui("undo", "↩️"), "dw-act");
+    const bClear = U.btn(KP.ui("trash", "🗑️"), "dw-act");
     const bPaper = U.btn('<span class="dw-paperIco"></span>', "dw-act");
-    const bSave = U.btn(KP.E("💾"), "dw-act save");
+    const bSave = U.btn(KP.ui("save", "💾"), "dw-act save");
     actsEl.append(bUndo, bClear, bPaper, bSave);
 
     function renderPal() {
@@ -3538,9 +3539,9 @@ KP.game({
     const opts = U.el("div", "fc-opts");
     const colors = U.el("div", "fc-colors");
     const acts = U.el("div", "fc-acts");
-    const bRand = U.btn(KP.E("🎲") + '<span class="t"> 랜덤</span>', "btn fc-act");
-    const bPhoto = U.btn(KP.E("📸") + '<span class="t"> 사진 찍기</span>', "btn primary fc-act");
-    const bAlbum = U.btn(KP.E("📒") + '<span class="t"> 앨범</span>', "btn fc-act fc-albumBtn");
+    const bRand = U.btn(KP.ui("dice", "🎲") + '<span class="t"> 랜덤</span>', "btn fc-act");
+    const bPhoto = U.btn(KP.ui("camera", "📸") + '<span class="t"> 사진 찍기</span>', "btn primary fc-act");
+    const bAlbum = U.btn(KP.ui("hm-dex", "📒") + '<span class="t"> 앨범</span>', "btn fc-act fc-albumBtn");
     acts.append(bRand, bPhoto, bAlbum);
     panel.append(line, tabs, opts, colors, acts);
     wrap.append(stage, panel);
@@ -4036,10 +4037,10 @@ KP.game({
         grid.appendChild(p);
       });
       const bar = U.el("div", "fc-obar");
-      const bNew = U.btn(KP.E("➕") + '<span class="t"> 새 얼굴</span>', "btn");
+      const bNew = U.btn(KP.ui("plus", "➕") + '<span class="t"> 새 얼굴</span>', "btn");
       const famN = FAM.filter((k) => friends.some((x) => x.who === k)).length;
       const bFam = U.btn(KP.E("🏡") + '<span class="t"> 가족 사진</span>', "btn primary");
-      const bClose = U.btn(KP.E("↩️"), "btn");
+      const bClose = U.btn(KP.ui("undo", "↩️"), "btn");
       ctx.tap(bNew, () => newFace(null));
       ctx.tap(bFam, () => familyPhoto(bFam));
       ctx.tap(bClose, () => {
@@ -5077,7 +5078,7 @@ KP.game({
       const g = garden();
       view.innerHTML = "";
       const top = U.el("div", "gr-vtop");
-      const back = U.btn(KP.E("↩️") + " 돌아가기", "btn");
+      const back = U.btn(KP.ui("undo", "↩️") + " 돌아가기", "btn");
       top.append(back, U.el("div", "", KP.E("🌼") + " 내 정원 · 꽃 " + g.length + "송이"));
       // 하늘·해님·나비가 있는 정원: 꽃은 아래 풀밭부터 크게 심음 (꽃이 많아지면 조금씩 작게, 넘치면 위로 스크롤)
       view.append(U.el("div", "gr-vsun", KP.E("☀️")), U.el("div", "gr-vgrass"));
@@ -5410,8 +5411,8 @@ KP.game({
       rowTp.appendChild(b);
       return b;
     });
-    const bUndo = U.btn(KP.E("↩️") + "<span>빼기</span>", "ic-b");
-    const bPic = U.btn(KP.E("📸") + "<span>사진</span>", "ic-b");
+    const bUndo = U.btn(KP.ui("undo", "↩️") + "<span>빼기</span>", "ic-b");
+    const bPic = U.btn(KP.ui("camera", "📸") + "<span>사진</span>", "ic-b");
     const bServe = U.btn(KP.E("🤲") + "<span>드리기</span>", "ic-b serve");
     rowAc.append(bUndo, bPic, bServe);
     function markSel() {
@@ -6127,9 +6128,9 @@ KP.game({
     const picker = U.el("div", "pb-pick");
     ctx.body.append(wrap, picker);
     const bScene = U.btn("", "pb-act scn");
-    const bUndo = U.btn(KP.E("↩️"), "pb-act");
-    const bReset = U.btn(KP.E("🗑️"), "pb-act");
-    const bDone = U.btn(KP.E("✅"), "pb-act done");
+    const bUndo = U.btn(KP.ui("undo", "↩️"), "pb-act");
+    const bReset = U.btn(KP.ui("trash", "🗑️"), "pb-act");
+    const bDone = U.btn(KP.ui("check", "✅"), "pb-act done");
     acts.append(bScene, bUndo, bReset, bDone);
 
     /** 팔레트: 내 물감(물감 실험실에서 담은 색, 최근 6개)을 맨 앞에 🎨 표시로 → 열 때마다 다시 그림 */
@@ -6142,8 +6143,8 @@ KP.game({
       pal.classList.toggle("hasMine", mine.length > 0);
       // 도구: 🪣 붓기(칸 한 번에) / 🖍️ 크레파스(칸 안에서만 쓱쓱)
       const tools = U.el("div", "pb-tools");
-      [["fill", "🪣", "붓기"], ["crayon", "🖍️", "크레파스"]].forEach(([k, em, nm]) => {
-        const b = U.btn(KP.E(em) + "<span>" + nm + "</span>", "pb-tool" + (tool === k ? " sel" : ""));
+      [["fill", "🪣", "붓기", "bucket"], ["crayon", "🖍️", "크레파스", "crayon"]].forEach(([k, em, nm, ui]) => {
+        const b = U.btn(KP.ui(ui, em) + "<span>" + nm + "</span>", "pb-tool" + (tool === k ? " sel" : ""));
         b.dataset.tool = k;
         ctx.tap(b, () => {
           tool = k;
@@ -6956,7 +6957,7 @@ KP.game({
     const dx = ctx.dx;
     dx.innerHTML = "";
     const head = U.el("div", "dxHead", KP.E("📖") + "<span>색깔 도감</span><span class=\"sp\"></span><b style=\"font-weight:400\">" + got + " / " + all.length + "</b>");
-    const close = U.btn(KP.E("↩️") + " 실험실로", "btn");
+    const close = U.btn(KP.ui("undo", "↩️") + " 실험실로", "btn");
     close.addEventListener("click", () => {
       KP.audio.sfx("back");
       dx.classList.remove("on");
@@ -8104,12 +8105,12 @@ KP.game({
 
     /* ---------- 화면 ---------- */
     const top = U.el("div", "wp-top");
-    const bAdd = U.btn(KP.E("📷") + "<span>우리 캐릭터 넣기</span>", "wp-add");
+    const bAdd = U.btn(KP.ui("camera", "📷") + "<span>우리 캐릭터 넣기</span>", "wp-add");
     const mid = U.el("div", "wp-mid");
     const info = U.el("div", "wp-info");
     const strip = U.el("div", "wp-strip");
     mid.append(info, strip);
-    const bNew = U.btn(KP.E("🔄"), "wp-new");
+    const bNew = U.btn(KP.ui("redo", "🔄"), "wp-new");
     top.append(bAdd, mid, bNew);
     const board = U.el("div", "board wp-board");
     const scene = U.el("div", "wp-scene");
@@ -10531,8 +10532,8 @@ KP.game({
         pal.classList.toggle("mine3", mine.length > 2);
         // 도구: 크레파스(직접 칠하기) · 붓기(부위 한 번에) · 지우개 + 굵기
         const tools = U.el("div", "zpTools" + (ctx.tool === "fill" ? " noSize" : ""));
-        [["brush", "🖍️", "크레파스"], ["fill", "🪣", "붓기"], ["erase", "🧽", "지우개"]].forEach(([k, em, nm]) => {
-          const b = U.btn(KP.E(em) + "<span>" + nm + "</span>", "zpTool" + (ctx.tool === k ? " sel" : ""));
+        [["brush", "🖍️", "크레파스", "crayon"], ["fill", "🪣", "붓기", "bucket"], ["erase", "🧽", "지우개", "eraser"]].forEach(([k, em, nm, ui]) => {
+          const b = U.btn(KP.ui(ui, em) + "<span>" + nm + "</span>", "zpTool" + (ctx.tool === k ? " sel" : ""));
           b.addEventListener("click", () => {
             ctx.tool = k;
             KP.audio.sfx("tap");
@@ -10613,7 +10614,8 @@ KP.game({
       ctx.renderPal();
 
       /* 버튼 (그림 + 짧은 이름) */
-      const mk = (em, label, cls = "") => U.btn(KP.E(em) + "<span>" + label + "</span>", "zpB " + cls);
+      const UIK = { "↩️": "undo", "🗑️": "trash" }; // 조작 단추만 스티커 아이콘
+      const mk = (em, label, cls = "") => U.btn((UIK[em] ? KP.ui(UIK[em], em) : KP.E(em)) + "<span>" + label + "</span>", "zpB " + cls);
       const bBack = mk("🐾", "다른 동물");
       const bUndo = mk("↩️", "되돌리기");
       const bMagic = mk("🪄", "마법 색칠");
@@ -11524,11 +11526,11 @@ KP.game({
       ctx.count.addEventListener("click", () => this.openHouse(ctx));
       W.appendChild(ctx.count);
 
-      const bPaint = U.btn(KP.E("🖌️") + " 새 친구 색칠하기", "btn primary");
-      const bTreat = U.btn(KP.E("🍎") + " 간식 주기", "btn");
-      const bCall = U.btn(KP.E("📣") + " 모두 모여라", "btn");
+      const bPaint = U.btn(KP.ui("brush", "🖌️") + " 새 친구 색칠하기", "btn primary");
+      const bTreat = U.btn(KP.ui("apple", "🍎") + " 간식 주기", "btn");
+      const bCall = U.btn(KP.ui("megaphone", "📣") + " 모두 모여라", "btn");
       const bMode = U.btn("", "btn");
-      const bFind = U.btn(KP.E("🔍") + " 찾기 놀이", "btn");
+      const bFind = U.btn(KP.ui("search", "🔍") + " 찾기 놀이", "btn");
       bar.append(bPaint, bTreat, bCall, bFind, bMode);
       ctx.bFind = bFind;
       ctx.bPaint = bPaint;
@@ -11544,7 +11546,7 @@ KP.game({
       bCall.addEventListener("click", () => !houseOpen() && this.callAll(ctx));
       bFind.addEventListener("click", () => !houseOpen() && (ctx.find ? this.findEnd(ctx, false) : this.findStart(ctx)));
       // 🏞️ 배경 바꾸기 (3D 동물원 — 날마다 바뀌고, 고른 배경은 그날 하루 기억)
-      const bgB = U.btn(KP.E("🏞️"), "z3BgBtn");
+      const bgB = U.btn(KP.ui("scene", "🏞️"), "z3BgBtn");
       W.appendChild(bgB);
       bgB.addEventListener("click", () => {
         if (!ctx.z3 || !ctx.use3d || houseOpen()) return;
@@ -11815,7 +11817,7 @@ KP.game({
         // 모두 집에서 쉬는 중
         ctx.say("친구들이 집에서 쉬고 있어요. 집에서 데려와요!");
         const em = U.el("div", "zEmpty", '<div class="big-em">' + KP.E("🏠") + "</div><div>친구들이 집에서 쉬고 있어요</div>");
-        const go = U.btn(KP.E("🏠") + " 집에서 데려오기", "btn big primary");
+        const go = U.btn(KP.ui("home", "🏠") + " 집에서 데려오기", "btn big primary");
         go.addEventListener("click", () => this.openHouse(ctx));
         em.appendChild(go);
         W.appendChild(em);
@@ -11826,7 +11828,7 @@ KP.game({
       if (!items.length) {
         ctx.say("아직 동물원이 비어 있어요. 색칠 공방에서 동물을 색칠해서 보내 주세요!");
         const em = U.el("div", "zEmpty", '<div class="big-em">' + KP.E("🐻") + "</div><div>동물 친구를 데려와요!</div>");
-        const go = U.btn(KP.E("🖌️") + " 색칠하러 가기", "btn big primary");
+        const go = U.btn(KP.ui("brush", "🖌️") + " 색칠하러 가기", "btn big primary");
         go.addEventListener("click", () => KP.open("zoopaint"));
         em.appendChild(go);
         W.appendChild(em);
@@ -11902,7 +11904,7 @@ KP.game({
       const EM = { dino: "🦖", lion: "🦁", elephant: "🐘", rabbit: "🐰", bear: "🐻", pig: "🐷", dog: "🐶", fish: "🐟", bird: "🐦", butterfly: "🦋", turtle: "🐢", doll: "🧸" };
       const box = U.el("div", "zHouse");
       const top = U.el("div", "zhTop", '<div class="zhTitle">' + KP.E("🏠") + " 동물 친구 집</div>");
-      const bClose = U.btn(KP.E("🎪") + " 동물원으로", "btn primary zhClose");
+      const bClose = U.btn(KP.ui("tent", "🎪") + " 동물원으로", "btn primary zhClose");
       top.appendChild(bClose);
       const filt = U.el("div", "zhFilter");
       const grid = U.el("div", "zhGrid");
@@ -11930,7 +11932,7 @@ KP.game({
       const cardOf = (x) => {
         const c = U.btn("", "zhCard " + (x.rest ? "rest" : "play"));
         c.innerHTML = '<div class="zhPic">' + KP.zooThumb(x) + '</div><div class="zhState">' + (x.rest ? KP.E("💤") + " 쉬는 중" : KP.E("☀️") + " 노는 중") + "</div>";
-        const fav = U.btn(KP.E("👑"), "zhFav" + (x.fav ? " on" : ""));
+        const fav = U.btn(KP.ui("crown", "👑"), "zhFav" + (x.fav ? " on" : ""));
         c.appendChild(fav);
         fav.addEventListener("click", async (e) => {
           e.stopPropagation();
@@ -11983,7 +11985,7 @@ KP.game({
     },
     restButton(ctx, a, x, y, hide) {
       U.$$(".zDel", ctx.W).forEach((e) => e.remove());
-      const b = U.btn(KP.E("💤") + " 집에서 쉬기", "zDel");
+      const b = U.btn(KP.ui("sleep", "💤") + " 집에서 쉬기", "zDel");
       b.style.left = x + "px";
       b.style.top = y + "px";
       ctx.W.appendChild(b);

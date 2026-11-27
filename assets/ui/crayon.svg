@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="cray-coral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff8577"/>
+      <stop offset="100%" stop-color="#ea3943"/>
+    </linearGradient>
+    <linearGradient id="cray-paper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#facc15"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff" transform="rotate(-35 48 48)">
+    <rect x="36" y="28" width="24" height="48" rx="6"/>
+    <polygon points="36,28 48,12 60,28"/>
+    <circle cx="48" cy="12" r="3"/>
+  </g>
+  <!-- 크레파스 몸체 (비스듬히 회전) -->
+  <g transform="rotate(-35 48 48)">
+    <!-- 원기둥 몸체 바닥 -->
+    <rect x="36" y="28" width="24" height="48" rx="6" fill="url(#cray-coral)" stroke="#881337" stroke-width="3"/>
+    <!-- 뾰족한 앞코 -->
+    <polygon points="36,28 48,12 60,28" fill="url(#cray-coral)" stroke="#881337" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="48" cy="13" r="3" fill="#ff8577"/>
+    <!-- 노란 종이 포장띠 -->
+    <rect x="36" y="38" width="24" height="28" fill="url(#cray-paper)" stroke="#881337" stroke-width="2.5"/>
+    <!-- 포장띠 중앙 지그재그 패턴 -->
+    <path d="M37 52 L42 47 L48 52 L54 47 L59 52" fill="none" stroke="#ea3943" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- 세로 하이라이트 -->
+    <line x1="41" y1="28" x2="41" y2="70" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+  </g>
+  <!-- 앞코 팡 튀는 크레용 조각 -->
+  <path d="M74 20L76 25L81 26L76 27L74 32L72 27L67 26L72 25Z" fill="#ff8577" stroke="#881337" stroke-width="1"/>
+</svg>

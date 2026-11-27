@@ -236,12 +236,12 @@ KP.game({
 
     /* ---------- 화면 ---------- */
     const top = U.el("div", "wp-top");
-    const bAdd = U.btn(KP.E("📷") + "<span>우리 캐릭터 넣기</span>", "wp-add");
+    const bAdd = U.btn(KP.ui("camera", "📷") + "<span>우리 캐릭터 넣기</span>", "wp-add");
     const mid = U.el("div", "wp-mid");
     const info = U.el("div", "wp-info");
     const strip = U.el("div", "wp-strip");
     mid.append(info, strip);
-    const bNew = U.btn(KP.E("🔄"), "wp-new");
+    const bNew = U.btn(KP.ui("redo", "🔄"), "wp-new");
     top.append(bAdd, mid, bNew);
     const board = U.el("div", "board wp-board");
     const scene = U.el("div", "wp-scene");

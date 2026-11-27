@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="tent-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff7b72"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="tent-cream" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fef08a"/>
+    </linearGradient>
+    <linearGradient id="tent-flag" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5eead4"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <polygon points="48,16 66,22 48,28"/>
+    <path d="M16 52 L48 24 L80 52 L74 78 L22 78 Z"/>
+  </g>
+  <!-- 펄럭이는 민트 깃발 -->
+  <line x1="48" y1="14" x2="48" y2="28" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="48,14 68,20 48,26" fill="url(#tent-flag)" stroke="#115e59" stroke-width="2" stroke-linejoin="round"/>
+  <!-- 천막 하단 벽체 -->
+  <path d="M22 52 H74 V76 C74 78 72 80 70 80 H26 C24 80 22 78 22 76 Z" fill="url(#tent-cream)" stroke="#881337" stroke-width="3"/>
+  <!-- 벽면 붉은 기둥 줄무늬 -->
+  <rect x="32" y="52" width="10" height="28" fill="url(#tent-red)"/>
+  <rect x="54" y="52" width="10" height="28" fill="url(#tent-red)"/>
+  <!-- 가운데 둥근 아치 입구 -->
+  <path d="M42 80 V66 C42 63 45 60 48 60 C51 60 54 63 54 66 V80 Z" fill="#451a03"/>
+  <!-- 원뿔형 지붕 (줄무늬 패턴) -->
+  <polygon points="16,52 48,24 80,52" fill="url(#tent-red)" stroke="#881337" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="34,52 48,24 62,52" fill="url(#tent-cream)" stroke="#881337" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="43,52 48,24 53,52" fill="url(#tent-red)"/>
+  <!-- 처마 끝 물결 레이스 하이라이트 -->
+  <path d="M16 52 Q 22 56 28 52 Q 34 56 40 52 Q 46 56 52 52 Q 58 56 64 52 Q 70 56 76 52" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

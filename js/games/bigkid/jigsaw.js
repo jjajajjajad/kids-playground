@@ -331,14 +331,14 @@ KP.game({
       if (!ctx._active) return;
       pick.innerHTML = "";
       const top = U.el("div", "jgPickTop", "<span>" + KP.E("🖼️") + " 어떤 그림으로 할까요?</span>");
-      const close = U.btn(KP.E("✖️"), "barBtn");
+      const close = U.btn(KP.ui("close", "✖️"), "barBtn");
       ctx.tap(close, () => {
         A.sfx("back");
         pick.classList.remove("on");
       });
       top.appendChild(close);
       const list = U.el("div", "jgPickList");
-      const add = U.el("button", "jgTh add", KP.E("📷") + "<span>내 사진</span>");
+      const add = U.el("button", "jgTh add", KP.ui("camera", "📷") + "<span>내 사진</span>");
       ctx.tap(add, async () => {
         A.sfx("tap");
         const got = await KP.pickPhotos(false, 800);
@@ -369,7 +369,7 @@ KP.game({
         if (p.kind === "photo") {
           th.appendChild(U.el("span", "badge", KP.E("📷")));
           // 어른용: 1초 꾹 누르면 지우기 버튼
-          const del = U.el("span", "del", KP.E("🗑️"));
+          const del = U.el("span", "del", KP.ui("trash", "🗑️"));
           th.appendChild(del);
           let hold = 0;
           th.addEventListener("pointerdown", () => (hold = setTimeout(() => (th.classList.add("armed"), A.sfx("pop")), 1000)));

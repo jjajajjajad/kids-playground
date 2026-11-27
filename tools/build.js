@@ -50,6 +50,9 @@ function slugOf(e) {
   return d.slug.replace(/_/g, "-");
 }
 function svgOf(slug) {
+  // 2026-11-28 Gemini '미니 스티커 팝' 그림(검수 통과분만 tools/emoji-gem/<slug>.svg) — 있으면 Fluent 대신 씀
+  const gem = P("tools", "emoji-gem", slug + ".svg");
+  if (fs.existsSync(gem)) return fs.readFileSync(gem, "utf8").trim();
   let ic = icons.icons[slug];
   if (!ic && icons.aliases && icons.aliases[slug]) ic = icons.icons[icons.aliases[slug].parent];
   if (!ic) return null;
@@ -217,8 +220,10 @@ const envStats = (() => {
 })();
 const STATS_URL = (envStats || STATS_URL_DEFAULT).replace(/^["']|["']$/g, "");
 // 홈 버튼 그림(assets/icons/*.webp, 힉스필드 스티커 그림, 2026-11-28) 목록 — KP.art 가 있으면 그림, 없으면 이모지
+// 놀이 화면 안 작은 단추 그림(assets/ui/*.svg, Gemini 시안 '미니 스티커 팝', 2026-11-28) — KP.ui 가 있으면 그림, 없으면 이모지
+const UI_ICONS = fs.existsSync(P("assets", "ui")) ? fs.readdirSync(P("assets", "ui")).filter((f) => f.endsWith(".svg")).map((f) => f.slice(0, -4)).sort() : [];
 const ICON_ART = fs.existsSync(P("assets", "icons")) ? fs.readdirSync(P("assets", "icons")).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)).sort() : [];
-fs.writeFileSync(P("js", "gen", "version.js"), "/* 자동 생성 */\nKP.VERSION=" + JSON.stringify(VERSION + " (" + stamp + " KST)") + ";\nKP.STATS_URL=" + JSON.stringify(STATS_URL) + ";\nKP.ICON_ART=" + JSON.stringify(ICON_ART) + ";\n");
+fs.writeFileSync(P("js", "gen", "version.js"), "/* 자동 생성 */\nKP.VERSION=" + JSON.stringify(VERSION + " (" + stamp + " KST)") + ";\nKP.STATS_URL=" + JSON.stringify(STATS_URL) + ";\nKP.ICON_ART=" + JSON.stringify(ICON_ART) + ";\nKP.UI_ICONS=" + JSON.stringify(UI_ICONS) + ";\n");
 
 // 파일마다 내용 지문(8자리) — 내용이 바뀐 파일만 주소(?v=)가 바뀌어, 업데이트 때 바뀐 파일만 새로 받음
 const FH = {};

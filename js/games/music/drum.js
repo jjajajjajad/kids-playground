@@ -152,7 +152,7 @@ KP.game({
     /* ---------- 화면 ---------- */
     const wrap = U.el("div", "dr");
     const top = U.el("div", "dr-top");
-    const bAcc = U.btn(KP.E("🎵") + " 반주 켜기", "btn dr-acc");
+    const bAcc = U.btn(KP.ui("song", "🎵") + " 반주 켜기", "btn dr-acc");
     const TEMPOS = [["🐢", 84, "느리게"], ["🚶", 104, "보통"], ["🐇", 126, "빠르게"]];
     let tempo = KP.store.get("drum:tempo", 104);
     const tpBtns = TEMPOS.map(([em, bpm, name]) => {
@@ -239,7 +239,7 @@ KP.game({
       accHits = 0;
       renderGoal();
       bAcc.classList.add("on");
-      bAcc.innerHTML = KP.E("⏹️") + " 반주 끄기";
+      bAcc.innerHTML = KP.ui("stop", "⏹️") + " 반주 끄기";
       accT = ctx.every(40, tick);
       tick();
     }
@@ -248,7 +248,7 @@ KP.game({
       accT = 0;
       acc = null;
       bAcc.classList.remove("on");
-      bAcc.innerHTML = KP.E("🎵") + " 반주 켜기";
+      bAcc.innerHTML = KP.ui("song", "🎵") + " 반주 켜기";
       lightEls.forEach((l) => l.classList.remove("on"));
       padEls.forEach((el) => el.classList.remove("beat", "goal"));
       goalEl.classList.remove("on");

@@ -69,6 +69,12 @@
     KP.ICON_ART && KP.ICON_ART.includes(key) && hasWebp()
       ? '<img class="e eart ' + cls + '" src="assets/icons/' + key + '.webp" alt="" draggable="false">'
       : KP.E(emoji, cls, true);
+  /** 놀이 화면 안 작은 단추 그림(2026-11-28, Gemini 시안 '미니 스티커 팝' SVG — assets/ui/<key>.svg).
+   *  목록은 빌드가 KP.UI_ICONS 로 넣음. 없는 키는 이모지(KP.E)로. 놀이 내용 그림(문제·보상)에는 쓰지 말 것 — 단추·탭·표시용 */
+  KP.ui = (key, emoji, cls = "") =>
+    KP.UI_ICONS && KP.UI_ICONS.includes(key)
+      ? '<img class="e eui ' + cls + '" src="assets/ui/' + key + '.svg" alt="" draggable="false">'
+      : KP.E(emoji, cls);
   /** 이모지 하나를 담은 요소 */
   KP.Eel = (ch, cls = "") => {
     const span = document.createElement("span");

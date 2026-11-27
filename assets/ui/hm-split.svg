@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="handleCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4cc9f0"/>
+      <stop offset="100%" stop-color="#4361ee"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <ellipse cx="32" cy="70" rx="14" ry="12"/>
+    <ellipse cx="64" cy="70" rx="14" ry="12"/>
+    <path d="M36 60L54 22C56 18 64 22 62 26L48 58Z"/>
+    <path d="M60 60L42 22C40 18 32 22 34 26L48 58Z"/>
+  </g>
+  <!-- 둥근 은색 날 (안전 플라스틱 가위 느낌) -->
+  <path d="M36 56L54 22C55.5 19 61 21 60 25L46 56Z" fill="url(#bladeGrad)" stroke="#64748b" stroke-width="2.5"/>
+  <path d="M60 56L42 22C40.5 19 35 21 36 25L50 56Z" fill="url(#bladeGrad)" stroke="#64748b" stroke-width="2.5"/>
+  <!-- 회전 나사 볼트 -->
+  <circle cx="48" cy="50" r="5" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+  <circle cx="48" cy="50" r="2" fill="#ffffff"/>
+  <!-- 두 손잡이 링 -->
+  <g>
+    <ellipse cx="30" cy="70" rx="13" ry="11" fill="url(#handleCyan)" stroke="#1e293b" stroke-width="3"/>
+    <ellipse cx="30" cy="70" rx="6.5" ry="5.5" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+    <ellipse cx="66" cy="70" rx="13" ry="11" fill="url(#handleCyan)" stroke="#1e293b" stroke-width="3"/>
+    <ellipse cx="66" cy="70" rx="6.5" ry="5.5" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+  </g>
+  <!-- 싹둑 절단 점선 효과 -->
+  <path d="M48 10V20" stroke="#f43f5e" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 3"/>
+</svg>

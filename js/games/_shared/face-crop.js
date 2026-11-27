@@ -67,10 +67,10 @@
       img.src = im.src;
       box.append(img, U.el("div", "fcRing"));
       const row = U.el("div", "fcRow");
-      const bOut = U.btn(KP.E("➖"), "btn"),
-        bIn = U.btn(KP.E("➕"), "btn"),
-        bNo = U.btn(KP.E("✖") + " 그만", "btn"),
-        bOk = U.btn(KP.E("✔️") + " 이 얼굴로", "btn primary");
+      const bOut = U.btn(KP.ui("minus", "➖"), "btn"),
+        bIn = U.btn(KP.ui("plus", "➕"), "btn"),
+        bNo = U.btn(KP.ui("close", "✖") + " 그만", "btn"),
+        bOk = U.btn(KP.ui("check", "✔️") + " 이 얼굴로", "btn primary");
       row.append(bOut, bIn, bNo, bOk);
       ov.append(txt, box, row);
       document.body.appendChild(ov);

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="thumb-skin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fed7aa"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+    <linearGradient id="thumb-sleeve" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <rect x="18" y="56" width="28" height="26" rx="8" transform="rotate(-15 32 69)"/>
+    <path d="M38 52 C38 32 42 16 52 16 C60 16 62 26 58 42 H68 C74 42 76 48 74 54 C76 56 76 62 72 66 C73 68 71 74 65 76 C55 78 40 78 38 68 Z"/>
+  </g>
+  <!-- 파란 옷소매 -->
+  <rect x="18" y="56" width="28" height="26" rx="8" fill="url(#thumb-sleeve)" stroke="#1e3a8a" stroke-width="3" transform="rotate(-15 32 69)"/>
+  <!-- 소매 흰색 커프스 라인 -->
+  <path d="M28 53 L45 74" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <!-- 통통한 복숭아색 엄지 손 -->
+  <path d="M38 52 C38 32 42 16 52 16 C60 16 62 26 58 42 H68 C74 42 76 48 74 54 C76 56 76 62 72 66 C73 68 71 74 65 76 C55 78 40 78 38 68 Z" fill="url(#thumb-skin)" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 손가락 접힌 주름선 -->
+  <path d="M54 52 H68" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+  <path d="M52 62 H66" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+  <!-- 엄지손가락 하이라이트 -->
+  <path d="M50 22 C48 26 48 35 48 42" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="53" cy="22" r="2" fill="#ffffff"/>
+  <!-- 엄지 끝 칭찬 별빛 -->
+  <path d="M68 18L70 23L75 24L70 26L68 31L66 26L61 24L66 23Z" fill="#ffb703" stroke="#b45309" stroke-width="1.2"/>
+</svg>

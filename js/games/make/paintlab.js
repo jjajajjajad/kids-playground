@@ -400,7 +400,7 @@ KP.game({
     const dx = ctx.dx;
     dx.innerHTML = "";
     const head = U.el("div", "dxHead", KP.E("📖") + "<span>색깔 도감</span><span class=\"sp\"></span><b style=\"font-weight:400\">" + got + " / " + all.length + "</b>");
-    const close = U.btn(KP.E("↩️") + " 실험실로", "btn");
+    const close = U.btn(KP.ui("undo", "↩️") + " 실험실로", "btn");
     close.addEventListener("click", () => {
       KP.audio.sfx("back");
       dx.classList.remove("on");

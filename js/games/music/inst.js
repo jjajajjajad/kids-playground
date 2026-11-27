@@ -91,7 +91,7 @@ KP.game({
     ];
 
     const stage = U.el("div", "in-stage");
-    const bListen = U.btn(KP.E("🔊") + "<span>다시 듣기</span>", "in-listen");
+    const bListen = U.btn(KP.ui("speaker", "🔊") + "<span>다시 듣기</span>", "in-listen");
     stage.appendChild(bListen);
     const ans = U.el("div", "qAns");
     ctx.body.append(stage, ans);

@@ -2026,14 +2026,14 @@ KP.game({
       if (!ctx._active) return;
       pick.innerHTML = "";
       const top = U.el("div", "jgPickTop", "<span>" + KP.E("🖼️") + " 어떤 그림으로 할까요?</span>");
-      const close = U.btn(KP.E("✖️"), "barBtn");
+      const close = U.btn(KP.ui("close", "✖️"), "barBtn");
       ctx.tap(close, () => {
         A.sfx("back");
         pick.classList.remove("on");
       });
       top.appendChild(close);
       const list = U.el("div", "jgPickList");
-      const add = U.el("button", "jgTh add", KP.E("📷") + "<span>내 사진</span>");
+      const add = U.el("button", "jgTh add", KP.ui("camera", "📷") + "<span>내 사진</span>");
       ctx.tap(add, async () => {
         A.sfx("tap");
         const got = await KP.pickPhotos(false, 800);
@@ -2064,7 +2064,7 @@ KP.game({
         if (p.kind === "photo") {
           th.appendChild(U.el("span", "badge", KP.E("📷")));
           // 어른용: 1초 꾹 누르면 지우기 버튼
-          const del = U.el("span", "del", KP.E("🗑️"));
+          const del = U.el("span", "del", KP.ui("trash", "🗑️"));
           th.appendChild(del);
           let hold = 0;
           th.addEventListener("pointerdown", () => (hold = setTimeout(() => (th.classList.add("armed"), A.sfx("pop")), 1000)));
@@ -3490,7 +3490,7 @@ KP.game({
         im.src = url;
       });
     const paintMe = () => {
-      bMe.innerHTML = ctx.me ? '<img alt="" src="' + KP.safeImg(ctx.me.img) + '">' : KP.E("🧒");
+      bMe.innerHTML = ctx.me ? '<img alt="" src="' + KP.safeImg(ctx.me.img) + '">' : KP.ui("kid", "🧒");
     };
     const useMe = async (rec) => {
       if (!rec) {
@@ -3549,7 +3549,7 @@ KP.game({
           openPick();
         });
       });
-      tile(KP.E("📷"), "새 얼굴", false, async () => {
+      tile(KP.ui("camera", "📷"), "새 얼굴", false, async () => {
         KP.audio.unlock();
         const url = await KP.faceCrop.pick();
         if (!url || !ctx._active) return;
@@ -4112,7 +4112,7 @@ KP.game({
       const st = ctx.mz;
       const cs = (st.pair && ctx.CHASERS[st.pair[1]]) || ["🦊"];
       // 그림 버튼: 술래 얼굴 + 💤(쉬는 중) / 💨(술래잡기 중) — 글을 몰라도 스스로 켜고 끌 수 있게
-      ctx.bChase.innerHTML = KP.E(cs[0]) + KP.E(on ? "💨" : "💤");
+      ctx.bChase.innerHTML = KP.E(cs[0]) + (on ? KP.ui("dash", "💨") : KP.ui("sleep", "💤"));
       ctx.bChase.setAttribute("aria-label", on ? "술래잡기 끄기" : "술래잡기 켜기");
       ctx.bChase.classList.toggle("on", on);
       ctx.bChase.style.display = ctx.level >= 2 ? "" : "none";

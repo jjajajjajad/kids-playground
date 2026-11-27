@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="sublisten-band" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="sublisten-note" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M24 54C24 24 72 24 72 54" stroke-width="16" fill="none"/>
+    <rect x="15" y="44" width="16" height="26" rx="8"/>
+    <rect x="65" y="44" width="16" height="26" rx="8"/>
+    <ellipse cx="45" cy="54" rx="7" ry="5.5"/>
+    <rect x="50" y="36" width="4" height="18" rx="2"/>
+  </g>
+  <!-- 헤드밴드 -->
+  <path d="M24 54C24 24 72 24 72 54" stroke="url(#sublisten-band)" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M24 54C24 24 72 24 72 54" stroke="#0369a1" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.3"/>
+  <path d="M34 32C42 27 54 27 62 32" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 이어컵 -->
+  <rect x="15" y="44" width="16" height="26" rx="8" fill="url(#sublisten-band)" stroke="#0369a1" stroke-width="3"/>
+  <rect x="18" y="47" width="5" height="20" rx="2.5" fill="#ffffff" opacity="0.45"/>
+  <rect x="65" y="44" width="16" height="26" rx="8" fill="url(#sublisten-band)" stroke="#0369a1" stroke-width="3"/>
+  <rect x="73" y="47" width="5" height="20" rx="2.5" fill="#ffffff" opacity="0.45"/>
+  <!-- 중앙 음표 -->
+  <g transform="translate(4, -1)">
+    <ellipse cx="43" cy="55" rx="7" ry="5" transform="rotate(-20 43 55)" fill="url(#sublisten-note)" stroke="#9f1239" stroke-width="2.5"/>
+    <rect x="47" y="37" width="4" height="18" rx="2" fill="url(#sublisten-note)" stroke="#9f1239" stroke-width="2"/>
+    <path d="M51 37C56 37 60 41 60 47" stroke="url(#sublisten-note)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <circle cx="43" cy="54" r="1.5" fill="#ffffff"/>
+  </g>
+  <!-- 반짝이 -->
+  <path d="M52 14L53.5 18L58 19.5L53.5 21L52 25L50.5 21L46 19.5L50.5 18Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="record-coral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰 스티커 테두리 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linecap="round" fill="#ffffff">
+    <circle cx="48" cy="48" r="35" stroke-width="14" fill="none"/>
+    <circle cx="48" cy="48" r="22"/>
+  </g>
+  <!-- 외부 고리 -->
+  <circle cx="48" cy="48" r="35" stroke="#9f1239" stroke-width="10" fill="none"/>
+  <circle cx="48" cy="48" r="35" stroke="#ffffff" stroke-width="5" fill="none"/>
+  <!-- 중앙 산호 원 -->
+  <circle cx="48" cy="48" r="22" fill="url(#record-coral)" stroke="#9f1239" stroke-width="3.5"/>
+  <!-- 하이라이트 -->
+  <path d="M34 40C37 32 46 29 54 31" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <circle cx="38" cy="45" r="2" fill="#ffffff"/>
+  <!-- 깜빡임 비트 -->
+  <circle cx="73" cy="23" r="3.5" fill="#e11d48" stroke="#9f1239" stroke-width="1.5"/>
+</svg>

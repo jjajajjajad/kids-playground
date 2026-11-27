@@ -393,7 +393,7 @@
       /* ---------- 화면 ---------- */
       const wrap = U.el("div", "rp");
       const top = U.el("div", "rp-top");
-      const bMenu = U.btn(KP.E("📋") + " 놀이 고르기", "btn rp-mini");
+      const bMenu = U.btn(KP.ui("clipboard", "📋") + " 놀이 고르기", "btn rp-mini");
       const ear = U.el("div", "rp-ear", '<span class="e">' + KP.E("👂") + '</span><span class="t">마이크 꺼짐</span><span class="rp-meter"><i></i></span>');
       top.append(bMenu, ear);
       const mid = U.el("div", "rp-mid");
@@ -405,7 +405,7 @@
       // 🎮 노래 게임 화면: 위 진행 막대(토끼가 깃발까지) + 8줄 떨어지는 음표
       const lanes = U.el("div", "rp-lanes");
       const gbar = U.el("div", "rp-gbar");
-      const bListen = U.btn(KP.E("👂") + " 들어 보기", "btn rp-listen");
+      const bListen = U.btn(KP.ui("listen", "👂") + " 들어 보기", "btn rp-listen");
       const track = U.el("div", "rp-track", '<i></i><span class="rp-runner">' + KP.E("🐰") + "</span>");
       const score = U.el("div", "rp-score", KP.E("⭐") + " 0");
       gbar.append(bListen, track, U.el("span", "rp-goal", KP.E("🥕")), score);
@@ -555,8 +555,8 @@
         "<h3>" + KP.E("🎹") + " 진짜 피아노를 쳐 볼까요?</h3>" +
         "<p>피아노(키보드·실로폰) 바로 옆에 아이패드를 세워 두고 아래 단추를 눌러 주세요.<br>마이크를 허용하면 아이가 친 음을 알아들어요. 주변이 조용할수록 잘 들어요.</p>";
       const sRow = U.el("div", "rp-row");
-      const bMic = U.btn(KP.E("🎤") + " 피아노 소리 듣기 시작", "btn big primary");
-      const bNoMic = U.btn(KP.E("👆") + " 마이크 없이 화면 건반으로", "btn");
+      const bMic = U.btn(KP.ui("mic", "🎤") + " 피아노 소리 듣기 시작", "btn big primary");
+      const bNoMic = U.btn(KP.ui("tap", "👆") + " 마이크 없이 화면 건반으로", "btn");
       sRow.append(bMic, bNoMic);
       const sMsg = U.el("p", "", "");
       ovStart.append(sRow, sMsg);

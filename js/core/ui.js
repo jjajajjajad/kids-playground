@@ -110,8 +110,8 @@
     if (!ctx._active || U.$(".gameFail", ctx.root)) return;
     const box = U.el("div", "gameFail", '<div class="gfEm">' + KP.E("🙈") + '</div><div class="gfTxt">앗, 놀이를 여는 중에 문제가 생겼어요</div>');
     const row = U.el("div", "gfBtns");
-    const bRetry = U.btn(KP.E("🔄") + " 다시 하기", "btn big primary");
-    const bHome = U.btn(KP.E("🏠") + " 홈으로", "btn big");
+    const bRetry = U.btn(KP.ui("redo", "🔄") + " 다시 하기", "btn big primary");
+    const bHome = U.btn(KP.ui("home", "🏠") + " 홈으로", "btn big");
     // 문제가 생긴 화면은 버리고 다음에 열 때 처음부터 새로 만듦
     const drop = () => {
       if (screens[ctx.id] === ctx) delete screens[ctx.id];
@@ -174,14 +174,14 @@
     root.style.setProperty("--soft", def.cat === cat.id ? cat.soft : KP.SOFT_DEFAULT);
 
     const bar = U.el("header", "bar");
-    const homeBtn = U.btn(KP.E("🏠"), "barBtn home");
-    const title = U.el("div", "title", KP.E(def.icon) + "<span>" + def.name + "</span>");
+    const homeBtn = U.btn(KP.ui("home", "🏠"), "barBtn home");
+    const title = U.el("div", "title", KP.art(def.id, def.icon) + "<span>" + def.name + "</span>");
     const right = U.el("div", "barRight");
     const lvDots = U.el("div", "lvDots");
     lvDots.setAttribute("aria-hidden", "true");
     const lvBadge = U.el("div", "pill lvPill");
-    const scorePill = U.el("div", "pill scorePill", KP.E(def.score || "⭐") + "<b>0</b>");
-    const stPill = U.el("div", "pill stickerPill", KP.E("📒") + "<b>0</b>");
+    const scorePill = U.el("div", "pill scorePill", (def.score && def.score !== "⭐" ? KP.E(def.score) : KP.ui("star", "⭐")) + "<b>0</b>");
+    const stPill = U.el("div", "pill stickerPill", KP.art("stickers", "📒") + "<b>0</b>");
     const keyPill = U.el("div", "pill keyPill"); // 열쇠 별 / 문 남은 시간
     keyPill.style.display = "none";
     if (!def.score) scorePill.style.display = "none";
@@ -190,7 +190,7 @@
 
     const bubble = U.el("div", "bubble");
     const bubbleTxt = U.el("div", "bubbleTxt");
-    bubble.append(U.el("span", "bubbleMascot", KP.E(KP.MASCOT)), bubbleTxt, U.el("span", "bubbleSpk", KP.E("🔊")));
+    bubble.append(U.el("span", "bubbleMascot", KP.E(KP.MASCOT)), bubbleTxt, U.el("span", "bubbleSpk", KP.ui("speaker", "🔊")));
     if (!def.bubble) bubble.style.display = "none";
 
     const stage = U.el("main", "stage");
@@ -490,7 +490,7 @@
         const lv = KP.level.get(def.id);
         if (def.levels > 1) {
           lvBadge.style.display = "";
-          lvBadge.innerHTML = KP.E("🏅") + "<b>" + Math.min(lv.lvl, def.levels) + "단계</b>";
+          lvBadge.innerHTML = KP.ui("medal", "🏅") + "<b>" + Math.min(lv.lvl, def.levels) + "단계</b>";
           // 다음 단계까지: 연속 3번 성공하면 단계가 오른다 (win 의 규칙과 같음)
           if (lv.lvl < def.levels) {
             const n = Math.min(3, lv.streak || 0);

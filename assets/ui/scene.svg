@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="scen-wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="scen-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="scen-sun" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="scen-hill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <circle cx="48" cy="14" r="5"/>
+    <circle cx="48" cy="50" r="34"/>
+  </g>
+  <!-- 액자 걸이 고리 -->
+  <circle cx="48" cy="14" r="5" fill="#fde047" stroke="#78350f" stroke-width="2.5"/>
+  <circle cx="48" cy="14" r="2.5" fill="#ffffff"/>
+  <!-- 액자 원목 프레임 외곽 -->
+  <circle cx="48" cy="50" r="34" fill="url(#scen-wood)" stroke="#78350f" stroke-width="3"/>
+  <!-- 안쪽 하늘 배경 -->
+  <circle cx="48" cy="50" r="26" fill="url(#scen-sky)" stroke="#78350f" stroke-width="2"/>
+  <!-- 방긋 떠오른 둥근 해 -->
+  <circle cx="60" cy="38" r="9" fill="url(#scen-sun)" stroke="#ea580c" stroke-width="1.8"/>
+  <circle cx="58" cy="35" r="2" fill="#ffffff" opacity="0.8"/>
+  <!-- 둥실둥실 민트 언덕 (액자 안을 채우는 곡선) -->
+  <path d="M23 58 C32 48 44 48 54 55 C64 62 70 56 73 54 C74 61 72 68 66 73 C58 78 38 78 28 71 C24 67 23 62 23 58 Z" fill="url(#scen-hill)" stroke="#14532d" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- 프레임 상단 하이라이트 곡선 -->
+  <path d="M30 26 C36 21 54 20 66 26" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+</svg>

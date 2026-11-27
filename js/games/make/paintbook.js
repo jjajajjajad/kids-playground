@@ -423,9 +423,9 @@ KP.game({
     const picker = U.el("div", "pb-pick");
     ctx.body.append(wrap, picker);
     const bScene = U.btn("", "pb-act scn");
-    const bUndo = U.btn(KP.E("↩️"), "pb-act");
-    const bReset = U.btn(KP.E("🗑️"), "pb-act");
-    const bDone = U.btn(KP.E("✅"), "pb-act done");
+    const bUndo = U.btn(KP.ui("undo", "↩️"), "pb-act");
+    const bReset = U.btn(KP.ui("trash", "🗑️"), "pb-act");
+    const bDone = U.btn(KP.ui("check", "✅"), "pb-act done");
     acts.append(bScene, bUndo, bReset, bDone);
 
     /** 팔레트: 내 물감(물감 실험실에서 담은 색, 최근 6개)을 맨 앞에 🎨 표시로 → 열 때마다 다시 그림 */
@@ -438,8 +438,8 @@ KP.game({
       pal.classList.toggle("hasMine", mine.length > 0);
       // 도구: 🪣 붓기(칸 한 번에) / 🖍️ 크레파스(칸 안에서만 쓱쓱)
       const tools = U.el("div", "pb-tools");
-      [["fill", "🪣", "붓기"], ["crayon", "🖍️", "크레파스"]].forEach(([k, em, nm]) => {
-        const b = U.btn(KP.E(em) + "<span>" + nm + "</span>", "pb-tool" + (tool === k ? " sel" : ""));
+      [["fill", "🪣", "붓기", "bucket"], ["crayon", "🖍️", "크레파스", "crayon"]].forEach(([k, em, nm, ui]) => {
+        const b = U.btn(KP.ui(ui, em) + "<span>" + nm + "</span>", "pb-tool" + (tool === k ? " sel" : ""));
         b.dataset.tool = k;
         ctx.tap(b, () => {
           tool = k;

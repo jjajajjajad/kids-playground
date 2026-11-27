@@ -650,7 +650,7 @@ KP.game({
       const g = garden();
       view.innerHTML = "";
       const top = U.el("div", "gr-vtop");
-      const back = U.btn(KP.E("↩️") + " 돌아가기", "btn");
+      const back = U.btn(KP.ui("undo", "↩️") + " 돌아가기", "btn");
       top.append(back, U.el("div", "", KP.E("🌼") + " 내 정원 · 꽃 " + g.length + "송이"));
       // 하늘·해님·나비가 있는 정원: 꽃은 아래 풀밭부터 크게 심음 (꽃이 많아지면 조금씩 작게, 넘치면 위로 스크롤)
       view.append(U.el("div", "gr-vsun", KP.E("☀️")), U.el("div", "gr-vgrass"));

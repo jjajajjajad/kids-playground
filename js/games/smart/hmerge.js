@@ -41,11 +41,13 @@ KP.game({
       /* 단계 단추: 작업대 위 나무 선반의 작은 점토 단추 */
       .hmModes{position:absolute;left:0;right:0;top:0;height:var(--mh);z-index:10;display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.2vw,12px);
         background:linear-gradient(#a86a3b,#8a532b);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 3px 6px rgba(60,30,10,.3)}
-      .hmMode{position:relative;width:var(--mb,calc(var(--mh) - 9px));height:var(--mb,calc(var(--mh) - 9px));flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;font-size:calc(var(--mb,var(--mh)) * .5);line-height:1;
-        background:radial-gradient(circle at 35% 28%,#fffaf0,#f0ddc0 60%,#d6b993);box-shadow:inset 0 -3px 4px rgba(120,80,40,.25),0 3px 0 #66391b;transition:transform .15s}
-      .hmMode i{position:absolute;right:-3px;top:-3px;width:17px;height:17px;border-radius:50%;background:#66391b;color:#fff;font-size:11px;line-height:17px;font-style:normal;text-align:center}
-      .hmMode.sel{background:radial-gradient(circle at 35% 28%,#fff7c8,#ffd45c 60%,#e6a52a);box-shadow:inset 0 -3px 4px rgba(150,90,0,.3),0 3px 0 #66391b,0 0 0 3px #fff1b0;transform:translateY(-2px)}
-      .hmMode.sel i{background:#e8604a}
+      /* 2026-11-28 Gemini 시안 '미니 스티커 팝': 둥근 네모(스퀴클)·흰 테두리·밝은 카라멜 그림자, 선택은 골드+노란 고리 */
+      .hmMode{position:relative;width:var(--mb,calc(var(--mh) - 9px));height:var(--mb,calc(var(--mh) - 9px));flex:0 0 auto;border-radius:32%;display:flex;align-items:center;justify-content:center;padding:0;font-size:calc(var(--mb,var(--mh)) * .5);line-height:1;
+        background:linear-gradient(#fff,#f5ede0);border:2.5px solid #fff;box-shadow:0 4px 0 #b3855c;transition:transform .15s}
+      .hmMode .eui,.hmSubB .eui{width:76%;height:76%}
+      .hmMode i{position:absolute;right:-6px;top:-6px;width:19px;height:19px;border-radius:50%;background:#8a532b;border:2px solid #fff;color:#fff;font-size:11px;line-height:15px;font-style:normal;text-align:center;box-sizing:border-box}
+      .hmMode.sel{background:linear-gradient(#fff8db,#fcd34d);box-shadow:0 5px 0 #b45309,0 0 0 3px #fde047;transform:translateY(-2px)}
+      .hmMode.sel i{background:#ef4444}
       .hmMode.glow{animation:glow 1s ease-in-out 3}
       /* 단추가 화면 폭 때문에 64px 보다 작을 때(폰): 누르는 자리는 위아래·옆 틈까지 넓힘 */
       .hmMode::before{content:"";position:absolute;inset:min(0px,calc((var(--mb,56px) - 66px) / 2)) -3px;border-radius:30%}
@@ -193,12 +195,12 @@ KP.game({
       /* 5단계 작은 단추(한 글자·낱말·소리) */
       .hmSub{position:absolute;z-index:9;display:flex;gap:8px}
       .hmSub.col{flex-direction:column}
-      .hmSubB{position:relative;width:var(--sb);height:var(--sb);border-radius:30%;padding:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--sb) * .5);line-height:1;
-        background:radial-gradient(circle at 35% 28%,#fffaf0,#f0ddc0 60%,#d6b993);box-shadow:inset 0 -3px 4px rgba(120,80,40,.25),0 3px 0 #66391b}
-      .hmSubB.sel{background:radial-gradient(circle at 35% 28%,#fff7c8,#ffd45c 60%,#e6a52a);box-shadow:0 3px 0 #66391b,0 0 0 3px #fff1b0}
+      .hmSubB{position:relative;width:var(--sb);height:var(--sb);border-radius:32%;padding:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--sb) * .5);line-height:1;
+        background:linear-gradient(#fff,#f5ede0);border:2.5px solid #fff;box-shadow:0 4px 0 #b3855c}
+      .hmSubB.sel{background:linear-gradient(#fff8db,#fcd34d);box-shadow:0 5px 0 #b45309,0 0 0 3px #fde047}
       .hmSubB.glow{animation:glow 1s ease-in-out 3}
-      .hmSubB i{position:absolute;right:-4px;top:-4px;min-width:17px;height:17px;border-radius:9px;background:#66391b;color:#fff;font-size:11px;line-height:17px;font-style:normal;text-align:center;padding:0 3px}
-      .hmSubB.sel i{background:#e8604a}
+      .hmSubB i{position:absolute;right:-6px;top:-6px;min-width:19px;height:19px;border-radius:10px;background:#8a532b;border:2px solid #fff;color:#fff;font-size:11px;line-height:15px;font-style:normal;text-align:center;padding:0 3px;box-sizing:border-box}
+      .hmSubB.sel i{background:#ef4444}
       .hmAsk.ear .hmW{font-size:calc(var(--t) * .22)}
     `);
 
@@ -272,7 +274,7 @@ KP.game({
     ctx.gV = U.el("div", "hmGrp v");
     ctx.gO = U.el("div", "hmGrp o");
     ctx.tray.append(ctx.gC, ctx.gV, ctx.gO);
-    ctx.spin = U.btn(KP.E("🔄"), "hmSpin");
+    ctx.spin = U.btn(KP.ui("redo", "🔄"), "hmSpin");
     ctx.spin.setAttribute("aria-label", "모음 돌리기");
     ctx.spin.hidden = true;
     ctx.fx = U.el("div", "hmFx");
@@ -283,20 +285,20 @@ KP.game({
     ctx.body.appendChild(wrap);
 
     ctx.STAGES = [
-      [1, "🧲", "합체"],
-      [2, "🔨", "만들기"],
-      [3, "🧱", "낱말"],
-      [4, "✂️", "쪼개기"],
-      [5, "👇", "받침"],
+      [1, "🧲", "합체", "hm-merge"],
+      [2, "🔨", "만들기", "hm-build"],
+      [3, "🧱", "낱말", "hm-blocks"],
+      [4, "✂️", "쪼개기", "hm-split"],
+      [5, "👇", "받침", "hm-batchim"],
     ];
-    ctx.bSt = ctx.STAGES.map(([n, em, t]) => {
-      const b = U.btn(KP.E(em) + "<i>" + n + "</i>", "hmMode");
+    ctx.bSt = ctx.STAGES.map(([n, em, t, ui]) => {
+      const b = U.btn(KP.ui(ui, em) + "<i>" + n + "</i>", "hmMode");
       b.setAttribute("aria-label", t);
       ctx.tap(b, () => self.go(ctx, n));
       ctx.modes.appendChild(b);
       return b;
     });
-    ctx.bDex = U.btn(KP.E("📒"), "hmMode dex");
+    ctx.bDex = U.btn(KP.ui("hm-dex", "📒"), "hmMode dex");
     ctx.bDex.setAttribute("aria-label", "도감");
     ctx.tap(ctx.bDex, () => self.go(ctx, "dex"));
     ctx.modes.appendChild(ctx.bDex);
@@ -304,9 +306,9 @@ KP.game({
     // 5단계 작은 단추: 1 한 글자(곰) · 2 낱말(사탕) · 3 소리(👂)
     ctx.sub = U.el("div", "hmSub");
     ctx.sub.hidden = true;
-    ctx.SUBS = [[1, "🐻", "한 글자"], [2, "🍬", "받침 낱말"], [3, "👂", "받침 소리"]];
-    ctx.bSub = ctx.SUBS.map(([n, em, t]) => {
-      const b = U.btn(KP.E(em) + "<i>5-" + n + "</i>", "hmSubB");
+    ctx.SUBS = [[1, "🐻", "한 글자", "sub-one"], [2, "🍬", "받침 낱말", "sub-word"], [3, "👂", "받침 소리", "sub-listen"]];
+    ctx.bSub = ctx.SUBS.map(([n, em, t, ui]) => {
+      const b = U.btn(KP.ui(ui, em) + "<i>5-" + n + "</i>", "hmSubB");
       b.setAttribute("aria-label", t);
       ctx.tap(b, () => {
         if (ctx.sub5 === n && ctx.st === 5) return;
@@ -1644,7 +1646,7 @@ KP.game({
       if (ctx.st === "dex") ctx.hint(() => box.querySelector(".hmDh") || null, self.TX.dexSong); // 노래 중 멈추면 힌트 되살리기
     };
     // 왼쪽 위 🎵: 가나다라…하 (ㅏ 세로 줄)
-    const corner = U.btn(KP.E("🎵"), "hmDh v");
+    const corner = U.btn(KP.ui("song", "🎵"), "hmDh v");
     corner.setAttribute("aria-label", "가나다 노래");
     ctx.tap(corner, () => {
       U.replay(corner, "wig");
