@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="tb-handle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="50%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#5b21b6"/>
+    </linearGradient>
+    <linearGradient id="tb-paste" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5f3fc"/>
+      <stop offset="60%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-40 48 48)">
+    <!-- 스티커 외곽 -->
+    <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M44 86 H52 C55 86 56 70 54 54 L55 36 H41 L42 54 C40 70 41 86 44 86 Z"/>
+      <rect x="42" y="24" width="12" height="14" rx="2"/>
+      <path d="M38 22 C38 16 54 16 56 22 Z"/>
+    </g>
+    <!-- 칫솔모 베이스 -->
+    <rect x="42" y="24" width="12" height="14" rx="2" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+    <line x1="46" y1="24" x2="46" y2="38" stroke="#cbd5e1" stroke-width="1.5"/>
+    <line x1="50" y1="24" x2="50" y2="38" stroke="#cbd5e1" stroke-width="1.5"/>
+    <!-- 칫솔모 위 치약 듬뿍 -->
+    <path d="M38 24 C38 17 54 16 56 22 C56 25 38 26 38 24 Z" fill="url(#tb-paste)" stroke="#0369a1" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M42 20 C46 19 50 19 52 21" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    <!-- 칫솔대 손잡이 -->
+    <path d="M44 86 H52 C55 86 56 70 54 54 L55 36 H41 L42 54 C40 70 41 86 44 86 Z" fill="url(#tb-handle)" stroke="#3b0764" stroke-width="3" stroke-linejoin="round"/>
+    <!-- 미끄럼 방지 고무 그립 -->
+    <rect x="45" y="60" width="6" height="14" rx="3" fill="#c4b5fd" opacity="0.8"/>
+    <!-- 손잡이 광택선 -->
+    <path d="M44 48 L44 80" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  </g>
+  <!-- 반짝이 -->
+  <path d="M78 18 L80 23 L85 24.5 L80 26 L78 31 L76 26 L71 24.5 L76 23 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+</svg>

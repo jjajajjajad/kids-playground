@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="scis-blade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="scis-handle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="60%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <polygon points="46,44 78,20 74,32 46,52"/>
+    <polygon points="44,46 76,38 70,50 44,54"/>
+    <circle cx="28" cy="66" r="14"/>
+    <circle cx="26" cy="36" r="14"/>
+    <line x1="28" y1="66" x2="48" y2="48"/>
+    <line x1="26" y1="36" x2="48" y2="48"/>
+  </g>
+  <!-- 아래쪽 날 (위 손잡이와 연결) -->
+  <polygon points="44,46 78,42 70,52 44,52" fill="url(#scis-blade)" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 위쪽 날 (아래 손잡이와 연결) -->
+  <polygon points="46,44 78,20 72,30 46,50" fill="url(#scis-blade)" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 날 절단면 빛 반사 -->
+  <line x1="48" y1="48" x2="76" y2="22" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 손잡이 연결대 -->
+  <line x1="28" y1="62" x2="48" y2="48" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+  <line x1="28" y1="62" x2="48" y2="48" stroke="#7f1d1d" stroke-width="2.5"/>
+  <line x1="26" y1="40" x2="48" y2="48" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+  <line x1="26" y1="40" x2="48" y2="48" stroke="#7f1d1d" stroke-width="2.5"/>
+  <!-- 빨간 손잡이 링 2개 -->
+  <circle cx="28" cy="66" r="14" fill="url(#scis-handle)" stroke="#7f1d1d" stroke-width="3"/>
+  <circle cx="28" cy="66" r="6" fill="#ffffff" stroke="#7f1d1d" stroke-width="2.5"/>
+  <circle cx="26" cy="36" r="14" fill="url(#scis-handle)" stroke="#7f1d1d" stroke-width="3"/>
+  <circle cx="26" cy="36" r="6" fill="#ffffff" stroke="#7f1d1d" stroke-width="2.5"/>
+  <!-- 중심 회전 나사 (황동 리벳) -->
+  <circle cx="48" cy="47" r="4.5" fill="#facc15" stroke="#78350f" stroke-width="2"/>
+  <circle cx="48" cy="47" r="1.5" fill="#ffffff"/>
+  <!-- 손잡이 하이라이트 -->
+  <path d="M 18 64 C 18 58 22 54 28 54" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="82" cy="16" r="2.5" fill="#fef08a"/>
+</svg>

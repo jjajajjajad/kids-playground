@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="corn-cob" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="corn-husk" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="50%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M58 14C46 16 34 26 28 42C24 54 26 68 34 78L26 84L36 86L40 78C56 82 70 74 76 60C82 46 76 28 66 18Z"/>
+    <path d="M18 56C24 64 32 72 42 78"/>
+    <path d="M74 54C76 66 68 76 56 82"/>
+  </g>
+  <!-- 옥수수 알맹이 중심축 본체 -->
+  <path d="M60 16C48 18 36 30 32 46C28 60 34 72 44 78C56 80 70 72 74 58C78 42 72 26 60 16Z" fill="url(#corn-cob)" stroke="#a16207" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 옥수수 알갱이 격자선 -->
+  <path d="M46 22C42 36 38 52 42 68" stroke="#ca8a04" stroke-width="2" stroke-linecap="round"/>
+  <path d="M58 24C54 40 50 56 54 72" stroke="#ca8a04" stroke-width="2" stroke-linecap="round"/>
+  <path d="M36 36C46 38 58 38 68 34" stroke="#ca8a04" stroke-width="2" stroke-linecap="round"/>
+  <path d="M34 50C46 52 56 50 68 46" stroke="#ca8a04" stroke-width="2" stroke-linecap="round"/>
+  <path d="M36 64C46 66 58 64 68 58" stroke="#ca8a04" stroke-width="2" stroke-linecap="round"/>
+  <!-- 옥수수 줄기 -->
+  <path d="M36 84L42 74" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
+  <!-- 왼쪽 껍질 잎 -->
+  <path d="M18 52C22 66 32 76 42 76C36 68 32 58 30 46C24 48 20 50 18 52Z" fill="url(#corn-husk)" stroke="#14532d" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 오른쪽 껍질 잎 -->
+  <path d="M76 48C76 64 68 76 54 80C62 74 68 64 68 52C72 50 74 48 76 48Z" fill="url(#corn-husk)" stroke="#14532d" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M48 20C42 24 38 32 36 40" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <circle cx="64" cy="26" r="2.5" fill="#ffffff" opacity="0.9"/>
+  <!-- 반짝이 -->
+  <path d="M76 18L77.5 22L82 23.5L77.5 25L76 29L74.5 25L70 23.5L74.5 22Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

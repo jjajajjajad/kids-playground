@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="fflam-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="50%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#db2777"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <ellipse cx="40" cy="52" rx="16" ry="12"/>
+    <path d="M48 52C54 52 58 44 58 36C58 28 64 22 68 24C72 26 68 34 64 38C60 44 56 52 50 56"/>
+    <path d="M68 24L78 30L72 34"/>
+    <path d="M42 64V84M44 64L54 70L44 72"/>
+  </g>
+  <!-- 다리 (한 발로 서 있는 시그니처 포즈) -->
+  <path d="M42 62V84" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M44 64L54 70L44 72" stroke="#e11d48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- 플라밍고 둥근 몸통 -->
+  <ellipse cx="40" cy="52" rx="16" ry="12" fill="url(#fflam-body)" stroke="#9d174d" stroke-width="3"/>
+  <path d="M26 48C30 42 36 44 42 46C38 52 32 54 26 48Z" fill="#be123c" opacity="0.3"/>
+  <!-- S자 곡선 목과 머리 -->
+  <path d="M48 54C54 54 58 44 58 36C58 28 64 22 68 24C72 26 68 34 64 38C60 44 56 52 48 56" fill="url(#fflam-body)" stroke="#9d174d" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 부리 (밑으로 꺾인 형태 & 검정 팁) -->
+  <path d="M68 24L78 30L72 34L66 28Z" fill="#fbcfe8" stroke="#9d174d" stroke-width="2"/>
+  <path d="M74 27.5L78 30L72 34L71 31Z" fill="#0f172a"/>
+  <!-- 눈과 하이라이트 -->
+  <circle cx="66" cy="24" r="1.5" fill="#0f172a"/>
+  <path d="M34 44C38 42 44 43 48 46" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="78" cy="18" r="2.5" fill="#fde047"/>
+</svg>

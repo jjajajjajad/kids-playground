@@ -62,6 +62,9 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
   원본 PNG·주문서·굽기 스크립트는 `tools/out/robot/hf/`(gitignore: `raw/`, `GEN-BRIEF*.md`, `bake.js`). 새 친구를 넣으려면 같은 이름 규칙으로 그림을 만들고 `ctx.CH`·`ctx.SITS` 에 추가 — 그림이 없는 친구·임무는 자동으로 빠짐.
   하송은 사용자가 전에 만든 캐릭터(슈퍼윙스풍)에서 로고·W 표식을 뺀 것 — 판매 전 유명 캐릭터와 닮음 여부 재확인 필요. 말은 '!' 조각으로 나눠 자연 음성을 붙임(이름·탈것 조각 재사용).
 - 홈 버튼 그림(2026-11-28): `assets/icons/<놀이id|TAB-탭id|stickers|gallery|TOP-music>.webp`(힉스필드 스티커 화풍, 320px) — 빌드가 목록을 `KP.ICON_ART` 로 넣고 `KP.art(key, 이모지)` 가 그림 또는 이모지. 새 놀이는 같은 화풍(참고 job 51c8d58e-2e59-485b-a90c-dd5e2a69579a)으로 아이콘을 만들어 둘 것. 원본·굽기: `tools/out/icons/`.
+- 놀이 화면 안 작은 단추 그림(2026-11-28, Gemini 시안 '미니 스티커 팝'): `assets/ui/<key>.svg` 58개 → `KP.UI_ICONS`, `KP.ui(key, 이모지)`. 단추·탭·도구·표시에만 쓰고 놀이 내용 그림에는 쓰지 말 것.
+- 놀이 내용 그림(이모지 494개): 빌드가 `tools/emoji-gem/<slug>.svg`(Gemini 스티커 화풍, 검수 통과 481개)를 Fluent 보다 먼저 씀. 손 모양 등 13개는 Fluent 유지.
+  새 이모지를 쓰면 Fluent 로 나옴 → 같은 화풍으로 그리려면 `tools/out/icon-design/emoji-run.js`(agy 로 Gemini 호출, `[[slug,이모지,설명]]` json 을 인자로) 후 `review.js` 로 나란히 검수.
 - 낱말 그림 카드: `assets/cards/<로마자>.webp` 25장(받침 낱말, 같은 스티커 화풍) — `KP.hangul.CARDS`/`card()`, 못 읽으면 이모지(addEventListener). 원본 `tools/out/cards/`.
 - 공부 탭은 `catalog.js` 의 `KP.SUBS.study` 로 숫자·한글·영어 칸을 나눔(새 공부 놀이는 칸 목록에도 넣을 것).
 - 앱 안 음성 파일: `voice-clips.tsv` 주소에 `assets/voice/<이름>.wav|mp3` 를 쓸 수 있음(예: '셋' — "하나, 둘, 셋!"에서 잘라냄. 한 글자 낱말은 ElevenLabs 가 영어로 읽기도 함 → 문장 속 음성에서 잘라 쓰기).

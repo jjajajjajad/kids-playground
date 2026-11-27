@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="heavy-equals-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <rect x="16" y="24" width="64" height="18" rx="9"/>
+    <rect x="16" y="54" width="64" height="18" rx="9"/>
+  </g>
+  <!-- 윗줄 막대 -->
+  <rect x="16" y="24" width="64" height="18" rx="9" fill="url(#heavy-equals-blue)" stroke="#1e3a8a" stroke-width="3"/>
+  <!-- 아랫줄 막대 -->
+  <rect x="16" y="54" width="64" height="18" rx="9" fill="url(#heavy-equals-blue)" stroke="#1e3a8a" stroke-width="3"/>
+  <!-- 하이라이트 광택 -->
+  <rect x="24" y="28" width="30" height="4.5" rx="2.25" fill="#ffffff" opacity="0.85"/>
+  <circle cx="66" cy="30" r="2" fill="#ffffff" opacity="0.85"/>
+  <rect x="24" y="58" width="30" height="4.5" rx="2.25" fill="#ffffff" opacity="0.85"/>
+  <circle cx="66" cy="60" r="2" fill="#ffffff" opacity="0.85"/>
+  <!-- 반짝이 -->
+  <path d="M78 14L80 19L85 21L80 23L78 28L76 23L71 21L76 19Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

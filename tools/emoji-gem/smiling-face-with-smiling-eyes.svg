@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="eye-smile-face" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="60%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <circle cx="48" cy="48" r="34" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 얼굴 원형 -->
+  <circle cx="48" cy="48" r="34" fill="url(#eye-smile-face)" stroke="#92400e" stroke-width="3.2"/>
+  <!-- 발그레한 핑크 볼터치 -->
+  <circle cx="25" cy="52" r="7.5" fill="#f43f5e" opacity="0.5"/>
+  <circle cx="71" cy="52" r="7.5" fill="#f43f5e" opacity="0.5"/>
+  <!-- 초승달 웃음 눈 -->
+  <path d="M29 42C33 34 41 34 45 42" stroke="#78350f" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M51 42C55 34 63 34 67 42" stroke="#78350f" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <!-- 활짝 웃는 입과 혀 -->
+  <path d="M32 54C32 70 64 70 64 54Z" fill="#881337" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M38 65C44 59 52 59 58 65C54 69 42 69 38 65Z" fill="#fb7185"/>
+  <!-- 이마 광택 -->
+  <path d="M34 22C42 18 54 18 62 22" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="76" cy="22" r="2.5" fill="#fef08a"/>
+</svg>

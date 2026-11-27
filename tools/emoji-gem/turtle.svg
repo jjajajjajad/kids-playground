@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="trt-shell" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#84cc16"/>
+      <stop offset="100%" stop-color="#4d7c0f"/>
+    </linearGradient>
+    <linearGradient id="trt-skin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bef264"/>
+      <stop offset="100%" stop-color="#65a30d"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <ellipse cx="22" cy="48" rx="10" ry="8"/>
+    <ellipse cx="36" cy="66" rx="6" ry="8"/>
+    <ellipse cx="68" cy="66" rx="6" ry="8"/>
+    <path d="M78 52L86 54L78 56Z"/>
+    <path d="M28 52C28 30 46 22 62 22C74 22 80 32 80 52Z"/>
+  </g>
+  <!-- 꼬리 -->
+  <path d="M76 50L86 54L76 58Z" fill="url(#trt-skin)" stroke="#3f6212" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 발 2개 -->
+  <ellipse cx="36" cy="64" rx="6" ry="9" fill="url(#trt-skin)" stroke="#3f6212" stroke-width="2.5"/>
+  <ellipse cx="68" cy="64" rx="6" ry="9" fill="url(#trt-skin)" stroke="#3f6212" stroke-width="2.5"/>
+  <!-- 머리 -->
+  <ellipse cx="22" cy="48" rx="10" ry="8" fill="url(#trt-skin)" stroke="#3f6212" stroke-width="3"/>
+  <!-- 눈 & 미소 -->
+  <circle cx="18" cy="46" r="3" fill="#ffffff"/>
+  <circle cx="17.5" cy="46" r="1.8" fill="#0f172a"/>
+  <circle cx="16.5" cy="45" r="0.8" fill="#ffffff"/>
+  <path d="M16 51C18 53 21 52 22 51" stroke="#3f6212" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <!-- 등껍질 본체 -->
+  <path d="M28 52C28 30 46 22 62 22C74 22 80 32 80 52Z" fill="url(#trt-shell)" stroke="#1a2e05" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 등껍질 테두리 림 -->
+  <rect x="26" y="48" width="56" height="7" rx="3.5" fill="#facc15" stroke="#854d0e" stroke-width="2.5"/>
+  <!-- 등껍질 무늬 -->
+  <polygon points="52,28 62,34 62,44 52,48 42,44 42,34" fill="#a3e635" stroke="#3f6212" stroke-width="2"/>
+  <line x1="52" y1="28" x2="52" y2="22" stroke="#3f6212" stroke-width="2"/>
+  <line x1="62" y1="38" x2="74" y2="34" stroke="#3f6212" stroke-width="2"/>
+  <line x1="42" y1="38" x2="32" y2="36" stroke="#3f6212" stroke-width="2"/>
+  <!-- 하이라이트 -->
+  <path d="M38 27C44 24 54 24 60 25" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+</svg>

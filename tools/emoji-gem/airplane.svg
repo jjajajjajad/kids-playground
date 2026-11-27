@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="airplane-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="70%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="airplane-wing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="airplane-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="100%" stop-color="#d92027"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M48 35L58 18L68 20L58 35Z"/>
+    <path d="M18 50L13 38L22 40L26 48Z"/>
+    <path d="M78 35C78 35 68 29 44 32C24 35 18 42 16 48C15 54 20 54 28 54L38 76L52 74L46 54C62 52 78 44 78 35Z"/>
+  </g>
+  <!-- 윗날개 -->
+  <polygon points="46,35 58,18 68,20 58,35" fill="url(#airplane-wing)" stroke="#0369a1" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 꼬리날개 보조날개 -->
+  <polygon points="18,50 13,38 22,40 26,48" fill="url(#airplane-accent)" stroke="#991b1b" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 비행기 동체 -->
+  <path d="M78 35C78 35 68 29 44 32C24 35 18 42 16 48C15 54 20 54 28 54C42 53 62 50 78 35Z" fill="url(#airplane-body)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 아랫날개 (주날개) -->
+  <polygon points="36,52 42,75 54,73 48,51" fill="url(#airplane-wing)" stroke="#0369a1" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 엔진 포드 -->
+  <rect x="42" y="60" width="10" height="6" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+  <!-- 조종석 창문 -->
+  <path d="M68 33C64 33 60 35 60 38C64 38 72 38 74 36C73 34 71 33 68 33Z" fill="#0284c7" stroke="#0f172a" stroke-width="1.8"/>
+  <!-- 승객용 둥근 창문들 -->
+  <circle cx="48" cy="42" r="2.5" fill="#0284c7"/>
+  <circle cx="40" cy="44" r="2.5" fill="#0284c7"/>
+  <circle cx="32" cy="46" r="2.5" fill="#0284c7"/>
+  <!-- 동체 하이라이트 -->
+  <path d="M66 32C52 32 32 38 24 43" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="82" cy="22" r="2.5" fill="#fef08a"/>
+</svg>

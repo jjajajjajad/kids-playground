@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="net-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="50%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <circle cx="48" cy="48" r="36" fill="#ffffff" stroke="#ffffff" stroke-width="8"/>
+  <!-- 지구본 원형 -->
+  <circle cx="48" cy="48" r="36" fill="url(#net-blue)" stroke="#0f172a" stroke-width="3.5"/>
+  <!-- 경위도선 격자망 -->
+  <!-- 적도 & 본초자오선 -->
+  <line x1="12" y1="48" x2="84" y2="48" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="48" y1="12" x2="48" y2="84" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 위도선 (상/하 곡선) -->
+  <path d="M20 30q28 10 56 0" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M20 66q28-10 56 0" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- 경도선 (좌/우 타원) -->
+  <ellipse cx="48" cy="48" rx="20" ry="36" stroke="#ffffff" stroke-width="3" fill="none"/>
+  <!-- 가장자리 광택 -->
+  <path d="M20 34a32 32 0 0 1 20-18" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <!-- 반짝이 -->
+  <circle cx="78" cy="20" r="2.5" fill="#facc15"/>
+</svg>

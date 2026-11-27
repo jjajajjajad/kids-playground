@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="tree-leaves" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="50%" stop-color="#16a34a"/>
+      <stop offset="100%" stop-color="#14532d"/>
+    </linearGradient>
+    <linearGradient id="tree-trunk" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M48 12L64 34H56L72 54H62L78 76H18L34 54H24L40 34H32Z"/>
+    <rect x="42" y="76" width="12" height="12"/>
+  </g>
+  <!-- 나무 기둥 -->
+  <rect x="42" y="74" width="12" height="12" rx="2" fill="url(#tree-trunk)" stroke="#451a03" stroke-width="2.5"/>
+  <!-- 하단 3단 가지 -->
+  <path d="M48 50L78 76H18L48 50Z" fill="url(#tree-leaves)" stroke="#052e16" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 중단 2단 가지 -->
+  <path d="M48 30L70 54H26L48 30Z" fill="url(#tree-leaves)" stroke="#052e16" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 상단 1단 가지 -->
+  <path d="M48 12L64 34H32L48 12Z" fill="url(#tree-leaves)" stroke="#052e16" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 눈/나뭇가지 하이라이트 -->
+  <path d="M48 16L36 32" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <path d="M44 36L30 52" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+  <path d="M42 56L22 74" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+  <!-- 꼭대기 별/반짝이 -->
+  <circle cx="48" cy="12" r="2.5" fill="#fde047"/>
+  <path d="M68 20L69.5 24L74 25.5L69.5 27L68 31L66.5 27L62 25.5L66.5 24Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

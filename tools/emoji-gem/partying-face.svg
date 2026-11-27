@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="partyFace-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="partyFace-hat" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <circle cx="46" cy="54" r="28"/>
+    <polygon points="46,30 74,12 64,40"/>
+    <circle cx="75" cy="12" r="5"/>
+    <path d="M34 60C26 64 16 66 16 74C16 80 22 82 26 78C29 74 26 70 20 72"/>
+  </g>
+  <!-- 둥근 노란 얼굴 -->
+  <circle cx="46" cy="54" r="28" fill="url(#partyFace-grad)" stroke="#854d0e" stroke-width="3.5"/>
+  <!-- 파티 모자 -->
+  <polygon points="46,30 74,12 64,40" fill="url(#partyFace-hat)" stroke="#581c87" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M52 26L60 34M59 20L67 28" stroke="#fde047" stroke-width="2.5"/>
+  <circle cx="75" cy="12" r="5" fill="#fde047" stroke="#b45309" stroke-width="2"/>
+  <!-- 감은 눈 (행복한 표정) -->
+  <path d="M30 48Q36 42 42 48" stroke="#713f12" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <path d="M48 46Q54 40 60 46" stroke="#713f12" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <!-- 파티 블로워(호루라기) -->
+  <path d="M36 60C26 64 18 66 18 73C18 78 24 80 27 76C29 73 26 70 21 71" stroke="#06b6d4" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cx="21" cy="71" r="2.5" fill="#ec4899"/>
+  <!-- 볼터치 및 색종이 조각 -->
+  <ellipse cx="26" cy="55" rx="4" ry="2.5" fill="#f43f5e" opacity="0.7"/>
+  <ellipse cx="64" cy="54" rx="4" ry="2.5" fill="#f43f5e" opacity="0.7"/>
+  <circle cx="20" cy="38" r="2.5" fill="#ec4899"/>
+  <circle cx="76" cy="46" r="2.5" fill="#10b981"/>
+  <!-- 하이라이트 -->
+  <circle cx="36" cy="34" r="2.5" fill="#ffffff" opacity="0.9"/>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="circus-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+    <linearGradient id="circus-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M48 14 L16 48 V80 H80 V48 Z"/>
+    <path d="M48 10 V20 L62 15 Z"/>
+  </g>
+  <!-- 깃발 -->
+  <path d="M48 10 V22 L64 16 Z" fill="url(#circus-gold)" stroke="#854d0e" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 텐트 하단 벽체체 -->
+  <rect x="18" y="52" width="60" height="28" fill="#ffffff" stroke="#881337" stroke-width="3"/>
+  <!-- 하단 빨간 줄무늬 -->
+  <rect x="18" y="52" width="12" height="28" fill="url(#circus-red)"/>
+  <rect x="42" y="52" width="12" height="28" fill="url(#circus-red)"/>
+  <rect x="66" y="52" width="12" height="28" fill="url(#circus-red)"/>
+  <!-- 텐트 입구 (어두운 아치문) -->
+  <path d="M41 80 V64 Q48 58 55 64 V80 Z" fill="#1e1b4b" stroke="#881337" stroke-width="2.5"/>
+  <!-- 원뿔 지붕 바탕 -->
+  <path d="M48 20 L16 52 H80 Z" fill="#ffffff" stroke="#881337" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 지붕 붉은 줄무늬 부채꼴 패스 -->
+  <path d="M48 20 L30 52 H42 L48 20 Z" fill="url(#circus-red)"/>
+  <path d="M48 20 L54 52 H66 L48 20 Z" fill="url(#circus-red)"/>
+  <path d="M48 20 L16 52 H22 L48 20 Z" fill="url(#circus-red)"/>
+  <path d="M48 20 L74 52 H80 L48 20 Z" fill="url(#circus-red)"/>
+  <!-- 처마 물결 띠 -->
+  <path d="M16 52 Q24 57 32 52 Q40 57 48 52 Q56 57 64 52 Q72 57 80 52" stroke="#eab308" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+</svg>

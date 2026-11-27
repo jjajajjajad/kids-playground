@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="banana-skin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="banana-shade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+    <linearGradient id="banana-stem" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#84cc16"/>
+      <stop offset="100%" stop-color="#4d7c0f"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M22 22L27 20L30 26L25 28Z"/>
+    <path d="M25 26C30 46 44 74 74 54C75 52 78 50 78 50L75 46C55 54 36 40 28 24Z"/>
+  </g>
+  <!-- 바나나 꼭지 (녹색 줄기) -->
+  <polygon points="21,21 27,19 30,25 24,27" fill="url(#banana-stem)" stroke="#3f6212" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 바나나 아랫면 면 분할 (음영) -->
+  <path d="M24 27C30 50 48 76 77 52C75 50 74 48 74 48C48 66 32 46 27 25Z" fill="url(#banana-shade)" stroke="#854d0e" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 바나나 윗면 본체 -->
+  <path d="M25 26C36 48 56 62 76 49C77 47 78 46 76 45C58 48 40 38 28 23Z" fill="url(#banana-skin)" stroke="#854d0e" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 바나나 밑동 팁 (갈색 점) -->
+  <circle cx="76" cy="50" r="2.5" fill="#78350f"/>
+  <!-- 바나나 껍질 하이라이트 -->
+  <path d="M34 32C44 46 56 52 68 47" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="76" cy="28" r="2.5" fill="#fde047"/>
+</svg>

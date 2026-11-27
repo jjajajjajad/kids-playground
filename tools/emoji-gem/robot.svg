@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="robot-head" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="60%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="robot-ear" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <rect x="22" y="28" width="52" height="46" rx="10"/>
+    <circle cx="48" cy="14" r="5"/>
+    <line x1="48" y1="28" x2="48" y2="16"/>
+    <rect x="15" y="44" width="7" height="14" rx="3"/>
+    <rect x="74" y="44" width="7" height="14" rx="3"/>
+  </g>
+  <!-- 안테나 & 귀 볼트 -->
+  <line x1="48" y1="28" x2="48" y2="16" stroke="#0e7490" stroke-width="3"/>
+  <circle cx="48" cy="14" r="5" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+  <rect x="15" y="44" width="7" height="14" rx="3" fill="url(#robot-ear)" stroke="#b45309" stroke-width="2.5"/>
+  <rect x="74" y="44" width="7" height="14" rx="3" fill="url(#robot-ear)" stroke="#b45309" stroke-width="2.5"/>
+  <!-- 로봇 머리 본체 -->
+  <rect x="22" y="28" width="52" height="46" rx="10" fill="url(#robot-head)" stroke="#0e7490" stroke-width="3.5"/>
+  <!-- 동그란 눈 -->
+  <circle cx="36" cy="46" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+  <circle cx="36" cy="46" r="4" fill="#0284c7"/>
+  <circle cx="34.5" cy="44.5" r="1.5" fill="#ffffff"/>
+  <circle cx="60" cy="46" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+  <circle cx="60" cy="46" r="4" fill="#0284c7"/>
+  <circle cx="58.5" cy="44.5" r="1.5" fill="#ffffff"/>
+  <!-- 볼터치 & 입 (스피커 그릴) -->
+  <circle cx="28" cy="56" r="3" fill="#f43f5e" opacity="0.65"/>
+  <circle cx="68" cy="56" r="3" fill="#f43f5e" opacity="0.65"/>
+  <rect x="34" y="60" width="28" height="8" rx="4" fill="#0f172a"/>
+  <line x1="40" y1="60" x2="40" y2="68" stroke="#38bdf8" stroke-width="1.5"/>
+  <line x1="45" y1="60" x2="45" y2="68" stroke="#38bdf8" stroke-width="1.5"/>
+  <line x1="51" y1="60" x2="51" y2="68" stroke="#38bdf8" stroke-width="1.5"/>
+  <line x1="56" y1="60" x2="56" y2="68" stroke="#38bdf8" stroke-width="1.5"/>
+  <!-- 이마 광택 -->
+  <path d="M 28 34 H 68" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+  <!-- 반짝이 -->
+  <circle cx="76" cy="20" r="2.5" fill="#fef08a"/>
+</svg>

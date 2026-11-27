@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="wf-petal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="80%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="wf-center" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <circle cx="48" cy="28" r="16"/>
+    <circle cx="67" cy="42" r="16"/>
+    <circle cx="60" cy="65" r="16"/>
+    <circle cx="36" cy="65" r="16"/>
+    <circle cx="29" cy="42" r="16"/>
+    <circle cx="48" cy="48" r="16"/>
+  </g>
+  <!-- 5개 꽃잎 -->
+  <circle cx="48" cy="28" r="15" fill="url(#wf-petal)" stroke="#64748b" stroke-width="3"/>
+  <circle cx="67" cy="42" r="15" fill="url(#wf-petal)" stroke="#64748b" stroke-width="3"/>
+  <circle cx="60" cy="65" r="15" fill="url(#wf-petal)" stroke="#64748b" stroke-width="3"/>
+  <circle cx="36" cy="65" r="15" fill="url(#wf-petal)" stroke="#64748b" stroke-width="3"/>
+  <circle cx="29" cy="42" r="15" fill="url(#wf-petal)" stroke="#64748b" stroke-width="3"/>
+  <!-- 꽃 중심 씨방 -->
+  <circle cx="48" cy="48" r="14" fill="url(#wf-center)" stroke="#b45309" stroke-width="3"/>
+  <circle cx="44" cy="44" r="3" fill="#ffffff" opacity="0.8"/>
+  <!-- 꽃잎 주름선 -->
+  <path d="M48 35 V42" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M59 44 L53 46" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M55 57 L51 52" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M41 57 L45 52" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M37 44 L43 46" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 반짝이 -->
+  <circle cx="74" cy="22" r="2.5" fill="#fde047"/>
+</svg>

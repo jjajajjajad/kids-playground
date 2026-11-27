@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="rice-grain" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+    <linearGradient id="rice-stem" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a3e635"/>
+      <stop offset="100%" stop-color="#65a30d"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M26 82C32 64 46 42 74 26"/>
+    <ellipse cx="74" cy="26" rx="6" ry="9" transform="rotate(45 74 26)"/>
+    <ellipse cx="66" cy="34" rx="6" ry="9" transform="rotate(30 66 34)"/>
+    <ellipse cx="58" cy="44" rx="6" ry="9" transform="rotate(15 58 44)"/>
+    <ellipse cx="50" cy="56" rx="6" ry="9"/>
+    <path d="M26 82C24 60 18 52 16 46C24 50 28 62 30 76"/>
+    <path d="M26 82C38 74 52 70 64 68C54 74 42 80 26 82"/>
+  </g>
+  <!-- 잎사귀 -->
+  <path d="M26 82C24 58 16 50 14 44C22 50 28 64 30 78Z" fill="url(#rice-stem)" stroke="#365314" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M26 82C38 72 52 68 64 66C54 74 42 80 26 82Z" fill="url(#rice-stem)" stroke="#365314" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 주 줄기 -->
+  <path d="M26 82C32 64 46 44 72 26" stroke="url(#rice-stem)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <path d="M26 82C32 64 46 44 72 26" stroke="#365314" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- 벼 이삭 알곡들 -->
+  <g fill="url(#rice-grain)" stroke="#713f12" stroke-width="2.5">
+    <ellipse cx="48" cy="56" rx="6" ry="9" transform="rotate(-20 48 56)"/>
+    <ellipse cx="56" cy="48" rx="6" ry="9" transform="rotate(35 56 48)"/>
+    <ellipse cx="56" cy="38" rx="6" ry="9" transform="rotate(-35 56 38)"/>
+    <ellipse cx="66" cy="36" rx="6" ry="9" transform="rotate(45 66 36)"/>
+    <ellipse cx="66" cy="24" rx="6" ry="9" transform="rotate(-25 66 24)"/>
+    <ellipse cx="76" cy="24" rx="6" ry="9" transform="rotate(50 76 24)"/>
+  </g>
+  <!-- 묶음 리본 -->
+  <rect x="22" y="76" width="10" height="6" rx="2" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/>
+  <!-- 광택 하이라이트 -->
+  <circle cx="74" cy="22" r="2" fill="#ffffff" opacity="0.9"/>
+  <circle cx="64" cy="34" r="1.8" fill="#ffffff" opacity="0.9"/>
+  <!-- 반짝이 -->
+  <path d="M80 14L81.5 18L85.5 19.5L81.5 21L80 25L78.5 21L74.5 19.5L78.5 18Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+</svg>

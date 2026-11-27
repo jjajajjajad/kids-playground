@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="toilet-white" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="toilet-water" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <!-- 스티커 외곽 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="18" y="16" width="26" height="38" rx="4"/>
+    <rect x="16" y="13" width="30" height="7" rx="3"/>
+    <path d="M42 42 H76 C76 58 66 66 52 66 H42 Z"/>
+    <path d="M40 66 C40 76 36 82 32 84 H62 C58 82 54 76 54 66 Z"/>
+  </g>
+  <!-- 변기 받침대 기둥 -->
+  <path d="M40 64 C40 76 36 82 32 84 H62 C58 82 54 76 54 64 Z" fill="url(#toilet-white)" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 변기 물탱크 및 뚜껑 -->
+  <rect x="18" y="17" width="26" height="38" rx="4" fill="url(#toilet-white)" stroke="#334155" stroke-width="3"/>
+  <rect x="16" y="13" width="30" height="7" rx="3" fill="url(#toilet-white)" stroke="#334155" stroke-width="2.5"/>
+  <!-- 물내림 레버 손잡이 -->
+  <path d="M22 24 H15 V28" stroke="#64748b" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- 변기 볼 바깥 형태 -->
+  <path d="M40 42 H76 C76 58 66 66 52 66 H40 Z" fill="url(#toilet-white)" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 고여 있는 파란 물 -->
+  <ellipse cx="58" cy="48" rx="14" ry="5" fill="url(#toilet-water)"/>
+  <!-- 변기 시트 커버 -->
+  <ellipse cx="58" cy="43" rx="18" ry="4.5" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
+  <!-- 도자기 광택 하이라이트 -->
+  <path d="M22 25 V45" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <path d="M48 58 C56 60 64 56 68 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <!-- 청결 반짝이 -->
+  <path d="M78 30 L80 35 L85 36.5 L80 38 L78 43 L76 38 L71 36.5 L76 35 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
+</svg>

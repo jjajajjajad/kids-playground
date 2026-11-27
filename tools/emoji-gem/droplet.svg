@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="droplet-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="40%" stop-color="#38bdf8"/>
+      <stop offset="80%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="droplet-inner" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M48 14C48 14 20 46 20 62C20 76 32 86 48 86C64 86 76 76 76 62C76 46 48 14 48 14Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 물방울 본체 -->
+  <path d="M48 14C48 14 20 46 20 62C20 76 32 86 48 86C64 86 76 76 76 62C76 46 48 14 48 14Z" fill="url(#droplet-body)" stroke="#082f49" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 내부 반사광 곡면 -->
+  <path d="M48 24C48 24 28 50 28 62C28 72 36 78 48 80C38 78 32 70 32 62C32 50 48 24 48 24Z" fill="url(#droplet-inner)" opacity="0.35"/>
+  <!-- 굵은 광택 하이라이트 -->
+  <path d="M34 46C28 56 30 70 42 78" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <!-- 작은 원형 하이라이트 -->
+  <circle cx="62" cy="62" r="3.5" fill="#ffffff" opacity="0.9"/>
+  <!-- 반짝이 -->
+  <path d="M72 26L73.5 30L78 31.5L73.5 33L72 37L70.5 33L66 31.5L70.5 30Z" fill="#fde047" stroke="#0284c7" stroke-width="1"/>
+</svg>

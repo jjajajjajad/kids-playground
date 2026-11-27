@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="basket-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcd34d"/>
+      <stop offset="60%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="basket-cloth" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M30 40C30 14 66 14 66 40"/>
+    <rect x="18" y="38" width="60" height="10" rx="5"/>
+    <path d="M22 46L28 80C29 83 33 85 37 85H59C63 85 67 83 68 80L74 46Z"/>
+  </g>
+  <!-- 손잡이 아치 -->
+  <path d="M30 40C30 16 66 16 66 40" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+  <path d="M33 38C33 20 63 20 63 38" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <!-- 바구니 몸통 -->
+  <path d="M22 46L28 80C29 83 33 85 37 85H59C63 85 67 83 68 80L74 46Z" fill="url(#basket-body)" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 바구니 격자 무늬 -->
+  <path d="M24 58H72M26 70H70M38 46L42 85M58 46L54 85" fill="none" stroke="#78350f" stroke-width="2" opacity="0.5"/>
+  <!-- 덮개 천(피크닉 보) -->
+  <path d="M32 44C38 52 58 52 64 44C60 58 50 62 48 62C46 62 36 58 32 44Z" fill="url(#basket-cloth)" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 테두리 림 -->
+  <rect x="18" y="38" width="60" height="10" rx="5" fill="#fde68a" stroke="#78350f" stroke-width="3"/>
+  <path d="M24 41H72" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+</svg>

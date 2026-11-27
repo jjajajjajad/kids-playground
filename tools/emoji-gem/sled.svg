@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="sled-wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="50%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="sled-metal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M16 42C16 34 24 34 26 42V72H82"/>
+    <path d="M24 50H82V58H24Z"/>
+  </g>
+  <!-- 썰매 받침 철제 프레임 -->
+  <line x1="36" y1="56" x2="36" y2="72" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="68" y1="56" x2="68" y2="72" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 빨간색 썰매 좌석 판자 -->
+  <rect x="22" y="48" width="60" height="9" rx="3" fill="url(#sled-wood)" stroke="#7f1d1d" stroke-width="3"/>
+  <line x1="26" y1="52" x2="78" y2="52" stroke="#fca5a5" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- 둥글게 말려 올라간 썰매 날 -->
+  <path d="M18 42C18 34 26 34 28 42L28 72H84" fill="none" stroke="url(#sled-metal)" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M18 42C18 34 26 34 28 42L28 72H84" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  <!-- 견인 끈 -->
+  <path d="M22 36C20 30 14 30 14 36" stroke="#eab308" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- 좌석 광택 -->
+  <line x1="30" y1="50" x2="52" y2="50" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <path d="M78 36L79.5 40L83.5 41.5L79.5 43L78 47L76.5 43L72.5 41.5L76.5 40Z" fill="#38bdf8" stroke="#0284c7" stroke-width="0.8"/>
+</svg>

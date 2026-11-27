@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="mic-head" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="mic-handle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="40%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="mic-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <circle cx="64" cy="32" r="16"/>
+    <path d="M52 44 L26 70 C24 72 22 76 22 80 C26 80 30 78 32 76 L58 50 Z"/>
+    <path d="M80 14 C86 20 90 28 90 36"/>
+    <path d="M74 20 C78 24 80 28 80 34"/>
+  </g>
+  <!-- 음파 효과선 -->
+  <path d="M80 14 C86 20 90 28 90 36" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M74 20 C78 24 80 28 80 34" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- 마이크 손잡이 -->
+  <path d="M52 44 L26 70 C24 72 22 76 22 80 C26 80 30 78 32 76 L58 50 Z" fill="url(#mic-handle)" stroke="#1e1b4b" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M20 78 L24 82" stroke="#1e1b4b" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 금색 링 밴드 -->
+  <rect x="49" y="40" width="16" height="6" rx="2" transform="rotate(-45 57 43)" fill="url(#mic-gold)" stroke="#854d0e" stroke-width="2"/>
+  <!-- 둥근 마이크 헤드 -->
+  <circle cx="64" cy="32" r="15" fill="url(#mic-head)" stroke="#334155" stroke-width="3"/>
+  <!-- 마이크 망 패턴선 -->
+  <path d="M52 24 C60 28 68 36 72 44" stroke="#475569" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <path d="M56 20 C64 24 72 32 76 40" stroke="#475569" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <path d="M56 44 C64 36 72 28 76 20" stroke="#475569" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <path d="M52 40 C60 32 68 24 72 16" stroke="#475569" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <path d="M53 21 L75 43" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 하이라이트 -->
+  <circle cx="60" cy="24" r="3" fill="#ffffff" opacity="0.9"/>
+  <path d="M30 68 L48 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+  <!-- 반짝이 -->
+  <path d="M42 16 L43.5 20 L48 21.5 L43.5 23 L42 27 L40.5 23 L36 21.5 L40.5 20 Z" fill="#ffb703" stroke="#d97706" stroke-width="1"/>
+</svg>

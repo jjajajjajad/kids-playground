@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="mkb-body" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="mkb-strip" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <rect x="12" y="24" width="72" height="50" rx="9" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 건반 몸통 -->
+  <rect x="12" y="24" width="72" height="50" rx="9" fill="url(#mkb-body)" stroke="#0f172a" stroke-width="3"/>
+  <!-- 빨간 펠트 상단 띠 -->
+  <rect x="16" y="28" width="64" height="6" rx="2" fill="url(#mkb-strip)"/>
+  <!-- 흰 건반 베이스 -->
+  <rect x="16" y="36" width="64" height="34" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+  <!-- 건반 구분선 -->
+  <line x1="26.5" y1="36" x2="26.5" y2="70" stroke="#94a3b8" stroke-width="1.8"/>
+  <line x1="37" y1="36" x2="37" y2="70" stroke="#94a3b8" stroke-width="1.8"/>
+  <line x1="48" y1="36" x2="48" y2="70" stroke="#94a3b8" stroke-width="1.8"/>
+  <line x1="58.5" y1="36" x2="58.5" y2="70" stroke="#94a3b8" stroke-width="1.8"/>
+  <line x1="69" y1="36" x2="69" y2="70" stroke="#94a3b8" stroke-width="1.8"/>
+  <!-- 검은 건반 -->
+  <rect x="23" y="36" width="7" height="19" rx="2" fill="#1e293b"/>
+  <rect x="33.5" y="36" width="7" height="19" rx="2" fill="#1e293b"/>
+  <rect x="55" y="36" width="7" height="19" rx="2" fill="#1e293b"/>
+  <rect x="65.5" y="36" width="7" height="19" rx="2" fill="#1e293b"/>
+  <!-- 상단 하이라이트 -->
+  <path d="M18 26H78" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="cake-sponge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#fde047"/>
+    </linearGradient>
+    <linearGradient id="cake-cream" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff758f"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="cake-flame" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M12 84H84"/>
+    <rect x="18" y="46" width="60" height="38" rx="8"/>
+    <rect x="31" y="24" width="6" height="22" rx="2"/>
+    <rect x="45" y="20" width="6" height="26" rx="2"/>
+    <rect x="59" y="24" width="6" height="22" rx="2"/>
+    <path d="M34 16C31 20 31 24 34 24C37 24 37 20 34 16Z"/>
+    <path d="M48 10C45 15 45 20 48 20C51 20 51 15 48 10Z"/>
+    <path d="M62 16C59 20 59 24 62 24C65 24 65 20 62 16Z"/>
+  </g>
+  <!-- 케이크 접시 받침 -->
+  <line x1="12" y1="84" x2="84" y2="84" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+  <!-- 케이크 빵 몸통 -->
+  <rect x="18" y="46" width="60" height="38" rx="8" fill="url(#cake-sponge)" stroke="#831843" stroke-width="3"/>
+  <!-- 흘러내리는 딸기 생크림 -->
+  <path d="M18 46C22 54 26 54 30 46C34 56 38 56 42 46C46 54 50 54 54 46C58 56 62 56 66 46C70 54 74 54 78 46V46H18Z" fill="url(#cake-cream)" stroke="#831843" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 촛대 3개 -->
+  <rect x="31" y="24" width="6" height="22" rx="2" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+  <rect x="45" y="20" width="6" height="26" rx="2" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+  <rect x="59" y="24" width="6" height="22" rx="2" fill="#c084fc" stroke="#6b21a8" stroke-width="2"/>
+  <!-- 촛불 불꽃 -->
+  <path d="M34 16C31 20 31 24 34 24C37 24 37 20 34 16Z" fill="url(#cake-flame)"/>
+  <path d="M48 10C45 15 45 20 48 20C51 20 51 15 48 10Z" fill="url(#cake-flame)"/>
+  <path d="M62 16C59 20 59 24 62 24C65 24 65 20 62 16Z" fill="url(#cake-flame)"/>
+  <!-- 스프링클 장식 토핑 -->
+  <circle cx="28" cy="66" r="2" fill="#ef4444"/>
+  <circle cx="48" cy="68" r="2" fill="#3b82f6"/>
+  <circle cx="68" cy="66" r="2" fill="#10b981"/>
+</svg>

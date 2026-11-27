@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="shorts-fabric" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M26 24H70L76 72C68 76 56 76 52 72L48 56L44 72C40 76 28 76 20 72L26 24Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 바지 본체 -->
+  <path d="M26 24H70L76 72C68 76 56 76 52 72L48 56L44 72C40 76 28 76 20 72L26 24Z" fill="url(#shorts-fabric)" stroke="#0c4a6e" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 허리 밴드 -->
+  <rect x="25" y="24" width="46" height="10" rx="3" fill="#0284c7" stroke="#0c4a6e" stroke-width="2.5"/>
+  <line x1="26" y1="29" x2="70" y2="29" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <!-- 조임 끈 -->
+  <path d="M48 31V38M48 34C45 35 43 38 42 42M48 34C51 35 53 38 54 42" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 밑단 흰색 배색 트림 -->
+  <path d="M20 71C26 74 38 74 44 71" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M52 71C58 74 70 74 76 71" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- 옆선 광택 -->
+  <path d="M28 38L24 64" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+  <!-- 반짝이 -->
+  <circle cx="72" cy="56" r="2.5" fill="#fef08a"/>
+</svg>

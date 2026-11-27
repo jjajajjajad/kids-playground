@@ -1,1 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="none"><path fill="url(#iGPSTOc)" d="M29.852 22.633L9.492 2.273l-.071.068c-3.07 2.901-6.475 6.119-7.14 11.018C1.77 17.133 2.88 22.624 6.72 26s7.739 4.202 11.593 3.844c5.142-.479 8.524-3.946 11.54-7.211"/><path fill="url(#iRVjo1c)" d="m29 21.766l-18.695-18.7C7.477 5.754 4.113 8.684 3.5 13.23c-.469 3.474.14 8.422 4 11.834s7.44 3.845 10.969 3.515c4.707-.44 7.742-4 10.531-6.812"/><path fill="url(#ioN9xXb)" d="M27.68 20.447L11.689 4.453L8.602 7.477c-4.414 4.414-4.414 11.58 0 15.994s11.58 4.414 15.993 0z"/><path fill="url(#iloD2nb)" d="M10.236 18.219a1.212 1.212 0 1 0 0-2.424a1.212 1.212 0 0 0 0 2.424"/><path fill="url(#i6bPi6c)" d="M16.423 16.656a1.212 1.212 0 1 0 0-2.424a1.212 1.212 0 0 0 0 2.424"/><path fill="url(#i0rnS8n)" d="M21.236 21.438a1.212 1.212 0 1 0 0-2.424a1.212 1.212 0 0 0 0 2.424"/><path fill="url(#iZqCIzc)" d="M14.788 23a1.212 1.212 0 1 0 0-2.424a1.212 1.212 0 0 0 0 2.424"/><path fill="url(#iIAKzRb)" d="M11.642 12a1.212 1.212 0 1 0 0-2.424a1.212 1.212 0 0 0 0 2.424"/><defs><radialGradient id="iGPSTOc" cx="0" cy="0" r="1" gradientTransform="matrix(9.13266 -23.68754 23.72178 9.14586 6.875 32.375)" gradientUnits="userSpaceOnUse"><stop offset=".157" stop-color="#69963E"/><stop offset="1" stop-color="#85B83D"/></radialGradient><radialGradient id="iloD2nb" cx="0" cy="0" r="1" gradientTransform="rotate(142.696 2.606 10.172)scale(1.83456 1.83459)" gradientUnits="userSpaceOnUse"><stop offset=".006" stop-color="#7B6D83"/><stop offset=".412" stop-color="#584D5D"/><stop offset=".701" stop-color="#4C305E"/><stop offset="1" stop-color="#1C1C1C"/></radialGradient><radialGradient id="i6bPi6c" cx="0" cy="0" r="1" gradientTransform="rotate(142.696 5.963 10.435)scale(1.83456 1.83459)" gradientUnits="userSpaceOnUse"><stop offset=".006" stop-color="#7B6D83"/><stop offset=".412" stop-color="#584D5D"/><stop offset=".701" stop-color="#4C305E"/><stop offset="1" stop-color="#1C1C1C"/></radialGradient><radialGradient id="i0rnS8n" cx="0" cy="0" r="1" gradientTransform="rotate(142.696 7.563 13.637)scale(1.83456 1.83459)" gradientUnits="userSpaceOnUse"><stop offset=".006" stop-color="#7B6D83"/><stop offset=".412" stop-color="#584D5D"/><stop offset=".701" stop-color="#4C305E"/><stop offset="1" stop-color="#1C1C1C"/></radialGradient><radialGradient id="iZqCIzc" cx="0" cy="0" r="1" gradientTransform="rotate(142.696 4.075 13.33)scale(1.83456 1.83459)" gradientUnits="userSpaceOnUse"><stop offset=".006" stop-color="#7B6D83"/><stop offset=".412" stop-color="#584D5D"/><stop offset=".701" stop-color="#4C305E"/><stop offset="1" stop-color="#1C1C1C"/></radialGradient><radialGradient id="iIAKzRb" cx="0" cy="0" r="1" gradientTransform="rotate(142.696 4.358 7.3)scale(1.83456 1.83459)" gradientUnits="userSpaceOnUse"><stop offset=".006" stop-color="#7B6D83"/><stop offset=".412" stop-color="#584D5D"/><stop offset=".701" stop-color="#4C305E"/><stop offset="1" stop-color="#1C1C1C"/></radialGradient><linearGradient id="iRVjo1c" x1="10" x2="20.25" y1="6.5" y2="29.438" gradientUnits="userSpaceOnUse"><stop stop-color="#EFDBBE"/><stop offset="1" stop-color="#F2D6C7"/></linearGradient><linearGradient id="ioN9xXb" x1="7.103" x2="22.067" y1="10.359" y2="25.974" gradientUnits="userSpaceOnUse"><stop stop-color="#FF413C"/><stop offset=".456" stop-color="#ED1452"/><stop offset="1" stop-color="#D5275D"/></linearGradient></defs></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="wm-red" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff4d6d"/>
+      <stop offset="60%" stop-color="#e63946"/>
+      <stop offset="100%" stop-color="#b5179e"/>
+    </linearGradient>
+    <linearGradient id="wm-rind" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2d6a4f"/>
+      <stop offset="50%" stop-color="#52b788"/>
+      <stop offset="100%" stop-color="#1b4332"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M16 40 C28 72 68 72 80 40 L48 16 Z" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff"/>
+  <!-- 초록색 껍질 -->
+  <path d="M16 40 C28 76 68 76 80 40 L76 36 C64 70 32 70 20 36 Z" fill="url(#wm-rind)" stroke="#1b4332" stroke-width="3"/>
+  <!-- 흰색 안쪽 껍질 테두리 -->
+  <path d="M20 36 C32 68 64 68 76 36 L74 34 C63 64 33 64 22 34 Z" fill="#ffffff"/>
+  <!-- 붉은 수박 속살 -->
+  <path d="M22 35 C33 65 63 65 74 35 L48 16 Z" fill="url(#wm-red)" stroke="#9f1239" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 수박씨 (검정 물방울) -->
+  <ellipse cx="38" cy="38" rx="2.5" ry="4" transform="rotate(-20 38 38)" fill="#1e1e24"/>
+  <ellipse cx="58" cy="38" rx="2.5" ry="4" transform="rotate(20 58 38)" fill="#1e1e24"/>
+  <ellipse cx="48" cy="46" rx="2.5" ry="4" fill="#1e1e24"/>
+  <ellipse cx="38" cy="52" rx="2" ry="3.5" transform="rotate(-15 38 52)" fill="#1e1e24"/>
+  <ellipse cx="58" cy="52" rx="2" ry="3.5" transform="rotate(15 58 52)" fill="#1e1e24"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M48 20 L32 32" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="48" cy="24" r="2" fill="#ffffff" opacity="0.8"/>
+</svg>

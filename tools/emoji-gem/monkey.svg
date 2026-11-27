@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="monkey-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <linearGradient id="monkey-belly" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fed7aa"/>
+      <stop offset="100%" stop-color="#fdba74"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <!-- 꼬리 -->
+    <path d="M54 62 C68 62 78 54 78 40 C78 28 68 24 64 30 C60 36 66 42 70 38" stroke="#ffffff" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <circle cx="22" cy="30" r="5"/>
+    <circle cx="34" cy="32" r="15"/>
+    <!-- 몸통 및 팔다리 -->
+    <ellipse cx="42" cy="56" rx="14" ry="16"/>
+    <rect x="24" y="56" width="10" height="24" rx="5"/>
+    <rect x="44" y="60" width="10" height="20" rx="5"/>
+  </g>
+  <!-- 원숭이 말린 꼬리 -->
+  <path d="M54 62 C68 62 78 54 78 40 C78 28 68 24 64 30 C60 36 66 42 70 38" stroke="url(#monkey-body)" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <!-- 뒷다리 -->
+  <rect x="44" y="60" width="10" height="20" rx="5" fill="url(#monkey-body)" stroke="#451a03" stroke-width="2.5"/>
+  <!-- 몸통 -->
+  <ellipse cx="42" cy="56" rx="14" ry="16" fill="url(#monkey-body)" stroke="#451a03" stroke-width="3"/>
+  <!-- 배 패치 -->
+  <ellipse cx="38" cy="58" rx="8" ry="10" fill="url(#monkey-belly)"/>
+  <!-- 앞발 -->
+  <rect x="24" y="56" width="10" height="24" rx="5" fill="url(#monkey-body)" stroke="#451a03" stroke-width="2.5"/>
+  <!-- 귀 -->
+  <circle cx="22" cy="30" r="5" fill="url(#monkey-body)" stroke="#451a03" stroke-width="2"/>
+  <circle cx="22" cy="30" r="2.5" fill="url(#monkey-belly)"/>
+  <!-- 머리 -->
+  <circle cx="34" cy="32" r="14" fill="url(#monkey-body)" stroke="#451a03" stroke-width="3"/>
+  <ellipse cx="30" cy="34" rx="7" ry="8" fill="url(#monkey-belly)"/>
+  <!-- 얼굴 세부 -->
+  <circle cx="28" cy="31" r="2" fill="#1e293b"/>
+  <circle cx="27.5" cy="30.5" r="0.7" fill="#ffffff"/>
+  <path d="M25 36 Q28 38 31 36" stroke="#451a03" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- 머리 하이라이트 -->
+  <path d="M34 22 C38 20 44 22 46 25" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/>
+</svg>

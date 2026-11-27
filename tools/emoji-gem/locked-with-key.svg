@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="lockkey-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="lockkey-shackle" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="lockkey-key" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <path d="M32 40V24C32 15 40 10 48 10C56 10 64 15 64 24V40"/>
+    <rect x="22" y="38" width="52" height="42" rx="10"/>
+    <circle cx="28" cy="74" r="8"/>
+    <rect x="28" y="71" width="34" height="6" rx="2"/>
+    <path d="M54 77V83M60 77V83"/>
+  </g>
+  <!-- 걸쇠 -->
+  <path d="M32 40V24C32 15 40 10 48 10C56 10 64 15 64 24V40" fill="none" stroke="url(#lockkey-shackle)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M32 40V24C32 15 40 10 48 10C56 10 64 15 64 24V40" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+  <path d="M36 24C36 18 42 14 48 14" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 자물쇠 몸통 -->
+  <rect x="22" y="38" width="52" height="42" rx="10" fill="url(#lockkey-body)" stroke="#1e3a8a" stroke-width="3.5"/>
+  <circle cx="48" cy="54" r="4" fill="#0f172a"/>
+  <path d="M46 56L44 64H52L50 56Z" fill="#0f172a"/>
+  <!-- 열쇠 -->
+  <path d="M28 71H62V77H58V83H54V77H28" fill="url(#lockkey-key)" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="26" cy="74" r="9" fill="url(#lockkey-key)" stroke="#b45309" stroke-width="2.5"/>
+  <circle cx="26" cy="74" r="4" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <circle cx="24" cy="71" r="1.5" fill="#ffffff"/>
+  <path d="M28 44H68" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+</svg>

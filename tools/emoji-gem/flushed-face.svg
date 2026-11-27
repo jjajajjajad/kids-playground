@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="fflush-face" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffdf00"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="fflush-blush" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <circle cx="48" cy="48" r="34" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 얼굴 본체 -->
+  <circle cx="48" cy="48" r="34" fill="url(#fflush-face)" stroke="#854d0e" stroke-width="3"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M30 24C36 19 44 18 52 18" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <circle cx="58" cy="22" r="2.5" fill="#ffffff" opacity="0.9"/>
+  <!-- 높이 뜬 작은 눈썹 -->
+  <path d="M28 28C32 25 38 26 41 29" stroke="#713f12" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M55 29C58 26 64 25 68 28" stroke="#713f12" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- 엄청 커진 놀란 토끼눈 2개 -->
+  <circle cx="35" cy="42" r="9.5" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+  <circle cx="35" cy="42" r="4.5" fill="#1e293b"/>
+  <circle cx="33" cy="40" r="2" fill="#ffffff"/>
+  <circle cx="61" cy="42" r="9.5" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+  <circle cx="61" cy="42" r="4.5" fill="#1e293b"/>
+  <circle cx="59" cy="40" r="2" fill="#ffffff"/>
+  <!-- 커다랗고 붉은 부끄럼 홍조 볼 -->
+  <ellipse cx="26" cy="56" rx="8" ry="6.5" fill="url(#fflush-blush)"/>
+  <ellipse cx="70" cy="56" rx="8" ry="6.5" fill="url(#fflush-blush)"/>
+  <!-- 앙다문 일자 입 -->
+  <path d="M42 66H54" stroke="#713f12" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 반짝이 -->
+  <circle cx="78" cy="22" r="2.5" fill="#fde047"/>
+</svg>

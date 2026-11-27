@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="baby-skin" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#ffedd5"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <circle cx="17" cy="50" r="6"/>
+    <circle cx="79" cy="50" r="6"/>
+    <circle cx="48" cy="50" r="32"/>
+    <path d="M48 20C44 10 54 10 50 20"/>
+  </g>
+  <!-- 귀 2개 -->
+  <circle cx="17" cy="50" r="6" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5"/>
+  <circle cx="79" cy="50" r="6" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5"/>
+  <!-- 머리 꼭지 꼬꿀 곱슬머리 -->
+  <path d="M48 20C43 10 55 10 50 20" fill="none" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 아기 둥근 얼굴 -->
+  <circle cx="48" cy="50" r="32" fill="url(#baby-skin)" stroke="#9a3412" stroke-width="3.5"/>
+  <!-- 발그레한 큰 볼터치 -->
+  <circle cx="28" cy="56" r="7" fill="#fda4af" opacity="0.6"/>
+  <circle cx="68" cy="56" r="7" fill="#fda4af" opacity="0.6"/>
+  <!-- 초롱초롱한 눈 -->
+  <ellipse cx="35" cy="46" rx="5" ry="6" fill="#0f172a"/>
+  <circle cx="34" cy="44" r="2" fill="#ffffff"/>
+  <circle cx="37" cy="48" r="0.9" fill="#ffffff"/>
+  <ellipse cx="61" cy="46" rx="5" ry="6" fill="#0f172a"/>
+  <circle cx="60" cy="44" r="2" fill="#ffffff"/>
+  <circle cx="63" cy="48" r="0.9" fill="#ffffff"/>
+  <!-- 앙증맞은 코 -->
+  <path d="M47 52Q48 54 49 52" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- 방긋 웃는 입 -->
+  <path d="M42 60C42 66 54 66 54 60Z" fill="#f43f5e" stroke="#991b1b" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M34 24C42 20 54 20 62 24" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+</svg>

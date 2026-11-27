@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="cm_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff176"/>
+      <stop offset="50%" stop-color="#fbc02d"/>
+      <stop offset="100%" stop-color="#f57f17"/>
+    </linearGradient>
+    <linearGradient id="cm_star" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fef08a"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M64 14C42 14 24 30 24 50C24 69 39 82 58 82C68 82 76 77 80 71C60 71 44 57 44 39C44 27 52 18 64 14Z"/>
+    <path d="M72 26L74 31.5L79.5 33L74 34.5L72 40L70 34.5L64.5 33L70 31.5Z"/>
+  </g>
+  <!-- 초승달 본체 -->
+  <path d="M64 14C42 14 24 30 24 50C24 69 39 82 58 82C68 82 76 77 80 71C60 71 44 57 44 39C44 27 52 18 64 14Z" fill="url(#cm_gold)" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 안쪽 림 광택 하이라이트 -->
+  <path d="M58 18C44 22 32 34 30 50C28 64 38 74 52 78" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <circle cx="33" cy="40" r="2" fill="#ffffff" opacity="0.9"/>
+  <!-- 장식 반짝이 별 -->
+  <path d="M72 26L74 31.5L79.5 33L74 34.5L72 40L70 34.5L64.5 33L70 31.5Z" fill="url(#cm_star)" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

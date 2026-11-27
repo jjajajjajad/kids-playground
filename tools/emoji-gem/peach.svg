@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="peach-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fed7aa"/>
+      <stop offset="40%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="peach-leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M48 28C34 22 18 38 18 56C18 74 34 84 48 86C62 84 78 74 78 56C78 38 62 22 48 28Z"/>
+    <path d="M46 26C45 18 42 14 38 12"/>
+    <path d="M46 24C58 16 70 20 68 30C58 32 50 28 46 24Z"/>
+  </g>
+  <!-- 나뭇가지 꼭지 -->
+  <path d="M46 26C45 18 42 14 38 12" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <!-- 싱그런 잎사귀 -->
+  <path d="M46 24C58 16 70 20 68 30C58 32 50 28 46 24Z" fill="url(#peach-leaf)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 복숭아 열매 -->
+  <path d="M48 28C34 22 18 38 18 56C18 74 34 84 48 86C62 84 78 74 78 56C78 38 62 22 48 28Z" fill="url(#peach-grad)" stroke="#881337" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 복숭아 중앙 골 라인 -->
+  <path d="M48 28C45 44 44 60 48 76" stroke="#be123c" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M26 44C24 52 26 64 34 72" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <circle cx="34" cy="40" r="2.5" fill="#ffffff" opacity="0.9"/>
+</svg>

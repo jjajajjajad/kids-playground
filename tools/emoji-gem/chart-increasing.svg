@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="chart-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="chart-arrow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4d6d"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <rect x="14" y="16" width="68" height="64" rx="12"/>
+    <path d="M24 64L42 46L54 54L76 24"/>
+    <polygon points="80,18 66,22 74,32"/>
+  </g>
+  <!-- 차트 바탕 보드 -->
+  <rect x="14" y="16" width="68" height="64" rx="12" fill="url(#chart-bg)" stroke="#0284c7" stroke-width="3"/>
+  <!-- 차트 모눈 눈금선 -->
+  <line x1="22" y1="32" x2="74" y2="32" stroke="#bae6fd" stroke-width="2" stroke-dasharray="3 3"/>
+  <line x1="22" y1="46" x2="74" y2="46" stroke="#bae6fd" stroke-width="2" stroke-dasharray="3 3"/>
+  <line x1="22" y1="60" x2="74" y2="60" stroke="#bae6fd" stroke-width="2" stroke-dasharray="3 3"/>
+  <!-- 축 선 -->
+  <polyline points="22,24 22,70 76,70" fill="none" stroke="#0369a1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 우상향 꺾은선 & 화살표 -->
+  <polyline points="26,62 42,46 54,54 74,26" fill="none" stroke="url(#chart-arrow)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="80,18 66,22 74,32" fill="url(#chart-arrow)" stroke="#991b1b" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 데이터 포인트 원 -->
+  <circle cx="26" cy="62" r="3.5" fill="#ffffff" stroke="#991b1b" stroke-width="2"/>
+  <circle cx="42" cy="46" r="3.5" fill="#ffffff" stroke="#991b1b" stroke-width="2"/>
+  <circle cx="54" cy="54" r="3.5" fill="#ffffff" stroke="#991b1b" stroke-width="2"/>
+  <!-- 반짝이 -->
+  <circle cx="68" cy="18" r="2.5" fill="#fbbf24"/>
+</svg>

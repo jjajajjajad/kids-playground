@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="zzz-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 (3개의 Z와 수면 거품 통합) -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 큰 Z (우상단) -->
+    <path d="M54 16H80C82 16 83 17.5 81.5 19.5L64 34H80C82 34 83 35.5 82 37.5C81 39.5 79.5 40 78 40H52C50 40 49 38.5 50.5 36.5L68 22H54C52 22 51 20.5 52 18.5C53 16.5 53.5 16 54 16Z"/>
+    <!-- 중간 Z (중앙) -->
+    <path d="M36 40H56C57.5 40 58.5 41.5 57 43L44 54H56C57.5 54 58.5 55.5 57.5 57C56.5 58.5 55.5 59 54 59H34C32.5 59 31.5 57.5 33 56L46 45H36C34.5 45 33.5 43.5 34.5 42C35 40.5 35.5 40 36 40Z"/>
+    <!-- 작은 Z (좌하단) -->
+    <path d="M18 64H33C34.5 64 35 65.2 34 66.5L24 74H33C34.5 74 35 75.2 34.5 76.5C34 77.8 33 78 31.5 78H16C14.5 78 14 76.8 15 75.5L25 68H18C16.5 68 16 66.8 16.5 65.5C17 64.2 17.5 64 18 64Z"/>
+    <circle cx="13" cy="83" r="3.5"/>
+  </g>
+  <!-- 수면 방울 장식 -->
+  <circle cx="13" cy="83" r="3.5" fill="url(#zzz-grad)" stroke="#0c4a6e" stroke-width="2.5"/>
+  <circle cx="12" cy="82" r="1.2" fill="#ffffff" opacity="0.8"/>
+  <!-- 작은 Z 본체 -->
+  <path d="M18 64H33C34.5 64 35 65.2 34 66.5L24 74H33C34.5 74 35 75.2 34.5 76.5C34 77.8 33 78 31.5 78H16C14.5 78 14 76.8 15 75.5L25 68H18C16.5 68 16 66.8 16.5 65.5C17 64.2 17.5 64 18 64Z" fill="url(#zzz-grad)" stroke="#0c4a6e" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 중간 Z 본체 -->
+  <path d="M36 40H56C57.5 40 58.5 41.5 57 43L44 54H56C57.5 54 58.5 55.5 57.5 57C56.5 58.5 55.5 59 54 59H34C32.5 59 31.5 57.5 33 56L46 45H36C34.5 45 33.5 43.5 34.5 42C35 40.5 35.5 40 36 40Z" fill="url(#zzz-grad)" stroke="#0c4a6e" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 큰 Z 본체 -->
+  <path d="M54 16H80C82 16 83 17.5 81.5 19.5L64 34H80C82 34 83 35.5 82 37.5C81 39.5 79.5 40 78 40H52C50 40 49 38.5 50.5 36.5L68 22H54C52 22 51 20.5 52 18.5C53 16.5 53.5 16 54 16Z" fill="url(#zzz-grad)" stroke="#0c4a6e" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 입체 광택 하이라이트 -->
+  <path d="M58 18H77" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+  <path d="M39 42H53" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="21" cy="65.5" r="1.5" fill="#ffffff" opacity="0.8"/>
+  <!-- 반짝이 별 장식 -->
+  <path d="M84 10L85 13.5L88.5 14.5L85 15.5L84 19L83 15.5L79.5 14.5L83 13.5Z" fill="#fef08a" stroke="#ca8a04" stroke-width="0.8"/>
+</svg>

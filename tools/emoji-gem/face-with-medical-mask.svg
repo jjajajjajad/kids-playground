@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="fmask-face" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffdf00"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="fmask-mask" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#a7f3d0"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <circle cx="48" cy="48" r="34"/>
+    <rect x="22" y="44" width="52" height="30" rx="8"/>
+    <path d="M16 50L26 48M78 50L70 48M18 64L26 62M76 64L70 62"/>
+  </g>
+  <!-- 얼굴 본체 -->
+  <circle cx="48" cy="48" r="34" fill="url(#fmask-face)" stroke="#854d0e" stroke-width="3"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M30 24C36 19 44 18 52 18" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <circle cx="58" cy="22" r="2.5" fill="#ffffff" opacity="0.9"/>
+  <!-- 찡그린 눈 (답답하고 아픈 표정) -->
+  <path d="M30 38C33 33 41 33 44 38" stroke="#713f12" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <path d="M52 38C55 33 63 33 66 38" stroke="#713f12" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <!-- 마스크 끈 -->
+  <path d="M18 50L26 48" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M78 50L70 48" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 64L26 62" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M76 64L70 62" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
+  <!-- 마스크 본체 -->
+  <rect x="23" y="44" width="50" height="30" rx="8" fill="url(#fmask-mask)" stroke="#0f766e" stroke-width="3"/>
+  <path d="M28 53H68" stroke="#0d9488" stroke-width="2" stroke-linecap="round"/>
+  <path d="M28 61H68" stroke="#0d9488" stroke-width="2" stroke-linecap="round"/>
+  <path d="M28 47H68" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+  <!-- 반짝이 -->
+  <path d="M80 18L81.5 22.5L86 24L81.5 25.5L80 30L78.5 25.5L74 24L78.5 22.5Z" fill="#ffb703" stroke="#d97706" stroke-width="1"/>
+</svg>

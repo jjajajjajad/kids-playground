@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="sea-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="land-green" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="50%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <circle cx="48" cy="48" r="36" fill="#ffffff" stroke="#ffffff" stroke-width="8"/>
+  <!-- 바다 구체 -->
+  <circle cx="48" cy="48" r="36" fill="url(#sea-blue)" stroke="#0f172a" stroke-width="3.5"/>
+  <!-- 유럽 및 아프리카 대륙 모양 -->
+  <g fill="url(#land-green)" stroke="#0f172a" stroke-width="2" stroke-linejoin="round">
+    <!-- 유럽 / 유라시아 북부 -->
+    <path d="M38 24c8-4 22-2 26 6c-2 6-8 6-12 8c-6-1-8-8-14-14z"/>
+    <!-- 아프리카 대륙 -->
+    <path d="M42 42c12-3 22 2 22 12c0 8-8 16-14 24c-6-4-8-14-10-22c-2-7 1-13 2-14z"/>
+    <!-- 마다가스카르 -->
+    <ellipse cx="68" cy="68" rx="2.5" ry="5" transform="rotate(15 68 68)"/>
+  </g>
+  <!-- 입체 구체 광택 -->
+  <path d="M22 36A30 30 0 0 1 48 18" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <path d="M80 18l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

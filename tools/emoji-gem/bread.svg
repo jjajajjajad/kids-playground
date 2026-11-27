@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="bread-crust" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="50%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <linearGradient id="bread-crumb" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#fef9c3"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M26 36C20 36 16 30 16 24C16 16 26 14 36 17C40 14 56 14 60 17C70 14 80 16 80 24C80 30 76 36 70 36V74C70 80 64 82 48 82C32 82 26 80 26 74Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 빵 겉껍질 덩어리 -->
+  <path d="M26 36C20 36 16 30 16 24C16 16 26 14 36 17C40 14 56 14 60 17C70 14 80 16 80 24C80 30 76 36 70 36V74C70 80 64 82 48 82C32 82 26 80 26 74Z" fill="url(#bread-crust)" stroke="#78350f" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 앞면 부드러운 빵 속살 -->
+  <path d="M30 40C24 40 22 34 22 28C22 20 30 19 38 22C42 19 54 19 58 22C66 19 74 20 74 28C74 34 72 40 66 40V72C66 76 60 77 48 77C36 77 30 76 30 72Z" fill="url(#bread-crumb)" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+  <!-- 버터리한 부드러운 하이라이트 -->
+  <path d="M28 24C32 20 42 20 46 22" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <circle cx="62" cy="24" r="2.5" fill="#ffffff" opacity="0.9"/>
+</svg>

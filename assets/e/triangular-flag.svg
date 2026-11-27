@@ -1,1 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="none"><g filter="url(#imDEiuc)"><path fill="url(#iy3Q1vc)" d="M4.193 4.023a1.967 1.967 0 1 1 3.934 0v25.945H4.193z"/></g><path fill="url(#iisdzHc)" d="M4.193 4.023a1.967 1.967 0 1 1 3.934 0v25.945H4.193z"/><g filter="url(#ir0REMc)"><path fill="url(#inBTmed)" d="M8.127 20.941a.1.1 0 0 0 .138.093l19.507-8.016a.573.573 0 0 0 .003-1.059L8.383 3.84c-.122-.051-.256.051-.256.184z"/><path fill="url(#iHrGaNd)" d="M8.127 20.941a.1.1 0 0 0 .138.093l19.507-8.016a.573.573 0 0 0 .003-1.059L8.383 3.84c-.122-.051-.256.051-.256.184z"/></g><g filter="url(#irqRGhb)"><path fill="url(#izxdkZc)" d="M6.16 3.73a.78.78 0 0 1 1.561 0v24.44H6.16z"/></g><defs><linearGradient id="iy3Q1vc" x1="6.16" x2="6.16" y1="11.419" y2="29.968" gradientUnits="userSpaceOnUse"><stop stop-color="#F6C8A7"/><stop offset="1" stop-color="#D7794A"/></linearGradient><linearGradient id="inBTmed" x1="9.877" x2="27.627" y1="13.919" y2="13.919" gradientUnits="userSpaceOnUse"><stop stop-color="#F03874"/><stop offset="1" stop-color="#ED3860"/></linearGradient><linearGradient id="iHrGaNd" x1="19.127" x2="18.846" y1="8.169" y2="8.856" gradientUnits="userSpaceOnUse"><stop offset=".182" stop-color="#F84674"/><stop offset="1" stop-color="#F84674" stop-opacity="0"/></linearGradient><linearGradient id="izxdkZc" x1="6.94" x2="6.94" y1="2.95" y2="28.169" gradientUnits="userSpaceOnUse"><stop stop-color="#FFEECE"/><stop offset="1" stop-color="#FFEECE" stop-opacity="0"/></linearGradient><filter id="imDEiuc" width="4.185" height="27.913" x="4.193" y="2.055" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/><feOffset dx=".25"/><feGaussianBlur stdDeviation=".5"/><feComposite in2="hardAlpha" k2="-1" k3="1" operator="arithmetic"/><feColorMatrix values="0 0 0 0 0.764706 0 0 0 0 0.529412 0 0 0 0 0.427451 0 0 0 1 0"/><feBlend in2="shape" result="effect1_innerShadow_4_7838"/></filter><filter id="ir0REMc" width="20.15" height="17.516" x="8.127" y="3.525" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/><feOffset dx=".15" dy="-.3"/><feGaussianBlur stdDeviation=".25"/><feComposite in2="hardAlpha" k2="-1" k3="1" operator="arithmetic"/><feColorMatrix values="0 0 0 0 0.894118 0 0 0 0 0.14902 0 0 0 0 0.388235 0 0 0 1 0"/><feBlend in2="shape" result="effect1_innerShadow_4_7838"/></filter><filter id="irqRGhb" width="3.561" height="27.219" x="5.16" y="1.95" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_4_7838" stdDeviation=".5"/></filter><radialGradient id="iisdzHc" cx="0" cy="0" r="1" gradientTransform="rotate(114.533 3.403 3.64)scale(3.01042 3.52137)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFDCB3"/><stop offset="1" stop-color="#FFDCB3" stop-opacity="0"/></radialGradient></defs></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="tf-flag" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="100%" stop-color="#d90429"/>
+    </linearGradient>
+    <linearGradient id="tf-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="tf-pole" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M26 22L76 38L26 54Z"/>
+    <rect x="23" y="16" width="6" height="66" rx="3"/>
+    <circle cx="26" cy="16" r="6"/>
+    <ellipse cx="26" cy="80" rx="14" ry="5"/>
+  </g>
+  <!-- 깃대 받침대 -->
+  <ellipse cx="26" cy="80" rx="14" ry="5" fill="url(#tf-gold)" stroke="#b45309" stroke-width="2.5"/>
+  <!-- 깃대 기둥 -->
+  <rect x="23" y="16" width="6" height="64" rx="3" fill="url(#tf-pole)" stroke="#475569" stroke-width="2.5"/>
+  <!-- 삼각 깃발 본체 -->
+  <path d="M26 22L76 38L26 54Z" fill="url(#tf-flag)" stroke="#9f1239" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 깃대 상단 황금 구슬 -->
+  <circle cx="26" cy="16" r="6" fill="url(#tf-gold)" stroke="#b45309" stroke-width="2.5"/>
+  <!-- 하이라이트 -->
+  <path d="M28 26L64 38" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="24" cy="14" r="2" fill="#ffffff" opacity="0.9"/>
+  <!-- 반짝이 -->
+  <path d="M78 20L80 25L85 27L80 29L78 34L76 29L71 27L76 25Z" fill="#fde047" stroke="#d97706" stroke-width="1"/>
+</svg>

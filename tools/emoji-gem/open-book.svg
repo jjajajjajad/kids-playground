@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="obook-cover-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="obook-page" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M48 28C36 20 22 22 14 24V74C22 72 36 70 48 78C60 70 74 72 82 74V24C74 22 60 20 48 28Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 파란 책 표지 -->
+  <path d="M48 32C36 24 22 26 13 28V77C22 75 36 73 48 81C60 73 74 75 83 77V28C74 26 60 24 48 32Z" fill="url(#obook-cover-grad)" stroke="#0369a1" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 펼쳐진 양쪽 페이지 -->
+  <path d="M48 28C36 20 22 22 15 24V72C22 70 36 68 48 76V28Z" fill="url(#obook-page)" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M48 28C60 20 74 22 81 24V72C74 70 60 68 48 76V28Z" fill="url(#obook-page)" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 책 내용 줄 모양 라인 -->
+  <line x1="22" y1="36" x2="40" y2="33" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+  <line x1="22" y1="46" x2="40" y2="43" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+  <line x1="22" y1="56" x2="36" y2="54" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+  <line x1="56" y1="33" x2="74" y2="36" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+  <line x1="56" y1="43" x2="74" y2="46" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+  <line x1="60" y1="54" x2="74" y2="56" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+  <!-- 빨간 책갈피 끈 -->
+  <path d="M48 28V62L52 58L56 62V28" fill="#f43f5e" stroke="#9f1239" stroke-width="1.5"/>
+</svg>

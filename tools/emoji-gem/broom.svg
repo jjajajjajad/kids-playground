@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="broom-wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fed7aa"/>
+      <stop offset="50%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <linearGradient id="broom-straw" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M48 50L78 20L82 24L52 54Z"/>
+    <path d="M44 46L24 66L16 78L26 82L38 74L56 54Z"/>
+  </g>
+  <!-- 빗자루 손잡이 나무 봉 -->
+  <path d="M48 50L78 20C80 18 84 22 82 24L52 54Z" fill="url(#broom-wood)" stroke="#78350f" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- 빗자루 짚단 -->
+  <path d="M44 46L24 66L16 78L22 75L26 80L31 75L36 81L41 74L45 78L56 54Z" fill="url(#broom-straw)" stroke="#78350f" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- 짚단을 묶은 붉은 띠 -->
+  <path d="M38 52L52 42L56 46L42 56Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+  <!-- 빗자루 모 광택선 -->
+  <path d="M26 69L40 56" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <!-- 청소 반짝이 -->
+  <path d="M20 82L21 85L24 86L21 87L20 90L19 87L16 86L19 85Z" fill="#fde047" stroke="#ca8a04" stroke-width="0.8"/>
+  <circle cx="80" cy="18" r="2.5" fill="#fde047"/>
+</svg>

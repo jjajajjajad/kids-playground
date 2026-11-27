@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="greenBookCover" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="60%" stop-color="#16a34a"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <linearGradient id="greenBookSprout" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 테두리 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <rect x="18" y="14" width="60" height="68" rx="12"/>
+    <path d="M50 72 V86 L56 82 L62 86 V72 Z"/>
+  </g>
+  <!-- 책갈피 리본 -->
+  <path d="M50 72 V86 L56 82 L62 86 V72 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 책 표지 -->
+  <rect x="18" y="14" width="60" height="68" rx="12" fill="url(#greenBookCover)" stroke="#064e3b" stroke-width="3.5"/>
+  <!-- 책등 및 광택선 -->
+  <path d="M28 14 V82" stroke="#064e3b" stroke-width="3"/>
+  <path d="M22 17 V79" stroke="#ffffff" stroke-width="2.5" opacity="0.4" stroke-linecap="round"/>
+  <!-- 표지 중앙 새싹 원형 엠블럼 -->
+  <circle cx="53" cy="46" r="16" fill="#ffffff" opacity="0.25"/>
+  <path d="M53 54 V44 M53 48 C49 44 45 46 45 50 C49 51 52 49 53 48 M53 45 C57 41 61 43 61 47 C57 48 54 46 53 45" fill="url(#greenBookSprout)" stroke="#a16207" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 반짝이 -->
+  <circle cx="68" cy="24" r="2.5" fill="#fef08a"/>
+</svg>

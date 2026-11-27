@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="microbe-green" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bef264"/>
+      <stop offset="50%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <circle cx="48" cy="48" r="26"/>
+    <circle cx="24" cy="48" r="6"/>
+    <circle cx="72" cy="48" r="6"/>
+    <circle cx="48" cy="24" r="6"/>
+    <circle cx="48" cy="72" r="6"/>
+    <circle cx="31" cy="31" r="6"/>
+    <circle cx="65" cy="31" r="6"/>
+    <circle cx="31" cy="65" r="6"/>
+    <circle cx="65" cy="65" r="6"/>
+  </g>
+  <!-- 돌기 촉수들 -->
+  <circle cx="24" cy="48" r="6" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+  <circle cx="72" cy="48" r="6" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+  <circle cx="48" cy="24" r="6" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+  <circle cx="48" cy="72" r="6" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+  <circle cx="31" cy="31" r="6" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+  <circle cx="65" cy="31" r="6" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+  <circle cx="31" cy="65" r="6" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+  <circle cx="65" cy="65" r="6" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+  <!-- 중심 본체 -->
+  <circle cx="48" cy="48" r="26" fill="url(#microbe-green)" stroke="#15803d" stroke-width="3"/>
+  <!-- 내부 핵 및 포자 반점 -->
+  <circle cx="40" cy="42" r="6" fill="#a855f7" stroke="#7e22ce" stroke-width="2"/>
+  <circle cx="56" cy="46" r="4.5" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+  <circle cx="46" cy="58" r="3.5" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M34 32 C40 26 54 26 60 32" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <circle cx="64" cy="38" r="2" fill="#ffffff"/>
+</svg>

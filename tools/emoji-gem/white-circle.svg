@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="wcircle-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="wcircle-shadow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <circle cx="48" cy="48" r="34" fill="#ffffff" stroke="#ffffff" stroke-width="8"/>
+  <!-- 그림자 림 -->
+  <circle cx="48" cy="48" r="34" fill="url(#wcircle-shadow)"/>
+  <!-- 구체 본체 -->
+  <circle cx="48" cy="48" r="32" fill="url(#wcircle-grad)" stroke="#475569" stroke-width="3.5"/>
+  <!-- 3D 젤리 광택 하이라이트 -->
+  <ellipse cx="38" cy="34" rx="12" ry="7" transform="rotate(-30 38 34)" fill="#ffffff" opacity="0.9"/>
+  <circle cx="30" cy="46" r="3" fill="#ffffff" opacity="0.7"/>
+  <!-- 별 반짝이 -->
+  <path d="M68 22 L70 27 L75 28 L70 30 L68 35 L66 30 L61 28 L66 27 Z" fill="#93c5fd" stroke="#3b82f6" stroke-width="1"/>
+</svg>

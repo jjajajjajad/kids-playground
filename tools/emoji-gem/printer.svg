@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="prt-body" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="prt-tray" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <rect x="28" y="14" width="40" height="26" rx="4"/>
+    <rect x="14" y="36" width="68" height="32" rx="10"/>
+    <rect x="24" y="58" width="48" height="24" rx="4"/>
+  </g>
+  <!-- 상단 급지 용지 -->
+  <rect x="30" y="14" width="36" height="28" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/>
+  <!-- 프린터 본체 (동글동글한 외형) -->
+  <rect x="14" y="36" width="68" height="32" rx="10" fill="url(#prt-body)" stroke="#1e293b" stroke-width="3.5"/>
+  <!-- 전원 버튼 (초록불) & 표시등 -->
+  <circle cx="24" cy="46" r="3" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+  <rect x="32" y="45" width="8" height="2.5" rx="1" fill="#94a3b8"/>
+  <!-- 출력 슬롯 입구 -->
+  <rect x="22" y="54" width="52" height="8" rx="3" fill="url(#prt-tray)" stroke="#0f172a" stroke-width="2"/>
+  <!-- 출력되어 나오는 컬러 인쇄물 -->
+  <rect x="26" y="58" width="44" height="24" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/>
+  <!-- 컬러 인쇄 줄무늬 (파랑, 빨강, 노랑) -->
+  <line x1="32" y1="65" x2="64" y2="65" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <line x1="32" y1="71" x2="56" y2="71" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+  <line x1="32" y1="77" x2="60" y2="77" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+  <!-- 본체 광택선 -->
+  <path d="M20 40 H76" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

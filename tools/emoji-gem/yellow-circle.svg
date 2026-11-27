@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="ycircle-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="ycircle-rim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ca8a04"/>
+      <stop offset="100%" stop-color="#854d0e"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <circle cx="48" cy="48" r="34" fill="#ffffff" stroke="#ffffff" stroke-width="8"/>
+  <!-- 외부 림 그림자 -->
+  <circle cx="48" cy="48" r="34" fill="url(#ycircle-rim)"/>
+  <!-- 노란 구체 본체 -->
+  <circle cx="48" cy="48" r="32" fill="url(#ycircle-grad)" stroke="#854d0e" stroke-width="3.5"/>
+  <!-- 젤리 광택 하이라이트 -->
+  <ellipse cx="38" cy="34" rx="12" ry="7" transform="rotate(-30 38 34)" fill="#ffffff" opacity="0.85"/>
+  <circle cx="30" cy="46" r="3" fill="#ffffff" opacity="0.65"/>
+  <!-- 하단 반사광 -->
+  <path d="M38 72 C46 76 56 74 62 68" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+  <!-- 반짝이 별 -->
+  <path d="M68 22 L70 27 L75 28 L70 30 L68 35 L66 30 L61 28 L66 27 Z" fill="#ffffff" stroke="#ca8a04" stroke-width="1"/>
+</svg>

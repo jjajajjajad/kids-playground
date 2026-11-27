@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="straw-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4365"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+    <linearGradient id="straw-leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="straw-seed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M48 30 C68 30 78 46 72 68 C67 80 56 86 48 86 C40 86 29 80 24 68 C18 46 28 30 48 30 Z"/>
+    <path d="M48 26 C47 18 51 14 55 12"/>
+    <path d="M48 30 L32 23 L37 33 L22 35 L35 41 L48 32 L61 41 L74 35 L59 33 L64 23 Z"/>
+  </g>
+  <!-- 꼭지 줄기 -->
+  <path d="M48 26 C47 18 51 14 55 12" fill="none" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 딸기 본체 -->
+  <path d="M48 30 C68 30 78 46 72 68 C67 80 56 86 48 86 C40 86 29 80 24 68 C18 46 28 30 48 30 Z" fill="url(#straw-red)" stroke="#881337" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 노란 씨앗들 -->
+  <ellipse cx="38" cy="44" rx="2" ry="2.8" transform="rotate(-10 38 44)" fill="url(#straw-seed)"/>
+  <ellipse cx="58" cy="44" rx="2" ry="2.8" transform="rotate(10 58 44)" fill="url(#straw-seed)"/>
+  <ellipse cx="48" cy="50" rx="2" ry="2.8" fill="url(#straw-seed)"/>
+  <ellipse cx="34" cy="56" rx="2" ry="2.8" transform="rotate(-15 34 56)" fill="url(#straw-seed)"/>
+  <ellipse cx="62" cy="56" rx="2" ry="2.8" transform="rotate(15 62 56)" fill="url(#straw-seed)"/>
+  <ellipse cx="48" cy="62" rx="2" ry="2.8" fill="url(#straw-seed)"/>
+  <ellipse cx="38" cy="69" rx="1.8" ry="2.5" transform="rotate(-10 38 69)" fill="url(#straw-seed)"/>
+  <ellipse cx="58" cy="69" rx="1.8" ry="2.5" transform="rotate(10 58 69)" fill="url(#straw-seed)"/>
+  <ellipse cx="48" cy="76" rx="1.6" ry="2.2" fill="url(#straw-seed)"/>
+  <!-- 왕관 잎사귀 -->
+  <path d="M48 30 L32 23 L37 33 L22 35 L35 41 L48 32 L61 41 L74 35 L59 33 L64 23 Z" fill="url(#straw-leaf)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 하이라이트 -->
+  <path d="M27 44 C24 52 26 62 30 68" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <circle cx="34" cy="38" r="2" fill="#ffffff" opacity="0.9"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="pear-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#bef264"/>
+      <stop offset="50%" stop-color="#a3e635"/>
+      <stop offset="100%" stop-color="#65a30d"/>
+    </linearGradient>
+    <linearGradient id="pear-leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M48 28C40 28 34 36 34 46C34 54 26 62 24 70C20 80 28 86 48 86C68 86 76 80 72 70C70 62 62 54 62 46C62 36 56 28 48 28Z"/>
+    <path d="M48 28C48 20 54 14 56 12"/>
+    <path d="M52 20C64 16 70 24 64 30C56 30 52 24 52 20Z"/>
+  </g>
+  <!-- 배 꼭지 -->
+  <path d="M48 28C48 20 54 14 56 12" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <!-- 싱싱한 잎 -->
+  <path d="M52 20C64 16 70 24 64 30C56 30 52 24 52 20Z" fill="url(#pear-leaf)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 서양 배 열매 몸체 -->
+  <path d="M48 28C40 28 34 36 34 46C34 54 26 62 24 70C20 80 28 86 48 86C68 86 76 80 72 70C70 62 62 54 62 46C62 36 56 28 48 28Z" fill="url(#pear-grad)" stroke="#365314" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M30 64C28 72 32 78 40 80" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <circle cx="36" cy="46" r="2.5" fill="#ffffff" opacity="0.9"/>
+  <!-- 밑동 점 -->
+  <circle cx="48" cy="83" r="1.5" fill="#365314"/>
+</svg>

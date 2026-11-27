@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="mount-rock" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="50%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <polygon points="40,18 14,76 68,76"/>
+    <polygon points="64,32 46,76 84,76"/>
+    <rect x="14" y="72" width="70" height="6" rx="3"/>
+  </g>
+  <!-- 오른쪽 작은 산봉우리 -->
+  <polygon points="64,32 46,76 84,76" fill="url(#mount-rock)" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M64 32 L56 50 L62 48 L66 52 L72 48 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+  <!-- 왼쪽 큰 주봉 -->
+  <polygon points="40,18 14,76 68,76" fill="url(#mount-rock)" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 큰 산 만년설 모자 -->
+  <path d="M40 18 L28 44 L34 40 L40 45 L46 41 L54 46 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 산기슭 풀밭 띠 -->
+  <path d="M14 74 C26 70 42 70 54 73 C66 71 74 72 84 74 L84 78 L14 78 Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+  <!-- 하이라이트 -->
+  <path d="M40 24 L48 40" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="78" cy="24" r="2.5" fill="#facc15"/>
+</svg>

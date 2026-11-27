@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="umb-canopy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#7e22ce"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M48 14V20M48 20V72C48 78 42 82 36 78C32 74 34 68 38 68"/>
+    <path d="M16 48C16 26 30 18 48 18C66 18 80 26 80 48C70 44 60 44 48 47C36 44 26 44 16 48Z"/>
+  </g>
+  <!-- 우산 꼭지 -->
+  <line x1="48" y1="12" x2="48" y2="18" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 우산 대 & J자 손잡이 -->
+  <path d="M48 18V72C48 78 42 82 36 78C32 74 34 68 38 68" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+  <path d="M48 18V72C48 78 42 82 36 78C32 74 34 68 38 68" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+  <!-- 우산 천 캐노피 -->
+  <path d="M16 48C16 26 30 18 48 18C66 18 80 26 80 48C70 44 59 44 48 48C37 44 26 44 16 48Z" fill="url(#umb-canopy)" stroke="#4c1d95" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 우산 살 릿지 라인 -->
+  <path d="M48 18C44 28 38 40 37 46" stroke="#4c1d95" stroke-width="2" fill="none"/>
+  <path d="M48 18C52 28 58 40 59 46" stroke="#4c1d95" stroke-width="2" fill="none"/>
+  <!-- 하이라이트 -->
+  <path d="M24 38C26 28 34 22 44 21" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <!-- 빗방울 -->
+  <path d="M78 60C78 64 74 67 74 67C74 67 70 64 70 60C70 57 74 53 74 53C74 53 78 57 78 60Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+</svg>

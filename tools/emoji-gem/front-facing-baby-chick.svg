@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="chick-yellow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="chick-orange" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <ellipse cx="48" cy="62" rx="26" ry="20"/>
+    <circle cx="48" cy="38" r="22"/>
+    <path d="M48 18l-3-6 6 2z"/>
+    <path d="M38 80v6M58 80v6"/>
+    <ellipse cx="20" cy="58" rx="7" ry="9"/>
+    <ellipse cx="76" cy="58" rx="7" ry="9"/>
+  </g>
+  <!-- 발 -->
+  <path d="M38 78v8M58 78v8" stroke="#c2410c" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 양 날개 -->
+  <ellipse cx="20" cy="58" rx="7" ry="9" fill="url(#chick-yellow)" stroke="#854d0e" stroke-width="3"/>
+  <ellipse cx="76" cy="58" rx="7" ry="9" fill="url(#chick-yellow)" stroke="#854d0e" stroke-width="3"/>
+  <!-- 몸통 -->
+  <ellipse cx="48" cy="62" rx="26" ry="20" fill="url(#chick-yellow)" stroke="#854d0e" stroke-width="3.5"/>
+  <!-- 머리 & 깃털 -->
+  <path d="M48 18c-3-7-1-9 2-8c1 3-1 6-2 8z" fill="url(#chick-yellow)" stroke="#854d0e" stroke-width="2.5"/>
+  <circle cx="48" cy="38" r="22" fill="url(#chick-yellow)" stroke="#854d0e" stroke-width="3.5"/>
+  <!-- 눈 -->
+  <ellipse cx="36" cy="36" rx="3.5" ry="5" fill="#1e293b"/>
+  <circle cx="35" cy="34" r="1.5" fill="#ffffff"/>
+  <ellipse cx="60" cy="36" rx="3.5" ry="5" fill="#1e293b"/>
+  <circle cx="59" cy="34" r="1.5" fill="#ffffff"/>
+  <!-- 볼터치 -->
+  <ellipse cx="27" cy="44" rx="4" ry="2.5" fill="#fb7185" opacity="0.7"/>
+  <ellipse cx="69" cy="44" rx="4" ry="2.5" fill="#fb7185" opacity="0.7"/>
+  <!-- 부리 -->
+  <path d="M42 44q6-4 12 0q-6 8-12 0z" fill="url(#chick-orange)" stroke="#9a3412" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 이마 하이라이트 -->
+  <path d="M36 24a14 14 0 0 1 14-4" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="star-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#fef08a"/>
+      <stop offset="65%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M48 14 L57 33 L78 36 L62 51 L66 72 L48 62 L30 72 L34 51 L18 36 L39 33 Z" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff"/>
+  <!-- 도톰하고 둥근 황금빛 별 본체 -->
+  <path d="M48 14 L57 33 L78 36 L62 51 L66 72 L48 62 L30 72 L34 51 L18 36 L39 33 Z" fill="url(#star-grad)" stroke="#b45309" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 상단 왼쪽 가지 하이라이트 -->
+  <path d="M45 22 L38 36 L24 38" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.9"/>
+  <circle cx="48" cy="32" r="3" fill="#ffffff" opacity="0.85"/>
+  <!-- 반짝이 장식 -->
+  <circle cx="76" cy="22" r="2.5" fill="#f59e0b"/>
+</svg>

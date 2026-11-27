@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="seal-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="seal-muzzle" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M28 26C38 26 44 32 46 40C52 46 64 52 74 54C80 50 86 52 86 56C84 62 78 64 72 64C76 68 82 70 82 74C80 78 74 76 68 72C56 76 44 76 36 74C26 78 18 74 18 68C18 64 22 60 26 56C22 48 20 38 24 30C25 28 26 26 28 26Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- 물개 몸통 -->
+  <path d="M28 26C38 26 44 32 46 40C52 46 64 52 74 54C80 50 86 52 86 56C84 62 78 64 72 64C76 68 82 70 82 74C80 78 74 76 68 72C56 76 44 76 36 74C26 78 18 74 18 68C18 64 22 60 26 56C22 48 20 38 24 30C25 28 26 26 28 26Z" fill="url(#seal-body)" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 앞지느러미 -->
+  <path d="M30 62C24 66 22 72 26 75C32 77 38 72 40 66" fill="url(#seal-body)" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 주둥이 -->
+  <ellipse cx="26" cy="42" rx="7" ry="5" fill="url(#seal-muzzle)" stroke="#1e293b" stroke-width="2"/>
+  <!-- 코와 수염 -->
+  <circle cx="23" cy="40" r="2.2" fill="#0f172a"/>
+  <path d="M20 42L14 41M20 44L15 45M28 43L33 44" stroke="#475569" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- 눈 -->
+  <circle cx="34" cy="35" r="3.2" fill="#0f172a"/>
+  <circle cx="35" cy="34" r="1.2" fill="#ffffff"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M28 29C34 29 40 33 42 38" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <path d="M78 24L79.5 28L83.5 29.5L79.5 31L78 35L76.5 31L72.5 29.5L76.5 28Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1"/>
+</svg>

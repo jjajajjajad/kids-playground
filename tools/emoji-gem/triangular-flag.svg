@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="tf-flag" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="100%" stop-color="#d90429"/>
+    </linearGradient>
+    <linearGradient id="tf-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="tf-pole" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M26 22L76 38L26 54Z"/>
+    <rect x="23" y="16" width="6" height="66" rx="3"/>
+    <circle cx="26" cy="16" r="6"/>
+    <ellipse cx="26" cy="80" rx="14" ry="5"/>
+  </g>
+  <!-- 깃대 받침대 -->
+  <ellipse cx="26" cy="80" rx="14" ry="5" fill="url(#tf-gold)" stroke="#b45309" stroke-width="2.5"/>
+  <!-- 깃대 기둥 -->
+  <rect x="23" y="16" width="6" height="64" rx="3" fill="url(#tf-pole)" stroke="#475569" stroke-width="2.5"/>
+  <!-- 삼각 깃발 본체 -->
+  <path d="M26 22L76 38L26 54Z" fill="url(#tf-flag)" stroke="#9f1239" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 깃대 상단 황금 구슬 -->
+  <circle cx="26" cy="16" r="6" fill="url(#tf-gold)" stroke="#b45309" stroke-width="2.5"/>
+  <!-- 하이라이트 -->
+  <path d="M28 26L64 38" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="24" cy="14" r="2" fill="#ffffff" opacity="0.9"/>
+  <!-- 반짝이 -->
+  <path d="M78 20L80 25L85 27L80 29L78 34L76 29L71 27L76 25Z" fill="#fde047" stroke="#d97706" stroke-width="1"/>
+</svg>

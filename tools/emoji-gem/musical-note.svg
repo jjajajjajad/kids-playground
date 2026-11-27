@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="mnote-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="40%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M42 66C42 58 33 52 23 57C13 62 13 74 23 79C33 84 42 76 42 66V26C52 20 66 22 75 30V43C66 35 54 34 42 38Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 음표 본체 -->
+  <path d="M42 66C42 58 33 52 23 57C13 62 13 74 23 79C33 84 42 76 42 66V26C52 20 66 22 75 30V43C66 35 54 34 42 38Z" fill="url(#mnote-grad)" stroke="#312e81" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 머리 하이라이트 -->
+  <ellipse cx="23" cy="67" rx="5" ry="3" transform="rotate(-25 23 67)" fill="#ffffff" opacity="0.8"/>
+  <!-- 깃 하이라이트 -->
+  <path d="M46 27C55 24 65 27 72 34" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <!-- 반짝이 -->
+  <path d="M78 18L80 22L84 23L80 25L78 29L76 25L72 23L76 22Z" fill="#fde047"/>
+</svg>

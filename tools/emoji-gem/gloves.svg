@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="glove-teal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="50%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="glove-cuff" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M16 68v12h18v-12zM62 68v12h18v-12z"/>
+    <path d="M18 68v-28c0-8 16-8 16 0v28z"/>
+    <path d="M62 68v-28c0-8 16-8 16 0v28z"/>
+    <path d="M18 52c-8 0-8-10 0-10z"/>
+    <path d="M78 52c8 0 8-10 0-10z"/>
+  </g>
+  <!-- 왼쪽 장갑 -->
+  <path d="M18 54c-8-1-8-12 1-12c3 0 4 3 4 5" fill="url(#glove-teal)" stroke="#064e3b" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M18 68v-28c0-9 16-9 16 0v28z" fill="url(#glove-teal)" stroke="#064e3b" stroke-width="3.5" stroke-linejoin="round"/>
+  <rect x="15" y="68" width="20" height="12" rx="3" fill="url(#glove-cuff)" stroke="#78350f" stroke-width="2.5"/>
+  <!-- 오른쪽 장갑 -->
+  <path d="M78 54c8-1 8-12-1-12c-3 0-4 3-4 5" fill="url(#glove-teal)" stroke="#064e3b" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M62 68v-28c0-9 16-9 16 0v28z" fill="url(#glove-teal)" stroke="#064e3b" stroke-width="3.5" stroke-linejoin="round"/>
+  <rect x="61" y="68" width="20" height="12" rx="3" fill="url(#glove-cuff)" stroke="#78350f" stroke-width="2.5"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M22 36c4-4 8-4 10 0" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M66 36c4-4 8-4 10 0" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- 반짝이 -->
+  <circle cx="48" cy="26" r="2.5" fill="#facc15"/>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="clip-board" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <linearGradient id="clip-metal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="20" y="16" width="56" height="68" rx="8"/>
+    <rect x="36" y="10" width="24" height="14" rx="4"/>
+  </g>
+  <!-- 갈색 클립보드 판자 -->
+  <rect x="20" y="16" width="56" height="68" rx="8" fill="url(#clip-board)" stroke="#451a03" stroke-width="3"/>
+  <!-- 하얀 종이 -->
+  <rect x="26" y="24" width="44" height="54" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="2.5"/>
+  <!-- 체크리스트 항목들 (체크표시 + 줄) -->
+  <circle cx="34" cy="38" r="3" fill="#22c55e"/>
+  <rect x="42" y="36" width="22" height="4" rx="2" fill="#cbd5e1"/>
+  <circle cx="34" cy="50" r="3" fill="#22c55e"/>
+  <rect x="42" y="48" width="18" height="4" rx="2" fill="#cbd5e1"/>
+  <circle cx="34" cy="62" r="3" fill="#3b82f6"/>
+  <rect x="42" y="60" width="24" height="4" rx="2" fill="#cbd5e1"/>
+  <!-- 상단 은색 클립 장치 -->
+  <rect x="34" y="11" width="28" height="15" rx="4" fill="url(#clip-metal)" stroke="#334155" stroke-width="3"/>
+  <ellipse cx="48" cy="15" rx="4" ry="2.5" fill="#334155"/>
+</svg>

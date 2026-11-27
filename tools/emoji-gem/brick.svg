@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="brick-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f87171"/>
+      <stop offset="40%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="brick-mortar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <rect x="14" y="24" width="68" height="48" rx="8" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 몰탈 백그라운드 벽면 -->
+  <rect x="14" y="24" width="68" height="48" rx="8" fill="url(#brick-mortar)" stroke="#64748b" stroke-width="3"/>
+  <!-- 윗줄 벽돌 2장 -->
+  <g fill="url(#brick-red)" stroke="#7f1d1d" stroke-width="2.5">
+    <rect x="17" y="27" width="29" height="19" rx="3"/>
+    <rect x="50" y="27" width="29" height="19" rx="3"/>
+    <!-- 아랫줄 엇갈린 벽돌 3장 -->
+    <rect x="17" y="49" width="13" height="19" rx="3"/>
+    <rect x="34" y="49" width="28" height="19" rx="3"/>
+    <rect x="66" y="49" width="13" height="19" rx="3"/>
+  </g>
+  <!-- 벽돌 윗 모서리 반사광 라인 -->
+  <path d="M20 31H42" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <path d="M53 31H75" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <path d="M37 53H58" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <!-- 스파크 반짝이 -->
+  <path d="M78 17L79.5 21.5L84 23L79.5 24.5L78 29L76.5 24.5L72 23L76.5 21.5Z" fill="#fecaca" stroke="#dc2626" stroke-width="1"/>
+</svg>

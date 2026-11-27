@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="frey-face" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffdf00"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <circle cx="48" cy="48" r="34" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 얼굴 본체 -->
+  <circle cx="48" cy="48" r="34" fill="url(#frey-face)" stroke="#854d0e" stroke-width="3"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M30 24C36 19 44 18 52 18" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <circle cx="58" cy="22" r="2.5" fill="#ffffff" opacity="0.9"/>
+  <!-- 왼쪽 높이 치켜뜬 눈썹과 둥근 눈 -->
+  <path d="M26 23C32 15 42 16 45 24" stroke="#713f12" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <ellipse cx="36" cy="38" rx="6.5" ry="8" fill="#1e293b"/>
+  <circle cx="34" cy="35" r="2.5" fill="#ffffff"/>
+  <!-- 오른쪽 낮게 찌푸린 눈썹과 가늘게 뜬 눈 -->
+  <path d="M53 32C58 30 65 31 69 34" stroke="#713f12" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <path d="M53 43C53 37 67 37 67 43C67 47 53 47 53 43Z" fill="#1e293b"/>
+  <circle cx="58" cy="41" r="2" fill="#ffffff"/>
+  <!-- 갸우뚱한 비대칭 의심 입모양 -->
+  <path d="M36 63C42 61 54 65 60 59" stroke="#713f12" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <!-- 반짝이 -->
+  <path d="M80 18L81.5 22.5L86 24L81.5 25.5L80 30L78.5 25.5L74 24L78.5 22.5Z" fill="#ffb703" stroke="#d97706" stroke-width="1"/>
+</svg>

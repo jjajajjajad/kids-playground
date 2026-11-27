@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="leafygreen-leaf" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="40%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="leafygreen-stalk" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="60%" stop-color="#dcfce7"/>
+      <stop offset="100%" stop-color="#86efac"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M38 82C30 82 20 62 16 46C12 34 18 24 28 26C34 27 38 34 40 32C42 22 44 14 54 14C64 14 66 24 66 30C70 24 76 24 82 28C88 34 86 48 80 64C74 82 60 82 54 82Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 잎 덩어리 -->
+  <path d="M38 82C30 82 20 62 16 46C12 34 18 24 28 26C34 27 38 34 40 32C42 22 44 14 54 14C64 14 66 24 66 30C70 24 76 24 82 28C88 34 86 48 80 64C74 82 60 82 54 82Z" fill="url(#leafygreen-leaf)" stroke="#14532d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M28 26C36 34 40 46 42 60" stroke="#14532d" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <path d="M82 28C74 36 68 48 64 62" stroke="#14532d" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- 줄기 및 밑동 -->
+  <path d="M34 82C36 64 42 42 50 34C58 42 62 64 64 82C64 85 34 85 34 82Z" fill="url(#leafygreen-stalk)" stroke="#14532d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M49 36V78" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M49 52L40 44" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M49 52L58 44" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M49 64L38 58" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M49 64L60 58" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M46 18C50 16 58 16 62 18" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+</svg>

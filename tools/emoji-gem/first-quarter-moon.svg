@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="fqm-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="fqm-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <circle cx="48" cy="48" r="34" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 왼쪽 어두운 반구 -->
+  <path d="M48 14 A34 34 0 0 0 48 82 Z" fill="url(#fqm-dark)" stroke="#0f172a" stroke-width="3"/>
+  <circle cx="32" cy="38" r="4" fill="#334155" opacity="0.7"/>
+  <circle cx="26" cy="56" r="3" fill="#334155" opacity="0.7"/>
+  <circle cx="38" cy="64" r="2.5" fill="#334155" opacity="0.7"/>
+  <!-- 오른쪽 빛나는 황금 반달 -->
+  <path d="M48 14 A34 34 0 0 1 48 82 Z" fill="url(#fqm-gold)" stroke="#854d0e" stroke-width="3"/>
+  <circle cx="62" cy="42" r="5" fill="#fde047" stroke="#ca8a04" stroke-width="1.5" opacity="0.7"/>
+  <circle cx="68" cy="62" r="3.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.5" opacity="0.7"/>
+  <!-- 중간 경계선 및 하이라이트 -->
+  <path d="M48 14V82" stroke="#854d0e" stroke-width="2.5"/>
+  <path d="M70 24C77 31 80 40 80 48C80 56 77 65 70 72" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 반짝이 별 -->
+  <path d="M22 22L23 25L26 26L23 27L22 30L21 27L18 26L21 25Z" fill="#fef08a" stroke="#eab308" stroke-width="1"/>
+</svg>

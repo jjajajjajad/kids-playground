@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="pgh-skin" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffedd5"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+    <linearGradient id="pgh-hair" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#7e22ce"/>
+    </linearGradient>
+    <linearGradient id="pgh-cape" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="pgh-steel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="pgh-scissor" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <path d="M22 84 C22 66 32 62 44 62 C56 62 66 66 66 84 Z"/>
+    <circle cx="44" cy="46" r="18"/>
+    <path d="M26 46 C24 26 34 18 46 18 C60 18 64 28 64 48 C64 54 58 56 56 48 C54 34 34 34 32 48 C32 56 26 54 26 46 Z"/>
+    <circle cx="72" cy="24" r="8"/>
+    <circle cx="76" cy="38" r="8"/>
+    <path d="M72 24 L52 32 M76 38 L54 36"/>
+  </g>
+  <!-- 미용 케이프 (어깨보) -->
+  <path d="M22 84 C22 66 32 62 44 62 C56 62 66 66 66 84 Z" fill="url(#pgh-cape)" stroke="#0369a1" stroke-width="3"/>
+  <path d="M44 62 V84" stroke="#0284c7" stroke-width="2.5"/>
+  <!-- 목 & 얼굴 -->
+  <rect x="40" y="52" width="8" height="12" rx="3" fill="url(#pgh-skin)"/>
+  <circle cx="44" cy="46" r="16" fill="url(#pgh-skin)" stroke="#ea580c" stroke-width="2.5"/>
+  <!-- 눈과 미소 -->
+  <ellipse cx="38" cy="46" rx="2" ry="2.5" fill="#431407"/>
+  <ellipse cx="50" cy="46" rx="2" ry="2.5" fill="#431407"/>
+  <path d="M41 52 Q44 56 47 52" stroke="#ea580c" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <circle cx="34" cy="50" r="2.5" fill="#f43f5e" opacity="0.4"/>
+  <circle cx="54" cy="50" r="2.5" fill="#f43f5e" opacity="0.4"/>
+  <!-- 머리카락 -->
+  <path d="M26 46 C24 26 34 18 46 18 C60 18 64 28 64 48 C64 54 58 56 56 48 C54 34 34 34 32 48 C32 56 26 54 26 46 Z" fill="url(#pgh-hair)" stroke="#4c1d95" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 머리 하이라이트 -->
+  <path d="M34 24 C38 22 46 22 52 25" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 가위 날 & 손잡이 -->
+  <path d="M72 28 L54 34" stroke="url(#pgh-steel)" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M74 38 L54 32" stroke="url(#pgh-steel)" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="64" cy="33" r="2" fill="#334155"/>
+  <circle cx="76" cy="24" r="6" fill="none" stroke="url(#pgh-scissor)" stroke-width="3"/>
+  <circle cx="78" cy="42" r="6" fill="none" stroke="url(#pgh-scissor)" stroke-width="3"/>
+  <!-- 반짝이 -->
+  <circle cx="58" cy="22" r="2" fill="#fef08a"/>
+</svg>

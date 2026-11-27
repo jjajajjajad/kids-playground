@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="jack-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="45%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+    <linearGradient id="jack-stem" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="jack-glow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <ellipse cx="48" cy="54" rx="34" ry="28"/>
+    <path d="M46 26C45 16 52 14 56 16C54 22 51 26 49 28Z"/>
+  </g>
+  <!-- 꼭지 -->
+  <path d="M46 28C45 15 54 14 57 16C54 23 51 27 49 29Z" fill="url(#jack-stem)" stroke="#14532d" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 호박 몸통 (3단 둥근 굴곡) -->
+  <ellipse cx="26" cy="54" rx="16" ry="26" fill="url(#jack-body)"/>
+  <ellipse cx="70" cy="54" rx="16" ry="26" fill="url(#jack-body)"/>
+  <ellipse cx="48" cy="54" rx="26" ry="28" fill="url(#jack-body)"/>
+  <!-- 호박 외곽선 및 리브 골선 -->
+  <path d="M48 26C28 26 14 38 14 54C14 70 28 82 48 82C68 82 82 70 82 54C82 38 68 26 48 26Z" fill="none" stroke="#7c2d12" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M37 27C31 34 28 44 28 54C28 65 31 74 38 81" fill="none" stroke="#7c2d12" stroke-width="2.5" opacity="0.6"/>
+  <path d="M59 27C65 34 68 44 68 54C68 65 65 74 58 81" fill="none" stroke="#7c2d12" stroke-width="2.5" opacity="0.6"/>
+  <!-- 조각된 눈, 코, 입 (노란 불빛) -->
+  <polygon points="32,42 41,47 34,51" fill="url(#jack-glow)" stroke="#7c2d12" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="64,42 55,47 62,51" fill="url(#jack-glow)" stroke="#7c2d12" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="48,49 44,56 52,56" fill="url(#jack-glow)" stroke="#7c2d12" stroke-width="2" stroke-linejoin="round"/>
+  <!-- 지그재그 입 -->
+  <path d="M26 62L34 67L40 62L48 67L56 62L62 67L70 62L65 72L58 68L48 74L38 68L31 72Z" fill="url(#jack-glow)" stroke="#7c2d12" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 이마 하이라이트 -->
+  <path d="M24 40C24 33 32 30 40 29" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.7"/>
+  <circle cx="74" cy="36" r="2.5" fill="#fef08a"/>
+</svg>

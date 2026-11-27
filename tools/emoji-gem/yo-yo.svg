@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="yoyo-front" x1="15%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#ff758f"/>
+      <stop offset="50%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+    <linearGradient id="yoyo-back" x1="15%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </linearGradient>
+    <linearGradient id="yoyo-hub" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 (줄 + 양쪽 원판 통합) -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M42 50 C40 36, 56 32, 54 22 C53 16, 62 13, 66 16 C70 19, 66 25, 62 23"/>
+    <circle cx="36" cy="49" r="20"/>
+    <circle cx="48" cy="56" r="23"/>
+  </g>
+  <!-- 뒷쪽 원판 -->
+  <circle cx="36" cy="49" r="20" fill="url(#yoyo-back)" stroke="#4c0519" stroke-width="3"/>
+  <!-- 중앙 축 틈새 그림자 -->
+  <ellipse cx="41" cy="52" rx="7" ry="14" fill="#4c0519" opacity="0.6"/>
+  <!-- 요요 실과 손가락 고리 -->
+  <path d="M42 50 C40 36, 56 32, 54 22 C53 16, 62 13, 66 16 C70 19, 66 25, 62 23" fill="none" stroke="#ca8a04" stroke-width="5" stroke-linecap="round"/>
+  <path d="M42 50 C40 36, 56 32, 54 22 C53 16, 62 13, 66 16 C70 19, 66 25, 62 23" fill="none" stroke="#fef08a" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 앞쪽 원판 몸체 -->
+  <circle cx="48" cy="56" r="23" fill="url(#yoyo-front)" stroke="#881337" stroke-width="3.5"/>
+  <!-- 원판 그루브 테두리 -->
+  <circle cx="48" cy="56" r="17" fill="none" stroke="#fda4af" stroke-width="2" opacity="0.7"/>
+  <!-- 중앙 황금 엠블럼 허브 -->
+  <circle cx="48" cy="56" r="9" fill="url(#yoyo-hub)" stroke="#854d0e" stroke-width="2.5"/>
+  <circle cx="48" cy="56" r="3" fill="#ffffff"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M33 46 C37 38, 48 35, 59 38" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="63" cy="48" r="2" fill="#ffffff" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <path d="M78 44L79.5 47.5L83 49L79.5 50.5L78 54L76.5 50.5L73 49L76.5 47.5Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+</svg>

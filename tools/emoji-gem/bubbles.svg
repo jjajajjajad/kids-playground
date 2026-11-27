@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="bubbles-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="50%" stop-color="#e0e7ff"/>
+      <stop offset="100%" stop-color="#fbcfe8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <circle cx="44" cy="52" r="25"/>
+    <circle cx="68" cy="32" r="14"/>
+    <circle cx="25" cy="28" r="9"/>
+  </g>
+  <!-- 작은 방울 (상단 좌측) -->
+  <circle cx="25" cy="28" r="9" fill="url(#bubbles-grad)" stroke="#0284c7" stroke-width="2.5"/>
+  <path d="M20 25C21 23 24 22 27 23" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- 중간 방울 (상단 우측) -->
+  <circle cx="68" cy="32" r="14" fill="url(#bubbles-grad)" stroke="#0284c7" stroke-width="2.5"/>
+  <path d="M60 27C62 23 67 22 72 23" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- 큰 메인 방울 -->
+  <circle cx="44" cy="52" r="25" fill="url(#bubbles-grad)" stroke="#0284c7" stroke-width="3"/>
+  <!-- 메인 방울 곡면 하이라이트 -->
+  <path d="M28 42C32 33 42 30 52 32" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.9"/>
+  <circle cx="58" cy="36" r="2.5" fill="#ffffff" opacity="0.85"/>
+  <!-- 무지갯빛 하단 림 반사 -->
+  <path d="M36 70C44 74 54 72 60 66" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <!-- 스파크 반짝이 -->
+  <path d="M74 64L75.5 68.5L80 70L75.5 71.5L74 76L72.5 71.5L68 70L72.5 68.5Z" fill="#fef08a" stroke="#eab308" stroke-width="1"/>
+</svg>

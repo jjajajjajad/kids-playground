@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="cat-fur" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="cat-ear" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fecdd3"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <linearGradient id="cat-stripe" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <ellipse cx="48" cy="54" rx="30" ry="26"/>
+    <path d="M22 46 L28 18 L44 32 Z"/>
+    <path d="M74 46 L68 18 L52 32 Z"/>
+    <path d="M26 62 L14 60 M26 66 L13 67"/>
+    <path d="M70 62 L82 60 M70 66 L83 67"/>
+  </g>
+  <!-- 뾰족한 귀 -->
+  <path d="M22 46 L28 18 L44 32 Z" fill="url(#cat-fur)" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M27 40 L31 24 L41 33 Z" fill="url(#cat-ear)"/>
+  <path d="M74 46 L68 18 L52 32 Z" fill="url(#cat-fur)" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M69 40 L65 24 L55 33 Z" fill="url(#cat-ear)"/>
+  <!-- 얼굴 본체 -->
+  <ellipse cx="48" cy="54" rx="30" ry="26" fill="url(#cat-fur)" stroke="#b45309" stroke-width="3"/>
+  <!-- 이마 및 볼 줄무늬 -->
+  <path d="M48 30 V38" stroke="url(#cat-stripe)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M41 32 L44 38" stroke="url(#cat-stripe)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M55 32 L52 38" stroke="url(#cat-stripe)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M20 52 L26 53" stroke="url(#cat-stripe)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M21 57 L27 57" stroke="url(#cat-stripe)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M76 52 L70 53" stroke="url(#cat-stripe)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M75 57 L69 57" stroke="url(#cat-stripe)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 반짝이는 눈 -->
+  <ellipse cx="36" cy="50" rx="4.5" ry="5.5" fill="#1e293b"/>
+  <circle cx="34.5" cy="48" r="1.8" fill="#ffffff"/>
+  <circle cx="37.5" cy="52" r="0.9" fill="#ffffff"/>
+  <ellipse cx="60" cy="50" rx="4.5" ry="5.5" fill="#1e293b"/>
+  <circle cx="58.5" cy="48" r="1.8" fill="#ffffff"/>
+  <circle cx="61.5" cy="52" r="0.9" fill="#ffffff"/>
+  <!-- 코와 입 (w) -->
+  <path d="M45 58 L51 58 L48 62 Z" fill="#f43f5e" stroke="#be123c" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M43 65 C45 68 48 67 48 63 C48 67 51 68 53 65" stroke="#78350f" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- 볼터치 및 수염 -->
+  <ellipse cx="28" cy="62" rx="4" ry="2.5" fill="#fb7185" opacity="0.6"/>
+  <ellipse cx="68" cy="62" rx="4" ry="2.5" fill="#fb7185" opacity="0.6"/>
+  <path d="M26 62 L14 60 M26 66 L13 67" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+  <path d="M70 62 L82 60 M70 66 L83 67" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="73" cy="23" r="2.5" fill="#ffffff" opacity="0.9"/>
+</svg>

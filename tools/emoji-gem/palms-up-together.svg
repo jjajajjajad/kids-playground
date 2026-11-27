@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="palms-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffedd5"/>
+      <stop offset="50%" stop-color="#fed7aa"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M16 48C14 42 20 38 26 44L28 46V30C28 24 35 24 35 30V40H38V26C38 20 45 20 45 26V58L48 64L51 58V26C51 20 58 20 58 26V40H61V30C61 24 68 24 68 30V46L70 44C76 38 82 42 80 48C76 60 70 76 60 78C52 79 48 72 48 72C48 72 44 79 36 78C26 76 20 60 16 48Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 모은 두 손 본체 -->
+  <path d="M16 48C14 42 20 38 26 44L28 46V30C28 24 35 24 35 30V40H38V26C38 20 45 20 45 26V58L48 64L51 58V26C51 20 58 20 58 26V40H61V30C61 24 68 24 68 30V46L70 44C76 38 82 42 80 48C76 60 70 76 60 78C52 79 48 72 48 72C48 72 44 79 36 78C26 76 20 60 16 48Z" fill="url(#palms-grad)" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 손가락 및 손바닥 구분선 -->
+  <path d="M35 36V50M48 64V76M61 36V50" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 손바닥 온기 하트 모양 -->
+  <path d="M48 48C45 44 40 45 40 49C40 54 48 58 48 58C48 58 56 54 56 49C56 45 51 44 48 48Z" fill="#f43f5e" opacity="0.6"/>
+  <!-- 하이라이트 -->
+  <path d="M22 48C20 45 23 42 26 45" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M74 48C76 45 73 42 70 45" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>
+</svg>

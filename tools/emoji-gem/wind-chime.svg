@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="wchime-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5f3fc"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="wchime-paper" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M48 10 V20"/>
+    <path d="M22 46 C22 28 34 20 48 20 C62 20 74 28 74 46 Z"/>
+    <line x1="48" y1="46" x2="48" y2="58"/>
+    <rect x="42" y="58" width="12" height="26" rx="3"/>
+  </g>
+  <!-- 상단 줄 -->
+  <line x1="48" y1="10" x2="48" y2="20" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+  <!-- 유리 종 본체 -->
+  <path d="M22 46 C22 28 34 20 48 20 C62 20 74 28 74 46 H22 Z" fill="url(#wchime-glass)" stroke="#0369a1" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 유리 하이라이트 및 꽃무늬 -->
+  <path d="M30 32 C34 26 40 24 46 24" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <circle cx="56" cy="36" r="3" fill="#f43f5e"/>
+  <circle cx="52" cy="40" r="2" fill="#fbcfe8"/>
+  <circle cx="60" cy="40" r="2" fill="#fbcfe8"/>
+  <!-- 방울 구슬 -->
+  <circle cx="48" cy="52" r="3.5" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+  <line x1="48" y1="46" x2="48" y2="58" stroke="#64748b" stroke-width="2"/>
+  <!-- 흔들리는 종이 탄자쿠 -->
+  <rect x="42" y="58" width="12" height="26" rx="3" fill="url(#wchime-paper)" stroke="#9f1239" stroke-width="2.5" transform="rotate(-6 48 58)"/>
+  <line x1="44" y1="65" x2="44" y2="78" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6" transform="rotate(-6 48 58)"/>
+  <!-- 반짝이 -->
+  <circle cx="78" cy="24" r="2.5" fill="#fde047"/>
+</svg>

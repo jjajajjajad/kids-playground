@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="cherry-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4d6d"/>
+      <stop offset="50%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </linearGradient>
+    <linearGradient id="cherry-leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <circle cx="34" cy="66" r="17"/>
+    <circle cx="64" cy="58" r="17"/>
+    <path d="M34 52C32 36 42 24 50 18C58 24 64 32 64 44"/>
+    <path d="M50 18C64 12 76 16 78 26C66 28 54 24 50 18Z"/>
+  </g>
+  <!-- 나뭇잎 -->
+  <path d="M50 18C64 12 76 16 78 26C66 28 54 24 50 18Z" fill="url(#cherry-leaf)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 줄기 -->
+  <path d="M34 52C32 36 42 24 50 18" stroke="#15803d" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M64 44C62 32 56 24 50 18" stroke="#15803d" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <circle cx="50" cy="18" r="3" fill="#14532d"/>
+  <!-- 오른쪽 체리 알 -->
+  <circle cx="64" cy="58" r="17" fill="url(#cherry-red)" stroke="#590d22" stroke-width="3"/>
+  <path d="M56 50A11 11 0 0 1 68 46" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <circle cx="71" cy="53" r="1.8" fill="#ffffff" opacity="0.9"/>
+  <!-- 왼쪽 체리 알 -->
+  <circle cx="34" cy="66" r="17" fill="url(#cherry-red)" stroke="#590d22" stroke-width="3"/>
+  <path d="M26 58A11 11 0 0 1 38 54" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <circle cx="41" cy="61" r="1.8" fill="#ffffff" opacity="0.9"/>
+  <!-- 반짝이 -->
+  <circle cx="20" cy="52" r="2" fill="#fde047"/>
+</svg>

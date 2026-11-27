@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="bball-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="70%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <circle cx="48" cy="48" r="35" fill="#ffffff" stroke="#ffffff" stroke-width="8"/>
+  <!-- 야구공 몸통 -->
+  <circle cx="48" cy="48" r="35" fill="url(#bball-body)" stroke="#334155" stroke-width="3"/>
+  <!-- 빨간 실밥 곡선 -->
+  <path d="M30 18C19 32 19 64 30 78" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+  <path d="M66 18C77 32 77 64 66 78" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+  <!-- 솔기 땀 -->
+  <path d="M24 25L31 28M21 38L29 40M21 56L29 54M24 69L31 66" stroke="#991b1b" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M72 25L65 28M75 38L67 40M75 56L67 54M72 69L65 66" stroke="#991b1b" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M36 21C42 17 54 17 60 21" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.9"/>
+  <circle cx="76" cy="22" r="2.5" fill="#fde047"/>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="kite-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="kite-yellow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="kite-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="kite-green" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <polygon points="50,14 78,42 50,70 22,42"/>
+    <path d="M50 70C54 75 46 80 52 86"/>
+  </g>
+  <!-- 꼬리 연줄 및 리본 -->
+  <path d="M50 70C55 76 46 80 51 86" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 리본 1 (빨강) -->
+  <polygon points="46,75 54,75 50,78" fill="#f43f5e" stroke="#881337" stroke-width="1.5"/>
+  <!-- 리본 2 (노랑) -->
+  <polygon points="48,81 56,81 52,84" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+  <!-- 연 몸통 4분할 색상 -->
+  <!-- 좌상 (빨강) -->
+  <polygon points="50,14 50,42 22,42" fill="url(#kite-red)"/>
+  <!-- 우상 (노랑) -->
+  <polygon points="50,14 78,42 50,42" fill="url(#kite-yellow)"/>
+  <!-- 좌하 (초록) -->
+  <polygon points="22,42 50,42 50,70" fill="url(#kite-green)"/>
+  <!-- 우하 (파랑) -->
+  <polygon points="50,42 78,42 50,70" fill="url(#kite-blue)"/>
+  <!-- 연 살대 프레임 및 외곽선 -->
+  <polygon points="50,14 78,42 50,70 22,42" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+  <line x1="50" y1="14" x2="50" y2="70" stroke="#1e293b" stroke-width="2.5"/>
+  <line x1="22" y1="42" x2="78" y2="42" stroke="#1e293b" stroke-width="2.5"/>
+  <!-- 하이라이트 -->
+  <path d="M48 18L26 40" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="82" cy="22" r="2.5" fill="#fef08a"/>
+</svg>

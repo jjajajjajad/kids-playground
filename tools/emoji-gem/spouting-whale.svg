@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="spouting-whale-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="60%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+    <linearGradient id="spouting-whale-water" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M40 38 V26 C40 18 30 18 28 24 M40 26 C40 16 50 16 52 22"/>
+    <path d="M14 46 C20 54 26 56 34 56 C44 56 50 44 68 44 C82 44 86 58 86 64 C86 78 68 80 44 80 C24 80 14 66 14 66 L12 46 Z"/>
+  </g>
+  <!-- 물줄기 분수 -->
+  <path d="M40 40 V26 C40 16 28 16 26 24" stroke="url(#spouting-whale-water)" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M40 28 C40 14 52 14 54 22" stroke="url(#spouting-whale-water)" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <circle cx="25" cy="25" r="2" fill="#0284c7"/>
+  <circle cx="55" cy="23" r="2" fill="#0284c7"/>
+  <!-- 고래 몸통 -->
+  <path d="M14 48 C20 56 26 58 34 58 C44 58 52 44 68 44 C82 44 86 56 86 64 C86 78 68 80 44 80 C24 80 14 66 14 66 Z" fill="url(#spouting-whale-body)" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 꼬리 지느러미 -->
+  <path d="M14 66 C10 60 8 50 14 44 C18 52 20 60 14 66 Z" fill="url(#spouting-whale-body)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 귀여운 눈망울 -->
+  <circle cx="70" cy="54" r="4.5" fill="#0f172a"/>
+  <circle cx="71.5" cy="52.5" r="1.5" fill="#ffffff"/>
+  <!-- 미소 짓는 입 -->
+  <path d="M72 63 C75 66 79 64 81 61" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- 가슴 지느러미 -->
+  <path d="M48 64 C48 70 54 74 60 72 C58 66 54 64 48 64 Z" fill="#93c5fd" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 등 하이라이트 -->
+  <path d="M50 48 C60 48 68 50 74 54" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+</svg>

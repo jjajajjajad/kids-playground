@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="brush-handle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="50%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <linearGradient id="brush-ferrule" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="brush-bristle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M46 50L68 72C73 77 78 75 80 70C82 65 80 60 75 55L53 33Z"/>
+    <polygon points="36,44 48,32 54,38 42,50"/>
+    <path d="M38 42L49 31C48 24 38 16 26 14C16 14 14 24 22 34C28 42 38 42 38 42Z"/>
+    <circle cx="18" cy="38" r="4.5"/>
+  </g>
+  <!-- 붓 손잡이 -->
+  <path d="M46 50L68 72C73 77 78 75 80 70C82 65 80 60 75 55L53 33Z" fill="url(#brush-handle)" stroke="#451a03" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 금속 페룰 -->
+  <polygon points="38,46 50,34 54,38 42,50" fill="url(#brush-ferrule)" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 붓모 및 파란 물감 -->
+  <path d="M38 42L49 31C48 24 38 16 26 14C16 14 14 24 22 34C28 42 38 42 38 42Z" fill="url(#brush-bristle)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 물감 팁 포인트 -->
+  <path d="M26 14C16 14 14 24 22 34C24 28 26 22 32 18Z" fill="#38bdf8"/>
+  <!-- 떨어진 물감 방울 -->
+  <circle cx="18" cy="38" r="4.5" fill="#0284c7" stroke="#0c4a6e" stroke-width="2"/>
+  <!-- 하이라이트 -->
+  <path d="M57 44L72 59" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="23" cy="20" r="2" fill="#ffffff"/>
+</svg>

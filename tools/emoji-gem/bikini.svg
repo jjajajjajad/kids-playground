@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="bikini-pink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff758f"/>
+      <stop offset="60%" stop-color="#ff4d6d"/>
+      <stop offset="100%" stop-color="#c9184a"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 38C24 26 36 24 40 38C40 44 24 44 24 38Z"/>
+    <path d="M56 38C60 24 72 26 72 38C72 44 56 44 56 38Z"/>
+    <line x1="32" y1="26" x2="44" y2="16"/>
+    <line x1="64" y1="26" x2="52" y2="16"/>
+    <path d="M24 62H72L55 82H41Z"/>
+  </g>
+  <!-- 홀터넥 끈 -->
+  <line x1="32" y1="26" x2="44" y2="16" stroke="#800f2f" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="64" y1="26" x2="52" y2="16" stroke="#800f2f" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 비키니 상의 브라 컵 -->
+  <path d="M24 38C24 26 36 24 40 38C40 44 24 44 24 38Z" fill="url(#bikini-pink)" stroke="#800f2f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M56 38C60 24 72 26 72 38C72 44 56 44 56 38Z" fill="url(#bikini-pink)" stroke="#800f2f" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 가운데 매듭 리본 -->
+  <circle cx="48" cy="40" r="3" fill="#fef08a" stroke="#800f2f" stroke-width="1.5"/>
+  <!-- 비키니 하의 팬티 -->
+  <path d="M24 62H72L55 82H41Z" fill="url(#bikini-pink)" stroke="#800f2f" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 양옆 묶음 끈 -->
+  <path d="M24 62L18 64M72 62L78 64" stroke="#800f2f" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 도트 물방울 무늬 -->
+  <circle cx="32" cy="36" r="2" fill="#ffffff" opacity="0.8"/>
+  <circle cx="64" cy="36" r="2" fill="#ffffff" opacity="0.8"/>
+  <circle cx="48" cy="70" r="2.5" fill="#ffffff" opacity="0.8"/>
+</svg>

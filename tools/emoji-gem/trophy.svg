@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="trp-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff085"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="trp-base" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="trp-plaque" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M28 22H68V42C68 54 58 62 48 62C38 62 28 54 28 42Z"/>
+    <path d="M28 26C15 26 15 46 28 48M68 26C81 26 81 46 68 48"/>
+    <path d="M44 62H52V72H44Z"/>
+    <rect x="26" y="72" width="44" height="14" rx="4"/>
+  </g>
+  <!-- 손잡이 좌/우 -->
+  <path d="M28 26C16 26 16 46 28 48" fill="none" stroke="url(#trp-gold)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M28 26C16 26 16 46 28 48" fill="none" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+  <path d="M68 26C80 26 80 46 68 48" fill="none" stroke="url(#trp-gold)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M68 26C80 26 80 46 68 48" fill="none" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+  <!-- 받침대 기둥 & 베이스 -->
+  <rect x="43" y="60" width="10" height="14" rx="2" fill="url(#trp-gold)" stroke="#b45309" stroke-width="2.5"/>
+  <rect x="26" y="72" width="44" height="14" rx="4" fill="url(#trp-base)" stroke="#0f172a" stroke-width="3"/>
+  <rect x="36" y="76" width="24" height="6" rx="2" fill="url(#trp-plaque)" stroke="#a16207" stroke-width="1.5"/>
+  <!-- 컵 몸통 -->
+  <path d="M28 22H68V42C68 54 58 62 48 62C38 62 28 54 28 42Z" fill="url(#trp-gold)" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 컵 전면 별 엠블럼 -->
+  <path d="M48 32L50.5 37.5L56.5 38L52 42L53.5 48L48 45L42.5 48L44 42L39.5 38L45.5 37.5Z" fill="#ffffff" opacity="0.9"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M33 26C33 36 37 46 42 50" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <!-- 반짝이 -->
+  <circle cx="70" cy="20" r="2.5" fill="#fde047"/>
+</svg>

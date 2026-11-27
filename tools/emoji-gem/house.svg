@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="house-roof" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="house-wall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#facc15"/>
+    </linearGradient>
+    <linearGradient id="house-door" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <rect x="62" y="18" width="10" height="14" rx="2"/>
+    <polygon points="48,16 16,44 80,44"/>
+    <rect x="22" y="44" width="52" height="36" rx="4"/>
+  </g>
+  <!-- 굴뚝 -->
+  <rect x="62" y="18" width="10" height="16" rx="2" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2.5"/>
+  <ellipse cx="67" cy="18" rx="6" ry="2" fill="#ef4444"/>
+  <!-- 집 벽면 본체 -->
+  <rect x="22" y="44" width="52" height="36" rx="4" fill="url(#house-wall)" stroke="#7c2d12" stroke-width="3"/>
+  <!-- 큼직한 세모 지붕 -->
+  <polygon points="48,16 16,44 80,44" fill="url(#house-roof)" stroke="#7c2d12" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 현관문 -->
+  <rect x="41" y="56" width="14" height="24" rx="3" fill="url(#house-door)" stroke="#0369a1" stroke-width="2.5"/>
+  <circle cx="51" cy="68" r="1.8" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+  <!-- 양쪽 창문 2개 -->
+  <rect x="27" y="52" width="10" height="10" rx="2.5" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <path d="M32 52V62M27 57H37" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="59" y="52" width="10" height="10" rx="2.5" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <path d="M64 52V62M59 57H69" stroke="#0284c7" stroke-width="1.5"/>
+  <!-- 지붕 하이라이트 -->
+  <path d="M48 22L70 41" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <!-- 반짝이 -->
+  <path d="M22 20L24 24L28 26L24 28L22 32L20 28L16 26L20 24Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

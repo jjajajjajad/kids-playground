@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="ambulance-body" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="ambulance-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4d4f"/>
+      <stop offset="100%" stop-color="#cf1322"/>
+    </linearGradient>
+    <linearGradient id="ambulance-window" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M14 66V54C14 52 16 50 18 48L28 36C30 34 32 34 36 34H80C83 34 85 36 85 39V66C85 68 83 70 80 70H19C16 70 14 68 14 66Z"/>
+    <circle cx="31" cy="70" r="9"/>
+    <circle cx="68" cy="70" r="9"/>
+    <rect x="42" y="26" width="12" height="8" rx="4"/>
+  </g>
+  <!-- 지붕 위 경광등 -->
+  <rect x="42" y="26" width="12" height="8" rx="4" fill="url(#ambulance-red)" stroke="#991b1b" stroke-width="2"/>
+  <rect x="46" y="26" width="4" height="8" fill="#38bdf8"/>
+  <!-- 구급차 본체 -->
+  <path d="M14 66V54C14 52 16 50 18 48L28 36C30 34 32 34 36 34H80C83 34 85 36 85 39V66C85 68 83 70 80 70H19C16 70 14 68 14 66Z" fill="url(#ambulance-body)" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 빨간 줄무늬 -->
+  <rect x="14" y="52" width="71" height="7" fill="url(#ambulance-red)"/>
+  <!-- 앞창문 -->
+  <path d="M20 48L28 38H36V48H20Z" fill="url(#ambulance-window)" stroke="#0f172a" stroke-width="2"/>
+  <!-- 옆 창문 -->
+  <rect x="42" y="38" width="16" height="10" rx="2" fill="url(#ambulance-window)" stroke="#0f172a" stroke-width="2"/>
+  <!-- 구급차 적십자 마크 -->
+  <g transform="translate(68, 46)">
+    <circle cx="0" cy="0" r="9" fill="#ffffff" stroke="#cf1322" stroke-width="1.5"/>
+    <path d="M-2 -6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z" fill="#cf1322"/>
+  </g>
+  <!-- 바퀴 2개 -->
+  <circle cx="31" cy="70" r="9" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <circle cx="31" cy="70" r="4" fill="#94a3b8"/>
+  <circle cx="68" cy="70" r="9" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <circle cx="68" cy="70" r="4" fill="#94a3b8"/>
+  <!-- 앞 범퍼 헤드라이트 -->
+  <rect x="13" y="58" width="3" height="6" rx="1.5" fill="#fde047"/>
+  <!-- 반짝이 -->
+  <circle cx="58" cy="24" r="2.5" fill="#fde047"/>
+</svg>
