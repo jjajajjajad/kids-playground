@@ -236,23 +236,25 @@ KP.game({
     ctx.cv.width = ctx.cv.height = Math.round(nb * Math.min(devicePixelRatio || 1, 2));
     U.replay(ctx.big, "pop");
     A.note(A.SCALE[n - 1], { inst: "bell", dur: 0.5, vol: 0.3 });
-    KP.voice.say("숫자 " + n + "!");
+    let said = KP.voice.say("숫자 " + n + "!");
     // 사물 하나씩
     const [em, name] = ctx.THINGS[(n - 1) % ctx.THINGS.length];
     ctx.objs.innerHTML = "";
     const os = portrait ? (n <= 4 ? 70 : n <= 6 ? 58 : 52) : n <= 5 ? 84 : 66;
     ctx.objs.style.setProperty("--os", os + "px");
-    for (let i = 1; i <= n; i++) {
-      ctx.after(700 + i * 620, () => {
-        if (ctx.token !== tk) return;
+    // 하나씩 세기: 앞 숫자 말이 끝난 뒤 다음 (예전엔 0.62초마다 — "여덟"이 "아홉"에 잘림)
+    (async () => {
+      await ctx.wait(700);
+      for (let i = 1; i <= n; i++) {
+        await Promise.all([ctx.wait(620), said]);
+        if (!ctx._active || ctx.token !== tk) return;
         const o = U.el("span", "nbObj", KP.E(em) + "<b>" + i + "</b>");
         ctx.objs.appendChild(o);
         A.note(A.SCALE[i - 1], { inst: "marimba", dur: 0.35, vol: 0.28 });
-        KP.voice.say(U.NAT[i]);
-      });
-    }
-    ctx.after(700 + n * 620 + 700, () => {
-      if (ctx.token !== tk) return;
+        said = KP.voice.say(U.NAT[i]);
+      }
+      await Promise.all([ctx.wait(700), said]);
+      if (!ctx._active || ctx.token !== tk) return;
       KP.voice.say(name + " " + U.NAT[n] + "! 숫자 " + n + "!");
       ctx.objs.querySelectorAll(".nbObj").forEach((o, i) => ctx.after(i * 60, () => U.replay(o, "jump")));
       if (ctx.seen.size >= 3 && !ctx.suggested) {
@@ -267,7 +269,7 @@ KP.game({
           if (ctx._active && ctx.m === "learn" && ctx.token === tk) this.mode(ctx, "quiz");
         });
       }
-    });
+    })();
     ctx.hint(() => ctx.cardEls.find((c) => !ctx.seen.has(+c.textContent)) || null, "다른 숫자도 눌러 봐요!");
   },
   /* ---------------- 퀴즈 ---------------- */

@@ -1329,9 +1329,11 @@ KP.EPRE={"abacus":1,"artist-palette":1,"balance-scale":1,"balloon":1,"basket":1,
   /* 놀이 카드를 누르면 이름을 읽는데, 곧바로 열리는 놀이 화면이 그 소리를 끊지 않게:
      이름을 다 읽을 때까지(최대 3초) 다른 말은 이름 뒤로 미루고, 멈춤 요청도 무시 */
   let holdP = null,
+    holdTail = null, // 이름 뒤로 미룬 말들의 마지막 (줄 서기 말이 그 뒤에 이어지게)
     holdUntil = 0;
   V.hold = function (text) {
     holdUntil = performance.now() + 3000;
+    holdTail = null;
     const p = (holdP = sayNow(text, {}));
     p.then(() => {
       if (holdP === p) {
@@ -1344,9 +1346,12 @@ KP.EPRE={"abacus":1,"artist-palette":1,"balance-scale":1,"balloon":1,"basket":1,
   const holding = () => holdP && performance.now() < holdUntil;
   V.say = function (text, o = {}) {
     if (KP.who) text = KP.who(text); // "{부름}" → "동훈아," (아이 이름)
-    if (holding() && !o.queue) {
-      const p = holdP;
-      return p.then(() => sayNow(text, o));
+    if (holding()) {
+      // 이름을 읽는 중: 보통 말은 이름 뒤에, 줄 서기 말은 미뤄 둔 말 뒤에 차례로
+      // (예전엔 줄 서기 말이 먼저 예약됐다가 이름 뒤에 시작한 보통 말에 잘려 사라짐 — ABC 퀴즈 "에이를 찾아요!")
+      const p = (o.queue && holdTail ? holdTail : holdP).then(() => sayNow(text, o.queue && holdTail ? o : Object.assign({}, o, { queue: false })));
+      holdTail = p;
+      return p;
     }
     return sayNow(text, o);
   };
@@ -4726,7 +4731,8 @@ void main(){
           count,
           wait: count ? intro : null, // 세는 글자는 "잘 봐요!"가 끝난 뒤 "하나"와 함께 첫 획 시작
           done: () => {
-            ctx.after(700, () => {
+            // 획이 짧아 시범이 빨리 끝나도 "잘 봐요! 이렇게 써요." 를 끝까지 듣고 다음 안내
+            Promise.all([intro, ctx.wait(700)]).then(() => {
               if (!alive()) return;
               g.clearRect(0, 0, ctx.icv.width, ctx.icv.height);
               T.demoing = false;
@@ -4792,7 +4798,7 @@ void main(){
           under,
           wait: count ? intro : null,
           done: () => {
-            ctx.after(900, () => {
+            Promise.all([intro, ctx.wait(900)]).then(() => {
               if (!alive()) return;
               cv.remove();
               ctx.T.peeking = false;
@@ -5178,12 +5184,13 @@ void main(){
         cellEl.appendChild(mini);
         cellEl.appendChild(U.el("span", "s", "★".repeat(st)));
         KP.audio.sfx("good");
-        KP.voice.say(U.pick(st === 3 ? ["와, 아주 잘 썼어요!", "멋져요!", "최고예요!"] : st === 2 ? ["잘했어요!", "좋아요!"] : ["좋아요! 다음엔 선을 따라가 봐요!", "잘했어요! 점선을 보며 써요!"]));
+        const praise = KP.voice.say(U.pick(st === 3 ? ["와, 아주 잘 썼어요!", "멋져요!", "최고예요!"] : st === 2 ? ["잘했어요!", "좋아요!"] : ["좋아요! 다음엔 선을 따라가 봐요!", "잘했어요! 점선을 보며 써요!"]));
         ctx.bDone.classList.remove("glowNext");
         const tok = ctx.tok,
           dt0 = ctx.dtok; // 그사이 [지우기]를 누르면(dtok 바뀜) 넘어가지 않음
-        ctx.after(1100, () => {
-          if (tok !== ctx.tok || dt0 !== ctx.dtok) return;
+        // 칭찬을 끝까지 듣고 다음 칸 (1.1초만 기다리면 긴 칭찬이 다음 칸 안내에 잘림)
+        Promise.all([praise, ctx.wait(1100)]).then(() => {
+          if (!ctx._active || tok !== ctx.tok || dt0 !== ctx.dtok) return;
           if (ctx.ci < ctx.cells.length - 1) {
             ctx.ci++;
             this.startCell(ctx);

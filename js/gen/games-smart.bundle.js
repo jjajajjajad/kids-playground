@@ -327,8 +327,9 @@ KP.game({
       ctx.suggested = true;
       ctx.after(2600, () => {
         if (ctx.m !== "learn") return;
+        if (ctx.songEl && ctx.songEl.classList.contains("on")) return; // 노래 중엔 끼어들지 않음
         U.replay(ctx.bQuiz, "glow");
-        KP.voice.say("우와! 퀴즈도 해 볼까요?");
+        KP.voice.say("우와! 퀴즈도 해 볼까요?", { queue: true }); // 막 누른 글자 소리를 자르지 않게
       });
     }
     ctx.hint(() => (ctx.spot.classList.contains("on") ? bWrite : null), "손가락으로 따라 써 볼까요?");
@@ -395,6 +396,7 @@ KP.game({
   ],
   songStop(ctx) {
     ctx.songTok = (ctx.songTok || 0) + 1;
+    if (ctx.songEl && ctx.songEl.classList.contains("on")) KP.audio.newScene(); // 미리 예약해 둔 끝 가락도 멈춤
     if (ctx.songEl) ctx.songEl.classList.remove("on");
   },
   async song(ctx) {
@@ -825,10 +827,16 @@ KP.game({
       },
     });
     btns.forEach((b, i) => b.style.setProperty("--c", ctx.CC[(ti + i * 2) % ctx.CC.length]));
-    // 틀리면 영어로 다시 들려주기 — 그새 정답을 눌렀거나 물음·탭이 바뀌었으면 말하지 않음
-    btns.forEach((b) => !b.dataset.right && b.addEventListener("click", () => ctx.after(1900, () => {
-      if (!solved && qk === ctx.qk && tk === ctx.spTok && ctx.m === "quiz" && ctx._active) KP.voice.en(en);
-    })));
+    // 틀리면 영어로 다시 들려주기 — 틀림 안내 뒤에 이어서(자르지 않게), 연달아 틀려도 한 번만.
+    // 그새 정답을 눌렀거나 물음·탭이 바뀌었으면 말하지 않음
+    let reT = 0;
+    btns.forEach((b) => !b.dataset.right && b.addEventListener("click", () => {
+      if (reT) ctx.cancel(reT);
+      reT = ctx.after(600, () => {
+        reT = 0;
+        if (!solved && qk === ctx.qk && tk === ctx.spTok && ctx.m === "quiz" && ctx._active) KP.voice.en(en, { queue: true });
+      });
+    }));
     ctx.hint(() => btns.find((b) => b.dataset.right), ask);
   },
   /* ---------- 4단계 퀴즈: 소리 듣고 글자 찾기 ----------
@@ -885,12 +893,12 @@ KP.game({
         U.replay(b, "jump");
         KP.audio.sfx("good");
         KP.store.set("abc:snd", cnt + 1);
-        KP.voice.say(self.nun(ctx, c) + " " + s + " 소리! " + self.natW(w) + "!");
+        const said = KP.voice.say(self.nun(ctx, c) + " " + s + " 소리! " + self.natW(w) + "!");
         ctx.score.add();
         ctx.round++;
         self.prog(ctx, ((ctx.round - 1) % 5) + 1, true);
-        await ctx.wait(1900);
-        if (tk !== ctx.spTok) return;
+        await Promise.all([ctx.wait(1900), said]); // 정답 설명을 끝까지 듣고 칭찬
+        if (!ctx._active || tk !== ctx.spTok) return;
         const bg = ctx.round % 5 === 0;
         const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 소리 박사!" : "딩동댕!", quiet: !bg });
         if (ok && ctx.m === "quiz" && tk === ctx.spTok) self.quiz(ctx);
@@ -898,9 +906,14 @@ KP.game({
     });
     btns.forEach((b, i) => b.style.setProperty("--c", ctx.CC[(ti + i * 2) % ctx.CC.length]));
     // 틀리면 고른 글자 소리를 알려 준 뒤 정답 소리를 한 번 더 (앞 말 뒤에 이어서 — 겹치지 않게)
-    btns.forEach((b) => !b.dataset.right && b.addEventListener("click", () => ctx.after(600, () => {
-      if (!solved && qk === ctx.qk && tk === ctx.spTok && ctx.m === "quiz" && ctx._active) KP.voice.say(s + "! " + s + "!", { queue: true });
-    })));
+    let reT = 0; // 연달아 틀려도 다시 듣기는 한 번만
+    btns.forEach((b) => !b.dataset.right && b.addEventListener("click", () => {
+      if (reT) ctx.cancel(reT);
+      reT = ctx.after(600, () => {
+        reT = 0;
+        if (!solved && qk === ctx.qk && tk === ctx.spTok && ctx.m === "quiz" && ctx._active) KP.voice.say(s + "! " + s + "!", { queue: true });
+      });
+    }));
     ctx.hint(() => btns.find((b) => b.dataset.right), ask);
   },
 });
@@ -1038,6 +1051,7 @@ KP.game({
     const lv = ctx.level;
     const tk = (ctx.tok = (ctx.tok || 0) + 1);
     const live = () => tk === ctx.tok && ctx._active;
+    let solved = false; // 맞힌 뒤에는 사과를 눌러도 세지 않음 (정답 말을 자르지 않게)
     ctx.flying = false;
     const q = this.make(ctx);
     const hi = lv === 1 ? 5 : 10;
@@ -1070,6 +1084,7 @@ KP.game({
       ctx.hint(() => btns.find((x) => x.dataset.right), "모두 몇 개예요?");
     };
     const onCount = (b, mark) => {
+      if (solved || !live()) return;
       if (b.classList.contains("on")) return U.replay(b, "wig");
       k++;
       b.classList.add("on");
@@ -1081,7 +1096,7 @@ KP.game({
       if (mustCount && k >= things.length) ctx.after(650, reveal);
     };
     const recount = () => {
-      if (!live()) return;
+      if (solved || !live()) return;
       k = 0;
       things.forEach((x) => {
         x.classList.remove("on", "fill");
@@ -1145,6 +1160,8 @@ KP.game({
       right: (v) => v === q.ans,
       wrongMsg: (v) => "이건 " + (U.NAT[v] || v) + "! " + (q.kind === "ten" ? "빈칸을 세어 봐요!" : "다시 세어 볼까요?"),
       onRight: async (v, b) => {
+        solved = true;
+        let said;
         U.replay(b, "jump");
         A.sfx("good");
         ctx.eq.innerHTML = eqHTML(String(q.ans));
@@ -1158,14 +1175,14 @@ KP.game({
               A.note(A.SCALE[Math.min(q.a + i, 11)], { inst: "marimba", dur: 0.25, vol: 0.25 });
             })
           );
-          KP.voice.say(U.NAT[q.ans] + "! 열이 됐어요!");
+          said = KP.voice.say(U.NAT[q.ans] + "! 열이 됐어요!");
         } else {
           things.forEach((x, i) => ctx.after(i * 70, () => live() && U.replay(x, "jump")));
-          KP.voice.say(U.NAT[q.ans] + "! 딩동댕!");
+          said = KP.voice.say(U.NAT[q.ans] + "! 딩동댕!");
         }
         ctx.score.add();
         ctx.round++;
-        await ctx.wait(q.kind === "ten" ? 1900 : 1500);
+        await Promise.all([ctx.wait(q.kind === "ten" ? 1900 : 1500), said]); // 정답 말을 끝까지 듣고 칭찬
         if (!live()) return;
         const big = ctx.round % 5 === 0;
         const ok = await ctx.win({ big, msg: big ? "{부름} 더하기 박사!" : "딩동댕!", quiet: !big });
@@ -3811,7 +3828,7 @@ KP.game({
       ctx.after(3200, () => {
         if (ctx.m !== kind) return;
         U.replay(ctx.bMerge, "glow");
-        KP.voice.say("글자 박사! 글자 합체도 해 볼까요?");
+        KP.voice.say("글자 박사! 글자 합체도 해 볼까요?", { queue: true }); // 막 누른 카드 설명을 자르지 않게
       });
     }
     ctx.hint(() => (ctx.spot.classList.contains("on") ? bWrite : null), "손가락으로 따라 써 볼까요?");
@@ -3870,7 +3887,8 @@ KP.game({
     const four = cfg.list.length === 4 && (cfg.cp || 2) === 2;
     ans.style.setProperty("--szp", four ? "clamp(80px,27vw,124px)" : cfg.szp || "clamp(64px,22vw,110px)");
     ctx.q.append(big, ans);
-    if (cfg.bigCls === "ear") ctx.tap(big, () => KP.voice.say(cfg.speak));
+    let solved = false; // 정답 뒤 👂 을 누르면 정답 설명이 잘리던 것 막기
+    if (cfg.bigCls === "ear") ctx.tap(big, () => !solved && KP.voice.say(cfg.speak));
     ctx.say(cfg.bubble || cfg.ask, false);
     ctx.instr = cfg.speak || cfg.ask;
     KP.voice.say(cfg.speak || cfg.ask);
@@ -3883,13 +3901,14 @@ KP.game({
         U.replay(big, "yay");
         U.replay(b, "jump");
         KP.audio.sfx("good");
-        KP.voice.say(cfg.sayRight(v));
+        solved = true;
+        const said = KP.voice.say(cfg.sayRight(v));
         if (cfg.after) cfg.after(big, v);
         ctx.score.add();
         ctx.round++;
         self.prog(ctx, ((ctx.round - 1) % 5) + 1, true);
-        await ctx.wait(1300);
-        if (tk !== ctx.qToken) return; // 그새 모드를 바꿨으면 지난 판 축하 안 함
+        await Promise.all([ctx.wait(1300), said]); // "기역! 그! 기차의 기!" 를 끝까지 듣고 다음 문제
+        if (!ctx._active || tk !== ctx.qToken) return; // 그새 모드를 바꿨으면 지난 판 축하 안 함
         const bg = ctx.round % 5 === 0;
         const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 한글 박사!" : "딩동댕!", quiet: !bg });
         if (ok && ctx.m === "quiz" && tk === ctx.qToken) self.quiz(ctx);
@@ -4920,12 +4939,14 @@ KP.game({
   },
   /** 한 단계에서 여러 번 맞히면 다음 단계 단추를 반짝 */
   suggestNext(ctx) {
+    let said = null;
     const key = ctx.st === 5 ? "5-" + ctx.sub5 : ctx.st;
     const n = (ctx.wins[key] = (ctx.wins[key] || 0) + 1);
     if (n === 5 && (ctx.st < 5 || ctx.sub5 < 3)) {
       KP.u.replay(ctx.st < 5 ? ctx.bSt[ctx.st] : ctx.bSub[ctx.sub5], "glow");
-      ctx.after(300, () => KP.voice.say("다음 단계도 해 볼까요?", { queue: true }));
+      said = ctx.wait(300).then(() => KP.voice.say("다음 단계도 해 볼까요?", { queue: true }));
     }
+    return said; // 이 말이 끝날 때까지 다음 판을 기다리게 (다음 문제 안내가 자르지 않게)
   },
 
   /* ================= 점토 타일 · 글자 상자 ================= */
@@ -5338,9 +5359,9 @@ KP.game({
   async done(ctx, tk, base, r, wait) {
     ctx.score.add();
     ctx.round++;
-    this.suggestNext(ctx);
-    await ctx.wait(wait || 1500);
-    if (tk !== ctx.tk) return; // 그새 단계를 바꿨으면 지난 판 축하 안 함
+    const said = this.suggestNext(ctx);
+    await Promise.all([ctx.wait(wait || 1500), said]);
+    if (!ctx._active || tk !== ctx.tk) return; // 그새 단계를 바꿨으면 지난 판 축하 안 함
     const bg = ctx.round % 5 === 0;
     const o = this.dexWin(r || {}, { big: bg, msg: bg ? "{부름} 글자 박사!" : base, quiet: !bg });
     const ok = await ctx.win(o);
@@ -5582,7 +5603,7 @@ KP.game({
       });
     };
     const askC = () => {
-      KP.voice.say(T.cutC);
+      KP.voice.say(T.cutC, { queue: true }); // "미! 싹둑싹둑!" 뒤에 이어서 (자르지 않게)
       const b1 = self.opts(ctx, "c", self.consOpts(ctx, c, 3), {
         target: "show",
         right: (x) => x === c,
@@ -5781,7 +5802,7 @@ KP.game({
     // 가나다 노래: 칸 목록을 차례로 — 한 글자 말이 끝나면(say 의 Promise) 다음 글자. 다른 칸·단계로 가면 멈춤
     const sing = async (list, head) => {
       const tk = (ctx.songTk = (ctx.songTk || 0) + 1);
-      grid.querySelectorAll(".song").forEach((e) => e.classList.remove("song"));
+      grid.querySelectorAll(".sing,.song").forEach((e) => e.classList.remove("sing", "song"));
       if (head) head.classList.add("song");
       ctx.hint(null); // 노래 중에 힌트 말이 끼어들지 않게
       for (const [b, sy] of list) {
@@ -5790,16 +5811,17 @@ KP.game({
         if (b.scrollIntoView && box.scrollHeight > box.clientHeight + 4) b.scrollIntoView({ block: "nearest" });
         // 말이 끝날 때까지 + 최소 0.45초 (소리를 못 받거나 꺼져 있어도 칸이 하나씩 보이게)
         await Promise.all([KP.voice.say(sy + "!"), ctx.wait(450)]);
+        if (tk !== ctx.songTk) break; // 그새 새 노래가 시작됐으면 그 노래의 강조는 건드리지 않음
         b.classList.remove("sing");
-        if (tk !== ctx.songTk) break;
         await ctx.wait(90);
       }
-      if (head) head.classList.remove("song");
+      if (head && tk === ctx.songTk) head.classList.remove("song");
       if (tk === ctx.songTk && ctx.st === "dex") ctx.hint(() => box.querySelector(".hmDh") || null, self.TX.dexSong);
     };
     const stopSong = () => {
       ctx.songTk = (ctx.songTk || 0) + 1;
       grid.querySelectorAll(".sing,.song").forEach((e) => e.classList.remove("sing", "song"));
+      if (ctx.st === "dex") ctx.hint(() => box.querySelector(".hmDh") || null, self.TX.dexSong); // 노래 중 멈추면 힌트 되살리기
     };
     // 왼쪽 위 🎵: 가나다라…하 (ㅏ 세로 줄)
     const corner = U.btn(KP.E("🎵"), "hmDh v");
@@ -7722,12 +7744,12 @@ KP.game({
         U.replay(b, "jump");
         KP.audio.sfx("good");
         // 세기 판은 개수(고유어)를 먼저: "일곱! 숫자 7!" (숫자 배우기와 같은 말), 나머지는 "칠! 일곱!"
-        KP.voice.say(t === "count" ? U.NAT[answer] + "! 숫자 " + answer + "!" : U.numSino(answer) + "! " + (answer < 100 ? U.numNative(answer) + "!" : ""));
+        const said = KP.voice.say(t === "count" ? U.NAT[answer] + "! 숫자 " + answer + "!" : U.numSino(answer) + "! " + (answer < 100 ? U.numNative(answer) + "!" : ""));
         ctx.score.add();
         ctx.round++;
         this.prog(ctx, ((ctx.round - 1) % 5) + 1, true);
-        await ctx.wait(1300);
-        if (tk !== ctx.tok) return; // 그새 탭(100판·10씩 세기)을 바꿨으면 그 화면에서 축하하지 않음
+        await Promise.all([ctx.wait(1300), said]); // 정답 말을 끝까지 듣고 칭찬
+        if (!ctx._active || tk !== ctx.tok) return; // 그새 탭(100판·10씩 세기)을 바꿨으면 그 화면에서 축하하지 않음
         const bg = ctx.round % 5 === 0;
         const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 숫자 박사!" : "딩동댕!", quiet: !bg });
         if (ok && ctx.m === "quiz" && tk === ctx.tok) this.quiz(ctx);
@@ -7989,23 +8011,25 @@ KP.game({
     ctx.cv.width = ctx.cv.height = Math.round(nb * Math.min(devicePixelRatio || 1, 2));
     U.replay(ctx.big, "pop");
     A.note(A.SCALE[n - 1], { inst: "bell", dur: 0.5, vol: 0.3 });
-    KP.voice.say("숫자 " + n + "!");
+    let said = KP.voice.say("숫자 " + n + "!");
     // 사물 하나씩
     const [em, name] = ctx.THINGS[(n - 1) % ctx.THINGS.length];
     ctx.objs.innerHTML = "";
     const os = portrait ? (n <= 4 ? 70 : n <= 6 ? 58 : 52) : n <= 5 ? 84 : 66;
     ctx.objs.style.setProperty("--os", os + "px");
-    for (let i = 1; i <= n; i++) {
-      ctx.after(700 + i * 620, () => {
-        if (ctx.token !== tk) return;
+    // 하나씩 세기: 앞 숫자 말이 끝난 뒤 다음 (예전엔 0.62초마다 — "여덟"이 "아홉"에 잘림)
+    (async () => {
+      await ctx.wait(700);
+      for (let i = 1; i <= n; i++) {
+        await Promise.all([ctx.wait(620), said]);
+        if (!ctx._active || ctx.token !== tk) return;
         const o = U.el("span", "nbObj", KP.E(em) + "<b>" + i + "</b>");
         ctx.objs.appendChild(o);
         A.note(A.SCALE[i - 1], { inst: "marimba", dur: 0.35, vol: 0.28 });
-        KP.voice.say(U.NAT[i]);
-      });
-    }
-    ctx.after(700 + n * 620 + 700, () => {
-      if (ctx.token !== tk) return;
+        said = KP.voice.say(U.NAT[i]);
+      }
+      await Promise.all([ctx.wait(700), said]);
+      if (!ctx._active || ctx.token !== tk) return;
       KP.voice.say(name + " " + U.NAT[n] + "! 숫자 " + n + "!");
       ctx.objs.querySelectorAll(".nbObj").forEach((o, i) => ctx.after(i * 60, () => U.replay(o, "jump")));
       if (ctx.seen.size >= 3 && !ctx.suggested) {
@@ -8020,7 +8044,7 @@ KP.game({
           if (ctx._active && ctx.m === "learn" && ctx.token === tk) this.mode(ctx, "quiz");
         });
       }
-    });
+    })();
     ctx.hint(() => ctx.cardEls.find((c) => !ctx.seen.has(+c.textContent)) || null, "다른 숫자도 눌러 봐요!");
   },
   /* ---------------- 퀴즈 ---------------- */

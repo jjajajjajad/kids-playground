@@ -759,12 +759,14 @@ KP.game({
   },
   /** 한 단계에서 여러 번 맞히면 다음 단계 단추를 반짝 */
   suggestNext(ctx) {
+    let said = null;
     const key = ctx.st === 5 ? "5-" + ctx.sub5 : ctx.st;
     const n = (ctx.wins[key] = (ctx.wins[key] || 0) + 1);
     if (n === 5 && (ctx.st < 5 || ctx.sub5 < 3)) {
       KP.u.replay(ctx.st < 5 ? ctx.bSt[ctx.st] : ctx.bSub[ctx.sub5], "glow");
-      ctx.after(300, () => KP.voice.say("다음 단계도 해 볼까요?", { queue: true }));
+      said = ctx.wait(300).then(() => KP.voice.say("다음 단계도 해 볼까요?", { queue: true }));
     }
+    return said; // 이 말이 끝날 때까지 다음 판을 기다리게 (다음 문제 안내가 자르지 않게)
   },
 
   /* ================= 점토 타일 · 글자 상자 ================= */
@@ -1177,9 +1179,9 @@ KP.game({
   async done(ctx, tk, base, r, wait) {
     ctx.score.add();
     ctx.round++;
-    this.suggestNext(ctx);
-    await ctx.wait(wait || 1500);
-    if (tk !== ctx.tk) return; // 그새 단계를 바꿨으면 지난 판 축하 안 함
+    const said = this.suggestNext(ctx);
+    await Promise.all([ctx.wait(wait || 1500), said]);
+    if (!ctx._active || tk !== ctx.tk) return; // 그새 단계를 바꿨으면 지난 판 축하 안 함
     const bg = ctx.round % 5 === 0;
     const o = this.dexWin(r || {}, { big: bg, msg: bg ? "{부름} 글자 박사!" : base, quiet: !bg });
     const ok = await ctx.win(o);
@@ -1421,7 +1423,7 @@ KP.game({
       });
     };
     const askC = () => {
-      KP.voice.say(T.cutC);
+      KP.voice.say(T.cutC, { queue: true }); // "미! 싹둑싹둑!" 뒤에 이어서 (자르지 않게)
       const b1 = self.opts(ctx, "c", self.consOpts(ctx, c, 3), {
         target: "show",
         right: (x) => x === c,
@@ -1620,7 +1622,7 @@ KP.game({
     // 가나다 노래: 칸 목록을 차례로 — 한 글자 말이 끝나면(say 의 Promise) 다음 글자. 다른 칸·단계로 가면 멈춤
     const sing = async (list, head) => {
       const tk = (ctx.songTk = (ctx.songTk || 0) + 1);
-      grid.querySelectorAll(".song").forEach((e) => e.classList.remove("song"));
+      grid.querySelectorAll(".sing,.song").forEach((e) => e.classList.remove("sing", "song"));
       if (head) head.classList.add("song");
       ctx.hint(null); // 노래 중에 힌트 말이 끼어들지 않게
       for (const [b, sy] of list) {
@@ -1629,16 +1631,17 @@ KP.game({
         if (b.scrollIntoView && box.scrollHeight > box.clientHeight + 4) b.scrollIntoView({ block: "nearest" });
         // 말이 끝날 때까지 + 최소 0.45초 (소리를 못 받거나 꺼져 있어도 칸이 하나씩 보이게)
         await Promise.all([KP.voice.say(sy + "!"), ctx.wait(450)]);
+        if (tk !== ctx.songTk) break; // 그새 새 노래가 시작됐으면 그 노래의 강조는 건드리지 않음
         b.classList.remove("sing");
-        if (tk !== ctx.songTk) break;
         await ctx.wait(90);
       }
-      if (head) head.classList.remove("song");
+      if (head && tk === ctx.songTk) head.classList.remove("song");
       if (tk === ctx.songTk && ctx.st === "dex") ctx.hint(() => box.querySelector(".hmDh") || null, self.TX.dexSong);
     };
     const stopSong = () => {
       ctx.songTk = (ctx.songTk || 0) + 1;
       grid.querySelectorAll(".sing,.song").forEach((e) => e.classList.remove("sing", "song"));
+      if (ctx.st === "dex") ctx.hint(() => box.querySelector(".hmDh") || null, self.TX.dexSong); // 노래 중 멈추면 힌트 되살리기
     };
     // 왼쪽 위 🎵: 가나다라…하 (ㅏ 세로 줄)
     const corner = U.btn(KP.E("🎵"), "hmDh v");
