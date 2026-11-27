@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="pencil-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="pencil-eraser" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fda4af"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <polygon points="16,80 22,74 26,78"/>
+    <polygon points="20,76 32,64 40,72 24,80"/>
+    <polygon points="32,64 62,34 70,42 40,72"/>
+    <polygon points="62,34 66,30 74,38 70,42"/>
+    <path d="M66 30C70 26 76 26 80 30C84 34 84 40 80 44L74 38Z"/>
+  </g>
+  <!-- 연필 깎인 나무 부분 -->
+  <polygon points="20,76 32,64 40,72 24,80" fill="#fde68a" stroke="#854d0e" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 흑연 흑심 -->
+  <polygon points="16,80 22,74 26,78" fill="#1e293b" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+  <!-- 노란색 육각 연필 몸체 -->
+  <polygon points="32,64 62,34 70,42 40,72" fill="url(#pencil-body)" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/>
+  <line x1="36" y1="68" x2="66" y2="38" stroke="#b45309" stroke-width="2"/>
+  <!-- 은색 페룰 밴드 -->
+  <polygon points="62,34 66,30 74,38 70,42" fill="#cbd5e1" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 분홍 지우개 -->
+  <path d="M66 30C70 26 76 26 80 30C84 34 84 40 80 44L74 38Z" fill="url(#pencil-eraser)" stroke="#be123c" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 광택 하이라이트 -->
+  <line x1="38" y1="62" x2="60" y2="40" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+</svg>

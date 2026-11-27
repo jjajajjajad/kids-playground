@@ -1,1 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="none"><path fill="url(#iBmhpVd)" d="M2 15.99c0-1.69 1.38-3.06 3.06-3.06h21.85c1.69 0 3.06 1.38 3.06 3.06c0 1.69-1.38 3.06-3.06 3.06H5.06C3.38 19.05 2 17.67 2 15.99"/><path fill="url(#icvY4bC)" d="M2 15.99c0-1.69 1.38-3.06 3.06-3.06h21.85c1.69 0 3.06 1.38 3.06 3.06c0 1.69-1.38 3.06-3.06 3.06H5.06C3.38 19.05 2 17.67 2 15.99"/><path fill="url(#i24CBKc)" d="M2 15.99c0-1.69 1.38-3.06 3.06-3.06h21.85c1.69 0 3.06 1.38 3.06 3.06c0 1.69-1.38 3.06-3.06 3.06H5.06C3.38 19.05 2 17.67 2 15.99"/><defs><radialGradient id="icvY4bC" cx="0" cy="0" r="1" gradientTransform="rotate(92.942 .75 15.923)scale(13.7536 21.0011)" gradientUnits="userSpaceOnUse"><stop offset=".609" stop-color="#423473" stop-opacity="0"/><stop offset=".704" stop-color="#41366A"/></radialGradient><radialGradient id="i24CBKc" cx="0" cy="0" r="1" gradientTransform="rotate(130.357 10.527 13.82)scale(1.629)" gradientUnits="userSpaceOnUse"><stop stop-color="#9C92D2"/><stop offset="1" stop-color="#9D93D3" stop-opacity="0"/></radialGradient><linearGradient id="iBmhpVd" x1="15.985" x2="15.985" y1="12.93" y2="19.05" gradientUnits="userSpaceOnUse"><stop stop-color="#655898"/><stop offset=".214" stop-color="#8276BD"/><stop offset=".335" stop-color="#897EC1"/><stop offset=".523" stop-color="#7966C1"/><stop offset=".863" stop-color="#8842EC"/><stop offset="1" stop-color="#6035BE"/></linearGradient></defs></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="minus-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <rect x="14" y="34" width="68" height="28" rx="14" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 하단 입체 그림자 층 -->
+  <rect x="16" y="38" width="64" height="24" rx="12" fill="#1e3a8a"/>
+  <!-- 마이너스 메인 알약 형태 -->
+  <rect x="16" y="34" width="64" height="24" rx="12" fill="url(#minus-blue)" stroke="#172554" stroke-width="3"/>
+  <!-- 상단 하이라이트 -->
+  <path d="M26 40 L70 40" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <circle cx="23" cy="46" r="2" fill="#ffffff" opacity="0.9"/>
+  <!-- 스파크 반짝이 -->
+  <path d="M78 20 L80 25 L85 27 L80 29 L78 34 L76 29 L71 27 L76 25 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="chk-head" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="chk-comb" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4d6d"/>
+      <stop offset="60%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="chk-beak" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M42 36C40 24 50 16 56 22C62 14 74 20 70 34C76 46 76 68 76 82H32C32 74 38 66 38 58L20 54L38 48C38 42 40 38 42 36Z"/>
+    <path d="M38 56C36 68 44 72 44 64Z"/>
+  </g>
+  <!-- 닭 볏 (머리 위 붉은 볏 3봉우리) -->
+  <path d="M44 34C40 22 50 16 56 22C60 14 72 16 70 34Z" fill="url(#chk-comb)" stroke="#991b1b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 턱밑 붉은 볏 (고기수염) -->
+  <path d="M38 56C34 68 46 70 44 58Z" fill="url(#chk-comb)" stroke="#991b1b" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 닭 머리와 목통 -->
+  <path d="M42 34C42 34 50 32 64 34C74 44 76 64 76 82H32C32 74 38 64 38 56C38 42 40 36 42 34Z" fill="url(#chk-head)" stroke="#334155" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 노란 부리 -->
+  <polygon points="38,48 20,54 38,58" fill="url(#chk-beak)" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 눈 -->
+  <circle cx="52" cy="46" r="5.5" fill="#0f172a"/>
+  <circle cx="50" cy="44" r="2" fill="#ffffff"/>
+  <!-- 볼 터치 -->
+  <circle cx="62" cy="54" r="5" fill="#fda4af" opacity="0.6"/>
+  <!-- 목 깃털 윤곽선 -->
+  <path d="M44 74C48 70 54 70 58 74C62 70 68 70 72 74" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- 하이라이트 -->
+  <circle cx="50" cy="24" r="2" fill="#ffffff" opacity="0.8"/>
+</svg>

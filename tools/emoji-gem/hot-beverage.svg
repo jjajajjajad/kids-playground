@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="hot-beverage-cup" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="hot-beverage-coffee" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+    <linearGradient id="hot-beverage-plate" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M40 18C44 24 38 28 42 34"/>
+    <path d="M54 16C58 22 52 26 56 32"/>
+    <rect x="14" y="70" width="68" height="12" rx="6"/>
+    <path d="M24 36H68V58C68 68 58 72 46 72C34 72 24 68 24 58Z"/>
+    <path d="M64 42H72C78 42 80 48 78 54C76 60 70 62 64 62"/>
+  </g>
+  <!-- 모락모락 증기선 -->
+  <path d="M40 16C44 22 38 26 42 32" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M54 14C58 20 52 24 56 30" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- 받침 접시 -->
+  <rect x="14" y="70" width="68" height="12" rx="6" fill="url(#hot-beverage-plate)" stroke="#475569" stroke-width="3"/>
+  <!-- 찻잔 손잡이 -->
+  <path d="M64 42H72C79 42 80 48 78 54C76 60 69 62 64 62" fill="none" stroke="#881337" stroke-width="7" stroke-linecap="round"/>
+  <path d="M64 42H72C79 42 80 48 78 54C76 60 69 62 64 62" fill="none" stroke="url(#hot-beverage-cup)" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 찻잔 본체 & 커피 수면 -->
+  <path d="M24 36H68V58C68 68 58 72 46 72C34 72 24 68 24 58Z" fill="url(#hot-beverage-cup)" stroke="#881337" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="46" cy="36" rx="22" ry="6" fill="url(#hot-beverage-coffee)" stroke="#881337" stroke-width="2.5"/>
+  <ellipse cx="44" cy="36" rx="16" ry="3.5" fill="#542308"/>
+  <!-- 하이라이트 -->
+  <path d="M28 42V56C28 62 34 66 42 67" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <circle cx="34" cy="40" r="2" fill="#ffffff" opacity="0.9"/>
+  <!-- 반짝이 -->
+  <path d="M78 22L80 27L85 29L80 31L78 36L76 31L71 29L76 27Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

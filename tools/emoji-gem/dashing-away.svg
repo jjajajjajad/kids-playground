@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="da_wind" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M42 52C38 45 44 36 52 36C56 28 67 26 74 33C82 33 86 41 83 48C88 56 81 65 74 65C71 73 60 74 54 69C46 71 39 63 42 52Z"/>
+    <path d="M12 42H38M8 52H32M14 62H36"/>
+  </g>
+  <!-- 쌩쌩 달리는 스피드 대시선 -->
+  <path d="M12 42C20 42 32 42 38 42" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M8 52C18 52 26 52 32 52" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+  <path d="M14 62C22 62 30 62 36 62" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 뭉게뭉게 바람구름 -->
+  <path d="M42 52C38 45 44 36 52 36C56 28 67 26 74 33C82 33 86 41 83 48C88 56 81 65 74 65C71 73 60 74 54 69C46 71 39 63 42 52Z" fill="url(#da_wind)" stroke="#0284c7" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 구름 주름 음영선 -->
+  <path d="M48 46C52 42 60 42 64 45" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <path d="M56 62C62 65 70 63 72 58" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <!-- 하이라이트 -->
+  <path d="M58 32C64 30 70 32 72 35" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <circle cx="80" cy="46" r="2" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="star-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="30%" stop-color="#fef08a"/>
+      <stop offset="70%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M48 18l8 17 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z"/>
+    <!-- 발광 광선 -->
+    <path d="M48 6v6M48 84v6M12 48h6M78 48h6"/>
+  </g>
+  <!-- 사방 빛살 광선 -->
+  <g stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round">
+    <line x1="48" y1="8" x2="48" y2="14"/>
+    <line x1="48" y1="82" x2="48" y2="88"/>
+    <line x1="10" y1="48" x2="16" y2="48"/>
+    <line x1="80" y1="48" x2="86" y2="48"/>
+    <line x1="20" y1="20" x2="25" y2="25"/>
+    <line x1="71" y1="71" x2="76" y2="76"/>
+    <line x1="76" y1="20" x2="71" y2="25"/>
+    <line x1="20" y1="76" x2="25" y2="71"/>
+  </g>
+  <!-- 통통한 별 본체 -->
+  <path d="M48 18l8.5 17.5 19.5 2.5-14.5 13.5 4 19.5-17.5-10-17.5 10 4-19.5-14.5-13.5 19.5-2.5z" fill="url(#star-gold)" stroke="#854d0e" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 별 꼭짓점 하이라이트 -->
+  <path d="M48 24l5 11" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="48" cy="46" r="3" fill="#ffffff" opacity="0.6"/>
+  <!-- 보조 반짝이 -->
+  <path d="M74 16l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#ffffff"/>
+</svg>

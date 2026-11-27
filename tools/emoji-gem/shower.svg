@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="shower-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="shower-water" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#70d6ff"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 20H32C42 20 46 24 48 32L54 38"/>
+    <path d="M38 48L64 22L70 28L44 54Z"/>
+    <line x1="44" y1="58" x2="36" y2="78"/>
+    <line x1="52" y1="58" x2="52" y2="82"/>
+    <line x1="60" y1="54" x2="68" y2="78"/>
+  </g>
+  <!-- 물방울 스트림 -->
+  <g stroke="url(#shower-water)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 8">
+    <line x1="42" y1="56" x2="34" y2="80"/>
+    <line x1="50" y1="56" x2="48" y2="84"/>
+    <line x1="58" y1="54" x2="64" y2="82"/>
+    <line x1="66" y1="50" x2="78" y2="76"/>
+  </g>
+  <!-- 흩날리는 물방울 -->
+  <circle cx="40" cy="74" r="2.5" fill="#38bdf8"/>
+  <circle cx="56" cy="78" r="2.8" fill="#38bdf8"/>
+  <circle cx="70" cy="72" r="2.2" fill="#38bdf8"/>
+  <!-- 파이프 봉 -->
+  <path d="M14 20H32C40 20 44 24 46 32L49 37" fill="none" stroke="url(#shower-metal)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M14 20H32C40 20 44 24 46 32L49 37" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 샤워기 헤드 돔 -->
+  <path d="M42 42C44 32 54 26 64 34L68 38C58 48 50 48 42 42Z" fill="url(#shower-metal)" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 분사구 판 -->
+  <line x1="40" y1="46" x2="68" y2="46" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+  <!-- 크롬 광택 -->
+  <path d="M46 34C50 30 56 28 60 30" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- 반짝이 -->
+  <path d="M34 14L35.5 17L38.5 18.5L35.5 20L34 23L32.5 20L29.5 18.5L32.5 17Z" fill="#38bdf8" stroke="#0284c7" stroke-width="0.8"/>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="kiwi-skin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a16207"/>
+      <stop offset="100%" stop-color="#713f12"/>
+    </linearGradient>
+    <linearGradient id="kiwi-flesh" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bef264"/>
+      <stop offset="60%" stop-color="#84cc16"/>
+      <stop offset="100%" stop-color="#65a30d"/>
+    </linearGradient>
+    <linearGradient id="kiwi-core" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fef08a"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <circle cx="48" cy="48" r="38" fill="#ffffff" stroke="#ffffff" stroke-width="8"/>
+  <!-- 키위 갈색 껍질 링 -->
+  <circle cx="48" cy="48" r="36" fill="url(#kiwi-skin)" stroke="#451a03" stroke-width="3.5"/>
+  <!-- 상큼한 연두색 과육 -->
+  <circle cx="48" cy="48" r="31" fill="url(#kiwi-flesh)" stroke="#3f6212" stroke-width="2.5"/>
+  <!-- 과육 햇살 방사선 -->
+  <g stroke="#ecfccb" stroke-width="1.8" opacity="0.7">
+    <line x1="48" y1="26" x2="48" y2="70"/>
+    <line x1="26" y1="48" x2="70" y2="48"/>
+    <line x1="33" y1="33" x2="63" y2="63"/>
+    <line x1="33" y1="63" x2="63" y2="33"/>
+  </g>
+  <!-- 중앙 부드러운 심 -->
+  <ellipse cx="48" cy="48" rx="11" ry="14" fill="url(#kiwi-core)" stroke="#d9f99d" stroke-width="1.5"/>
+  <!-- 키위 검은 씨앗 방사 배치 -->
+  <g fill="#1c1917">
+    <ellipse cx="48" cy="30" rx="1.8" ry="2.6"/>
+    <ellipse cx="48" cy="66" rx="1.8" ry="2.6"/>
+    <ellipse cx="30" cy="48" rx="2.6" ry="1.8"/>
+    <ellipse cx="66" cy="48" rx="2.6" ry="1.8"/>
+    <ellipse cx="36" cy="36" rx="2.2" ry="2.2"/>
+    <ellipse cx="60" cy="36" rx="2.2" ry="2.2"/>
+    <ellipse cx="36" cy="60" rx="2.2" ry="2.2"/>
+    <ellipse cx="60" cy="60" rx="2.2" ry="2.2"/>
+  </g>
+  <!-- 과육 둥근 광택 하이라이트 -->
+  <path d="M26 36C30 26 40 22 52 22" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="74" cy="24" r="2.5" fill="#fef08a"/>
+</svg>

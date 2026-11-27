@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="joker-card" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="joker-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+    <linearGradient id="joker-purple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#6b21a8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <rect x="20" y="14" width="56" height="68" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 카드 베이스 -->
+  <rect x="20" y="14" width="56" height="68" rx="12" fill="url(#joker-card)" stroke="#334155" stroke-width="3"/>
+  <rect x="25" y="19" width="46" height="58" rx="8" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- 조커 광대 모자 (3갈래 뿔) -->
+  <!-- 가운데 뿔 (노랑) -->
+  <path d="M48 30C43 36 43 46 48 56C53 46 53 36 48 30Z" fill="#fbbf24" stroke="#854d0e" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 왼쪽 뿔 (빨강) -->
+  <path d="M44 56C36 54 28 42 30 35C35 37 40 46 44 56Z" fill="url(#joker-red)" stroke="#881337" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 오른쪽 뿔 (보라) -->
+  <path d="M52 56C60 54 68 42 66 35C61 37 56 46 52 56Z" fill="url(#joker-purple)" stroke="#581c87" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 방울 3개 -->
+  <circle cx="30" cy="34" r="3.5" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+  <circle cx="48" cy="28" r="3.5" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+  <circle cx="66" cy="34" r="3.5" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+  <!-- 모자 깃 칼라 -->
+  <path d="M34 56C40 60 48 60 48 60C48 60 56 60 62 56L58 64H38Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2" stroke-linejoin="round"/>
+  <!-- 모서리 별 심볼 (위/아래) -->
+  <path d="M28 24L29 26L31 27L29 28L28 30L27 28L25 27L27 26Z" fill="#e11d48"/>
+  <path d="M68 66L69 68L71 69L69 70L68 72L67 70L65 69L67 68Z" fill="#7c3aed"/>
+  <!-- 하이라이트 -->
+  <path d="M24 18V48" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

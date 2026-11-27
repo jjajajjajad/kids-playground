@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="cat-fur" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="40%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="cat-ear" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fbcfe8"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <ellipse cx="50" cy="56" rx="20" ry="15"/>
+    <circle cx="32" cy="40" r="14"/>
+    <polygon points="22,34 22,18 32,28"/>
+    <polygon points="34,28 44,18 44,34"/>
+    <rect x="26" y="64" width="7" height="18" rx="3.5"/>
+    <rect x="37" y="64" width="7" height="18" rx="3.5"/>
+    <rect x="56" y="64" width="7" height="18" rx="3.5"/>
+    <rect x="65" y="64" width="7" height="18" rx="3.5"/>
+    <path d="M68 56C78 54 84 42 82 26C78 26 74 34 72 44"/>
+  </g>
+  <!-- 위로 뻗은 꼬리 -->
+  <path d="M66 56C76 54 84 42 82 26" fill="none" stroke="url(#cat-fur)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M66 56C76 54 84 42 82 26" fill="none" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/>
+  <!-- 뒷다리 및 앞다리 -->
+  <rect x="65" y="62" width="7" height="20" rx="3.5" fill="url(#cat-fur)" stroke="#7c2d12" stroke-width="2.5"/>
+  <rect x="56" y="62" width="7" height="20" rx="3.5" fill="url(#cat-fur)" stroke="#7c2d12" stroke-width="2.5"/>
+  <rect x="37" y="62" width="7" height="20" rx="3.5" fill="url(#cat-fur)" stroke="#7c2d12" stroke-width="2.5"/>
+  <rect x="26" y="62" width="7" height="20" rx="3.5" fill="url(#cat-fur)" stroke="#7c2d12" stroke-width="2.5"/>
+  <!-- 몸통 -->
+  <ellipse cx="50" cy="56" rx="20" ry="15" fill="url(#cat-fur)" stroke="#7c2d12" stroke-width="3"/>
+  <!-- 귀 -->
+  <polygon points="22,34 22,18 32,28" fill="url(#cat-fur)" stroke="#7c2d12" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="24,31 24,22 30,28" fill="url(#cat-ear)"/>
+  <polygon points="34,28 44,18 44,34" fill="url(#cat-fur)" stroke="#7c2d12" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="36,28 42,22 42,31" fill="url(#cat-ear)"/>
+  <!-- 고양이 얼굴 -->
+  <circle cx="32" cy="40" r="14" fill="url(#cat-fur)" stroke="#7c2d12" stroke-width="3"/>
+  <!-- 눈, 코, 수염 -->
+  <circle cx="26" cy="38" r="2.5" fill="#0f172a"/>
+  <circle cx="25" cy="37" r="0.8" fill="#ffffff"/>
+  <circle cx="35" cy="38" r="2.5" fill="#0f172a"/>
+  <circle cx="34" cy="37" r="0.8" fill="#ffffff"/>
+  <polygon points="30,42 32,42 31,44" fill="#e11d48"/>
+  <line x1="22" y1="42" x2="16" y2="41" stroke="#7c2d12" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="22" y1="44" x2="16" y2="45" stroke="#7c2d12" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="38" y1="42" x2="44" y2="41" stroke="#7c2d12" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="38" y1="44" x2="44" y2="45" stroke="#7c2d12" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- 등 하이라이트 -->
+  <path d="M42 46C48 44 58 46 64 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+</svg>

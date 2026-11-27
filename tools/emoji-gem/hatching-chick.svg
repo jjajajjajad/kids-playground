@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="hcChickGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="hcEggGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 테두리 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <path d="M48 18 C46 12 52 12 50 16 C53 12 57 14 54 18"/>
+    <circle cx="48" cy="40" r="22"/>
+    <path d="M20 54 L30 62 L38 52 L48 62 L58 52 L66 62 L76 54 C80 66 74 84 48 84 C22 84 16 66 20 54 Z"/>
+  </g>
+  <!-- 깃털 벼슬 -->
+  <path d="M48 18 C46 12 51 12 49 16 C53 12 56 14 53 18" fill="url(#hcChickGrad)" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+  <!-- 병아리 머리/몸통 -->
+  <circle cx="48" cy="40" r="22" fill="url(#hcChickGrad)" stroke="#78350f" stroke-width="3"/>
+  <!-- 날개 쫑긋 -->
+  <path d="M26 44 C20 42 19 50 25 52 C28 53 28 47 26 44 Z" fill="#facc15" stroke="#78350f" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M70 44 C76 42 77 50 71 52 C68 53 68 47 70 44 Z" fill="#facc15" stroke="#78350f" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 초롱초롱 눈 -->
+  <circle cx="40" cy="36" r="4.5" fill="#1e293b"/>
+  <circle cx="38.5" cy="34.5" r="1.8" fill="#ffffff"/>
+  <circle cx="56" cy="36" r="4.5" fill="#1e293b"/>
+  <circle cx="54.5" cy="34.5" r="1.8" fill="#ffffff"/>
+  <!-- 부리 & 볼터치 -->
+  <polygon points="44,40 52,40 48,46" fill="#f97316" stroke="#9a3412" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="33" cy="42" rx="3.5" ry="2.5" fill="#fb7185" opacity="0.45"/>
+  <ellipse cx="63" cy="42" rx="3.5" ry="2.5" fill="#fb7185" opacity="0.45"/>
+  <!-- 깨진 계란 껍질 밑동 -->
+  <path d="M20 54 L30 62 L38 52 L48 62 L58 52 L66 62 L76 54 C80 66 74 84 48 84 C22 84 16 66 20 54 Z" fill="url(#hcEggGrad)" stroke="#475569" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 계란 껍질 광택 -->
+  <path d="M28 72 C34 78 46 80 56 78" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <!-- 반짝이 -->
+  <circle cx="78" cy="22" r="2.5" fill="#fef08a"/>
+</svg>

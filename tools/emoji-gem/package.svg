@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="package-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fed7aa"/>
+      <stop offset="100%" stop-color="#fba04b"/>
+    </linearGradient>
+    <linearGradient id="package-left" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+    <linearGradient id="package-right" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c2410c"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+    <linearGradient id="package-tape" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <polygon points="48,16 80,29 80,67 48,80 16,67 16,29" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 우측면 -->
+  <polygon points="48,42 80,29 80,67 48,80" fill="url(#package-right)" stroke="#431407" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 좌측면 -->
+  <polygon points="16,29 48,42 48,80 16,67" fill="url(#package-left)" stroke="#431407" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 윗면 -->
+  <polygon points="48,16 80,29 48,42 16,29" fill="url(#package-top)" stroke="#431407" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 포장 테이프 밴드 -->
+  <polygon points="43,18 53,22 53,38 43,34" fill="url(#package-tape)" stroke="#92400e" stroke-width="1.5"/>
+  <polygon points="43,34 48,36 48,78 43,76" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+  <polygon points="48,36 53,34 53,76 48,78" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+  <!-- 배송 라벨 스티커 -->
+  <polygon points="22,39 36,45 36,56 22,50" fill="#ffffff" stroke="#431407" stroke-width="2"/>
+  <line x1="26" y1="44" x2="26" y2="49" stroke="#431407" stroke-width="1.5"/>
+  <line x1="29" y1="45" x2="29" y2="51" stroke="#431407" stroke-width="1.5"/>
+  <line x1="32" y1="46" x2="32" y2="52" stroke="#431407" stroke-width="1.5"/>
+  <!-- 광택 하이라이트 -->
+  <line x1="22" y1="28" x2="46" y2="18" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+</svg>

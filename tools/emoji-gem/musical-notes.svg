@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="mnotes-pink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="mnotes-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M46 54C46 47 38 42 29 46C20 50 20 61 29 65C38 69 46 63 46 54V18C56 13 68 15 76 22V32C68 25 56 25 46 29Z"/>
+    <path d="M68 74C68 68 62 64 55 67C47 70 47 78 55 81C62 84 68 80 68 74V44C74 40 82 42 87 47V54C82 49 74 49 68 52Z"/>
+  </g>
+  <!-- 메인 핑크 음표 -->
+  <path d="M46 54C46 47 38 42 29 46C20 50 20 61 29 65C38 69 46 63 46 54V18C56 13 68 15 76 22V32C68 25 56 25 46 29Z" fill="url(#mnotes-pink)" stroke="#9f1239" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="29" cy="55" rx="5" ry="3" transform="rotate(-20 29 55)" fill="#ffffff" opacity="0.8"/>
+  <!-- 서브 블루 음표 -->
+  <path d="M68 74C68 68 62 64 55 67C47 70 47 78 55 81C62 84 68 80 68 74V44C74 40 82 42 87 47V54C82 49 74 49 68 52Z" fill="url(#mnotes-cyan)" stroke="#1e3a8a" stroke-width="2.8" stroke-linejoin="round"/>
+  <ellipse cx="55" cy="74" rx="4" ry="2.5" transform="rotate(-20 55 74)" fill="#ffffff" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="19" cy="30" r="3" fill="#fde047"/>
+</svg>

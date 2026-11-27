@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="cb-petal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#fbcfe8"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <linearGradient id="cb-center" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fda4af"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" transform="translate(48,48)">
+    <path d="M0 0 C-14 -14 -18 -32 -6 -38 C-2 -35 0 -31 0 -31 C0 -31 2 -35 6 -38 C18 -32 14 -14 0 0 Z"/>
+    <path d="M0 0 C-14 -14 -18 -32 -6 -38 C-2 -35 0 -31 0 -31 C0 -31 2 -35 6 -38 C18 -32 14 -14 0 0 Z" transform="rotate(72)"/>
+    <path d="M0 0 C-14 -14 -18 -32 -6 -38 C-2 -35 0 -31 0 -31 C0 -31 2 -35 6 -38 C18 -32 14 -14 0 0 Z" transform="rotate(144)"/>
+    <path d="M0 0 C-14 -14 -18 -32 -6 -38 C-2 -35 0 -31 0 -31 C0 -31 2 -35 6 -38 C18 -32 14 -14 0 0 Z" transform="rotate(216)"/>
+    <path d="M0 0 C-14 -14 -18 -32 -6 -38 C-2 -35 0 -31 0 -31 C0 -31 2 -35 6 -38 C18 -32 14 -14 0 0 Z" transform="rotate(288)"/>
+  </g>
+  <!-- 5개 벚꽃잎 (V자 홈 디테일) -->
+  <g transform="translate(48,48)">
+    <!-- 꽃잎 1 (상단) -->
+    <path d="M0 0 C-14 -14 -18 -32 -6 -38 C-2 -35 0 -31 0 -31 C0 -31 2 -35 6 -38 C18 -32 14 -14 0 0 Z" fill="url(#cb-petal)" stroke="#9f1239" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- 꽃잎 2 -->
+    <path d="M0 0 C-14 -14 -18 -32 -6 -38 C-2 -35 0 -31 0 -31 C0 -31 2 -35 6 -38 C18 -32 14 -14 0 0 Z" transform="rotate(72)" fill="url(#cb-petal)" stroke="#9f1239" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- 꽃잎 3 -->
+    <path d="M0 0 C-14 -14 -18 -32 -6 -38 C-2 -35 0 -31 0 -31 C0 -31 2 -35 6 -38 C18 -32 14 -14 0 0 Z" transform="rotate(144)" fill="url(#cb-petal)" stroke="#9f1239" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- 꽃잎 4 -->
+    <path d="M0 0 C-14 -14 -18 -32 -6 -38 C-2 -35 0 -31 0 -31 C0 -31 2 -35 6 -38 C18 -32 14 -14 0 0 Z" transform="rotate(216)" fill="url(#cb-petal)" stroke="#9f1239" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- 꽃잎 5 -->
+    <path d="M0 0 C-14 -14 -18 -32 -6 -38 C-2 -35 0 -31 0 -31 C0 -31 2 -35 6 -38 C18 -32 14 -14 0 0 Z" transform="rotate(288)" fill="url(#cb-petal)" stroke="#9f1239" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- 꽃 중심 수술 & 별빛 수술머리 -->
+    <circle cx="0" cy="0" r="9" fill="url(#cb-center)"/>
+    <line x1="0" y1="0" x2="0" y2="-12" stroke="#fde047" stroke-width="1.8"/>
+    <circle cx="0" cy="-12" r="1.8" fill="#f59e0b"/>
+    <line x1="0" y1="0" x2="11" y2="-4" stroke="#fde047" stroke-width="1.8"/>
+    <circle cx="11" cy="-4" r="1.8" fill="#f59e0b"/>
+    <line x1="0" y1="0" x2="7" y2="10" stroke="#fde047" stroke-width="1.8"/>
+    <circle cx="7" cy="10" r="1.8" fill="#f59e0b"/>
+    <line x1="0" y1="0" x2="-7" y2="10" stroke="#fde047" stroke-width="1.8"/>
+    <circle cx="-7" cy="10" r="1.8" fill="#f59e0b"/>
+    <line x1="0" y1="0" x2="-11" y2="-4" stroke="#fde047" stroke-width="1.8"/>
+    <circle cx="-11" cy="-4" r="1.8" fill="#f59e0b"/>
+    <circle cx="0" cy="0" r="4" fill="#ffffff" opacity="0.9"/>
+  </g>
+</svg>

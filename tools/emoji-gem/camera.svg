@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="camera-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="camera-top" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="camera-lens" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5f3fc"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <rect x="16" y="30" width="64" height="50" rx="12"/>
+    <rect x="25" y="22" width="46" height="10" rx="4"/>
+    <rect x="62" y="18" width="10" height="6" rx="2"/>
+  </g>
+  <!-- 셔터 버튼 -->
+  <rect x="62" y="18" width="10" height="6" rx="2" fill="#f43f5e" stroke="#9f1239" stroke-width="2.5"/>
+  <!-- 상단 실버 플레이트 -->
+  <rect x="25" y="22" width="46" height="10" rx="4" fill="url(#camera-top)" stroke="#0f172a" stroke-width="3"/>
+  <!-- 카메라 본체 -->
+  <rect x="16" y="30" width="64" height="50" rx="12" fill="url(#camera-body)" stroke="#034568" stroke-width="3.5"/>
+  <!-- 뷰파인더 창 -->
+  <rect x="24" y="36" width="9" height="7" rx="2" fill="#0f172a" stroke="#082f49" stroke-width="1.5"/>
+  <circle cx="68" cy="40" r="3.5" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+  <!-- 메인 대형 렌즈 -->
+  <circle cx="48" cy="56" r="20" fill="url(#camera-top)" stroke="#0f172a" stroke-width="3"/>
+  <circle cx="48" cy="56" r="15" fill="#0f172a" stroke="#020617" stroke-width="2"/>
+  <circle cx="48" cy="56" r="11" fill="url(#camera-lens)"/>
+  <!-- 렌즈 곡면 반사광 -->
+  <path d="M41 49C44 46 51 46 55 49" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <circle cx="54" cy="62" r="2.2" fill="#ffffff" opacity="0.85"/>
+  <!-- 본체 하이라이트 -->
+  <path d="M22 35H74" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+  <!-- 반짝이 -->
+  <circle cx="78" cy="24" r="2" fill="#fef08a"/>
+</svg>

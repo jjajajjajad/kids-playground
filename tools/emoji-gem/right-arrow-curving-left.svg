@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="curv-arrow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="50%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M 18 44 L 38 24 V 34 C 58 18 76 26 76 46 V 72 H 62 V 48 C 62 36 50 34 38 44 V 64 Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 굵고 둥근 유턴 화살표 본체 -->
+  <path d="M 18 44 L 38 24 V 34 C 58 18 76 26 76 46 V 72 H 62 V 48 C 62 36 50 34 38 44 V 64 Z" fill="url(#curv-arrow)" stroke="#1e3a8a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 곡선 광택 하이라이트 -->
+  <path d="M 38 32 C 52 24 66 26 70 42" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="28" cy="44" r="2.5" fill="#ffffff" opacity="0.85"/>
+  <!-- 반짝이 -->
+  <circle cx="24" cy="18" r="2.5" fill="#fef08a"/>
+</svg>

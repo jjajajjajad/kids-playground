@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="school-wall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="60%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+    <linearGradient id="school-roof" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="60%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <rect x="18" y="38" width="60" height="44" rx="4"/>
+    <rect x="38" y="20" width="20" height="20"/>
+    <polygon points="34,22 48,8 62,22"/>
+  </g>
+  <!-- 시계탑 지붕 -->
+  <polygon points="34,22 48,8 62,22" fill="url(#school-roof)" stroke="#1e3a8a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 시계탑 몸통 -->
+  <rect x="38" y="20" width="20" height="18" fill="url(#school-wall)" stroke="#881337" stroke-width="2.5"/>
+  <!-- 학교 시계 (텍스트 대신 시계바늘 도형) -->
+  <circle cx="48" cy="28" r="6" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <line x1="48" y1="28" x2="48" y2="24" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="48" y1="28" x2="51" y2="28" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- 학교 본관 건물 -->
+  <rect x="18" y="38" width="60" height="44" rx="4" fill="url(#school-wall)" stroke="#881337" stroke-width="3.5"/>
+  <!-- 지붕 처마선 -->
+  <line x1="16" y1="38" x2="80" y2="38" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"/>
+  <!-- 격자 창문 4개 -->
+  <rect x="25" y="44" width="10" height="10" rx="2" fill="#e0f2fe" stroke="#1e3a8a" stroke-width="1.5"/>
+  <line x1="30" y1="44" x2="30" y2="54" stroke="#1e3a8a" stroke-width="1"/>
+  <line x1="25" y1="49" x2="35" y2="49" stroke="#1e3a8a" stroke-width="1"/>
+  <rect x="61" y="44" width="10" height="10" rx="2" fill="#e0f2fe" stroke="#1e3a8a" stroke-width="1.5"/>
+  <line x1="66" y1="44" x2="66" y2="54" stroke="#1e3a8a" stroke-width="1"/>
+  <line x1="61" y1="49" x2="71" y2="49" stroke="#1e3a8a" stroke-width="1"/>
+  <rect x="25" y="62" width="10" height="10" rx="2" fill="#e0f2fe" stroke="#1e3a8a" stroke-width="1.5"/>
+  <line x1="30" y1="62" x2="30" y2="72" stroke="#1e3a8a" stroke-width="1"/>
+  <line x1="25" y1="67" x2="35" y2="67" stroke="#1e3a8a" stroke-width="1"/>
+  <rect x="61" y="62" width="10" height="10" rx="2" fill="#e0f2fe" stroke="#1e3a8a" stroke-width="1.5"/>
+  <line x1="66" y1="62" x2="66" y2="72" stroke="#1e3a8a" stroke-width="1"/>
+  <line x1="61" y1="67" x2="71" y2="67" stroke="#1e3a8a" stroke-width="1"/>
+  <!-- 정문 출입문 -->
+  <rect x="42" y="64" width="12" height="18" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+  <line x1="48" y1="64" x2="48" y2="82" stroke="#78350f" stroke-width="1.5"/>
+  <!-- 하이라이트 -->
+  <line x1="20" y1="41" x2="76" y2="41" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+  <!-- 반짝이 -->
+  <circle cx="68" cy="14" r="2.5" fill="#fef08a"/>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="gfbFaceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="60%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 테두리 바탕 -->
+  <circle cx="48" cy="48" r="36" fill="#ffffff" stroke="#ffffff" stroke-width="8"/>
+  <!-- 얼굴 본체 -->
+  <circle cx="48" cy="48" r="36" fill="url(#gfbFaceGrad)" stroke="#78350f" stroke-width="3.5"/>
+  <!-- 눈썹 -->
+  <path d="M28 26 C32 22 40 22 43 26" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M53 26 C56 22 64 22 68 26" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 큰 눈 -->
+  <ellipse cx="36" cy="37" rx="5.5" ry="7.5" fill="#1e293b"/>
+  <circle cx="34.5" cy="34" r="2.2" fill="#ffffff"/>
+  <ellipse cx="60" cy="37" rx="5.5" ry="7.5" fill="#1e293b"/>
+  <circle cx="58.5" cy="34" r="2.2" fill="#ffffff"/>
+  <!-- 볼터치 -->
+  <ellipse cx="23" cy="48" rx="5" ry="3.5" fill="#fb7185" opacity="0.45"/>
+  <ellipse cx="73" cy="48" rx="5" ry="3.5" fill="#fb7185" opacity="0.45"/>
+  <!-- 활짝 벌린 입 & 이 & 혀 -->
+  <path d="M30 52 C30 52 32 73 48 73 C64 73 66 52 66 52 Z" fill="#78350f" stroke="#78350f" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 52 H64 C62 58 56 61 48 61 C40 61 34 58 32 52 Z" fill="#ffffff"/>
+  <path d="M40 66 C43 62 53 62 56 66 C53 71 43 71 40 66 Z" fill="#f43f5e"/>
+  <!-- 이마 광택 -->
+  <path d="M30 22 C36 17 48 16 58 17" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="78" cy="22" r="2.5" fill="#ffffff"/>
+</svg>

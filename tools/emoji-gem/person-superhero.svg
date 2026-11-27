@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="psh-cape" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4d4d"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="psh-suit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="psh-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="psh-skin" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffedd5"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <path d="M32 44 L16 80 L80 80 L64 44 Z"/>
+    <circle cx="48" cy="28" r="14"/>
+    <path d="M26 64 C22 54 28 44 36 44 L60 44 C68 44 74 54 70 64 L66 84 L30 84 Z"/>
+  </g>
+  <!-- 펄럭이는 빨간 망토 -->
+  <path d="M34 44 L16 80 Q48 86 80 80 L62 44 Z" fill="url(#psh-cape)" stroke="#7f1d1d" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 몸통 (히어로 슈트) -->
+  <path d="M34 44 C26 44 24 56 24 64 C24 72 32 84 48 84 C64 84 72 72 72 64 C72 56 70 44 62 44 Z" fill="url(#psh-suit)" stroke="#0369a1" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 허리띠 & 버클 -->
+  <path d="M30 70 Q48 74 66 70" stroke="url(#psh-gold)" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cx="48" cy="71" r="4" fill="url(#psh-gold)" stroke="#a16207" stroke-width="2"/>
+  <!-- 가슴의 황금별 엠블럼 -->
+  <path d="M48 48 L50 53 L55 53 L51 56 L53 61 L48 58 L43 61 L45 56 L41 53 L46 53 Z" fill="url(#psh-gold)" stroke="#a16207" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- 얼굴 & 머리 -->
+  <circle cx="48" cy="28" r="13" fill="url(#psh-skin)" stroke="#ea580c" stroke-width="2.5"/>
+  <path d="M35 24 C35 15 44 14 52 14 C61 14 62 20 62 25 C58 20 54 20 48 20 C42 20 37 22 35 24 Z" fill="#451a03" stroke="#451a03" stroke-width="2"/>
+  <!-- 히어로 가면 -->
+  <path d="M37 27 C42 24 45 28 48 28 C51 28 54 24 59 27 C58 32 53 32 48 30 C43 32 38 32 37 27 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+  <ellipse cx="43" cy="28" rx="1.5" ry="2" fill="#ffffff"/>
+  <ellipse cx="53" cy="28" rx="1.5" ry="2" fill="#ffffff"/>
+  <!-- 미소 -->
+  <path d="M45 35 Q48 37 51 35" stroke="#ea580c" stroke-width="2" stroke-linecap="round" fill="none"/>
+</svg>

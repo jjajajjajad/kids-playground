@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="none"><g filter="url(#iJOUKwe)"><path fill="url(#i9JhlUd)" d="M2 4a2 2 0 0 1 2-2h24a2 2 0 0 1 2 2v24a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></g><defs><linearGradient id="i9JhlUd" x1="16" x2="16" y1="2" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#3E8CD9"/><stop offset="1" stop-color="#4273D3"/></linearGradient><filter id="iJOUKwe" width="30" height="29" x="1" y="1" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/><feOffset dy="-1"/><feGaussianBlur stdDeviation=".5"/><feComposite in2="hardAlpha" k2="-1" k3="1" operator="arithmetic"/><feColorMatrix values="0 0 0 0 0.239216 0 0 0 0 0.333333 0 0 0 0 0.815686 0 0 0 1 0"/><feBlend in2="shape" result="effect1_innerShadow_18590_3194"/><feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/><feOffset dx="-1"/><feGaussianBlur stdDeviation=".5"/><feComposite in2="hardAlpha" k2="-1" k3="1" operator="arithmetic"/><feColorMatrix values="0 0 0 0 0.329412 0 0 0 0 0.576471 0 0 0 0 0.862745 0 0 0 1 0"/><feBlend in2="effect1_innerShadow_18590_3194" result="effect2_innerShadow_18590_3194"/><feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/><feOffset dx="1"/><feGaussianBlur stdDeviation=".5"/><feComposite in2="hardAlpha" k2="-1" k3="1" operator="arithmetic"/><feColorMatrix values="0 0 0 0 0.215686 0 0 0 0 0.364706 0 0 0 0 0.721569 0 0 0 1 0"/><feBlend in2="effect2_innerShadow_18590_3194" result="effect3_innerShadow_18590_3194"/></filter></defs></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="blue-square-base" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="60%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="blue-square-top" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#93c5fd"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <rect x="16" y="16" width="64" height="64" rx="18" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 베이스 네모 블록 -->
+  <rect x="16" y="16" width="64" height="64" rx="18" fill="url(#blue-square-base)" stroke="#172554" stroke-width="3.5"/>
+  <!-- 안쪽 입체 타일 면 -->
+  <rect x="23" y="23" width="50" height="50" rx="12" fill="url(#blue-square-top)" stroke="#1d4ed8" stroke-width="2"/>
+  <!-- 모서리 광택 -->
+  <path d="M30 46V32C30 28 32 28 46 28" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <circle cx="63" cy="33" r="2.5" fill="#ffffff" opacity="0.9"/>
+  <!-- 스파크 반짝이 -->
+  <path d="M76 16L77.5 20.5L82 22L77.5 23.5L76 28L74.5 23.5L70 22L74.5 20.5Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
+</svg>

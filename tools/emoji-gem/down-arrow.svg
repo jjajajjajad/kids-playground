@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="down-arrow-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="40%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="down-arrow-bevel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M34 14H62V44H78L48 82L18 44H34V14Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- 그림자 밑단 -->
+  <path d="M34 18H62V48H78L48 84L18 48H34V18Z" fill="#1e3a8a"/>
+  <!-- 화살표 몸통 -->
+  <path d="M34 14H62V44H78L48 80L18 44H34V14Z" fill="url(#down-arrow-body)" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 안쪽 입체 단면 -->
+  <path d="M38 18H44V48H28L48 74L48 18H38Z" fill="url(#down-arrow-bevel)" opacity="0.4"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M38 18V44H26L48 72" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.85"/>
+  <circle cx="56" cy="22" r="2.5" fill="#ffffff" opacity="0.9"/>
+  <!-- 반짝이 -->
+  <path d="M78 24L80 28L84 30L80 32L78 36L76 32L72 30L76 28Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="park-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+    <linearGradient id="park-mtn" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="park-grass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+    <linearGradient id="park-river" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <rect x="12" y="14" width="72" height="68" rx="14" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 하늘 배경 -->
+  <rect x="12" y="14" width="72" height="68" rx="14" fill="url(#park-sky)"/>
+  <!-- 햇님 -->
+  <circle cx="68" cy="30" r="8" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+  <!-- 만년설 산봉우리들 -->
+  <path d="M12 58L32 28L54 58Z" fill="url(#park-mtn)" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 28L26 37L32 35L38 37Z" fill="#ffffff"/>
+  <path d="M38 58L58 24L84 58Z" fill="url(#park-mtn)" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M58 24L50 34L58 32L66 35Z" fill="#ffffff"/>
+  <!-- 푸른 언덕 & 강줄기 -->
+  <path d="M12 58C24 54 36 60 40 82H12V58Z" fill="url(#park-grass)" stroke="#15803d" stroke-width="2.5"/>
+  <path d="M84 56C72 54 60 62 56 82H84V56Z" fill="url(#park-grass)" stroke="#15803d" stroke-width="2.5"/>
+  <path d="M42 56C44 64 36 72 38 82H58C60 70 54 62 52 56Z" fill="url(#park-river)"/>
+  <!-- 나무들 -->
+  <polygon points="22,62 18,70 26,70" fill="#166534"/>
+  <polygon points="74,60 70,68 78,68" fill="#166534"/>
+  <!-- 외곽선 테두리 -->
+  <rect x="12" y="14" width="72" height="68" rx="14" fill="none" stroke="#1e293b" stroke-width="3.5"/>
+</svg>

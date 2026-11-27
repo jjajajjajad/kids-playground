@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="pwk-skin" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffedd5"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+    <linearGradient id="pwk-shirt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="pwk-pants" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="pwk-shoe" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <circle cx="48" cy="20" r="10"/>
+    <rect x="38" y="30" width="18" height="24" rx="6"/>
+    <path d="M42 34 L30 46 L26 44"/>
+    <path d="M52 34 L62 46 L66 42"/>
+    <path d="M42 54 L32 68 L24 82"/>
+    <path d="M52 54 L60 68 L68 82"/>
+  </g>
+  <!-- 뒷다리 (왼쪽) -->
+  <path d="M44 54 L32 68 L24 80" stroke="url(#pwk-pants)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <ellipse cx="22" cy="81" rx="6" ry="3.5" fill="url(#pwk-shoe)" stroke="#92400e" stroke-width="2"/>
+  <!-- 뒷팔 -->
+  <path d="M42 34 L32 44 L28 42" stroke="url(#pwk-skin)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- 몸통 (초록 셔츠) -->
+  <rect x="38" y="30" width="18" height="24" rx="6" fill="url(#pwk-shirt)" stroke="#065f46" stroke-width="3"/>
+  <!-- 앞다리 (오른쪽 전진) -->
+  <path d="M50 54 L60 68 L68 80" stroke="url(#pwk-pants)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <ellipse cx="71" cy="81" rx="6.5" ry="3.5" fill="url(#pwk-shoe)" stroke="#92400e" stroke-width="2"/>
+  <!-- 앞팔 -->
+  <path d="M52 34 L62 44 L66 40" stroke="url(#pwk-skin)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- 머리 & 모자 -->
+  <circle cx="48" cy="20" r="10" fill="url(#pwk-skin)" stroke="#ea580c" stroke-width="2.5"/>
+  <path d="M40 18 C40 12 56 12 58 18 L64 19 L58 22 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 얼굴 옆모습 점 -->
+  <circle cx="53" cy="20" r="1.5" fill="#431407"/>
+</svg>

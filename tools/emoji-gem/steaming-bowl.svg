@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="steaming-bowl-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f87171"/>
+      <stop offset="50%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="steaming-bowl-soup" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M16 48 C16 70 30 78 48 78 C66 78 80 70 80 48 H16 Z"/>
+    <rect x="36" y="78" width="24" height="6" rx="2"/>
+    <path d="M32 36 Q38 28 32 18 M48 34 Q54 26 48 16 M64 36 Q70 28 64 18"/>
+    <path d="M20 34 L76 26"/>
+  </g>
+  <!-- 모락모락 피어오르는 김(증기) 3줄기 -->
+  <path d="M34 36 Q40 27 34 18" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M48 34 Q54 25 48 16" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M62 36 Q68 27 62 18" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- 그릇 굽(받침) -->
+  <rect x="36" y="78" width="24" height="6" rx="2" fill="#991b1b" stroke="#7f1d1d" stroke-width="2.5"/>
+  <!-- 국수 그릇 몸통 -->
+  <path d="M16 48 C16 72 30 78 48 78 C66 78 80 72 80 48 Z" fill="url(#steaming-bowl-red)" stroke="#7f1d1d" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 그릇 윗면 노란 육수와 면발 -->
+  <ellipse cx="48" cy="48" rx="31" ry="8" fill="url(#steaming-bowl-soup)" stroke="#7f1d1d" stroke-width="2.5"/>
+  <!-- 나루토 어묵 (소용돌이 고명) -->
+  <circle cx="48" cy="48" r="5" fill="#ffffff"/>
+  <path d="M46 48 C46 46 50 46 50 48 C50 50 47 50 48 48" stroke="#f43f5e" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+  <!-- 젓가락 한 쌍 -->
+  <path d="M22 36 L74 27 M22 41 L76 31" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 그릇 앞면 하이라이트 -->
+  <path d="M24 56 C28 68 38 72 48 72" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+</svg>

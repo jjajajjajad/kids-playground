@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="vh-skin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="60%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M38 82V62L26 28C24 22 32 18 36 24L44 44L52 20C56 14 64 18 62 24L52 50C62 50 72 56 70 66C68 76 60 82 48 82Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 손바닥 및 손가락 본체 -->
+  <path d="M36 82V60L26 26C24 20 32 16 36 22L45 44L54 18C58 12 66 16 63 22L53 48C62 48 70 54 68 64C66 74 58 82 46 82Z" fill="url(#vh-skin)" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 접힌 엄지손가락 -->
+  <path d="M42 54C48 54 54 58 52 66C50 72 44 72 38 68" fill="url(#vh-skin)" stroke="#9a3412" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 접힌 약지/새끼 손가락 주름 -->
+  <path d="M52 56C58 57 64 60 62 66" stroke="#9a3412" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- 손가락 하이라이트 -->
+  <path d="M30 26L36 38" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <path d="M58 24L53 36" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="72" cy="28" r="2.5" fill="#fde047"/>
+</svg>

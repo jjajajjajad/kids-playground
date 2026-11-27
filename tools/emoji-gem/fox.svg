@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="fox-orange" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="50%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+    <linearGradient id="fox-white" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M48 24l16-12 8 20 12 18-16 28-20 8-20-8-16-28 12-18 8-20z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 귀 바깥 -->
+  <path d="M26 38l-8-22c6-3 18 2 22 14z" fill="#431407" stroke="#431407" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M70 38l8-22c-6-3-18 2-22 14z" fill="#431407" stroke="#431407" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 귀 안쪽 -->
+  <path d="M26 34l-5-14c3-1 10 2 13 10z" fill="url(#fox-white)"/>
+  <path d="M70 34l5-14c-3-1-10 2-13 10z" fill="url(#fox-white)"/>
+  <!-- 여우 얼굴 메인 -->
+  <path d="M48 26c14 0 24 5 36 24c4 7-2 18-12 24l-24 12l-24-12c-10-6-16-17-12-24c12-19 22-24 36-24z" fill="url(#fox-orange)" stroke="#7c2d12" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 흰 뺨 & 주둥이 -->
+  <path d="M16 50c12 4 22 10 32 4c10 6 20 0 32-4c5 10-6 24-32 34c-26-10-37-24-32-34z" fill="url(#fox-white)" stroke="#7c2d12" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 코 -->
+  <ellipse cx="48" cy="74" rx="5" ry="3.5" fill="#1e293b"/>
+  <!-- 눈 -->
+  <ellipse cx="32" cy="52" rx="3.5" ry="4.5" fill="#1e293b"/>
+  <circle cx="31" cy="50" r="1.5" fill="#ffffff"/>
+  <ellipse cx="64" cy="52" rx="3.5" ry="4.5" fill="#1e293b"/>
+  <circle cx="63" cy="50" r="1.5" fill="#ffffff"/>
+  <!-- 볼터치 -->
+  <circle cx="24" cy="62" r="4" fill="#fb7185" opacity="0.6"/>
+  <circle cx="72" cy="62" r="4" fill="#fb7185" opacity="0.6"/>
+  <!-- 이마 하이라이트 -->
+  <path d="M44 32c4-2 8-2 12 0" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>
+</svg>

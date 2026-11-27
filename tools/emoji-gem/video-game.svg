@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="vg-pad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#4338ca"/>
+    </linearGradient>
+    <linearGradient id="vg-dpad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M26 32C36 32 42 38 48 40C54 38 60 32 70 32C82 32 86 44 82 68C80 78 70 78 62 70L52 58H44L34 70C26 78 16 78 14 68C10 44 14 32 26 32Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 조이패드 본체 -->
+  <path d="M26 32C36 32 42 38 48 40C54 38 60 32 70 32C82 32 86 44 82 68C80 78 70 78 62 70L52 58H44L34 70C26 78 16 78 14 68C10 44 14 32 26 32Z" fill="url(#vg-pad)" stroke="#312e81" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 십자키 (D-Pad) -->
+  <path d="M26 44H30V48H34V52H30V56H26V52H22V48H26Z" fill="url(#vg-dpad)" stroke="#020617" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- 액션 버튼 4개 (빨, 노, 초, 파) -->
+  <circle cx="68" cy="44" r="2.8" fill="#ef4444"/>
+  <circle cx="74" cy="50" r="2.8" fill="#3b82f6"/>
+  <circle cx="68" cy="56" r="2.8" fill="#eab308"/>
+  <circle cx="62" cy="50" r="2.8" fill="#22c55e"/>
+  <!-- 아날로그 스틱 2개 -->
+  <circle cx="38" cy="58" r="4.5" fill="#1e1b4b" stroke="#312e81" stroke-width="1.5"/>
+  <circle cx="58" cy="58" r="4.5" fill="#1e1b4b" stroke="#312e81" stroke-width="1.5"/>
+  <!-- 하이라이트 -->
+  <path d="M24 36C30 36 34 38 38 40" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+</svg>

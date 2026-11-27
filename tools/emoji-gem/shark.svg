@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="shark-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+    <linearGradient id="shark-belly" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M16 46C20 38 34 36 46 20C48 30 54 36 68 40C76 34 84 26 84 26C82 36 78 44 74 46C78 52 84 62 84 62C78 58 72 54 66 52C58 58 48 76 36 74C32 66 30 58 24 56C18 56 14 50 16 46Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- 상어 몸통 외곽 -->
+  <path d="M16 46C20 38 34 36 46 20C48 30 54 36 68 40C76 34 84 26 84 26C82 36 78 44 74 46C78 52 84 62 84 62C78 58 72 54 66 52C58 58 48 76 36 74C32 66 30 58 24 56C18 56 14 50 16 46Z" fill="url(#shark-body)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 흰 배 부분 -->
+  <path d="M16 46C20 52 26 56 36 56C48 56 58 52 66 52C62 50 56 48 46 48C32 48 24 44 16 46Z" fill="url(#shark-belly)" stroke="#0f172a" stroke-width="2"/>
+  <!-- 아가미 선 -->
+  <path d="M44 42C43 46 43 49 44 51M48 41C47 45 47 48 48 50M52 42C51 45 51 47 52 49" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- 입과 이빨 -->
+  <path d="M22 52L24 49L26 52L28 49L30 52" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#ffffff"/>
+  <!-- 눈 -->
+  <circle cx="28" cy="40" r="3" fill="#0f172a"/>
+  <circle cx="29" cy="39" r="1.2" fill="#ffffff"/>
+  <!-- 등 하이라이트 -->
+  <path d="M30 36C38 30 44 24 46 23" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="80" cy="70" r="2.5" fill="#7dd3fc"/>
+</svg>

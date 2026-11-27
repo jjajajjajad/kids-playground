@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="dg_body" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fdba74"/>
+      <stop offset="40%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M26 24L20 13L18 26L16 38L22 46L30 46L30 78H38L42 62H60L60 78H68L70 54C76 44 84 34 76 26C70 20 62 30 68 38L66 42C66 38 60 36 46 36L38 28Z"/>
+    <path d="M30 54V82H37V54ZM60 54V82H67V54Z"/>
+  </g>
+  <!-- 말린 꼬리 -->
+  <path d="M70 48C76 44 84 34 76 26C70 20 62 30 68 38" fill="url(#dg_body)" stroke="#7c2d12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M72 26C70 24 66 28 68 32" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- 안쪽 다리 -->
+  <rect x="66" y="58" width="6" height="24" rx="3" fill="#ea580c" stroke="#7c2d12" stroke-width="2"/>
+  <rect x="38" y="58" width="6" height="24" rx="3" fill="#ea580c" stroke="#7c2d12" stroke-width="2"/>
+  <!-- 몸통 본체 -->
+  <path d="M30 42C30 42 36 36 50 36C64 36 70 44 70 54C70 60 62 62 50 62C38 62 30 58 30 42Z" fill="url(#dg_body)" stroke="#7c2d12" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 바깥쪽 다리 & 발 -->
+  <rect x="30" y="54" width="7" height="28" rx="3.5" fill="url(#dg_body)" stroke="#7c2d12" stroke-width="2.5"/>
+  <rect x="30" y="77" width="7" height="5" rx="1.5" fill="#7c2d12"/>
+  <rect x="60" y="54" width="7" height="28" rx="3.5" fill="url(#dg_body)" stroke="#7c2d12" stroke-width="2.5"/>
+  <rect x="60" y="77" width="7" height="5" rx="1.5" fill="#7c2d12"/>
+  <!-- 가슴의 하얀 털 -->
+  <path d="M26 42C32 44 36 52 32 58C28 54 26 48 26 42Z" fill="#ffffff"/>
+  <!-- 머리와 목 -->
+  <path d="M38 38L28 24C28 24 22 28 18 36C16 40 22 46 30 46Z" fill="url(#dg_body)" stroke="#7c2d12" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 쫑긋한 삼각형 귀 -->
+  <polygon points="26,24 20,13 18,26" fill="url(#dg_body)" stroke="#7c2d12" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="23,22 20,16 19,23" fill="#fbcfe8"/>
+  <polygon points="32,24 32,15 27,24" fill="url(#dg_body)" stroke="#7c2d12" stroke-width="2" stroke-linejoin="round"/>
+  <!-- 주둥이 & 코 -->
+  <path d="M20 34C16 36 14 39 14 41C16 43 22 43 26 39Z" fill="#ffffff" stroke="#7c2d12" stroke-width="1.5"/>
+  <circle cx="14.5" cy="39" r="1.8" fill="#1e293b"/>
+  <!-- 눈 -->
+  <circle cx="23" cy="32" r="2.2" fill="#1e293b"/>
+  <circle cx="22.5" cy="31" r="0.8" fill="#ffffff"/>
+  <!-- 하이라이트 -->
+  <path d="M40 39C50 38 60 40 64 43" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+</svg>

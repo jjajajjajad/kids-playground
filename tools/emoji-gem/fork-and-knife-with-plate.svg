@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="fknp-plate" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="60%" stop-color="#bfdbfe"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="fknp-metal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="48" cy="50" r="23"/>
+    <path d="M19 25v13c0 4 3 6 3 9v24c0 2 1.5 3 3.5 3s3.5-1 3.5-3v-24c0-3 3-5 3-9v-13z"/>
+    <path d="M70 25c0 0 6 3 6 15c0 5-3 8-3 8v23c0 2-1.5 3-3.5 3s-3.5-1-3.5-3v-46z"/>
+  </g>
+  <!-- 접시 -->
+  <circle cx="48" cy="50" r="23" fill="url(#fknp-plate)" stroke="#1e293b" stroke-width="3"/>
+  <circle cx="48" cy="50" r="16" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M36 36A18 18 0 0 1 58 34" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- 포크 -->
+  <path d="M22 47v24c0 1.5 1 2.5 2.5 2.5s2.5-1 2.5-2.5v-24" fill="url(#fknp-metal)" stroke="#334155" stroke-width="2.5"/>
+  <path d="M19 25v12c0 4 2.5 6 3 7h5c.5-1 3-3 3-7v-12h-2.5v9h-1.5v-9h-2v9h-1.5v-9z" fill="url(#fknp-metal)" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 나이프 -->
+  <rect x="67" y="48" width="5" height="24" rx="2.5" fill="url(#fknp-metal)" stroke="#334155" stroke-width="2.5"/>
+  <path d="M67 48v-23c3 0 7 4 7 13c0 6-3 10-7 10z" fill="url(#fknp-metal)" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M70 28c1.5 3 2 8 0 14" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+  <!-- 반짝이 -->
+  <path d="M75 16l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>
+</svg>

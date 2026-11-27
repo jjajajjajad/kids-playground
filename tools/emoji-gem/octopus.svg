@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="octo-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff758c"/>
+      <stop offset="50%" stop-color="#ff4b72"/>
+      <stop offset="100%" stop-color="#d90429"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="48" cy="40" rx="30" ry="26"/>
+    <path d="M22 60C16 68 18 82 27 80C34 78 34 68 37 62C40 72 45 82 52 80C58 78 54 68 56 62C60 70 66 82 74 78C82 74 74 62 72 58"/>
+  </g>
+  <!-- 문어 다리들 -->
+  <path d="M22 56C14 66 16 82 26 80C33 78 33 66 38 60C41 70 46 82 53 80C59 78 55 66 58 60C62 70 68 82 76 78C83 74 74 62 70 56" fill="url(#octo-body)" stroke="#9f1239" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- 빨판 -->
+  <circle cx="21" cy="74" r="2.5" fill="#fecdd3"/>
+  <circle cx="48" cy="75" r="2.5" fill="#fecdd3"/>
+  <circle cx="77" cy="72" r="2.5" fill="#fecdd3"/>
+  <!-- 둥근 머리 -->
+  <ellipse cx="48" cy="40" rx="28" ry="24" fill="url(#octo-body)" stroke="#9f1239" stroke-width="3.2"/>
+  <!-- 눈과 입 -->
+  <circle cx="36" cy="44" r="6" fill="#1e293b"/>
+  <circle cx="38" cy="42" r="2" fill="#ffffff"/>
+  <circle cx="60" cy="44" r="6" fill="#1e293b"/>
+  <circle cx="62" cy="42" r="2" fill="#ffffff"/>
+  <ellipse cx="48" cy="52" rx="4" ry="4.5" fill="#9f1239"/>
+  <!-- 머리 광택 및 볼터치 -->
+  <path d="M28 30C32 22 40 18 48 18" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <circle cx="56" cy="22" r="2.5" fill="#ffffff" opacity="0.9"/>
+  <circle cx="26" cy="48" r="3.5" fill="#f43f5e" opacity="0.5"/>
+  <circle cx="70" cy="48" r="3.5" fill="#f43f5e" opacity="0.5"/>
+</svg>

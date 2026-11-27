@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="upa-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M48 14L80 44H62V78C62 82 58 86 54 86H42C38 86 34 82 34 78V44H16Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 화살표 본체 -->
+  <path d="M48 14L80 44H62V78C62 82 58 86 54 86H42C38 86 34 82 34 78V44H16Z" fill="url(#upa-blue)" stroke="#172554" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 내부 입체 하이라이트 -->
+  <path d="M48 22L70 42H56V78H40V42H26Z" fill="#ffffff" opacity="0.2"/>
+  <!-- 외곽 하이라이트 선 -->
+  <path d="M48 19L24 42" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="48" cy="28" r="2.5" fill="#ffffff" opacity="0.9"/>
+</svg>

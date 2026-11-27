@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="memo-paper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="memo-pencil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <rect x="18" y="14" width="50" height="66" rx="8"/>
+    <!-- 대각선 연필 -->
+    <path d="M48 76 L76 34 L84 40 L56 82 L46 84 Z"/>
+  </g>
+  <!-- 메모지 본체 -->
+  <rect x="18" y="14" width="50" height="66" rx="8" fill="url(#memo-paper)" stroke="#334155" stroke-width="3"/>
+  <!-- 메모 상단 띠 -->
+  <path d="M18 22 C18 17.6 21.6 14 26 14 L60 14 C64.4 14 68 17.6 68 22 L68 26 L18 26 Z" fill="#38bdf8"/>
+  <!-- 메모 줄 (글자 대신 라인) -->
+  <rect x="26" y="34" width="28" height="4" rx="2" fill="#94a3b8"/>
+  <rect x="26" y="44" width="34" height="4" rx="2" fill="#94a3b8"/>
+  <rect x="26" y="54" width="22" height="4" rx="2" fill="#94a3b8"/>
+  <rect x="26" y="64" width="16" height="4" rx="2" fill="#94a3b8"/>
+  <!-- 연필 -->
+  <path d="M52 74 L76 38 L84 44 L60 80 Z" fill="url(#memo-pencil)" stroke="#a16207" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 연필 지우개 -->
+  <path d="M76 38 L80 32 C81 30.5 83 30.5 84.5 32 L86 34 C87.5 35.5 87.5 37.5 86 39 L84 44 Z" fill="#fb7185" stroke="#9f1239" stroke-width="2"/>
+  <!-- 연필심 팁 -->
+  <path d="M52 74 L46 84 L56 80 Z" fill="#fed7aa" stroke="#a16207" stroke-width="2"/>
+  <path d="M46 84 L49 82 L48 79 Z" fill="#1e293b"/>
+  <!-- 반짝이 -->
+  <circle cx="28" cy="20" r="2" fill="#ffffff"/>
+</svg>

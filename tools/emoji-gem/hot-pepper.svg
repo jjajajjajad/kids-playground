@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="hot-pepper-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4d4d"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="hot-pepper-stem" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M30 18C28 14 34 12 36 14C38 18 36 24 34 26"/>
+    <path d="M26 28C32 24 40 26 44 30C46 44 48 64 74 72C78 74 76 78 72 78C52 78 32 66 26 44C24 38 24 32 26 28Z"/>
+  </g>
+  <!-- 초록 꼭지 줄기 -->
+  <path d="M32 18C30 13 36 12 38 14C40 18 36 24 34 27" stroke="url(#hot-pepper-stem)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <path d="M32 18C30 13 36 12 38 14C40 18 36 24 34 27" stroke="#14532d" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+  <!-- 매콤한 고추 본체 -->
+  <path d="M28 28C34 24 42 26 44 30C46 44 48 64 74 72C78 74 76 78 72 78C52 78 32 66 26 44C24 38 24 32 28 28Z" fill="url(#hot-pepper-red)" stroke="#7f1d1d" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 고추 꼭지 꽃받침 -->
+  <path d="M26 30L30 36L35 30L40 36L44 31L42 26L28 26Z" fill="url(#hot-pepper-stem)" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+  <!-- 하이라이트 -->
+  <path d="M32 38C34 48 40 62 58 70" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <circle cx="66" cy="73" r="2" fill="#ffffff" opacity="0.9"/>
+  <!-- 반짝이 -->
+  <path d="M74 24L76 29L81 31L76 33L74 38L72 33L67 31L72 29Z" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+</svg>

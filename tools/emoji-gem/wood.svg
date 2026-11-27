@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="wood-bark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#9a3412"/>
+      <stop offset="50%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+    <linearGradient id="wood-cross" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="wood-leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M28 32 L72 32 C80 32 86 40 86 49 C86 58 80 66 72 66 L28 66 Z"/>
+    <ellipse cx="28" cy="49" rx="14" ry="17"/>
+    <path d="M52 34 C52 24 60 18 68 18 C68 26 60 34 52 34 Z"/>
+  </g>
+  <!-- 새싹 잎 -->
+  <path d="M52 34 C52 24 60 18 68 18 C68 26 60 34 52 34 Z" fill="url(#wood-leaf)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="56" y1="30" x2="64" y2="22" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+  <!-- 나무 몸체 -->
+  <path d="M28 32 L72 32 C80 32 86 40 86 49 C86 58 80 66 72 66 L28 66 Z" fill="url(#wood-bark)" stroke="#270f03" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M44 42 H64 M50 56 H74 M38 50 H56" stroke="#451a03" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="38" y1="36" x2="68" y2="36" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+  <!-- 나이테 단면 -->
+  <ellipse cx="28" cy="49" rx="14" ry="17" fill="url(#wood-cross)" stroke="#270f03" stroke-width="3.5"/>
+  <ellipse cx="28" cy="49" rx="9" ry="11" fill="none" stroke="#b45309" stroke-width="2"/>
+  <ellipse cx="28" cy="49" rx="4" ry="5" fill="none" stroke="#b45309" stroke-width="2"/>
+  <circle cx="28" cy="49" r="1.5" fill="#78350f"/>
+  <path d="M20 40 C18 44 18 52 20 56" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+</svg>

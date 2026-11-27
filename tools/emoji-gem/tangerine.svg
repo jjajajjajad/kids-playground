@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="tangerine-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="25%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="tangerine-leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+  </defs>
+  <!-- 스티커 외곽 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M48 18 C46 14 50 12 52 12"/>
+    <path d="M50 20 C64 12 78 14 80 20 C72 30 58 28 50 20 Z"/>
+    <ellipse cx="48" cy="54" rx="34" ry="28"/>
+  </g>
+  <!-- 꼭지 줄기 -->
+  <path d="M48 24 C46 16 50 14 52 12" stroke="#78350f" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <!-- 싱그러운 초록 잎사귀 -->
+  <path d="M50 21 C66 12 78 15 80 21 C72 30 58 28 50 21 Z" fill="url(#tangerine-leaf)" stroke="#14532d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M53 22 Q65 21 74 21" stroke="#86efac" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <!-- 귤 열매 본체 -->
+  <ellipse cx="48" cy="54" rx="34" ry="28" fill="url(#tangerine-body)" stroke="#9a3412" stroke-width="3.5"/>
+  <!-- 껍질 딤플 디테일 -->
+  <circle cx="56" cy="68" r="1.5" fill="#c2410c" opacity="0.6"/>
+  <circle cx="62" cy="62" r="1.5" fill="#c2410c" opacity="0.6"/>
+  <circle cx="66" cy="54" r="1.5" fill="#c2410c" opacity="0.6"/>
+  <!-- 반사광 하이라이트 -->
+  <path d="M26 44 C26 34 36 28 46 27" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <circle cx="28" cy="56" r="2.5" fill="#ffffff" opacity="0.85"/>
+  <!-- 반짝이 -->
+  <path d="M22 22 L23.5 26 L27 27.5 L23.5 29 L22 33 L20.5 29 L17 27.5 L20.5 26 Z" fill="#fef08a" stroke="#ea580c" stroke-width="1"/>
+</svg>

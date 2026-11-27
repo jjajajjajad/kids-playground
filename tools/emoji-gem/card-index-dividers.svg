@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="cid-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="cid-yellow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="cid-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="cid-box" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <rect x="18" y="24" width="60" height="56" rx="8"/>
+    <path d="M22 18H36V26H22Z"/>
+    <path d="M41 18H55V26H41Z"/>
+    <path d="M60 18H74V26H60Z"/>
+  </g>
+  <!-- 뒤쪽 빨강 탭 카드 -->
+  <path d="M22 18H36V28H74V60H22Z" fill="#ffffff" stroke="#9f1239" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="22" y="18" width="14" height="10" rx="2" fill="url(#cid-red)" stroke="#9f1239" stroke-width="2"/>
+  <!-- 중간 노랑 탭 카드 -->
+  <path d="M22 23H41V18H55V28H74V66H22Z" fill="#ffffff" stroke="#a16207" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="41" y="18" width="14" height="10" rx="2" fill="url(#cid-yellow)" stroke="#a16207" stroke-width="2"/>
+  <!-- 앞쪽 파랑 탭 카드 -->
+  <path d="M22 27H60V18H74V70H22Z" fill="#ffffff" stroke="#0369a1" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="60" y="18" width="14" height="10" rx="2" fill="url(#cid-blue)" stroke="#0369a1" stroke-width="2"/>
+  <!-- 보관함 앞판 -->
+  <rect x="18" y="46" width="60" height="34" rx="7" fill="url(#cid-box)" stroke="#0f172a" stroke-width="3"/>
+  <!-- 앞판 라벨 홀더 -->
+  <rect x="36" y="56" width="24" height="12" rx="3" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+  <line x1="41" y1="62" x2="55" y2="62" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+  <!-- 광택 -->
+  <path d="M22 49H74" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+</svg>

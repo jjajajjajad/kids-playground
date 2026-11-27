@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="vn-wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="50%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M16 80L80 16"/>
+    <path d="M44 40C40 34 42 26 48 24C54 26 56 34 52 40C58 44 58 52 52 56C58 64 54 74 48 76C42 74 38 64 44 56C38 52 38 44 44 40Z"/>
+    <rect x="46" y="14" width="4" height="14"/>
+  </g>
+  <!-- 바이올린 활 -->
+  <line x1="18" y1="78" x2="78" y2="18" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+  <line x1="18" y1="78" x2="78" y2="18" stroke="#78350f" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- 지판 & 줄감개 목부분 -->
+  <rect x="46" y="14" width="4" height="14" rx="1.5" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="48" cy="14" r="3" fill="#b45309" stroke="#78350f" stroke-width="1.5"/>
+  <!-- 울림통 몸체 -->
+  <path d="M44 38C38 32 40 24 48 24C56 24 58 32 52 38C58 44 58 50 52 56C60 64 56 74 48 76C40 74 36 64 44 56C38 50 38 44 44 38Z" fill="url(#vn-wood)" stroke="#451a03" stroke-width="3" stroke-linejoin="round"/>
+  <!-- f-홀(소리구멍) 2개 -->
+  <path d="M42 46C41 48 43 50 42 52" stroke="#1e293b" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M54 46C55 48 53 50 54 52" stroke="#1e293b" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- 브릿지 및 줄걸이판 -->
+  <polygon points="46,64 50,64 49,74 47,74" fill="#0f172a"/>
+  <!-- 몸체 하이라이트 -->
+  <path d="M44 28C42 32 42 36 44 38" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.75"/>
+</svg>

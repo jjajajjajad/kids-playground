@@ -1,1 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="none"><g filter="url(#iqjb4Dd)"><path fill="url(#i7QiSBd)" d="M6.625 2H25a2 2 0 0 1 2 2v22H6.625z"/><path fill="url(#iDDAUcb)" d="M6.625 2H25a2 2 0 0 1 2 2v22H6.625z"/></g><path fill="url(#i1yRmGb)" d="M5.5 26.5H27V29h-.5l-.5.5H5.5z"/><path fill="url(#i4IiRxc)" d="M5.5 26.5H27V29h-.5l-.5.5H5.5z"/><path fill="url(#iKp1xuh)" d="M6.5 2A1.5 1.5 0 0 0 5 3.5V28h1a1 1 0 0 1 1-1h1V2z"/><g filter="url(#ispe8UU)"><path fill="url(#iS4Wjic)" d="M6.5 26A1.5 1.5 0 0 0 5 27.5v1A1.5 1.5 0 0 0 6.5 30h19.408C26.56 30 27 29.666 27 29H7a1 1 0 1 1 0-2h20v-1z"/></g><defs><linearGradient id="i7QiSBd" x1="17.5" x2="17.5" y1="2" y2="26" gradientUnits="userSpaceOnUse"><stop stop-color="#A6E051"/><stop offset="1" stop-color="#74D891"/></linearGradient><linearGradient id="iDDAUcb" x1="27.156" x2="25.188" y1="5.531" y2="5.813" gradientUnits="userSpaceOnUse"><stop offset=".014" stop-color="#C0FA7C"/><stop offset="1" stop-color="#B0ED5B" stop-opacity="0"/></linearGradient><linearGradient id="i1yRmGb" x1="6.721" x2="26.819" y1="28.416" y2="28.416" gradientUnits="userSpaceOnUse"><stop stop-color="#D5BCEB"/><stop offset="1" stop-color="#DCCCED"/><stop offset="1" stop-color="#E3D3F2"/></linearGradient><linearGradient id="i4IiRxc" x1="16.25" x2="16.25" y1="26.738" y2="28.157" gradientUnits="userSpaceOnUse"><stop stop-color="#9F84AE"/><stop offset="1" stop-color="#C5B1D6" stop-opacity="0"/></linearGradient><linearGradient id="iKp1xuh" x1="5.205" x2="7.563" y1="16.738" y2="16.75" gradientUnits="userSpaceOnUse"><stop stop-color="#63B33B"/><stop offset="1" stop-color="#429B5B"/></linearGradient><linearGradient id="iS4Wjic" x1="6.431" x2="27" y1="28.964" y2="28.932" gradientUnits="userSpaceOnUse"><stop stop-color="#2E7671"/><stop offset="1" stop-color="#2E7172"/></linearGradient><filter id="iqjb4Dd" width="20.375" height="24.1" x="6.625" y="2" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/><feOffset dy=".1"/><feGaussianBlur stdDeviation=".25"/><feComposite in2="hardAlpha" k2="-1" k3="1" operator="arithmetic"/><feColorMatrix values="0 0 0 0 0.623529 0 0 0 0 0.858824 0 0 0 0 0.290196 0 0 0 1 0"/><feBlend in2="shape" result="effect1_innerShadow_18_20807"/></filter><filter id="ispe8UU" width="22" height="4.1" x="5" y="26" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/><feOffset dy=".1"/><feGaussianBlur stdDeviation=".15"/><feComposite in2="hardAlpha" k2="-1" k3="1" operator="arithmetic"/><feColorMatrix values="0 0 0 0 0.113725 0 0 0 0 0.435294 0 0 0 0 0.439216 0 0 0 1 0"/><feBlend in2="shape" result="effect1_innerShadow_18_20807"/></filter></defs></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="greenBookCover" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="60%" stop-color="#16a34a"/>
+      <stop offset="100%" stop-color="#065f46"/>
+    </linearGradient>
+    <linearGradient id="greenBookSprout" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 테두리 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <rect x="18" y="14" width="60" height="68" rx="12"/>
+    <path d="M50 72 V86 L56 82 L62 86 V72 Z"/>
+  </g>
+  <!-- 책갈피 리본 -->
+  <path d="M50 72 V86 L56 82 L62 86 V72 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 책 표지 -->
+  <rect x="18" y="14" width="60" height="68" rx="12" fill="url(#greenBookCover)" stroke="#064e3b" stroke-width="3.5"/>
+  <!-- 책등 및 광택선 -->
+  <path d="M28 14 V82" stroke="#064e3b" stroke-width="3"/>
+  <path d="M22 17 V79" stroke="#ffffff" stroke-width="2.5" opacity="0.4" stroke-linecap="round"/>
+  <!-- 표지 중앙 새싹 원형 엠블럼 -->
+  <circle cx="53" cy="46" r="16" fill="#ffffff" opacity="0.25"/>
+  <path d="M53 54 V44 M53 48 C49 44 45 46 45 50 C49 51 52 49 53 48 M53 45 C57 41 61 43 61 47 C57 48 54 46 53 45" fill="url(#greenBookSprout)" stroke="#a16207" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 반짝이 -->
+  <circle cx="68" cy="24" r="2.5" fill="#fef08a"/>
+</svg>

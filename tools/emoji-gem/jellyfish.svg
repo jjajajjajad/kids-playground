@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="jelly-bell" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="50%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M22 46C22 22 74 22 74 46C74 53 67 53 63 50C59 47 55 53 48 50C41 47 37 53 33 50C29 53 22 53 22 46Z"/>
+    <path d="M32 50C30 62 36 72 32 84M43 50C46 62 40 74 44 86M53 50C50 62 56 74 52 86M64 50C66 62 60 72 64 84"/>
+  </g>
+  <!-- 물결 촉수 -->
+  <path d="M33 50C30 60 36 70 32 84" fill="none" stroke="#e879f9" stroke-width="3" stroke-linecap="round"/>
+  <path d="M43 50C47 62 40 72 44 85" fill="none" stroke="#a855f7" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M53 50C49 62 56 72 52 85" fill="none" stroke="#818cf8" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M63 50C66 60 60 70 64 84" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <!-- 해파리 갓 본체 -->
+  <path d="M22 46C22 22 74 22 74 46C74 54 67 54 63 51C59 48 55 54 48 51C41 48 37 54 33 51C29 54 22 54 22 46Z" fill="url(#jelly-bell)" stroke="#4a044e" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- 눈과 귀여운 볼터치 -->
+  <circle cx="38" cy="40" r="3" fill="#1e1b4b"/>
+  <circle cx="58" cy="40" r="3" fill="#1e1b4b"/>
+  <circle cx="39" cy="39" r="1" fill="#ffffff"/>
+  <circle cx="59" cy="39" r="1" fill="#ffffff"/>
+  <circle cx="32" cy="44" r="3" fill="#f43f5e" opacity="0.6"/>
+  <circle cx="64" cy="44" r="3" fill="#f43f5e" opacity="0.6"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M30 30C34 24 44 22 52 22" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="62" cy="26" r="2.5" fill="#ffffff" opacity="0.9"/>
+  <!-- 반짝이 -->
+  <path d="M76 20L77.5 24L81.5 25.5L77.5 27L76 31L74.5 27L70.5 25.5L74.5 24Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+</svg>

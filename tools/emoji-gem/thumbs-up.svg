@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="thumb-skin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="40%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <!-- 스티커 외곽 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 40 V18 C32 12 42 12 44 18 L46 36 H68 C74 36 76 42 74 46 C78 48 78 54 74 56 C78 58 76 64 72 66 C75 68 74 74 68 76 H42 C30 76 22 70 20 62 L20 48 C20 40 28 40 32 40 Z"/>
+  </g>
+  <!-- 손목 및 주먹 몸통 -->
+  <path d="M22 46 C22 38 32 38 34 38 V18 C34 12 44 12 44 18 L46 36 H66 C72 36 74 42 72 46 C76 48 76 54 72 56 C76 58 75 64 70 66 C73 68 71 74 66 76 H40 C28 76 22 70 20 60 Z" fill="url(#thumb-skin)" stroke="#78350f" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 접힌 손가락 구분선 -->
+  <path d="M48 46 H68 M47 56 H68 M46 66 H66" stroke="#78350f" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- 엄지 손톱 -->
+  <path d="M37 18 C37 15 41 15 41 18 V24 H37 Z" fill="#ffffff" opacity="0.6"/>
+  <!-- 엄지손가락 하이라이트 -->
+  <path d="M36 26 V36" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <!-- 반짝이 -->
+  <path d="M78 18 L80 23 L85 24.5 L80 26 L78 31 L76 26 L71 24.5 L76 23 Z" fill="#fde047" stroke="#b45309" stroke-width="1"/>
+</svg>

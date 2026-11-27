@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="horse-face-coat" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+    <linearGradient id="horse-face-snout" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fed7aa"/>
+      <stop offset="100%" stop-color="#fba36e"/>
+    </linearGradient>
+    <linearGradient id="horse-face-mane" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5a230b"/>
+      <stop offset="100%" stop-color="#2a0f04"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M60 22C66 28 76 42 74 74H56L50 64L32 68C22 68 16 60 18 50L30 46L44 24L52 20Z"/>
+    <path d="M46 16L54 28"/>
+    <path d="M56 18L64 30"/>
+  </g>
+  <!-- 갈기 -->
+  <path d="M54 22C64 26 76 38 74 74L60 74C62 48 56 36 50 28Z" fill="url(#horse-face-mane)" stroke="#2a0f04" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 머리와 목 -->
+  <path d="M52 24L32 46L20 50C16 52 16 62 24 66C32 70 38 66 44 60L56 74H66C66 64 62 46 54 30L58 24Z" fill="url(#horse-face-coat)" stroke="#451a03" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 귀 2개 -->
+  <path d="M54 16C57 16 60 22 58 28L50 26C49 22 51 16 54 16Z" fill="url(#horse-face-coat)" stroke="#451a03" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M54 19C55 19 57 23 56 26L52 25" stroke="#fed7aa" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M45 18C48 18 50 24 48 29L42 27C41 23 43 18 45 18Z" fill="url(#horse-face-coat)" stroke="#451a03" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 앞머리 -->
+  <path d="M44 26C42 34 36 38 36 40C38 36 42 32 45 28Z" fill="url(#horse-face-mane)" stroke="#2a0f04" stroke-width="2"/>
+  <!-- 주둥이 및 눈 -->
+  <path d="M20 51C15 54 15 62 22 66C28 69 33 67 36 62L32 50Z" fill="url(#horse-face-snout)" stroke="#451a03" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="21" cy="58" r="2" fill="#451a03"/>
+  <circle cx="36" cy="42" r="4.5" fill="#1e1b4b"/>
+  <circle cx="35" cy="40.5" r="1.5" fill="#ffffff"/>
+  <circle cx="38" cy="43.5" r="0.8" fill="#ffffff"/>
+  <!-- 하이라이트 -->
+  <path d="M38 34L48 26" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="72" cy="26" r="2.5" fill="#fef08a"/>
+</svg>

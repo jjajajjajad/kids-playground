@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="rab-fur" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 테두리 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <ellipse cx="73" cy="58" rx="7.5" ry="7.5"/>
+    <ellipse cx="56" cy="60" rx="19" ry="16"/>
+    <ellipse cx="64" cy="65" rx="11" ry="10"/>
+    <ellipse cx="34" cy="46" rx="13" ry="12"/>
+    <path d="M38 38 C35 18 45 12 49 14 C54 16 48 28 44 40 Z"/>
+    <ellipse cx="33" cy="74" rx="8" ry="4"/>
+    <ellipse cx="58" cy="75" rx="12" ry="4.5"/>
+  </g>
+  <!-- 꼬리 -->
+  <circle cx="73" cy="58" r="7.5" fill="url(#rab-fur)" stroke="#334155" stroke-width="2.5"/>
+  <!-- 뒷다리 엉덩이 굴곡 -->
+  <ellipse cx="64" cy="65" rx="11" ry="10" fill="url(#rab-fur)" stroke="#334155" stroke-width="2.5"/>
+  <!-- 몸통 -->
+  <ellipse cx="54" cy="60" rx="18" ry="15" fill="url(#rab-fur)" stroke="#334155" stroke-width="3"/>
+  <!-- 뒷발 & 앞발 -->
+  <ellipse cx="58" cy="75" rx="12" ry="4.5" fill="url(#rab-fur)" stroke="#334155" stroke-width="2.5"/>
+  <ellipse cx="33" cy="74" rx="8" ry="4" fill="url(#rab-fur)" stroke="#334155" stroke-width="2.5"/>
+  <!-- 머리 -->
+  <ellipse cx="34" cy="46" rx="13" ry="12" fill="url(#rab-fur)" stroke="#334155" stroke-width="3"/>
+  <!-- 뒤쪽 귀 -->
+  <path d="M44 36 C42 20 50 14 54 16 C58 18 52 28 48 38 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2.5"/>
+  <!-- 앞쪽 귀 & 핑크 안쪽 -->
+  <path d="M38 38 C35 18 45 12 49 14 C54 16 48 28 44 40 Z" fill="url(#rab-fur)" stroke="#334155" stroke-width="3"/>
+  <path d="M39 34 C38 23 44 18 46 19 C48 21 45 28 43 35 Z" fill="#f472b6"/>
+  <!-- 눈과 코 -->
+  <ellipse cx="28" cy="44" rx="2.5" ry="3.5" fill="#1e293b"/>
+  <circle cx="27" cy="43" r="1" fill="#ffffff"/>
+  <circle cx="21" cy="48" r="2" fill="#f43f5e"/>
+  <!-- 볼터치 -->
+  <circle cx="27" cy="50" r="3.5" fill="#f472b6" opacity="0.45"/>
+</svg>

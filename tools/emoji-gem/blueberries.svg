@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="blueberries-berry" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="40%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="blueberries-leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M42 27C34 16 46 12 55 17C57 25 48 30 42 27Z"/>
+    <path d="M53 25C63 15 75 21 71 31C63 33 55 29 53 25Z"/>
+    <circle cx="34" cy="54" r="17"/>
+    <circle cx="62" cy="50" r="17"/>
+    <circle cx="48" cy="65" r="18"/>
+  </g>
+  <!-- 잎사귀들 -->
+  <path d="M42 27C34 16 46 12 55 17C57 25 48 30 42 27Z" fill="url(#blueberries-leaf)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M53 25C63 15 75 21 71 31C63 33 55 29 53 25Z" fill="url(#blueberries-leaf)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 뒷쪽 두 알 -->
+  <circle cx="34" cy="54" r="17" fill="url(#blueberries-berry)" stroke="#1e1b4b" stroke-width="3"/>
+  <circle cx="62" cy="50" r="17" fill="url(#blueberries-berry)" stroke="#1e1b4b" stroke-width="3"/>
+  <!-- 앞쪽 메인 알 -->
+  <circle cx="48" cy="65" r="18" fill="url(#blueberries-berry)" stroke="#1e1b4b" stroke-width="3"/>
+  <!-- 블루베리 꼭지 왕관 별 -->
+  <path d="M48 59L49.5 62L52.5 61L51 63.5L53 65.5L50 65.5L48 68L46.5 65.5L43.5 65.5L45.5 63.5L44 61L47 62Z" fill="#1e1b4b"/>
+  <!-- 하이라이트 -->
+  <path d="M26 49C28 44 34 42 38 43" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <path d="M38 62C40 56 46 54 53 56" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <circle cx="69" cy="46" r="2.5" fill="#ffffff" opacity="0.8"/>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="abacus-frame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="abacus-board" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <linearGradient id="abacus-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="100%" stop-color="#d92027"/>
+    </linearGradient>
+    <linearGradient id="abacus-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="abacus-yellow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="abacus-green" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <rect x="16" y="18" width="64" height="60" rx="10" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 주판 외곽 나무 틀 -->
+  <rect x="16" y="18" width="64" height="60" rx="10" fill="url(#abacus-frame)" stroke="#78350f" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 주판 안쪽 판 -->
+  <rect x="23" y="25" width="50" height="46" rx="4" fill="url(#abacus-board)" stroke="#78350f" stroke-width="2.5"/>
+  <!-- 가운데 가름대 -->
+  <rect x="23" y="39" width="50" height="5" fill="url(#abacus-frame)" stroke="#78350f" stroke-width="2"/>
+  <!-- 주판알 쇠막대 4줄 -->
+  <path d="M31 25V71 M43 25V71 M53 25V71 M65 25V71" stroke="#a8a29e" stroke-width="2" stroke-linecap="round"/>
+  <!-- 위쪽 알 (1개씩) -->
+  <rect x="27" y="30" width="8" height="6" rx="2.5" fill="url(#abacus-red)" stroke="#8e151a" stroke-width="1.8"/>
+  <rect x="39" y="33" width="8" height="6" rx="2.5" fill="url(#abacus-yellow)" stroke="#a16207" stroke-width="1.8"/>
+  <rect x="49" y="30" width="8" height="6" rx="2.5" fill="url(#abacus-blue)" stroke="#1d4ed8" stroke-width="1.8"/>
+  <rect x="61" y="33" width="8" height="6" rx="2.5" fill="url(#abacus-green)" stroke="#15803d" stroke-width="1.8"/>
+  <!-- 아래쪽 알 (다양한 위치) -->
+  <rect x="27" y="50" width="8" height="6" rx="2.5" fill="url(#abacus-red)" stroke="#8e151a" stroke-width="1.8"/>
+  <rect x="27" y="57" width="8" height="6" rx="2.5" fill="url(#abacus-red)" stroke="#8e151a" stroke-width="1.8"/>
+  <rect x="39" y="45" width="8" height="6" rx="2.5" fill="url(#abacus-yellow)" stroke="#a16207" stroke-width="1.8"/>
+  <rect x="39" y="52" width="8" height="6" rx="2.5" fill="url(#abacus-yellow)" stroke="#a16207" stroke-width="1.8"/>
+  <rect x="49" y="57" width="8" height="6" rx="2.5" fill="url(#abacus-blue)" stroke="#1d4ed8" stroke-width="1.8"/>
+  <rect x="49" y="64" width="8" height="6" rx="2.5" fill="url(#abacus-blue)" stroke="#1d4ed8" stroke-width="1.8"/>
+  <rect x="61" y="47" width="8" height="6" rx="2.5" fill="url(#abacus-green)" stroke="#15803d" stroke-width="1.8"/>
+  <rect x="61" y="54" width="8" height="6" rx="2.5" fill="url(#abacus-green)" stroke="#15803d" stroke-width="1.8"/>
+  <!-- 하이라이트 -->
+  <path d="M22 22H74" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+  <!-- 반짝이 -->
+  <circle cx="74" cy="22" r="2.5" fill="#fef08a"/>
+</svg>

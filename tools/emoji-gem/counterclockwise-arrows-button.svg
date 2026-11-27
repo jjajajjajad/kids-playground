@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="arrow-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="14" y="14" width="68" height="68" rx="20"/>
+  </g>
+  <!-- 둥근 사각 버튼 베이스 -->
+  <rect x="14" y="14" width="68" height="68" rx="20" fill="url(#arrow-blue)" stroke="#1e3a8a" stroke-width="3.5"/>
+  <!-- 버튼 상단 광택 -->
+  <path d="M26 22 H70 C76 22 80 26 80 32 C60 32 36 32 16 32 C16 26 20 22 26 22 Z" fill="#ffffff" opacity="0.25"/>
+  <!-- 반시계 방향 화살표 1 (상단: 오른쪽에서 왼쪽으로 꺾임) -->
+  <path d="M68 46 C68 34 58 28 46 28 L48 24 M46 28 L52 34" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M44 28 L52 21 V35 Z" fill="#ffffff"/>
+  <!-- 반시계 방향 화살표 2 (하단: 왼쪽에서 오른쪽으로 꺾임) -->
+  <path d="M28 50 C28 62 38 68 50 68 L48 72 M50 68 L44 62" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M52 68 L44 61 V75 Z" fill="#ffffff"/>
+</svg>

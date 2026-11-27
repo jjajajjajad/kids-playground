@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="const-bar" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="const-stand" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="14" y="24" width="68" height="34" rx="5"/>
+    <path d="M26 58 L20 82 M34 58 L40 82 M62 58 L56 82 M70 58 L76 82"/>
+  </g>
+  <!-- A자형 받침대 다리 -->
+  <path d="M26 52 L18 82 M32 52 L40 82" stroke="url(#const-stand)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M64 52 L56 82 M70 52 L78 82" stroke="url(#const-stand)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M20 74 H38 M58 74 H76" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+  <!-- 공사중 가림판 (노란 판) -->
+  <rect x="14" y="24" width="68" height="34" rx="5" fill="url(#const-bar)" stroke="#1e293b" stroke-width="3"/>
+  <!-- 주황/검정 사선 줄무늬 -->
+  <g stroke="#ea580c" stroke-width="7" stroke-linecap="square">
+    <line x1="20" y1="24" x2="32" y2="58"/>
+    <line x1="38" y1="24" x2="50" y2="58"/>
+    <line x1="56" y1="24" x2="68" y2="58"/>
+    <line x1="74" y1="24" x2="86" y2="58"/>
+  </g>
+  <rect x="14" y="24" width="68" height="34" rx="5" fill="none" stroke="#1e293b" stroke-width="3"/>
+  <!-- 볼트 디테일 -->
+  <circle cx="20" cy="30" r="2" fill="#1e293b"/>
+  <circle cx="76" cy="30" r="2" fill="#1e293b"/>
+  <circle cx="20" cy="52" r="2" fill="#1e293b"/>
+  <circle cx="76" cy="52" r="2" fill="#1e293b"/>
+</svg>

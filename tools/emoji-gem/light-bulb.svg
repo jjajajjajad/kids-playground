@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="lightbulb-glow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="30%" stop-color="#fde047"/>
+      <stop offset="70%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="lightbulb-base" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M48 6V12M18 22L24 26M78 22L72 26M10 48H16M86 48H80"/>
+    <path d="M32 54C26 48 24 38 24 32C24 18 34 10 48 10C62 10 72 18 72 32C72 38 70 48 64 54V66H32V54Z"/>
+    <rect x="36" y="66" width="24" height="14" rx="4"/>
+    <path d="M42 80H54V84C54 86 50 88 48 88C46 88 42 86 42 84V80Z"/>
+  </g>
+  <!-- 빛살 라인 -->
+  <g stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round">
+    <line x1="48" y1="6" x2="48" y2="12"/>
+    <line x1="18" y1="22" x2="24" y2="26"/>
+    <line x1="78" y1="22" x2="72" y2="26"/>
+    <line x1="10" y1="48" x2="16" y2="48"/>
+    <line x1="86" y1="48" x2="80" y2="48"/>
+  </g>
+  <!-- 소켓 베이스 -->
+  <rect x="36" y="66" width="24" height="14" rx="3" fill="url(#lightbulb-base)" stroke="#475569" stroke-width="3"/>
+  <line x1="36" y1="71" x2="60" y2="71" stroke="#475569" stroke-width="2.5"/>
+  <line x1="36" y1="76" x2="60" y2="76" stroke="#475569" stroke-width="2.5"/>
+  <path d="M42 80H54V83C54 85 51 86 48 86C45 86 42 85 42 83V80Z" fill="#334155" stroke="#334155" stroke-width="2"/>
+  <!-- 전구 구체 -->
+  <path d="M32 56C26 48 24 40 24 32C24 18 34 10 48 10C62 10 72 18 72 32C72 40 70 48 64 56V66H32V56Z" fill="url(#lightbulb-glow)" stroke="#b45309" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M42 56V44C42 40 45 38 48 38C51 38 54 40 54 44V56" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M32 30C32 20 40 16 48 16" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <circle cx="34" cy="40" r="2.5" fill="#ffffff" opacity="0.7"/>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="ds_sun" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="ds_dune1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fed7aa"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="ds_dune2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fdba74"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+    <linearGradient id="ds_cac" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="50%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <circle cx="28" cy="28" r="14"/>
+    <path d="M12 68C26 56 46 54 62 62C72 67 80 66 86 70V84H12Z"/>
+    <rect x="68" y="36" width="8" height="46" rx="4"/>
+    <path d="M58 50V56C58 60 68 60 68 60V50"/>
+    <path d="M84 46V52C84 56 74 56 74 56V46"/>
+  </g>
+  <!-- 사막의 붉은 태양 -->
+  <circle cx="28" cy="28" r="13" fill="url(#ds_sun)" stroke="#ea580c" stroke-width="2.5"/>
+  <!-- 뒤쪽 모래언덕 -->
+  <path d="M12 68C26 56 46 54 62 62C72 67 80 66 86 70V84H12Z" fill="url(#ds_dune1)" stroke="#9a3412" stroke-width="2.5"/>
+  <!-- 앞쪽 모래언덕 -->
+  <path d="M12 78C30 70 52 74 86 66V84H12Z" fill="url(#ds_dune2)" stroke="#7c2d12" stroke-width="3"/>
+  <!-- 선인장 (사구아로) -->
+  <g>
+    <!-- 가지들 -->
+    <path d="M58 50V56C58 60 68 60 68 60V50" fill="none" stroke="url(#ds_cac)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M58 50V56C58 60 68 60 68 60V50" fill="none" stroke="#14532d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M84 46V52C84 56 74 56 74 56V46" fill="none" stroke="url(#ds_cac)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M84 46V52C84 56 74 56 74 56V46" fill="none" stroke="#14532d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- 선인장 몸통 -->
+    <rect x="68" y="36" width="8" height="46" rx="4" fill="url(#ds_cac)" stroke="#14532d" stroke-width="2.5"/>
+    <line x1="72" y1="38" x2="72" y2="80" stroke="#14532d" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+  <!-- 능선 하이라이트 -->
+  <path d="M18 73C30 68 46 70 58 72" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+</svg>

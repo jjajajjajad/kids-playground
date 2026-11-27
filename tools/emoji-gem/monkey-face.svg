@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="mkface-fur" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a16207"/>
+      <stop offset="100%" stop-color="#713f12"/>
+    </linearGradient>
+    <linearGradient id="mkface-skin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffedd5"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <circle cx="20" cy="46" r="12"/>
+    <circle cx="76" cy="46" r="12"/>
+    <circle cx="48" cy="48" r="28"/>
+  </g>
+  <!-- 귀 -->
+  <circle cx="20" cy="46" r="12" fill="url(#mkface-fur)" stroke="#542e0b" stroke-width="3"/>
+  <circle cx="20" cy="46" r="7" fill="url(#mkface-skin)"/>
+  <circle cx="76" cy="46" r="12" fill="url(#mkface-fur)" stroke="#542e0b" stroke-width="3"/>
+  <circle cx="76" cy="46" r="7" fill="url(#mkface-skin)"/>
+  <!-- 머리 본체 -->
+  <circle cx="48" cy="48" r="28" fill="url(#mkface-fur)" stroke="#542e0b" stroke-width="3"/>
+  <!-- 얼굴 마스크 (하트/클로버형) -->
+  <path d="M48 38 C42 30 30 32 30 44 C30 58 40 68 48 70 C56 68 66 58 66 44 C66 32 54 30 48 38 Z" fill="url(#mkface-skin)" stroke="#9a3412" stroke-width="2"/>
+  <!-- 볼터치 -->
+  <circle cx="34" cy="54" r="3.5" fill="#f43f5e" opacity="0.45"/>
+  <circle cx="62" cy="54" r="3.5" fill="#f43f5e" opacity="0.45"/>
+  <!-- 눈 -->
+  <circle cx="38" cy="44" r="3" fill="#1e293b"/>
+  <circle cx="58" cy="44" r="3" fill="#1e293b"/>
+  <circle cx="37" cy="43" r="1" fill="#ffffff"/>
+  <circle cx="57" cy="43" r="1" fill="#ffffff"/>
+  <!-- 코와 입 -->
+  <circle cx="46" cy="51" r="1" fill="#713f12"/>
+  <circle cx="50" cy="51" r="1" fill="#713f12"/>
+  <path d="M42 58 Q48 64 54 58" stroke="#713f12" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- 정수리 하이라이트 -->
+  <path d="M38 24 C44 22 52 22 58 24" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.75"/>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="palm-trunk" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <linearGradient id="palm-leaf1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a3e635"/>
+      <stop offset="50%" stop-color="#65a30d"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="palm-leaf2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#166534"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M42 84C42 66 46 50 50 40H58C54 50 52 66 54 84Z"/>
+    <path d="M50 40C32 38 18 46 14 56C22 56 36 50 50 44Z"/>
+    <path d="M50 40C32 28 22 18 26 14C34 22 44 30 50 40Z"/>
+    <path d="M50 38C48 22 46 12 52 10C56 16 54 26 52 38Z"/>
+    <path d="M52 38C60 26 72 16 78 18C76 26 66 32 52 40Z"/>
+    <path d="M52 40C68 46 78 52 82 56C74 58 64 52 50 44Z"/>
+  </g>
+  <!-- 나무 줄기 -->
+  <path d="M42 84C42 66 46 50 50 40H58C54 50 52 66 54 84Z" fill="url(#palm-trunk)" stroke="#451a03" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M44 74H53M45 64H52M47 54H53" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+  <!-- 코코넛 열매 -->
+  <circle cx="47" cy="42" r="4.5" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+  <circle cx="55" cy="43" r="4.5" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+  <!-- 야자 잎사귀들 -->
+  <path d="M50 40C32 38 18 46 14 56C22 56 36 50 50 44Z" fill="url(#palm-leaf1)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M50 40C32 28 22 18 26 14C34 22 44 30 50 40Z" fill="url(#palm-leaf2)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M50 38C48 22 46 12 52 10C56 16 54 26 52 38Z" fill="url(#palm-leaf1)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M52 38C60 26 72 16 78 18C76 26 66 32 52 40Z" fill="url(#palm-leaf2)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M52 40C68 46 78 52 82 56C74 58 64 52 50 44Z" fill="url(#palm-leaf1)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M30 22C38 28 46 34 50 38" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8"/>
+</svg>

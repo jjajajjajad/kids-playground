@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="plus-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="50%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M36 14 H60 C64 14 66 16 66 20 V36 H82 C86 36 88 38 88 42 V60 C88 64 86 66 82 66 H66 V82 C66 86 64 88 60 88 H36 C32 88 30 86 30 82 V66 H14 C10 66 8 64 8 60 V42 C8 38 10 36 14 36 H30 V20 C30 16 32 14 36 14 Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 도톰한 십자가 몸체 -->
+  <path d="M36 14 H60 C64 14 66 16 66 20 V36 H82 C86 36 88 38 88 42 V58 C88 62 86 64 82 64 H66 V80 C66 84 64 86 60 86 H36 C32 86 30 84 30 80 V64 H14 C10 64 8 62 8 58 V42 C8 38 10 36 14 36 H30 V20 C30 16 32 14 36 14 Z" fill="url(#plus-grad)" stroke="#14532d" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 상단 & 좌측 모서리 하이라이트 광택 -->
+  <path d="M38 20 H58" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  <path d="M14 42 H30" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="36" cy="26" r="2" fill="#ffffff" opacity="0.8"/>
+  <!-- 반짝이 별 -->
+  <path d="M78 18 L80 23 L85 25 L80 27 L78 32 L76 27 L71 25 L76 23 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+</svg>

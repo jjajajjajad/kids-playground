@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="blowfish-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="blowfish-belly" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+    <linearGradient id="blowfish-fin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M22 50L11 40C14 49 14 53 11 62Z"/>
+    <path d="M38 27C42 20 52 20 52 26"/>
+    <path d="M38 73C42 80 50 80 50 74"/>
+    <circle cx="46" cy="50" r="26"/>
+    <path d="M70 46C76 45 78 48 76 50C78 53 75 55 70 54Z"/>
+  </g>
+  <!-- 꼬리 지느러미 -->
+  <path d="M22 50L11 40C14 49 14 53 11 62Z" fill="url(#blowfish-fin)" stroke="#7c2d12" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 등/배 지느러미 -->
+  <path d="M38 27C42 19 52 19 52 26" fill="url(#blowfish-fin)" stroke="#7c2d12" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M38 73C42 81 50 81 50 74" fill="url(#blowfish-fin)" stroke="#7c2d12" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 빵빵한 몸통 -->
+  <circle cx="46" cy="50" r="26" fill="url(#blowfish-body)" stroke="#7c2d12" stroke-width="3"/>
+  <!-- 밝은 배 -->
+  <path d="M24 54C28 71 62 72 70 56C64 66 38 68 24 54Z" fill="url(#blowfish-belly)"/>
+  <!-- 뾰족 가시들 -->
+  <path d="M30 33L32 28L36 32" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M44 26L47 21L50 26" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M22 46L17 43L21 49" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- 앙증맞은 입술 -->
+  <path d="M70 46C76 45 78 48 76 50C78 53 75 55 70 54Z" fill="#f43f5e" stroke="#7c2d12" stroke-width="2"/>
+  <!-- 옆 지느러미 -->
+  <path d="M36 53C42 50 48 54 45 61C40 63 35 59 36 53Z" fill="url(#blowfish-fin)" stroke="#7c2d12" stroke-width="2"/>
+  <!-- 큰 눈망울 -->
+  <circle cx="58" cy="43" r="8" fill="#ffffff" stroke="#7c2d12" stroke-width="2.5"/>
+  <circle cx="60" cy="43" r="4.5" fill="#1e293b"/>
+  <circle cx="59" cy="41" r="1.8" fill="#ffffff"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M36 34C42 30 50 31 54 34" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+</svg>

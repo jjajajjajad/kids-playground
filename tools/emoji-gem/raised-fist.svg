@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="rfst-gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 테두리 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <rect x="36" y="66" width="24" height="18" rx="6"/>
+    <path d="M26 40 C26 28 70 28 70 40 L70 66 L26 66 Z"/>
+  </g>
+  <!-- 손목 -->
+  <rect x="36" y="66" width="24" height="18" rx="6" fill="url(#rfst-gold)" stroke="#78350f" stroke-width="3"/>
+  <!-- 주먹 쥔 손가락 4개 너클 -->
+  <g fill="url(#rfst-gold)" stroke="#78350f" stroke-width="3">
+    <!-- 손바닥 본체 베이스 -->
+    <rect x="26" y="38" width="44" height="32" rx="10"/>
+    <!-- 4개 손가락 마디 -->
+    <rect x="26" y="26" width="11" height="18" rx="5.5"/>
+    <rect x="37" y="24" width="11" height="20" rx="5.5"/>
+    <rect x="48" y="24" width="11" height="20" rx="5.5"/>
+    <rect x="59" y="27" width="11" height="17" rx="5.5"/>
+  </g>
+  <!-- 접힌 엄지손가락 -->
+  <path d="M26 50 C26 44 32 42 42 45 C52 48 56 52 56 58 C56 64 48 66 38 66 C30 66 26 58 26 50 Z" fill="url(#rfst-gold)" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 너클 하이라이트 -->
+  <path d="M38 27 C39 25 43 25 44 27" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <path d="M49 27 C50 25 54 25 55 27" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.85"/>
+</svg>

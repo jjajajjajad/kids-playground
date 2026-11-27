@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="soft-ice-cream-cone" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="soft-ice-cream-cream" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#fbcfe8"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <polygon points="30,54 66,54 48,86"/>
+    <path d="M24 54 C22 44 32 42 48 42 C64 42 74 44 72 54 C72 60 24 60 24 54 Z"/>
+    <path d="M28 42 C26 33 35 30 48 30 C61 30 70 33 68 42 Z"/>
+    <path d="M34 30 C34 20 44 14 48 14 C54 14 62 20 62 30 Z"/>
+    <path d="M48 14 C48 10 56 10 54 16"/>
+  </g>
+  <!-- 과자 콘 -->
+  <polygon points="30,54 66,54 48,86" fill="url(#soft-ice-cream-cone)" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 콘 격자무늬 -->
+  <path d="M36 54 L54 80 M44 54 L58 74 M52 54 L42 74 M60 54 L44 80" stroke="#78350f" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <!-- 아이스크림 회오리 1단 (하단) -->
+  <path d="M24 54 C22 44 32 43 48 43 C64 43 74 44 72 54 C72 61 24 61 24 54 Z" fill="url(#soft-ice-cream-cream)" stroke="#881337" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 아이스크림 회오리 2단 (중단) -->
+  <path d="M28 43 C26 33 35 31 48 31 C61 31 70 33 68 43 C68 47 28 47 28 43 Z" fill="url(#soft-ice-cream-cream)" stroke="#881337" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 아이스크림 회오리 3단 (상단 꼭지) -->
+  <path d="M34 31 C34 21 43 17 48 17 C53 17 62 21 62 31 Z" fill="url(#soft-ice-cream-cream)" stroke="#881337" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M47 18 C47 11 55 11 53 17" stroke="#881337" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- 하이라이트 -->
+  <path d="M32 37 C38 34 56 34 62 37" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.9"/>
+  <path d="M36 26 C42 23 52 23 56 26" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.9"/>
+</svg>

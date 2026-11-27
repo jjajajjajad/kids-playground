@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="tv-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="50%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+    <linearGradient id="tv-screen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="40%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <!-- 스티커 외곽 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M34 14 L48 26 L62 14"/>
+    <rect x="14" y="24" width="68" height="52" rx="12"/>
+    <path d="M26 76 L20 86 M70 76 L76 86"/>
+  </g>
+  <!-- 안테나 -->
+  <path d="M34 14 L48 26 L62 14" stroke="#475569" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="34" cy="14" r="3" fill="#ef4444"/>
+  <circle cx="62" cy="14" r="3" fill="#38bdf8"/>
+  <!-- TV 다리 -->
+  <path d="M26 76 L20 86 M70 76 L76 86" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- TV 본체 -->
+  <rect x="14" y="24" width="68" height="52" rx="12" fill="url(#tv-body)" stroke="#451a03" stroke-width="3.5"/>
+  <!-- 브라운관 화면 -->
+  <rect x="20" y="30" width="42" height="40" rx="8" fill="url(#tv-screen)" stroke="#090d16" stroke-width="2.5"/>
+  <!-- 화면 빛 반사 -->
+  <path d="M26 34 L46 34 L26 54 Z" fill="#ffffff" opacity="0.35"/>
+  <path d="M26 62 L54 34 L58 34 L26 66 Z" fill="#ffffff" opacity="0.2"/>
+  <!-- 조작 다이얼 2개 -->
+  <circle cx="71" cy="38" r="4.5" fill="#fde047" stroke="#854d0e" stroke-width="2"/>
+  <circle cx="71" cy="50" r="4.5" fill="#fde047" stroke="#854d0e" stroke-width="2"/>
+  <line x1="71" y1="36" x2="71" y2="40" stroke="#854d0e" stroke-width="1.8"/>
+  <line x1="69" y1="50" x2="73" y2="50" stroke="#854d0e" stroke-width="1.8"/>
+  <!-- 스피커 구멍 -->
+  <path d="M67 62 H75 M67 66 H75" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+  <!-- 본체 하이라이트 -->
+  <path d="M22 27 H74" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+</svg>

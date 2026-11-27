@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="owl-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="50%" stop-color="#854d0e"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+    <linearGradient id="owl-belly" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <linearGradient id="owl-beak" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M24 22L34 32C40 28 56 28 62 32L72 22C78 36 78 52 76 68C74 80 62 82 48 82C34 82 22 80 20 68C18 52 18 36 24 22Z"/>
+    <path d="M38 82V86H44V82M52 82V86H58V82"/>
+  </g>
+  <!-- 올빼미 몸통 및 깃 -->
+  <path d="M24 22L34 32C40 28 56 28 62 32L72 22C78 36 78 52 76 68C74 80 62 82 48 82C34 82 22 80 20 68C18 52 18 36 24 22Z" fill="url(#owl-body)" stroke="#271004" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 가슴 배판 -->
+  <path d="M32 54C32 46 64 46 64 54C64 70 58 76 48 76C38 76 32 70 32 54Z" fill="url(#owl-belly)" stroke="#78350f" stroke-width="2.5"/>
+  <path d="M42 58L45 61L48 58M48 64L51 67L54 64" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- 큰 눈동자 -->
+  <circle cx="35" cy="42" r="11" fill="#ffffff" stroke="#271004" stroke-width="3"/>
+  <circle cx="36" cy="42" r="6" fill="#1e293b"/>
+  <circle cx="34" cy="40" r="2.5" fill="#ffffff"/>
+  <circle cx="61" cy="42" r="11" fill="#ffffff" stroke="#271004" stroke-width="3"/>
+  <circle cx="60" cy="42" r="6" fill="#1e293b"/>
+  <circle cx="58" cy="40" r="2.5" fill="#ffffff"/>
+  <!-- 부리 -->
+  <path d="M44 46Q48 56 48 57Q48 56 52 46Z" fill="url(#owl-beak)" stroke="#9a3412" stroke-width="2" stroke-linejoin="round"/>
+  <!-- 발톱 -->
+  <path d="M38 82V86M42 82V86M54 82V86M58 82V86" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+  <!-- 광택 -->
+  <path d="M30 25C36 22 42 24 48 24" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+</svg>

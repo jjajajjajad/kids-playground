@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="tlp-pink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff758c"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="tlp-leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M48 54V84"/>
+    <path d="M48 76C32 74 24 62 22 50C32 52 42 62 48 72Z"/>
+    <path d="M48 78C64 76 72 64 74 52C64 54 54 64 48 74Z"/>
+    <path d="M28 32C28 54 44 60 48 60C52 60 68 54 68 32C62 38 56 38 48 24C40 38 34 38 28 32Z"/>
+  </g>
+  <!-- 줄기 -->
+  <path d="M48 54V84" stroke="url(#tlp-leaf)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M48 54V84" stroke="#14532d" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 좌우 잎사귀 -->
+  <path d="M48 74C32 72 24 60 22 48C32 50 42 60 48 70Z" fill="url(#tlp-leaf)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M48 76C64 74 72 62 74 50C64 52 54 62 48 72Z" fill="url(#tlp-leaf)" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 튤립 꽃봉오리 뒷잎 -->
+  <path d="M38 26L48 16L58 26C54 36 42 36 38 26Z" fill="#be123c" stroke="#881337" stroke-width="2"/>
+  <!-- 튤립 꽃 메인 꽃잎 3장 -->
+  <path d="M28 32C28 54 44 60 48 60C52 60 68 54 68 32C62 38 56 38 48 24C40 38 34 38 28 32Z" fill="url(#tlp-pink)" stroke="#9f1239" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 꽃잎 하이라이트 -->
+  <path d="M33 34C33 46 39 52 44 54" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.7"/>
+  <circle cx="58" cy="38" r="2" fill="#ffffff" opacity="0.8"/>
+</svg>

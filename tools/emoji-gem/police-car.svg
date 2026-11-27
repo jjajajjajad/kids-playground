@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="pc-white" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="pc-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="pc-wheel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <path d="M12 62 L18 52 C22 46 28 38 38 38 H58 C68 38 74 46 78 52 L84 62 C88 64 88 74 84 74 H12 C8 74 8 64 12 62 Z"/>
+    <circle cx="28" cy="74" r="10"/>
+    <circle cx="68" cy="74" r="10"/>
+    <rect x="42" y="30" width="12" height="8" rx="3"/>
+  </g>
+  <!-- 지붕 위 경광등 (빨강 / 파랑) -->
+  <rect x="42" y="30" width="6" height="8" rx="2" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+  <rect x="48" y="30" width="6" height="8" rx="2" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+  <!-- 차체 외형 -->
+  <path d="M12 62 L20 50 C24 44 28 38 38 38 H58 C68 38 72 44 76 50 L84 62 C88 64 88 72 84 72 H12 C8 72 8 64 12 62 Z" fill="url(#pc-white)" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- 자동차 창문 -->
+  <path d="M36 43 H46 V52 H26 C30 46 32 43 36 43 Z" fill="url(#pc-glass)" stroke="#0284c7" stroke-width="2"/>
+  <path d="M50 43 H60 C64 43 66 46 70 52 H50 V43 Z" fill="url(#pc-glass)" stroke="#0284c7" stroke-width="2"/>
+  <!-- 경찰차 중앙 네이비 도어 스트라이프 -->
+  <path d="M10 60 H86 V68 H10 Z" fill="#1e3a8a"/>
+  <!-- 경찰 황금 배지 별 -->
+  <polygon points="48,61 49.5,64 53,64 50,66 51,69 48,67 45,69 46,66 43,64 46.5,64" fill="#facc15"/>
+  <!-- 앞/뒤 라이트 -->
+  <circle cx="85" cy="62" r="3" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+  <circle cx="11" cy="62" r="2.5" fill="#f87171" stroke="#b91c1c" stroke-width="1.5"/>
+  <!-- 바퀴 2개 -->
+  <circle cx="28" cy="72" r="9" fill="url(#pc-wheel)" stroke="#0f172a" stroke-width="3"/>
+  <circle cx="28" cy="72" r="3.5" fill="#e2e8f0"/>
+  <circle cx="68" cy="72" r="9" fill="url(#pc-wheel)" stroke="#0f172a" stroke-width="3"/>
+  <circle cx="68" cy="72" r="3.5" fill="#e2e8f0"/>
+</svg>

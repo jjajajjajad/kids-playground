@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="socks-back" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+    <linearGradient id="socks-main" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#9f1239"/>
+    </linearGradient>
+    <linearGradient id="socks-yellow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="socks-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ffffff">
+    <path d="M38 18 H54 V46 C54 54 62 58 72 61 C78 63 78 72 73 75 C62 78 48 74 44 60 Z"/>
+    <path d="M22 22 H38 V50 C38 58 46 62 58 66 C65 68 64 77 59 80 C48 83 32 80 27 65 C22 56 22 34 22 22 Z"/>
+  </g>
+  <!-- 뒷 양말 -->
+  <path d="M38 18 H54 V46 C54 54 62 58 72 61 C78 63 78 72 73 75 C62 78 48 74 44 60 Z" fill="url(#socks-back)" stroke="#881337" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="38" y="18" width="16" height="7" rx="3" fill="url(#socks-yellow)" stroke="#881337" stroke-width="2"/>
+  <!-- 앞 양말 본체 -->
+  <path d="M22 22 H38 V50 C38 58 46 62 58 66 C65 68 64 77 59 80 C48 83 32 80 27 65 C22 56 22 34 22 22 Z" fill="url(#socks-main)" stroke="#881337" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 양말 목 밴드 -->
+  <rect x="22" y="22" width="16" height="8" rx="3" fill="url(#socks-cyan)" stroke="#881337" stroke-width="2.5"/>
+  <!-- 발뒤꿈치 패치 -->
+  <path d="M22 54 C22 66 31 70 34 68 C34 58 28 53 22 54 Z" fill="url(#socks-yellow)" stroke="#881337" stroke-width="2"/>
+  <!-- 발가락 패치 -->
+  <path d="M50 71 C54 72 60 72 62 75 C60 79 55 81 50 79 Z" fill="url(#socks-yellow)" stroke="#881337" stroke-width="2"/>
+  <!-- 줄무늬 장식 -->
+  <path d="M22 38 H38 M22 43 H38" stroke="#ffffff" stroke-width="2.5" opacity="0.8"/>
+  <!-- 하이라이트 -->
+  <path d="M25 28 V46" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+</svg>

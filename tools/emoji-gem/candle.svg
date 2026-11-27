@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="candle-wax" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#fde047"/>
+    </linearGradient>
+    <linearGradient id="candle-holder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fdba74"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="candle-flame" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="60%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <ellipse cx="48" cy="76" rx="28" ry="8"/>
+    <path d="M26 74C16 74 12 60 22 56C28 54 32 60 32 66"/>
+    <rect x="38" y="36" width="20" height="38" rx="4"/>
+    <path d="M48 12C41 20 41 28 48 30C55 28 55 20 48 12Z"/>
+  </g>
+  <!-- 촛대 손잡이 고리 -->
+  <path d="M26 74C16 74 12 60 22 56C28 54 32 60 32 66" fill="none" stroke="url(#candle-holder)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M26 74C16 74 12 60 22 56C28 54 32 60 32 66" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 촛대 받침 접시 -->
+  <ellipse cx="48" cy="76" rx="28" ry="8" fill="url(#candle-holder)" stroke="#7c2d12" stroke-width="3"/>
+  <!-- 양초 기둥 -->
+  <rect x="38" y="36" width="20" height="38" rx="4" fill="url(#candle-wax)" stroke="#a16207" stroke-width="3"/>
+  <ellipse cx="48" cy="38" rx="10" ry="3.5" fill="#fef9c3" stroke="#a16207" stroke-width="2"/>
+  <!-- 흘러내린 촛농 디테일 -->
+  <path d="M42 38V48C42 50 44 50 44 48V40" fill="url(#candle-wax)" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/>
+  <!-- 심지 -->
+  <line x1="48" y1="36" x2="48" y2="28" stroke="#451a03" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 불꽃 외곽 & 내부 코어 -->
+  <path d="M48 12C41 20 41 28 48 30C55 28 55 20 48 12Z" fill="url(#candle-flame)" stroke="#991b1b" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M48 19C45 23 45 27 48 28C51 27 51 23 48 19Z" fill="#ffffff" opacity="0.9"/>
+  <!-- 광택 -->
+  <path d="M41 42V68" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="68" cy="18" r="2.5" fill="#fde047"/>
+</svg>

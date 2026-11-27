@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="lion-mane" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="lion-face" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="lion-ear" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fed7aa"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <path d="M48 10 C54 10 57 15 62 15 C67 15 71 20 75 22 C79 25 82 30 84 35 C87 40 86 45 86 50 C86 55 87 60 84 65 C82 70 79 75 75 78 C71 80 67 85 62 85 C57 85 54 90 48 90 C42 90 39 85 34 85 C29 85 25 80 21 78 C17 75 14 70 12 65 C9 60 10 55 10 50 C10 45 9 40 12 35 C14 30 17 25 21 22 C25 20 29 15 34 15 C39 15 42 10 48 10 Z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 주황 갈기 -->
+  <path d="M48 10 C54 10 57 15 62 15 C67 15 71 20 75 22 C79 25 82 30 84 35 C87 40 86 45 86 50 C86 55 87 60 84 65 C82 70 79 75 75 78 C71 80 67 85 62 85 C57 85 54 90 48 90 C42 90 39 85 34 85 C29 85 25 80 21 78 C17 75 14 70 12 65 C9 60 10 55 10 50 C10 45 9 40 12 35 C14 30 17 25 21 22 C25 20 29 15 34 15 C39 15 42 10 48 10 Z" fill="url(#lion-mane)" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 귀 -->
+  <circle cx="30" cy="30" r="8" fill="url(#lion-face)" stroke="#9a3412" stroke-width="2.5"/>
+  <circle cx="30" cy="30" r="4.5" fill="url(#lion-ear)"/>
+  <circle cx="66" cy="30" r="8" fill="url(#lion-face)" stroke="#9a3412" stroke-width="2.5"/>
+  <circle cx="66" cy="30" r="4.5" fill="url(#lion-ear)"/>
+  <!-- 얼굴 본체 -->
+  <circle cx="48" cy="51" r="23" fill="url(#lion-face)" stroke="#a16207" stroke-width="3"/>
+  <path d="M38 34 C43 31 53 31 58 34" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 눈과 입체 주둥이 -->
+  <circle cx="38" cy="46" r="4" fill="#1e293b"/>
+  <circle cx="36.5" cy="44.5" r="1.3" fill="#ffffff"/>
+  <circle cx="58" cy="46" r="4" fill="#1e293b"/>
+  <circle cx="56.5" cy="44.5" r="1.3" fill="#ffffff"/>
+  <ellipse cx="43" cy="58" rx="6" ry="5" fill="#ffffff" opacity="0.95"/>
+  <ellipse cx="53" cy="58" rx="6" ry="5" fill="#ffffff" opacity="0.95"/>
+  <path d="M43 53 C43 51 53 51 53 53 C53 56 49 58 48 58 C47 58 43 56 43 53 Z" fill="#78350f" stroke="#451a03" stroke-width="1.5"/>
+  <path d="M43 61 C45 64 48 63 48 58 C48 63 51 64 53 61" stroke="#78350f" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <circle cx="32" cy="54" r="3.5" fill="#fb923c" opacity="0.5"/>
+  <circle cx="64" cy="54" r="3.5" fill="#fb923c" opacity="0.5"/>
+  <circle cx="76" cy="22" r="2.5" fill="#fef08a"/>
+</svg>

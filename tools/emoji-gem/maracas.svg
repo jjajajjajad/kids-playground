@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="maracas-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="maracas-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="maracas-wood" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
+    <!-- 왼쪽 마라카스 (뒤) -->
+    <circle cx="34" cy="34" r="16"/>
+    <path d="M34 46 L68 80 C70 82 74 82 76 80 C78 78 78 74 76 72 L42 38 Z"/>
+    <!-- 오른쪽 마라카스 (앞) -->
+    <circle cx="62" cy="34" r="16"/>
+    <path d="M62 46 L28 80 C26 82 22 82 20 80 C18 78 18 74 20 72 L54 38 Z"/>
+  </g>
+  <!-- 마라카스 1 (오른쪽 아래로 뻗은 손잡이) -->
+  <path d="M34 46 L68 80 C70 82 74 82 76 80 C78 78 78 74 76 72 L42 38 Z" fill="url(#maracas-wood)" stroke="#92400e" stroke-width="3"/>
+  <circle cx="34" cy="34" r="16" fill="url(#maracas-blue)" stroke="#0369a1" stroke-width="3"/>
+  <path d="M20 34 C24 38 44 38 48 34" stroke="#facc15" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- 마라카스 2 (앞쪽, 왼쪽 아래로 뻗은 손잡이) -->
+  <path d="M62 46 L28 80 C26 82 22 82 20 80 C18 78 18 74 20 72 L54 38 Z" fill="url(#maracas-wood)" stroke="#92400e" stroke-width="3"/>
+  <circle cx="62" cy="34" r="16" fill="url(#maracas-red)" stroke="#9f1239" stroke-width="3"/>
+  <path d="M48 34 C52 38 72 38 76 34" stroke="#facc15" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- 하이라이트 -->
+  <path d="M26 26 C30 22 38 22 42 26" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <path d="M54 26 C58 22 66 22 70 26" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 음표/반짝이 -->
+  <circle cx="48" cy="16" r="2.5" fill="#facc15"/>
+</svg>

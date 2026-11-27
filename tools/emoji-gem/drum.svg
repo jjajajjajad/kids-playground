@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="drum-shell" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="50%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#9f1239"/>
+    </linearGradient>
+    <linearGradient id="drum-top" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="drum-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="48" cy="34" rx="34" ry="14"/>
+    <path d="M14 34V64C14 74 30 80 48 80C66 80 82 74 82 64V34Z"/>
+    <path d="M16 14L46 36"/>
+    <path d="M80 14L50 36"/>
+  </g>
+  <!-- 북 채 2개 -->
+  <path d="M16 14L44 34" stroke="#a16207" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="45" cy="35" r="4" fill="url(#drum-gold)" stroke="#713f12" stroke-width="2"/>
+  <path d="M80 14L52 34" stroke="#a16207" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="51" cy="35" r="4" fill="url(#drum-gold)" stroke="#713f12" stroke-width="2"/>
+  <!-- 북 몸통 원통 -->
+  <path d="M14 34V64C14 74 30 80 48 80C66 80 82 74 82 64V34Z" fill="url(#drum-shell)" stroke="#4c0519" stroke-width="3"/>
+  <!-- 북 옆면 지그재그 줄 -->
+  <path d="M16 38L30 76L48 40L66 76L80 38" stroke="url(#drum-gold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- 하단 테두리 림 -->
+  <path d="M14 64C14 74 30 80 48 80C66 80 82 74 82 64" stroke="#ca8a04" stroke-width="3" fill="none"/>
+  <!-- 상단 북 가죽 타면 -->
+  <ellipse cx="48" cy="34" rx="34" ry="14" fill="url(#drum-top)" stroke="#4c0519" stroke-width="3"/>
+  <ellipse cx="48" cy="34" rx="30" ry="11" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- 상단 골드 림 -->
+  <ellipse cx="48" cy="33" rx="34" ry="13" fill="none" stroke="url(#drum-gold)" stroke-width="2.5"/>
+  <!-- 광택 하이라이트 -->
+  <path d="M22 34C28 40 40 42 54 42" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <path d="M22 48V68" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+</svg>

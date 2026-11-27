@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="think-face" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <!-- 스티커 외곽 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="48" cy="40" r="32"/>
+    <path d="M30 68 C30 62 42 62 50 62 C58 62 68 64 68 76 C68 84 56 86 44 86 C34 86 30 76 30 68 Z"/>
+    <path d="M60 72 L62 52"/>
+  </g>
+  <!-- 노란 얼굴 본체 -->
+  <circle cx="48" cy="40" r="32" fill="url(#think-face)" stroke="#854d0e" stroke-width="3.5"/>
+  <!-- 눈썹 (왼쪽 높고 둥글게, 오른쪽 찡그림) -->
+  <path d="M30 25 C34 19 42 20 46 24" stroke="#713f12" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <path d="M54 26 C58 27 64 25 68 22" stroke="#713f12" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <!-- 위를 올려다보는 눈 -->
+  <ellipse cx="38" cy="34" rx="4" ry="5.5" fill="#1e1b4b"/>
+  <circle cx="39" cy="32" r="1.6" fill="#ffffff"/>
+  <ellipse cx="61" cy="33" rx="4" ry="4.5" fill="#1e1b4b"/>
+  <circle cx="62" cy="31" r="1.4" fill="#ffffff"/>
+  <!-- 살짝 굳게 다문 입술 -->
+  <path d="M42 53 Q48 50 54 54" stroke="#713f12" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <!-- 턱을 괸 손과 엄지/검지 -->
+  <path d="M30 66 C30 60 40 60 50 60 H60 C66 60 70 66 70 74 C70 82 58 84 46 84 C36 84 30 76 30 66 Z" fill="url(#think-face)" stroke="#854d0e" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 위로 뻗은 집게손가락 -->
+  <path d="M59 62 L61 50 C61 47 65 47 65 50 L63 62" fill="url(#think-face)" stroke="#854d0e" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 손가락 접힌 선 -->
+  <path d="M38 68 H50 M40 75 H52" stroke="#854d0e" stroke-width="2" stroke-linecap="round"/>
+  <!-- 이마 광택 -->
+  <path d="M28 24 C34 16 46 12 56 14" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+</svg>

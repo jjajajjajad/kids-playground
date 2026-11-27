@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="tiger-fur" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fdba74"/>
+      <stop offset="40%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+  </defs>
+  <!-- 스티커 외곽 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="24" cy="26" r="11"/>
+    <circle cx="72" cy="26" r="11"/>
+    <ellipse cx="48" cy="50" rx="32" ry="28"/>
+  </g>
+  <!-- 양쪽 귀 -->
+  <circle cx="24" cy="26" r="11" fill="url(#tiger-fur)" stroke="#7c2d12" stroke-width="3"/>
+  <circle cx="24" cy="26" r="5.5" fill="#f472b6"/>
+  <circle cx="72" cy="26" r="11" fill="url(#tiger-fur)" stroke="#7c2d12" stroke-width="3"/>
+  <circle cx="72" cy="26" r="5.5" fill="#f472b6"/>
+  <!-- 호랑이 얼굴 본체 -->
+  <ellipse cx="48" cy="50" rx="32" ry="28" fill="url(#tiger-fur)" stroke="#7c2d12" stroke-width="3.5"/>
+  <!-- 이마 호랑이 줄무늬 (王 자 모티브) -->
+  <path d="M47 26 H49 V36 H47 Z" fill="#292524"/>
+  <path d="M42 28 H54 M40 33 H56" stroke="#292524" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 볼 줄무늬 좌우 -->
+  <path d="M18 46 L26 48 L18 51 Z M18 54 L25 56 L18 59 Z" fill="#292524"/>
+  <path d="M78 46 L70 48 L78 51 Z M78 54 L71 56 L78 59 Z" fill="#292524"/>
+  <!-- 하얀 주둥이/볼 -->
+  <ellipse cx="48" cy="60" rx="17" ry="12" fill="#ffffff" stroke="#7c2d12" stroke-width="2"/>
+  <!-- 분홍 코와 웃는 입 -->
+  <path d="M44 54 H52 L48 59 Z" fill="#f43f5e"/>
+  <path d="M48 59 V63 M43 63 Q48 67 53 63" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- 수염 점 -->
+  <circle cx="38" cy="62" r="1" fill="#7c2d12"/>
+  <circle cx="58" cy="62" r="1" fill="#7c2d12"/>
+  <!-- 똘망똘망한 눈 -->
+  <circle cx="36" cy="45" r="4.5" fill="#1e1b4b"/>
+  <circle cx="35" cy="43" r="1.5" fill="#ffffff"/>
+  <circle cx="60" cy="45" r="4.5" fill="#1e1b4b"/>
+  <circle cx="59" cy="43" r="1.5" fill="#ffffff"/>
+  <!-- 머리 광택 -->
+  <path d="M34 26 C40 23 56 23 62 26" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8"/>
+</svg>

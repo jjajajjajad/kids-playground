@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="teddy-fur" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="50%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <linearGradient id="teddy-snout" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+  </defs>
+  <!-- 스티커 외곽 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="28" cy="24" r="11"/>
+    <circle cx="68" cy="24" r="11"/>
+    <ellipse cx="48" cy="38" rx="22" ry="18"/>
+    <ellipse cx="48" cy="64" rx="22" ry="18"/>
+    <ellipse cx="22" cy="56" rx="8" ry="12"/>
+    <ellipse cx="74" cy="56" rx="8" ry="12"/>
+    <circle cx="32" cy="78" r="10"/>
+    <circle cx="64" cy="78" r="10"/>
+  </g>
+  <!-- 양쪽 귀 -->
+  <circle cx="28" cy="24" r="11" fill="url(#teddy-fur)" stroke="#451a03" stroke-width="3"/>
+  <circle cx="28" cy="24" r="5.5" fill="#fde68a"/>
+  <circle cx="68" cy="24" r="11" fill="url(#teddy-fur)" stroke="#451a03" stroke-width="3"/>
+  <circle cx="68" cy="24" r="5.5" fill="#fde68a"/>
+  <!-- 양팔 -->
+  <ellipse cx="22" cy="56" rx="7" ry="12" transform="rotate(20 22 56)" fill="url(#teddy-fur)" stroke="#451a03" stroke-width="3"/>
+  <ellipse cx="74" cy="56" rx="7" ry="12" transform="rotate(-20 74 56)" fill="url(#teddy-fur)" stroke="#451a03" stroke-width="3"/>
+  <!-- 몸통 본체 -->
+  <ellipse cx="48" cy="64" rx="21" ry="18" fill="url(#teddy-fur)" stroke="#451a03" stroke-width="3"/>
+  <ellipse cx="48" cy="64" rx="12" ry="10" fill="url(#teddy-snout)" stroke="#b45309" stroke-width="1.8"/>
+  <!-- 양발 -->
+  <circle cx="32" cy="78" r="10" fill="url(#teddy-fur)" stroke="#451a03" stroke-width="3"/>
+  <ellipse cx="32" cy="78" rx="5.5" ry="4.5" fill="#fde68a"/>
+  <circle cx="64" cy="78" r="10" fill="url(#teddy-fur)" stroke="#451a03" stroke-width="3"/>
+  <ellipse cx="64" cy="78" rx="5.5" ry="4.5" fill="#fde68a"/>
+  <!-- 얼굴 본체 -->
+  <ellipse cx="48" cy="38" rx="22" ry="18" fill="url(#teddy-fur)" stroke="#451a03" stroke-width="3"/>
+  <!-- 주둥이 영역 -->
+  <ellipse cx="48" cy="42" rx="10" ry="7.5" fill="url(#teddy-snout)" stroke="#78350f" stroke-width="2"/>
+  <!-- 코와 입 -->
+  <path d="M44 38 H52 C52 38 52 41 48 43 C44 41 44 38 44 38 Z" fill="#1e1b4b"/>
+  <path d="M48 43 V46 M44 46 Q48 48 52 46" stroke="#451a03" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- 눈구슬 -->
+  <circle cx="38" cy="34" r="3.5" fill="#1e1b4b"/>
+  <circle cx="37" cy="33" r="1.2" fill="#ffffff"/>
+  <circle cx="58" cy="34" r="3.5" fill="#1e1b4b"/>
+  <circle cx="57" cy="33" r="1.2" fill="#ffffff"/>
+  <!-- 머리 하이라이트 -->
+  <path d="M36 25 C42 22 50 22 56 25" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+</svg>

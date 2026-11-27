@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="lorry-cab" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="lorry-trailer" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="lorry-window" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <rect x="38" y="24" width="46" height="42" rx="6"/>
+    <path d="M14 66V52L22 36H36V66H14Z"/>
+    <circle cx="25" cy="68" r="8"/>
+    <circle cx="53" cy="68" r="8"/>
+    <circle cx="71" cy="68" r="8"/>
+  </g>
+  <!-- 컨테이너 트레일러 몸체 -->
+  <rect x="38" y="24" width="46" height="42" rx="6" fill="url(#lorry-trailer)" stroke="#0369a1" stroke-width="3"/>
+  <!-- 트레일러 주름 무늬 -->
+  <line x1="48" y1="28" x2="48" y2="62" stroke="#bae6fd" stroke-width="2"/>
+  <line x1="58" y1="28" x2="58" y2="62" stroke="#bae6fd" stroke-width="2"/>
+  <line x1="68" y1="28" x2="68" y2="62" stroke="#bae6fd" stroke-width="2"/>
+  <line x1="78" y1="28" x2="78" y2="62" stroke="#bae6fd" stroke-width="2"/>
+  <!-- 트랙터 캡 (운전석 머리) -->
+  <path d="M14 66V52L22 36H36V66H14Z" fill="url(#lorry-cab)" stroke="#7f1d1d" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 캡 앞유리창 -->
+  <path d="M17 50L23 39H33V50H17Z" fill="url(#lorry-window)" stroke="#0f172a" stroke-width="2"/>
+  <!-- 헤드라이트 -->
+  <rect x="13" y="56" width="3" height="6" rx="1.5" fill="#fde047"/>
+  <!-- 트레일러 연결부 -->
+  <rect x="34" y="58" width="6" height="5" fill="#64748b"/>
+  <!-- 바퀴 3개 (트랙터 1 + 트레일러 2) -->
+  <circle cx="25" cy="68" r="8" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <circle cx="25" cy="68" r="3.5" fill="#94a3b8"/>
+  <circle cx="53" cy="68" r="8" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <circle cx="53" cy="68" r="3.5" fill="#94a3b8"/>
+  <circle cx="71" cy="68" r="8" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+  <circle cx="71" cy="68" r="3.5" fill="#94a3b8"/>
+  <!-- 지붕 광택 하이라이트 -->
+  <line x1="42" y1="28" x2="80" y2="28" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+</svg>

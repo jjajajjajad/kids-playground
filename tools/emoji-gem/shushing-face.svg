@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="shush-face" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="60%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <circle cx="48" cy="46" r="33"/>
+    <rect x="42" y="48" width="12" height="34" rx="6"/>
+  </g>
+  <!-- 얼굴 원형 -->
+  <circle cx="48" cy="46" r="33" fill="url(#shush-face)" stroke="#92400e" stroke-width="3"/>
+  <!-- 볼터치 -->
+  <circle cx="26" cy="50" r="5" fill="#fb7185" opacity="0.4"/>
+  <circle cx="70" cy="50" r="5" fill="#fb7185" opacity="0.4"/>
+  <!-- 눈썹 -->
+  <path d="M30 30C34 28 40 30 42 33" stroke="#92400e" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <path d="M66 30C62 28 56 30 54 33" stroke="#92400e" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- 크고 둥근 눈 -->
+  <circle cx="35" cy="38" r="4.5" fill="#451a03"/>
+  <circle cx="36.5" cy="36.5" r="1.8" fill="#ffffff"/>
+  <circle cx="61" cy="38" r="4.5" fill="#451a03"/>
+  <circle cx="62.5" cy="36.5" r="1.8" fill="#ffffff"/>
+  <!-- 입 (손가락 뒤에 살짝 보이는 '오' 형태) -->
+  <ellipse cx="48" cy="56" rx="4" ry="5" fill="#78350f"/>
+  <!-- 검지 손가락 -->
+  <rect x="42" y="48" width="12" height="34" rx="6" fill="#fde047" stroke="#92400e" stroke-width="3"/>
+  <!-- 손가락 마디선 -->
+  <line x1="44" y1="58" x2="52" y2="58" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+  <line x1="44" y1="67" x2="52" y2="67" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>
+  <!-- 이마 광택 -->
+  <path d="M34 22C42 18 54 18 62 22" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <circle cx="74" cy="24" r="2.5" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="tractor-green" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86efac"/>
+      <stop offset="40%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="tractor-yellow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+    <linearGradient id="tractor-tire" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <!-- 스티커 외곽 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 58 H46 V34 H72 V58 H82"/>
+    <circle cx="28" cy="68" r="14"/>
+    <circle cx="68" cy="60" r="20"/>
+    <path d="M32 38 V22 H36"/>
+    <path d="M48 26 H72"/>
+  </g>
+  <!-- 배기 파이프 -->
+  <path d="M32 42 V22 H36" stroke="#475569" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <!-- 캐빈 안전 프레임 기둥 -->
+  <path d="M46 54 V26 H72 V54" stroke="#15803d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- 트랙터 차체 본체 (보닛 & 엔진룸) -->
+  <path d="M14 56 H48 V42 H42 L42 38 H14 Z" fill="url(#tractor-green)" stroke="#14532d" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 헤드라이트 -->
+  <path d="M14 44 H12 V50 H14 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+  <!-- 보닛 그릴선 -->
+  <path d="M18 42 V52 M22 42 V52" stroke="#14532d" stroke-width="2" stroke-linecap="round"/>
+  <!-- 앞바퀴 (작은 바퀴) -->
+  <circle cx="28" cy="68" r="14" fill="url(#tractor-tire)" stroke="#090d16" stroke-width="3"/>
+  <circle cx="28" cy="68" r="7" fill="url(#tractor-yellow)" stroke="#854d0e" stroke-width="2"/>
+  <circle cx="28" cy="68" r="2.5" fill="#475569"/>
+  <!-- 뒷바퀴 (거대한 톱니 트랙터 바퀴) -->
+  <circle cx="68" cy="60" r="20" fill="url(#tractor-tire)" stroke="#090d16" stroke-width="3.5"/>
+  <!-- 타이어 트레드 휠 볼트 -->
+  <circle cx="68" cy="60" r="11" fill="url(#tractor-yellow)" stroke="#854d0e" stroke-width="2.5"/>
+  <circle cx="68" cy="60" r="4" fill="#090d16"/>
+  <!-- 바퀴 휠 러그 -->
+  <path d="M68 43 V46 M68 74 V77 M51 60 H54 M82 60 H85" stroke="#854d0e" stroke-width="2" stroke-linecap="round"/>
+  <!-- 보닛 하이라이트 -->
+  <path d="M18 39 H40" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <!-- 반짝이 -->
+  <path d="M78 18 L79.5 22 L83 23.5 L79.5 25 L78 29 L76.5 25 L73 23.5 L76.5 22 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+</svg>

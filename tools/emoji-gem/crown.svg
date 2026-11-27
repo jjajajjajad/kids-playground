@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="crw_gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+    <linearGradient id="crw_band" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <path d="M16 40L24 74C24 74 36 77 48 77C60 77 72 74 72 74L80 40L65 52L48 26L31 52Z"/>
+    <circle cx="16" cy="38" r="5"/>
+    <circle cx="31" cy="50" r="4"/>
+    <circle cx="48" cy="24" r="6"/>
+    <circle cx="65" cy="50" r="4"/>
+    <circle cx="80" cy="38" r="5"/>
+  </g>
+  <!-- 왕관 본체 -->
+  <path d="M16 40L24 74C24 74 36 77 48 77C60 77 72 74 72 74L80 40L65 52L48 26L31 52Z" fill="url(#crw_gold)" stroke="#78350f" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 하단 벨벳 띠 -->
+  <path d="M23 64C35 67 61 67 73 64L72 74C60 77 36 77 24 74Z" fill="url(#crw_band)" stroke="#78350f" stroke-width="2.5"/>
+  <!-- 진주 장식들 -->
+  <circle cx="34" cy="69" r="2.5" fill="#ffffff" stroke="#78350f" stroke-width="1"/>
+  <circle cx="48" cy="70" r="3" fill="#ffffff" stroke="#78350f" stroke-width="1"/>
+  <circle cx="62" cy="69" r="2.5" fill="#ffffff" stroke="#78350f" stroke-width="1"/>
+  <!-- 꼭짓점 골드 볼 -->
+  <circle cx="16" cy="38" r="4.5" fill="url(#crw_gold)" stroke="#78350f" stroke-width="2"/>
+  <circle cx="31" cy="50" r="3.5" fill="url(#crw_gold)" stroke="#78350f" stroke-width="2"/>
+  <circle cx="48" cy="24" r="5.5" fill="url(#crw_gold)" stroke="#78350f" stroke-width="2"/>
+  <circle cx="65" cy="50" r="3.5" fill="url(#crw_gold)" stroke="#78350f" stroke-width="2"/>
+  <circle cx="80" cy="38" r="4.5" fill="url(#crw_gold)" stroke="#78350f" stroke-width="2"/>
+  <!-- 중앙 루비 보석 -->
+  <polygon points="48,42 54,49 48,56 42,49" fill="#ef4444" stroke="#78350f" stroke-width="2"/>
+  <polygon points="48,44 51,49 48,53 45,49" fill="#fca5a5"/>
+  <circle cx="34" cy="56" r="3" fill="#3b82f6" stroke="#78350f" stroke-width="1.5"/>
+  <circle cx="62" cy="56" r="3" fill="#10b981" stroke="#78350f" stroke-width="1.5"/>
+  <!-- 하이라이트 -->
+  <path d="M45 32L34 50" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <circle cx="76" cy="22" r="2.5" fill="#ffffff"/>
+</svg>

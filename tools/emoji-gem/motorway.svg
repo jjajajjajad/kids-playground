@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <defs>
+    <linearGradient id="road-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+    <linearGradient id="road-tar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <!-- 흰색 스티커 바탕 -->
+  <rect x="14" y="16" width="68" height="64" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+  <!-- 바탕 하늘 및 잔디 언덕 -->
+  <rect x="16" y="18" width="64" height="60" rx="10" fill="url(#road-sky)"/>
+  <path d="M16 46 C26 42 38 44 48 42 C58 40 70 44 80 46 L80 78 L16 78 Z" fill="#22c55e"/>
+  <!-- 고속도로 아스팔트 사다리꼴 -->
+  <path d="M42 42 L54 42 L72 78 L24 78 Z" fill="url(#road-tar)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 도로 갓길 흰색 라인 -->
+  <path d="M42 42 L24 78" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M54 42 L72 78" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 중앙 황색 점선 (원근감) -->
+  <line x1="48" y1="44" x2="48" y2="48" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="48" y1="52" x2="48" y2="58" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+  <line x1="48" y1="64" x2="48" y2="74" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 지평선 작은 해 -->
+  <circle cx="48" cy="38" r="4" fill="#fbbf24"/>
+</svg>
