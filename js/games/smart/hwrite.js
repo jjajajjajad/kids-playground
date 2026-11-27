@@ -1,5 +1,6 @@
 /* 한글 쓰기 공책 — 학습지(따라 쓰기 교재) 방식을 태블릿으로
-   차례: ① 선 긋기(운필) → ② 모음 → ③ 자음 → ④ 글자(가~하, 고~호) → ⑤ 낱말
+   차례: (내 이름) → ① 선 긋기(운필) → ② 모음 → ③ 자음 → ④ 글자(가~하, 고~호) → ⑤ 낱말 → ⑥ 받침 글자 → ⑦ 받침 낱말
+   내 이름: 설정의 아이 이름(한글)이 있을 때만 보임. 저장 키는 이름의 지문(K+fnv) — 기록에 이름 글자를 남기지 않음
    한 글자 쓰기 = 공책 한 줄 3칸
      1칸 '보고 따라 쓰기' : 획순 시범 애니메이션 → 진한 점선 + 획 번호 + 방향 화살표
      2칸 '흐린 글씨'       : 흐린 글씨 위에 쓰기 (다음 획 시작점만 표시)
@@ -38,11 +39,24 @@
     ㅡ: [[[10, 50], [90, 50]]],
     ㅣ: [[[50, 10], [50, 90]]],
   };
+  // 겹받침 모음·쌍자음 등 (이름 쓰기용) — 기본 모양을 나란히 놓거나 이어 붙여 만듦
+  Object.assign(ST, {
+    ㅐ: [[[34, 10], [34, 90]], [[34, 50], [56, 50]], [[68, 10], [68, 90]]],
+    ㅒ: [[[32, 10], [32, 90]], [[32, 38], [54, 38]], [[32, 62], [54, 62]], [[68, 10], [68, 90]]],
+    ㅔ: [[[22, 50], [44, 50]], [[46, 10], [46, 90]], [[70, 10], [70, 90]]],
+    ㅖ: [[[20, 38], [42, 38]], [[20, 62], [42, 62]], [[46, 10], [46, 90]], [[70, 10], [70, 90]]],
+  });
   const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
   const JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
-  const compose = (c, v) => String.fromCharCode(0xac00 + (CHO.indexOf(c) * 21 + JUNG.indexOf(v)) * 28);
+  const JONG = ["", "ㄱ", "ㄲ", "ㄳ", "ㄴ", "ㄵ", "ㄶ", "ㄷ", "ㄹ", "ㄺ", "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㄿ", "ㅀ", "ㅁ", "ㅂ", "ㅄ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
+  // 두 자음을 나란히 (쌍자음 ㄲ, 겹받침 ㄳ·ㄺ…)
+  const PAIR = { ㄲ: "ㄱㄱ", ㄸ: "ㄷㄷ", ㅃ: "ㅂㅂ", ㅆ: "ㅅㅅ", ㅉ: "ㅈㅈ", ㄳ: "ㄱㅅ", ㄵ: "ㄴㅈ", ㄶ: "ㄴㅎ", ㄺ: "ㄹㄱ", ㄻ: "ㄹㅁ", ㄼ: "ㄹㅂ", ㄽ: "ㄹㅅ", ㄾ: "ㄹㅌ", ㄿ: "ㄹㅍ", ㅀ: "ㄹㅎ", ㅄ: "ㅂㅅ" };
+  // 섞인 모음 = 아래 가로 모음 + 오른쪽 세로 모음
+  const MIX = { ㅘ: "ㅗㅏ", ㅙ: "ㅗㅐ", ㅚ: "ㅗㅣ", ㅝ: "ㅜㅓ", ㅞ: "ㅜㅔ", ㅟ: "ㅜㅣ", ㅢ: "ㅡㅣ" };
+  const compose = (c, v, j) => String.fromCharCode(0xac00 + (CHO.indexOf(c) * 21 + JUNG.indexOf(v)) * 28 + (j ? JONG.indexOf(j) : 0));
   const split = (s) => {
     const k = s.charCodeAt(0) - 0xac00;
+    if (!(k >= 0 && k < 11172)) return [null, null, 0];
     return [CHO[Math.floor(k / 588)], JUNG[Math.floor((k % 588) / 28)], k % 28];
   };
   const mapStrokes = (strokes, [x0, y0, x1, y1]) =>
@@ -52,15 +66,52 @@
       if (s.o) return { o: [x0 + s.o[0] * sx, y0 + s.o[1] * sy, s.o[2] * Math.min(sx, sy)] };
       return s.map(([x, y]) => [x0 + x * sx, y0 + y * sy]);
     });
-  /** 받침 없는 글자 → 획 (세로 모음은 오른쪽, 가로 모음은 아래) */
+  /** 자음 하나(쌍자음·겹받침이면 두 개를 나란히)의 획 — 못 그리면 null */
+  const cons = (c) => {
+    if (ST[c]) return ST[c];
+    const p = PAIR[c];
+    if (!p || !ST[p[0]] || !ST[p[1]]) return null;
+    return mapStrokes(ST[p[0]], [0, 6, 52, 94]).concat(mapStrokes(ST[p[1]], [48, 6, 100, 94]));
+  };
+  const VERT = "ㅏㅐㅑㅒㅓㅔㅕㅖㅣ";
+  /** 글자 → 획. 받침 없는 글자: 세로 모음은 오른쪽, 가로 모음은 아래 (예전 모양 그대로).
+      받침 있는 글자(3층): 첫 자음·모음을 위로 줄이고 받침을 아래 칸에. 섞인 모음(ㅘ·ㅢ…)은 가로+세로로 나눠 놓음 */
   function sylStrokes(syl) {
     const [c, v, jong] = split(syl);
-    if (jong || !ST[c] || !ST[v]) return null;
-    const vert = "ㅏㅑㅓㅕㅣ".includes(v);
-    const cb = vert ? [2, 14, 62, 86] : [18, 2, 82, 56];
-    const vb = vert ? [38, 2, 98, 98] : [2, 34, 98, 100];
-    return mapStrokes(ST[c], cb).concat(mapStrokes(ST[v], vb));
+    const C = c && cons(c);
+    const J = jong ? cons(JONG[jong]) : null;
+    if (!C || !v || (jong && !J)) return null;
+    const mix = MIX[v];
+    if (!mix && !ST[v]) return null;
+    if (!jong && !mix) {
+      const vert = VERT.includes(v);
+      const cb = vert ? [2, 14, 62, 86] : [18, 2, 82, 56];
+      const vb = vert ? [38, 2, 98, 98] : [2, 34, 98, 100];
+      return mapStrokes(C, cb).concat(mapStrokes(ST[v], vb));
+    }
+    let out;
+    if (mix) {
+      // 섞인 모음: 첫 자음(왼쪽 위) → 가로 모음(아래) → 세로 모음(오른쪽)
+      const [h, w] = [...mix];
+      const narrow = "ㅓㅔ".includes(w); // ㅝ·ㅞ: 세로 모음의 왼쪽 가지와 겹치지 않게 가로 모음을 좁게
+      out = jong
+        ? mapStrokes(C, [6, 2, 56, 32]).concat(mapStrokes(ST[h], [2, 14, narrow ? 56 : 64, 56]), mapStrokes(ST[w], [42, 2, 98, 62]))
+        : mapStrokes(C, [6, 6, 58, 46]).concat(mapStrokes(ST[h], [2, 26, narrow ? 60 : 70, 84]), mapStrokes(ST[w], [44, 2, 98, 98]));
+    } else if (VERT.includes(v)) out = mapStrokes(C, [4, 4, 58, 54]).concat(mapStrokes(ST[v], [38, 2, 98, 60]));
+    else {
+      // 가로 모음 + 받침: 모음의 가로줄이 첫 자음 아래 39~42 쯤 오게 모음마다 칸을 맞춤 (ㅎ·ㅍ 처럼 높은 자음과 겹치지 않게)
+      const hb = "ㅗㅛ".includes(v) ? [2, 16.8, 98, 57.4] : "ㅜㅠ".includes(v) ? [2, 24.2, 98, 63.1] : [2, 20, 98, 60];
+      out = mapStrokes(C, [26, 1, 74, 27]).concat(mapStrokes(ST[v], hb));
+    }
+    return jong ? out.concat(mapStrokes(J, [14, 60, 86, 99])) : out;
   }
+  /** 칸 크기 단계: 3 = 받침·섞인 모음(획이 더 작음 → 안내 선을 가늘게), true = 받침 없는 글자 */
+  const tier = (s) => {
+    const [, v, jong] = split(s);
+    return jong || MIX[v] ? 3 : true;
+  };
+  /** 그림 카드(assets/cards/<slug>.webp)가 있는 낱말 */
+  const CARD = { 사탕: "satang", 수박: "subak", 우산: "usan", 기린: "girin", 공룡: "gongryong", 가방: "gabang", 김밥: "gimbap", 양말: "yangmal", 연필: "yeonpil", 호박: "hobak", 풍선: "pungseon", 달걀: "dalgyal", 문어: "muneo", 인형: "inhyeong", 장갑: "janggap", 신발: "sinbal", 거울: "geoul", 선물: "seonmul", 반지: "banji", 망치: "mangchi", 수건: "sugeon", 단추: "danchu", 거북: "geobuk", 사슴: "saseum" };
   // 선 긋기: [이름, 출발 그림, 도착 그림, 획들, 안내]
   const wave = () => {
     const p = [];
@@ -109,6 +160,32 @@
     .forEach((w) => (SYLW[w[0][0]] = SYLW[w[0][0]] || w));
   const COLORS = ["#ff5b6e", "#ff8a3d", "#e6a700", "#3fbf6a", "#14b8a6", "#2f95f5", "#5b7cfa", "#8a63ee", "#d94fc2", "#2fb466", "#e0564f", "#3a86ff", "#c77dff", "#ff7452"];
 
+  // 받침 글자 [글자, 그림 낱말, 그림] — 대표 받침(ㄱㄴㄹㅁㅂㅇ)부터, 한 글자 낱말 위주
+  const BAT = [
+    ["각", null, null], ["간", null, null], ["갈", null, null], ["감", "감", "🍊"], ["갑", null, null], ["강", "강", "🏞️"],
+    ["곰", "곰", "🐻"], ["공", "공", "⚽"], ["눈", "눈", "⛄"], ["달", "달", "🌙"], ["문", "문", "🚪"], ["밤", "밤", "🌰"],
+    ["산", "산", "⛰️"], ["집", "집", "🏠"], ["물", "물", "💧"], ["별", "별", "⭐"],
+  ];
+  // 받침 낱말 (그림 카드가 있는 낱말)
+  const BWORDS = [
+    ["사탕", "🍬"], ["수박", "🍉"], ["우산", "☂️"], ["기린", "🦒"], ["가방", "🎒"], ["김밥", "🍙"],
+    ["양말", "🧦"], ["연필", "✏️"], ["호박", "🎃"], ["풍선", "🎈"], ["거북", "🐢"], ["사슴", "🦌"],
+  ];
+  /** 이름 글자 → 저장 키에 쓸 짧은 지문 (기록에 이름 글자를 그대로 남기지 않음) */
+  const fnv = (t) => {
+    let h = 0x811c9dc5;
+    for (const ch of t) {
+      h ^= ch.codePointAt(0);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(36);
+  };
+  /** 설정의 아이 이름 — 한글 1~4글자이고 모든 글자를 그릴 수 있을 때만 */
+  const kidName = () => {
+    const n = String((KP.kid && KP.kid.name && KP.kid.name()) || "").trim();
+    if (!/^[가-힣]{1,4}$/.test(n)) return "";
+    return [...n].every((ch) => sylStrokes(ch)) ? n : "";
+  };
   /* ---------- 목차 만들기 ---------- */
   function buildBook() {
     const sec = [];
@@ -124,6 +201,14 @@
     );
     sec.push({ id: "syl", name: "글자", items: syl });
     sec.push({ id: "word", name: "낱말", items: WORDS.map((w, i) => ({ id: "W" + w[0], kind: "word", label: w[0], ch: w[0], say: w[0], color: COLORS[i % 14], word: w, parts: [...w[0]] })) });
+    // ⑥ 받침 글자 (3층 글자: 첫 자음 + 모음 + 받침)
+    sec.push({ id: "bat", name: "받침 글자", items: BAT.map((b, i) => ({ id: "S" + b[0], kind: "jamo", label: b[0], ch: b[0], say: b[0], color: COLORS[i % 14], strokes: sylStrokes(b[0]), word: b[1] ? [b[1], b[2]] : null, syl: 3 })) });
+    // ⑦ 받침 낱말
+    sec.push({ id: "bword", name: "받침 낱말", items: BWORDS.map((w, i) => ({ id: "W" + w[0], kind: "word", label: w[0], ch: w[0], say: w[0], color: COLORS[(i + 5) % 14], word: w, card: CARD[w[0]], parts: [...w[0]] })) });
+    // 맨 앞: 내 이름 쓰기 (설정에 이름이 있을 때만). '이어서 쓰기' 차례에는 넣지 않음(noNext) — 아이가 골라서 씀
+    const nm = kidName();
+    if (nm)
+      sec.unshift({ id: "name", name: "내 이름", mark: "★", items: [{ id: "K" + fnv(nm), kind: "word", label: nm, ch: nm, say: nm, color: "#ff5b6e", word: ["내 이름", "🧒"], parts: [...nm], noNext: true, intro: "{부름} 이름을 써 봐요! 한 글자씩!", doneSay: "{부름} 이름 완성!" }] });
     return sec;
   }
 
@@ -137,6 +222,8 @@
     book: buildBook,
     partStrokes: sylStrokes,
     partSmall: true,
+    partSyl: tier, // 받침 글자 칸은 3층(안내 선을 가늘게)
+    bookSig: kidName, // 이름을 바꾸면 목차를 다시 만듦
     firstHint: "선 긋기부터 시작해 볼까요?",
   });
 })();

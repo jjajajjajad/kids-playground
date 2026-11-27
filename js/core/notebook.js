@@ -8,9 +8,14 @@
      partStrokes: (part) => 획,   // 낱말 쓰기에서 한 칸(글자)의 획
      partSmall: bool,            // 낱말 칸 획이 작은지(한글 글자 = 자음+모음이 한 칸에)
      firstHint: "처음 안내",
+     partSyl: (part) => 3|true,  // (선택) 낱말 칸 크기 단계 — 3 = 받침 글자(3층, 안내 선 가늘게)
+     bookSig: () => "",          // (선택) 값이 바뀌면 열 때 목차를 다시 만듦 (예: 아이 이름)
+     bridge: (item) => null | {pic, label, btn, go(), say(), tapSay()}, // (선택) 다 쓴 뒤 도장 옆 카드 + 다른 놀이 단추
    })
    항목: {id, kind:"line"|"jamo"|"word", label, ch, say(한국어로 읽기), en(영어로 읽기, 선택),
-          color, strokes, word:[낱말, 그림], syl(획이 작은 칸), parts(낱말의 칸들)}
+          color, strokes, word:[낱말, 그림], syl(획이 작은 칸, 3=받침 글자), parts(낱말의 칸들),
+          card(그림 카드 assets/cards/<card>.webp, 못 읽으면 word[1] 이모지), noNext('이어서 쓰기' 차례에서 뺌),
+          intro(시작 안내 문장), doneSay(완성 때 '참 잘했어요!' 뒤 문장)}
    한 항목 = 공책 한 줄: ① 보고 따라 쓰기(획순 시범·번호·화살표) ② 흐린 글씨 ③ 보고 혼자 쓰기
    펜을 쓰면 손바닥 터치 무시, 필압 굵기, 획마다 85%·빠진 곳 15% 판정, 별 1~3·도장
    쓰는 중 크게 벗어나면 이어 쓸 곳 반짝(혼자 쓰기 칸 제외), 시범은 획 수를 "하나, 둘…" 세며
@@ -71,6 +76,14 @@
           .hwModel .pic{display:flex;flex-direction:column;align-items:center;font-size:clamp(16px,2.2vw,24px);color:var(--ink)}
           .hwModel .pic .e{font-size:clamp(46px,min(6vw,9vh),78px)}
           .hwModel .pic b{color:var(--c);font-weight:400}
+          .hwModel .pic img.card{width:clamp(56px,min(7.5vw,11vh),96px);height:auto;aspect-ratio:1;object-fit:contain}
+          /* 다 쓴 뒤 다리 카드 (ABC 쓰기 → 그 글자 그림·낱말 + 단어 만들기) */
+          .hwTop{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,40px);flex-wrap:wrap}
+          .hwBridge{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border-radius:22px;padding:10px 16px 12px;box-shadow:0 5px 0 #eceff6;color:var(--c)}
+          .hwBridge .bcard{display:flex;flex-direction:column;align-items:center;font-size:clamp(24px,3vw,34px);line-height:1.1;color:var(--ink);background:none;border:0;padding:0}
+          .hwBridge .bcard .e{font-size:clamp(58px,min(8vw,11vh),96px)}
+          .hwBridge .bcard b{color:var(--c);font-weight:400}
+          .hwBridge .btn{min-height:60px;font-size:clamp(16px,2vw,20px)}
           .hwStepName{font-size:clamp(17px,2.2vw,24px);color:var(--night);background:var(--star);border-radius:14px;padding:4px 14px}
           .hwBoard{position:relative;min-width:0;min-height:0}
           .hwBoard canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none}
@@ -122,48 +135,10 @@
           .hwStars .off{filter:grayscale(1) opacity(.25)}
           .hwRes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:0 8px}
           @media (max-width:520px){.hwRes .btn.big{font-size:18px;padding:10px 16px;min-height:64px}}
+          @media (max-height:500px){.hwStamp{gap:6px}.hwSeal{width:120px;border-width:6px;font-size:24px}.hwStars{font-size:28px}.hwBridge{padding:6px 12px 8px;gap:4px}.hwBridge .bcard .e{font-size:44px}.hwBridge .bcard{font-size:20px}.hwBridge .btn{min-height:52px;font-size:15px;padding:4px 12px}.hwRes .btn.big{min-height:56px;font-size:17px;padding:6px 14px}}
         `);
-        ctx.book = cfg.book();
-        ctx.items = ctx.book.flatMap((s) => s.items);
-        ctx.stars = KP.store.get(cfg.key, {});
-        if (!ctx.stars || typeof ctx.stars !== "object") ctx.stars = {};
-
-        /* ---- 목차 화면 ---- */
         ctx.vBook = U.el("div", "hwView");
-        const book = U.el("div", "hwBook");
-        const go = U.el("div", "hwGo");
-        ctx.bGo = U.btn(KP.E("✏️") + " 이어서 쓰기", "btn big primary");
-        go.appendChild(ctx.bGo);
-        book.appendChild(go);
-        ctx.tap(ctx.bGo, () => self.openItem(ctx, self.nextIdx(ctx)));
-        ctx.tiles = [];
-        ctx.book.forEach((s, si) => {
-          const box = U.el("section", "hwSec" + (s.fold ? " fold" : ""));
-          const head = U.el("div", "hwSecH", '<span class="n">' + (si + 1) + "</span>" + s.name + " <small>" + s.items.length + "개</small>");
-          box.appendChild(head);
-          if (s.fold) {
-            // 양이 많은 묶음은 접어 둠 — [펼쳐 보기]를 누르거나 차례가 오면 펼침
-            const bOpen = U.btn(KP.E("👀") + " 펼쳐 보기", "btn hwFold");
-            head.appendChild(bOpen);
-            ctx.tap(bOpen, () => {
-              KP.audio.sfx("open");
-              box.classList.add("open");
-            });
-          }
-          const grid = U.el("div", "hwTiles");
-          s.items.forEach((it) => {
-            const t = U.btn('<span class="ch">' + (it.kind === "line" ? KP.E(it.label) : it.label) + '</span><span class="st"></span>', "hwTile" + (it.kind === "word" || String(it.label).length > 2 ? " word" : ""));
-            t.style.setProperty("--c", it.color);
-            const idx = ctx.items.indexOf(it);
-            ctx.tap(t, () => self.openItem(ctx, idx));
-            t.dataset.idx = idx;
-            grid.appendChild(t);
-            ctx.tiles[idx] = t;
-          });
-          box.appendChild(grid);
-          book.appendChild(box);
-        });
-        ctx.vBook.appendChild(book);
+        this.buildBook(ctx);
 
         /* ---- 쓰기 화면 ---- */
         ctx.vPage = U.el("div", "hwView");
@@ -205,7 +180,57 @@
         });
       },
 
+      /** 목차 만들기 (처음 한 번 + cfg.bookSig 가 바뀌면 다시 — 예: 설정에서 아이 이름을 바꿈) */
+      buildBook(ctx) {
+        const U = KP.u;
+        const self = this;
+        ctx.vBook.innerHTML = "";
+        ctx.bookSig = cfg.bookSig ? cfg.bookSig() : "";
+        ctx.book = cfg.book();
+        ctx.items = ctx.book.flatMap((s) => s.items);
+        ctx.stars = KP.store.get(cfg.key, {});
+        if (!ctx.stars || typeof ctx.stars !== "object") ctx.stars = {};
+
+        /* ---- 목차 화면 ---- */
+        const book = U.el("div", "hwBook");
+        const go = U.el("div", "hwGo");
+        ctx.bGo = U.btn(KP.E("✏️") + " 이어서 쓰기", "btn big primary");
+        go.appendChild(ctx.bGo);
+        book.appendChild(go);
+        ctx.tap(ctx.bGo, () => self.openItem(ctx, self.nextIdx(ctx)));
+        ctx.tiles = [];
+        let num = 0; // 묶음 번호 (mark 가 있는 묶음 — 내 이름 — 은 번호 대신 표시)
+        ctx.book.forEach((s) => {
+          const box = U.el("section", "hwSec" + (s.fold ? " fold" : ""));
+          const head = U.el("div", "hwSecH", '<span class="n">' + (s.mark || ++num) + "</span>" + s.name + " <small>" + s.items.length + "개</small>");
+          box.appendChild(head);
+          if (s.fold) {
+            // 양이 많은 묶음은 접어 둠 — [펼쳐 보기]를 누르거나 차례가 오면 펼침
+            const bOpen = U.btn(KP.E("👀") + " 펼쳐 보기", "btn hwFold");
+            head.appendChild(bOpen);
+            ctx.tap(bOpen, () => {
+              KP.audio.sfx("open");
+              box.classList.add("open");
+            });
+          }
+          const grid = U.el("div", "hwTiles");
+          s.items.forEach((it) => {
+            const t = U.btn('<span class="ch">' + (it.kind === "line" ? KP.E(it.label) : it.label) + '</span><span class="st"></span>', "hwTile" + (it.kind === "word" || String(it.label).length > 2 ? " word" : ""));
+            t.style.setProperty("--c", it.color);
+            const idx = ctx.items.indexOf(it);
+            ctx.tap(t, () => self.openItem(ctx, idx));
+            t.dataset.idx = idx;
+            grid.appendChild(t);
+            ctx.tiles[idx] = t;
+          });
+          box.appendChild(grid);
+          book.appendChild(box);
+        });
+        ctx.vBook.appendChild(book);
+      },
+
       start(ctx) {
+        if (cfg.bookSig && cfg.bookSig() !== ctx.bookSig) this.buildBook(ctx);
         const want = KP.nbWant && KP.nbWant.id === cfg.id ? KP.nbWant.ch : null;
         KP.nbWant = null;
         const i = want != null ? ctx.items.findIndex((it) => it.ch === want) : -1;
@@ -218,7 +243,7 @@
 
       /* ================= 목차 ================= */
       nextIdx(ctx) {
-        const i = ctx.items.findIndex((it) => !ctx.stars[it.id]);
+        const i = ctx.items.findIndex((it) => !it.noNext && !ctx.stars[it.id]); // noNext: 차례에 넣지 않는 칸(내 이름)
         return i < 0 ? 0 : i;
       },
       showBook(ctx, first) {
@@ -250,9 +275,10 @@
         if (it.kind === "line") return [{ strokes: it.strokes, mode: "dot", demo: true }, { strokes: it.strokes, mode: "faint" }, { strokes: it.strokes, mode: "faint" }];
         if (it.kind === "word") {
           const sm = !!cfg.partSmall;
-          const a = it.parts.map((s) => ({ strokes: cfg.partStrokes(s), mode: "dot", demo: true, syl: sm, ch: s }));
+          const sy = (s) => (sm && cfg.partSyl ? cfg.partSyl(s) : sm); // 3 = 받침 글자(3층)
+          const a = it.parts.map((s) => ({ strokes: cfg.partStrokes(s), mode: "dot", demo: true, syl: sy(s), ch: s }));
           if (cfg.wordOnce) return a; // 낱말을 한 줄만 (긴 낱말이 두 배로 늘어나지 않게 — ABC 쓰기 공책)
-          const b = it.parts.map((s) => ({ strokes: cfg.partStrokes(s), mode: "faint", syl: sm, ch: s }));
+          const b = it.parts.map((s) => ({ strokes: cfg.partStrokes(s), mode: "faint", syl: sy(s), ch: s }));
           return a.concat(b);
         }
         const cells = [
@@ -292,6 +318,7 @@
         const U = KP.u;
         const nat = (t) => !!(KP.voice._natUrls && KP.voice._natUrls(t));
         if (it.kind === "line") return KP.voice.say(it.guide);
+        if (it.intro) return KP.voice.say(it.intro); // 항목이 정한 안내 (내 이름: "{부름} 이름을 써 봐요!")
         const tail = it.kind === "word" ? " 한 글자씩!" : "";
         const full = U.josa(it.say, "을/를") + " 써 봐요!" + tail;
         const part = it.say + "! 써 봐요!" + tail;
@@ -314,8 +341,9 @@
         const step = it.kind === "line" ? (cell.mode === "dot" ? "① 점선 따라 긋기" : ctx.ci === 1 ? "② 흐린 선 따라 긋기" : "③ 한 번 더!") : cell.mode === "dot" ? "① 보고 따라 쓰기" : cell.mode === "faint" ? "② 흐린 글씨 따라 쓰기" : "③ 보고 혼자 쓰기";
         let pic = "";
         if (it.kind === "line") pic = '<div class="pic"><span>' + it.name + "</span></div>";
-        else if (it.word) pic = '<div class="pic">' + KP.E(it.word[1]) + "<span>" + (it.kind === "word" ? it.word[0] : "<b>" + it.word[0][0] + "</b>" + it.word[0].slice(1)) + "</span></div>";
+        else if (it.word) pic = '<div class="pic">' + (it.card ? '<img class="card" alt="" src="assets/cards/' + it.card + '.webp">' : KP.E(it.word[1])) + "<span>" + (it.kind === "word" ? it.word[0] : "<b>" + it.word[0][0] + "</b>" + it.word[0].slice(1)) + "</span></div>";
         ctx.model.innerHTML = '<div class="hwStepName">' + step + '</div><div class="big">' + big + "</div>" + pic;
+        if (it.card) this.cardFallback(ctx.model.querySelector("img.card"), it.word[1]);
         // [다시 보기]는 모든 칸에서 (혼자 쓰기 칸은 본보기 자리에서만 보여 줌 — demo 참고)
         ctx.bShow.classList.remove("hwDone");
         ctx.bDone.classList.remove("glowNext");
@@ -335,6 +363,18 @@
           });
         else KP.voice.say(say);
         ctx.hint(() => this.startPoint(ctx), cell.mode === "alone" ? "옆의 글자를 보고 써요!" : "노란 동그라미에서 시작해요!");
+      },
+      /** 그림 카드를 못 읽으면 이모지로 (CSP 때문에 인라인 onerror 대신 addEventListener) */
+      cardFallback(img, emoji) {
+        if (!img) return;
+        const swap = () => {
+          if (!img.isConnected) return;
+          const t = document.createElement("span");
+          t.innerHTML = KP.E(emoji);
+          img.replaceWith(...t.childNodes);
+        };
+        img.addEventListener("error", swap, { once: true });
+        if (img.complete && !img.naturalWidth && img.src) swap();
       },
       fit(ctx) {
         const w = ctx.board.clientWidth,
@@ -438,7 +478,7 @@
           if (s.o) g.arc(s.o[0] * k, s.o[1] * k, s.o[2] * k, 0, Math.PI * 2);
           else s.forEach(([x, y], j) => (j ? g.lineTo(x * k, y * k) : g.moveTo(x * k, y * k)));
         };
-        const lw = (c.syl ? 9 : 13) * k;
+        const lw = (c.syl === 3 ? 7.5 : c.syl ? 9 : 13) * k; // syl 3 = 받침 글자(3층) — 획 사이가 좁아 가늘게
         g.lineCap = g.lineJoin = "round";
         const nextS = T.sdone.indexOf(false);
         strokes.forEach((s, si) => {
@@ -470,9 +510,16 @@
               b = P[Math.min(P.length - 1, Math.floor(P.length * 0.5) + 2)];
             const ang = Math.atan2(b.y - a.y, b.x - a.x);
             // 획 옆으로 살짝 비켜서 그림
-            const off = (c.syl ? 7.5 : 10.5) * k;
-            const ox = Math.cos(ang - Math.PI / 2) * off,
+            const off = (c.syl === 3 ? 6.5 : c.syl ? 7.5 : 10.5) * k;
+            let ox = Math.cos(ang - Math.PI / 2) * off,
               oy = Math.sin(ang - Math.PI / 2) * off;
+            // 칸 가장자리 밖으로 나가면(받침 글자의 맨 윗획 등) 획 반대쪽에 그림
+            const ex = a.x + ox / k,
+              ey = a.y + oy / k;
+            if (ex < 4 || ex > 96 || ey < 4 || ey > 96) {
+              ox = -ox;
+              oy = -oy;
+            }
             const x = a.x * k + ox,
               y = a.y * k + oy,
               L = (c.syl ? 4 : 5.5) * k;
@@ -494,7 +541,7 @@
         // 시작점 번호 (따라 쓰기: 모든 획 / 흐린 글씨: 다음 획만)
         if (!T.done && c.mode !== "alone") {
           // 번호 동그라미가 서로 겹치지 않게 놓은 자리를 기억 (ㄷ·ㄹ·ㅁ·ㅌ, '피'처럼 획이 많은 글자)
-          const ru = c.syl ? 4.2 : 5.6;
+          const ru = c.syl === 3 ? 3.7 : c.syl ? 4.2 : 5.6;
           const placed = [];
           strokes.forEach((s, si) => {
             const mine = T.pts.filter((z) => z.s === si);
@@ -567,7 +614,7 @@
         this.playStrokes(ctx, {
           g,
           k,
-          lw: (c.syl ? 6.5 : 8.5) * k,
+          lw: (c.syl === 3 ? 5.5 : c.syl ? 6.5 : 8.5) * k,
           alive,
           count,
           wait: count ? intro : null, // 세는 글자는 "잘 봐요!"가 끝난 뒤 "하나"와 함께 첫 획 시작
@@ -618,7 +665,7 @@
           g.fillStyle = "#fff";
           g.fillRect(0, 0, cv.width, cv.height);
           g.strokeStyle = "#e3e7f2";
-          g.lineWidth = (c.syl ? 9 : 13) * k;
+          g.lineWidth = (c.syl === 3 ? 7.5 : c.syl ? 9 : 13) * k;
           g.lineCap = g.lineJoin = "round";
           (c.strokes || []).forEach((s) => {
             g.beginPath();
@@ -632,7 +679,7 @@
         this.playStrokes(ctx, {
           g,
           k,
-          lw: (c.syl ? 6.5 : 8.5) * k,
+          lw: (c.syl === 3 ? 5.5 : c.syl ? 6.5 : 8.5) * k,
           alive,
           count,
           under,
@@ -737,7 +784,7 @@
           const r = ink.getBoundingClientRect();
           return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100, p: e.pressure };
         };
-        const width = (p) => (ctx.cell && ctx.cell.syl ? 0.75 : 1) * (T.isPen ? 3.5 + 6 * Math.min(1, p > 0 ? p : 0.5) : 10);
+        const width = (p) => (ctx.cell && ctx.cell.syl ? (ctx.cell.syl === 3 ? 0.65 : 0.75) : 1) * (T.isPen ? 3.5 + 6 * Math.min(1, p > 0 ? p : 0.5) : 10);
         ink.addEventListener("pointerdown", (e) => {
           e.preventDefault();
           KP.audio.unlock();
@@ -1059,14 +1106,30 @@
         const bNext = U.btn("다음 " + KP.E("▶️"), "btn big primary");
         const bList = U.btn(KP.E("📒") + " 목차", "btn big");
         row.append(bRe, bNext, bList);
-        ctx.stamp.append(seal, starsEl, row);
+        // 다리 카드 (cfg.bridge: 그 글자의 그림·낱말 + 다른 놀이로 가는 단추) — 도장 옆에
+        const br = cfg.bridge ? cfg.bridge(it) : null;
+        if (br) {
+          const top = U.el("div", "hwTop");
+          const bx = U.el("div", "hwBridge");
+          const card = U.btn(KP.E(br.pic) + "<span>" + br.label + "</span>", "bcard");
+          const bGo = U.btn(br.btn, "btn");
+          bx.append(card, bGo);
+          top.append(seal, bx);
+          ctx.stamp.append(top, starsEl, row);
+          ctx.tap(card, () => br.tapSay && br.tapSay());
+          ctx.tap(bGo, () => {
+            KP.audio.sfx("open");
+            br.go();
+          });
+        } else ctx.stamp.append(seal, starsEl, row);
         ctx.stamp.classList.add("on");
         ctx.tap(bRe, () => this.openItem(ctx, ctx.idx));
         ctx.tap(bNext, () => this.openItem(ctx, ctx.idx + 1));
         ctx.tap(bList, () => this.showBook(ctx));
         KP.audio.sfx("sparkle");
         if (it.en) KP.voice.en(it.en + "!");
-        KP.voice.say(word + "! " + (it.kind === "line" ? it.name : it.say) + " 완성!", it.en ? { queue: true } : undefined);
+        KP.voice.say(word + "! " + (it.doneSay || (it.kind === "line" ? it.name : it.say) + " 완성!"), it.en ? { queue: true } : undefined);
+        if (br && br.say) br.say(); // 다리 카드 낱말 ("Apple!") — 칭찬 뒤에 이어서
         ctx.hint(() => (ctx.stamp.classList.contains("on") ? bNext : null), "다음 것도 써 볼까요?");
         KP.confetti && KP.confetti(stars === 3 ? 160 : 90);
         // 세 개 완성할 때마다 스티커 한 장 — 새로 완성했거나 별이 늘었을 때만 셈 (같은 글자 반복으로 계속 받지 않게)

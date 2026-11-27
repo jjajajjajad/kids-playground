@@ -407,13 +407,14 @@ KP.game({
       cls: "num",
       render: (v) => String(v),
       right: (v) => v === answer,
-      // "이건 삼! 사를 찾아요! 넷!" — 이미 있는 조각을 이어 자연 음성으로
-      wrongMsg: (v) => "이건 " + U.numSino(v) + "! " + (t === "count" ? "다시 세어 볼까요?" : speak),
+      // 수 읽기 통일(2026-11-28): 개수(세기 판)는 고유어 "이건 셋!", 숫자 글자는 한자어 "이건 삼! 사를 찾아요! 넷!" — 모두 이미 있는 조각
+      wrongMsg: (v) => (t === "count" ? "이건 " + U.NAT[v] + "! 다시 세어 볼까요?" : "이건 " + U.numSino(v) + "! " + speak),
       onRight: async (v, b) => {
         U.replay(ask, "yay");
         U.replay(b, "jump");
         KP.audio.sfx("good");
-        KP.voice.say(U.numSino(answer) + "! " + (answer < 100 ? U.numNative(answer) + "!" : ""));
+        // 세기 판은 개수(고유어)를 먼저: "일곱! 숫자 7!" (숫자 배우기와 같은 말), 나머지는 "칠! 일곱!"
+        KP.voice.say(t === "count" ? U.NAT[answer] + "! 숫자 " + answer + "!" : U.numSino(answer) + "! " + (answer < 100 ? U.numNative(answer) + "!" : ""));
         ctx.score.add();
         ctx.round++;
         this.prog(ctx, ((ctx.round - 1) % 5) + 1, true);
