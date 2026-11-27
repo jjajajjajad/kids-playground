@@ -339,8 +339,8 @@ KP.game({
     };
 
     /* ---------- 들어오기: 폴짝 → 첨벙 ---------- */
-    let line = "진흙투성이 " + name + "! 깨끗이 씻겨 줘요";
-    if (!(KP.voice._natUrls && KP.voice._natUrls(line))) line = "진흙투성이 친구! 깨끗이 씻겨 줘요";
+    let line = "진흙투성이 " + name + "! 깨끗이 씻겨 줘요!";
+    if (!(KP.voice._natUrls && KP.voice._natUrls(line))) line = "진흙투성이 친구! 깨끗이 씻겨 줘요!";
     await Promise.race([act.jumpTo(seat[0], seat[1], 0.85, 0.55), ctx.wait(1300)]);
     if (!live()) return;
     entering = false;

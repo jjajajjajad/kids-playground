@@ -511,7 +511,7 @@ KP.game({
       if (guided) {
         if (lv === 1) guide();
         else {
-          ctx.say("하마 이에 세균이 있어요! 치카치카 닦아 줘요 🪥");
+          ctx.say("하마 이에 세균이 있어요! 치카치카 닦아 줘요! 🪥");
           ctx.after(2200, () => live() && S.on && guide());
         }
       } else {
@@ -570,7 +570,7 @@ KP.game({
       ctx.restOn = false;
       ctx.cup.classList.add("glow");
       U.replay(ctx.cup, "press");
-      ctx.say("이제 물로 헹궈요! 컵을 눌러요");
+      ctx.say("이제 물로 헹궈요! 컵을 눌러요!");
       ctx.hint(() => ctx.cup, "컵을 눌러요!");
       ctx.onCup = go;
     });
