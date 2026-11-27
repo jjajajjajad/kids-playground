@@ -1887,3 +1887,6 @@ img.e,
 @media (max-height: 500px), (max-width: 480px) {
   .secHead { font-size: 19px; margin: 4px 0 -2px; padding: 3px 14px 3px 5px; min-width: 40%; }
 }
+/* 홈 버튼 스티커 그림(assets/icons, 2026-11-28): 흰 테두리가 있어 이모지보다 조금 크게 */
+.cIco .eart { width: 1.3em; height: 1.3em; vertical-align: middle; }
+.tab .eart, .act .eart { width: 1.25em; height: 1.25em; }

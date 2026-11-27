@@ -1,3 +1,4 @@
 /* 자동 생성 */
-KP.VERSION="5b381c7c (2026-11-28 00:15 KST)";
+KP.VERSION="bacdd617 (2026-11-28 01:08 KST)";
 KP.STATS_URL="https://kp-stats.jdhgto.workers.dev";
+KP.ICON_ART=["TAB-bigkid","TAB-make","TAB-music","TAB-play","TAB-smart","TAB-study","TOP-key","TOP-music","abc","animals","awrite","balloon","band","bath","brush","bubble","candle","candy","color","colororder","colorpop","connect","count","croc","decal","dotdot","dots","draw","dress","drum","egg","emotion","face","feed","firework","fish","floatsink","fruit","gallery","grow","handwash","hangul","hmerge","hospital","hwrite","icecream","inst","jigsaw","light","listen","maze","memory","missing","mix","mole","more","musicbox","n100","numbers","nwrite","odd","paintbook","paintlab","pattern","peekaboo","piano","potty","race","realpiano","robot","rocket","rps","seasons","sequence","shadow","shape","simon","size","sort","sorter","spatial","stickers","trace","train","wipe","xylo","zoo","zoopaint"];

@@ -184,6 +184,12 @@ KP.EPRE={"abacus":1,"artist-palette":1,"balance-scale":1,"balloon":1,"basket":1,
     }
     return out;
   };
+  /** 홈 버튼 그림(2026-11-28, 힉스필드 스티커 그림 assets/icons/<key>.webp) — 없으면 이모지(KP.E pre)로.
+   *  key: 놀이 id · "TAB-<탭 id>" · "stickers" · "gallery" · "TOP-music". 목록은 빌드가 KP.ICON_ART 로 넣음 */
+  KP.art = (key, emoji, cls = "") =>
+    KP.ICON_ART && KP.ICON_ART.includes(key) && webp
+      ? '<img class="e eart ' + cls + '" src="assets/icons/' + key + '.webp" alt="" draggable="false">'
+      : KP.E(emoji, cls, true);
   /** 이모지 하나를 담은 요소 */
   KP.Eel = (ch, cls = "") => {
     const span = document.createElement("span");
@@ -5976,9 +5982,9 @@ void main(){
       KP.settings.set({ lastCat: (KP.CATS.find((c) => !st.lockCats.includes(c.id)) || {}).id || st.lastCat });
       KP.renderHome();
     });
-    const bSt = U.btn(KP.E("📒", "", true) + "<b>0</b>", "act stickerBtn");
-    const bGal = U.btn(KP.E("🖼️", "", true), "act galBtn");
-    const bMusic = U.btn(KP.E("🎵", "", true), "act musicBtn");
+    const bSt = U.btn(KP.art("stickers", "📒") + "<b>0</b>", "act stickerBtn");
+    const bGal = U.btn(KP.art("gallery", "🖼️"), "act galBtn");
+    const bMusic = U.btn(KP.art("TOP-music", "🎵"), "act musicBtn");
     const bSet = U.btn(KP.E("⚙️", "", true), "act setBtn");
     acts.append(bKey, bSt, bGal, bMusic, bSet); // 전체 화면(📺)은 아이가 잘못 눌러 풀지 않게 설정 화면으로 옮김
     top.append(brand, acts);
@@ -6018,7 +6024,7 @@ void main(){
 
     KP.CATS.forEach((c) => {
       // 이름(음성으로도 읽음) + 좁은 화면용 짧은 이름(폰에서 잘리지 않게)
-      const t = U.btn(KP.E(c.icon, "", true) + '<span class="tFull">' + c.name + '</span><span class="tShort">' + (c.short || c.name) + "</span>", "tab");
+      const t = U.btn(KP.art("TAB-" + c.id, c.icon) + '<span class="tFull">' + c.name + '</span><span class="tShort">' + (c.short || c.name) + "</span>", "tab");
       t.dataset.cat = c.id;
       t.style.setProperty("--cat", c.color);
       t.style.setProperty("--tsoft", c.soft);
@@ -6085,8 +6091,8 @@ void main(){
       const isHero = id === hero;
       const card = U.btn(
         isHero
-          ? '<span class="hTag">오늘의 도전</span><span class="cIco">' + KP.E(g.icon) + '</span><span class="cName">' + g.name + '</span><span class="hGo">시작!</span>'
-          : '<span class="cIco">' + KP.E(g.icon, "", true) + '</span><span class="cName">' + g.name + "</span>",
+          ? '<span class="hTag">오늘의 도전</span><span class="cIco">' + (KP.ICON_ART && KP.ICON_ART.includes(id) ? KP.art(id, g.icon) : KP.E(g.icon)) + '</span><span class="cName">' + g.name + '</span><span class="hGo">시작!</span>'
+          : '<span class="cIco">' + KP.art(id, g.icon) + '</span><span class="cName">' + g.name + "</span>",
         "card" + (isHero ? " hero" : "")
       );
       card.style.setProperty("--i", i);
@@ -6128,11 +6134,19 @@ void main(){
             if (id === hero) {
               // 오늘의 도전은 맨 위에 있음 — 제자리에는 작은 카드로 한 번 더 (어디 있는지 알게)
               const g = KP.GAMES[id];
-              const c = U.btn('<span class="cIco">' + KP.E(g.icon, "", true) + '</span><span class="cName">' + g.name + "</span>", "card");
+              const c = U.btn('<span class="cIco">' + KP.art(id, g.icon) + '</span><span class="cName">' + g.name + "</span>", "card");
               c.style.setProperty("--i", n);
               c.style.setProperty("--rot", ROT[n++ % ROT.length] + "deg");
               c.dataset.sec = sb.id;
-              c.addEventListener("click", () => { KP.audio.sfx("open"); KP.voice.hold(g.name); U.replay(c, "press"); setTimeout(() => KP.open(id), 140); });
+              c.addEventListener("click", () => {
+                if (c.dataset.busy) return; // 연타 시 두 번 열리지 않게 (위 카드와 같음)
+                c.dataset.busy = "1";
+                setTimeout(() => delete c.dataset.busy, 1000);
+                KP.audio.sfx("open");
+                KP.voice.hold(g.name);
+                U.replay(c, "press");
+                setTimeout(() => KP.open(id), 140);
+              });
               grid.appendChild(c);
             } else card1(id, n++);
             grid.lastChild.dataset.sec = sb.id;
