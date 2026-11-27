@@ -324,8 +324,9 @@ KP.game({
       ctx.suggested = true;
       ctx.after(2600, () => {
         if (ctx.m !== "learn") return;
+        if (ctx.songEl && ctx.songEl.classList.contains("on")) return; // 노래 중엔 끼어들지 않음
         U.replay(ctx.bQuiz, "glow");
-        KP.voice.say("우와! 퀴즈도 해 볼까요?");
+        KP.voice.say("우와! 퀴즈도 해 볼까요?", { queue: true }); // 막 누른 글자 소리를 자르지 않게
       });
     }
     ctx.hint(() => (ctx.spot.classList.contains("on") ? bWrite : null), "손가락으로 따라 써 볼까요?");
@@ -392,6 +393,7 @@ KP.game({
   ],
   songStop(ctx) {
     ctx.songTok = (ctx.songTok || 0) + 1;
+    if (ctx.songEl && ctx.songEl.classList.contains("on")) KP.audio.newScene(); // 미리 예약해 둔 끝 가락도 멈춤
     if (ctx.songEl) ctx.songEl.classList.remove("on");
   },
   async song(ctx) {
@@ -822,10 +824,16 @@ KP.game({
       },
     });
     btns.forEach((b, i) => b.style.setProperty("--c", ctx.CC[(ti + i * 2) % ctx.CC.length]));
-    // 틀리면 영어로 다시 들려주기 — 그새 정답을 눌렀거나 물음·탭이 바뀌었으면 말하지 않음
-    btns.forEach((b) => !b.dataset.right && b.addEventListener("click", () => ctx.after(1900, () => {
-      if (!solved && qk === ctx.qk && tk === ctx.spTok && ctx.m === "quiz" && ctx._active) KP.voice.en(en);
-    })));
+    // 틀리면 영어로 다시 들려주기 — 틀림 안내 뒤에 이어서(자르지 않게), 연달아 틀려도 한 번만.
+    // 그새 정답을 눌렀거나 물음·탭이 바뀌었으면 말하지 않음
+    let reT = 0;
+    btns.forEach((b) => !b.dataset.right && b.addEventListener("click", () => {
+      if (reT) ctx.cancel(reT);
+      reT = ctx.after(600, () => {
+        reT = 0;
+        if (!solved && qk === ctx.qk && tk === ctx.spTok && ctx.m === "quiz" && ctx._active) KP.voice.en(en, { queue: true });
+      });
+    }));
     ctx.hint(() => btns.find((b) => b.dataset.right), ask);
   },
   /* ---------- 4단계 퀴즈: 소리 듣고 글자 찾기 ----------
@@ -882,12 +890,12 @@ KP.game({
         U.replay(b, "jump");
         KP.audio.sfx("good");
         KP.store.set("abc:snd", cnt + 1);
-        KP.voice.say(self.nun(ctx, c) + " " + s + " 소리! " + self.natW(w) + "!");
+        const said = KP.voice.say(self.nun(ctx, c) + " " + s + " 소리! " + self.natW(w) + "!");
         ctx.score.add();
         ctx.round++;
         self.prog(ctx, ((ctx.round - 1) % 5) + 1, true);
-        await ctx.wait(1900);
-        if (tk !== ctx.spTok) return;
+        await Promise.all([ctx.wait(1900), said]); // 정답 설명을 끝까지 듣고 칭찬
+        if (!ctx._active || tk !== ctx.spTok) return;
         const bg = ctx.round % 5 === 0;
         const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 소리 박사!" : "딩동댕!", quiet: !bg });
         if (ok && ctx.m === "quiz" && tk === ctx.spTok) self.quiz(ctx);
@@ -895,9 +903,14 @@ KP.game({
     });
     btns.forEach((b, i) => b.style.setProperty("--c", ctx.CC[(ti + i * 2) % ctx.CC.length]));
     // 틀리면 고른 글자 소리를 알려 준 뒤 정답 소리를 한 번 더 (앞 말 뒤에 이어서 — 겹치지 않게)
-    btns.forEach((b) => !b.dataset.right && b.addEventListener("click", () => ctx.after(600, () => {
-      if (!solved && qk === ctx.qk && tk === ctx.spTok && ctx.m === "quiz" && ctx._active) KP.voice.say(s + "! " + s + "!", { queue: true });
-    })));
+    let reT = 0; // 연달아 틀려도 다시 듣기는 한 번만
+    btns.forEach((b) => !b.dataset.right && b.addEventListener("click", () => {
+      if (reT) ctx.cancel(reT);
+      reT = ctx.after(600, () => {
+        reT = 0;
+        if (!solved && qk === ctx.qk && tk === ctx.spTok && ctx.m === "quiz" && ctx._active) KP.voice.say(s + "! " + s + "!", { queue: true });
+      });
+    }));
     ctx.hint(() => btns.find((b) => b.dataset.right), ask);
   },
 });

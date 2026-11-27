@@ -414,12 +414,12 @@ KP.game({
         U.replay(b, "jump");
         KP.audio.sfx("good");
         // 세기 판은 개수(고유어)를 먼저: "일곱! 숫자 7!" (숫자 배우기와 같은 말), 나머지는 "칠! 일곱!"
-        KP.voice.say(t === "count" ? U.NAT[answer] + "! 숫자 " + answer + "!" : U.numSino(answer) + "! " + (answer < 100 ? U.numNative(answer) + "!" : ""));
+        const said = KP.voice.say(t === "count" ? U.NAT[answer] + "! 숫자 " + answer + "!" : U.numSino(answer) + "! " + (answer < 100 ? U.numNative(answer) + "!" : ""));
         ctx.score.add();
         ctx.round++;
         this.prog(ctx, ((ctx.round - 1) % 5) + 1, true);
-        await ctx.wait(1300);
-        if (tk !== ctx.tok) return; // 그새 탭(100판·10씩 세기)을 바꿨으면 그 화면에서 축하하지 않음
+        await Promise.all([ctx.wait(1300), said]); // 정답 말을 끝까지 듣고 칭찬
+        if (!ctx._active || tk !== ctx.tok) return; // 그새 탭(100판·10씩 세기)을 바꿨으면 그 화면에서 축하하지 않음
         const bg = ctx.round % 5 === 0;
         const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 숫자 박사!" : "딩동댕!", quiet: !bg });
         if (ok && ctx.m === "quiz" && tk === ctx.tok) this.quiz(ctx);

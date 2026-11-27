@@ -63,9 +63,11 @@
   /* 놀이 카드를 누르면 이름을 읽는데, 곧바로 열리는 놀이 화면이 그 소리를 끊지 않게:
      이름을 다 읽을 때까지(최대 3초) 다른 말은 이름 뒤로 미루고, 멈춤 요청도 무시 */
   let holdP = null,
+    holdTail = null, // 이름 뒤로 미룬 말들의 마지막 (줄 서기 말이 그 뒤에 이어지게)
     holdUntil = 0;
   V.hold = function (text) {
     holdUntil = performance.now() + 3000;
+    holdTail = null;
     const p = (holdP = sayNow(text, {}));
     p.then(() => {
       if (holdP === p) {
@@ -78,9 +80,12 @@
   const holding = () => holdP && performance.now() < holdUntil;
   V.say = function (text, o = {}) {
     if (KP.who) text = KP.who(text); // "{부름}" → "동훈아," (아이 이름)
-    if (holding() && !o.queue) {
-      const p = holdP;
-      return p.then(() => sayNow(text, o));
+    if (holding()) {
+      // 이름을 읽는 중: 보통 말은 이름 뒤에, 줄 서기 말은 미뤄 둔 말 뒤에 차례로
+      // (예전엔 줄 서기 말이 먼저 예약됐다가 이름 뒤에 시작한 보통 말에 잘려 사라짐 — ABC 퀴즈 "에이를 찾아요!")
+      const p = (o.queue && holdTail ? holdTail : holdP).then(() => sayNow(text, o.queue && holdTail ? o : Object.assign({}, o, { queue: false })));
+      holdTail = p;
+      return p;
     }
     return sayNow(text, o);
   };

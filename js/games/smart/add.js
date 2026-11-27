@@ -128,6 +128,7 @@ KP.game({
     const lv = ctx.level;
     const tk = (ctx.tok = (ctx.tok || 0) + 1);
     const live = () => tk === ctx.tok && ctx._active;
+    let solved = false; // 맞힌 뒤에는 사과를 눌러도 세지 않음 (정답 말을 자르지 않게)
     ctx.flying = false;
     const q = this.make(ctx);
     const hi = lv === 1 ? 5 : 10;
@@ -160,6 +161,7 @@ KP.game({
       ctx.hint(() => btns.find((x) => x.dataset.right), "모두 몇 개예요?");
     };
     const onCount = (b, mark) => {
+      if (solved || !live()) return;
       if (b.classList.contains("on")) return U.replay(b, "wig");
       k++;
       b.classList.add("on");
@@ -171,7 +173,7 @@ KP.game({
       if (mustCount && k >= things.length) ctx.after(650, reveal);
     };
     const recount = () => {
-      if (!live()) return;
+      if (solved || !live()) return;
       k = 0;
       things.forEach((x) => {
         x.classList.remove("on", "fill");
@@ -235,6 +237,8 @@ KP.game({
       right: (v) => v === q.ans,
       wrongMsg: (v) => "이건 " + (U.NAT[v] || v) + "! " + (q.kind === "ten" ? "빈칸을 세어 봐요!" : "다시 세어 볼까요?"),
       onRight: async (v, b) => {
+        solved = true;
+        let said;
         U.replay(b, "jump");
         A.sfx("good");
         ctx.eq.innerHTML = eqHTML(String(q.ans));
@@ -248,14 +252,14 @@ KP.game({
               A.note(A.SCALE[Math.min(q.a + i, 11)], { inst: "marimba", dur: 0.25, vol: 0.25 });
             })
           );
-          KP.voice.say(U.NAT[q.ans] + "! 열이 됐어요!");
+          said = KP.voice.say(U.NAT[q.ans] + "! 열이 됐어요!");
         } else {
           things.forEach((x, i) => ctx.after(i * 70, () => live() && U.replay(x, "jump")));
-          KP.voice.say(U.NAT[q.ans] + "! 딩동댕!");
+          said = KP.voice.say(U.NAT[q.ans] + "! 딩동댕!");
         }
         ctx.score.add();
         ctx.round++;
-        await ctx.wait(q.kind === "ten" ? 1900 : 1500);
+        await Promise.all([ctx.wait(q.kind === "ten" ? 1900 : 1500), said]); // 정답 말을 끝까지 듣고 칭찬
         if (!live()) return;
         const big = ctx.round % 5 === 0;
         const ok = await ctx.win({ big, msg: big ? "{부름} 더하기 박사!" : "딩동댕!", quiet: !big });

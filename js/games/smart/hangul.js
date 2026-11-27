@@ -354,7 +354,7 @@ KP.game({
       ctx.after(3200, () => {
         if (ctx.m !== kind) return;
         U.replay(ctx.bMerge, "glow");
-        KP.voice.say("글자 박사! 글자 합체도 해 볼까요?");
+        KP.voice.say("글자 박사! 글자 합체도 해 볼까요?", { queue: true }); // 막 누른 카드 설명을 자르지 않게
       });
     }
     ctx.hint(() => (ctx.spot.classList.contains("on") ? bWrite : null), "손가락으로 따라 써 볼까요?");
@@ -413,7 +413,8 @@ KP.game({
     const four = cfg.list.length === 4 && (cfg.cp || 2) === 2;
     ans.style.setProperty("--szp", four ? "clamp(80px,27vw,124px)" : cfg.szp || "clamp(64px,22vw,110px)");
     ctx.q.append(big, ans);
-    if (cfg.bigCls === "ear") ctx.tap(big, () => KP.voice.say(cfg.speak));
+    let solved = false; // 정답 뒤 👂 을 누르면 정답 설명이 잘리던 것 막기
+    if (cfg.bigCls === "ear") ctx.tap(big, () => !solved && KP.voice.say(cfg.speak));
     ctx.say(cfg.bubble || cfg.ask, false);
     ctx.instr = cfg.speak || cfg.ask;
     KP.voice.say(cfg.speak || cfg.ask);
@@ -426,13 +427,14 @@ KP.game({
         U.replay(big, "yay");
         U.replay(b, "jump");
         KP.audio.sfx("good");
-        KP.voice.say(cfg.sayRight(v));
+        solved = true;
+        const said = KP.voice.say(cfg.sayRight(v));
         if (cfg.after) cfg.after(big, v);
         ctx.score.add();
         ctx.round++;
         self.prog(ctx, ((ctx.round - 1) % 5) + 1, true);
-        await ctx.wait(1300);
-        if (tk !== ctx.qToken) return; // 그새 모드를 바꿨으면 지난 판 축하 안 함
+        await Promise.all([ctx.wait(1300), said]); // "기역! 그! 기차의 기!" 를 끝까지 듣고 다음 문제
+        if (!ctx._active || tk !== ctx.qToken) return; // 그새 모드를 바꿨으면 지난 판 축하 안 함
         const bg = ctx.round % 5 === 0;
         const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 한글 박사!" : "딩동댕!", quiet: !bg });
         if (ok && ctx.m === "quiz" && tk === ctx.qToken) self.quiz(ctx);

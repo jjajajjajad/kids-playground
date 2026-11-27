@@ -619,7 +619,8 @@
           count,
           wait: count ? intro : null, // 세는 글자는 "잘 봐요!"가 끝난 뒤 "하나"와 함께 첫 획 시작
           done: () => {
-            ctx.after(700, () => {
+            // 획이 짧아 시범이 빨리 끝나도 "잘 봐요! 이렇게 써요." 를 끝까지 듣고 다음 안내
+            Promise.all([intro, ctx.wait(700)]).then(() => {
               if (!alive()) return;
               g.clearRect(0, 0, ctx.icv.width, ctx.icv.height);
               T.demoing = false;
@@ -685,7 +686,7 @@
           under,
           wait: count ? intro : null,
           done: () => {
-            ctx.after(900, () => {
+            Promise.all([intro, ctx.wait(900)]).then(() => {
               if (!alive()) return;
               cv.remove();
               ctx.T.peeking = false;
@@ -1071,12 +1072,13 @@
         cellEl.appendChild(mini);
         cellEl.appendChild(U.el("span", "s", "★".repeat(st)));
         KP.audio.sfx("good");
-        KP.voice.say(U.pick(st === 3 ? ["와, 아주 잘 썼어요!", "멋져요!", "최고예요!"] : st === 2 ? ["잘했어요!", "좋아요!"] : ["좋아요! 다음엔 선을 따라가 봐요!", "잘했어요! 점선을 보며 써요!"]));
+        const praise = KP.voice.say(U.pick(st === 3 ? ["와, 아주 잘 썼어요!", "멋져요!", "최고예요!"] : st === 2 ? ["잘했어요!", "좋아요!"] : ["좋아요! 다음엔 선을 따라가 봐요!", "잘했어요! 점선을 보며 써요!"]));
         ctx.bDone.classList.remove("glowNext");
         const tok = ctx.tok,
           dt0 = ctx.dtok; // 그사이 [지우기]를 누르면(dtok 바뀜) 넘어가지 않음
-        ctx.after(1100, () => {
-          if (tok !== ctx.tok || dt0 !== ctx.dtok) return;
+        // 칭찬을 끝까지 듣고 다음 칸 (1.1초만 기다리면 긴 칭찬이 다음 칸 안내에 잘림)
+        Promise.all([praise, ctx.wait(1100)]).then(() => {
+          if (!ctx._active || tok !== ctx.tok || dt0 !== ctx.dtok) return;
           if (ctx.ci < ctx.cells.length - 1) {
             ctx.ci++;
             this.startCell(ctx);
