@@ -51,6 +51,12 @@
     }
     return out;
   };
+  /** 홈 버튼 그림(2026-11-28, 힉스필드 스티커 그림 assets/icons/<key>.webp) — 없으면 이모지(KP.E pre)로.
+   *  key: 놀이 id · "TAB-<탭 id>" · "stickers" · "gallery" · "TOP-music". 목록은 빌드가 KP.ICON_ART 로 넣음 */
+  KP.art = (key, emoji, cls = "") =>
+    KP.ICON_ART && KP.ICON_ART.includes(key) && webp
+      ? '<img class="e eart ' + cls + '" src="assets/icons/' + key + '.webp" alt="" draggable="false">'
+      : KP.E(emoji, cls, true);
   /** 이모지 하나를 담은 요소 */
   KP.Eel = (ch, cls = "") => {
     const span = document.createElement("span");

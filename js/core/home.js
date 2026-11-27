@@ -462,9 +462,9 @@
       KP.settings.set({ lastCat: (KP.CATS.find((c) => !st.lockCats.includes(c.id)) || {}).id || st.lastCat });
       KP.renderHome();
     });
-    const bSt = U.btn(KP.E("📒", "", true) + "<b>0</b>", "act stickerBtn");
-    const bGal = U.btn(KP.E("🖼️", "", true), "act galBtn");
-    const bMusic = U.btn(KP.E("🎵", "", true), "act musicBtn");
+    const bSt = U.btn(KP.art("stickers", "📒") + "<b>0</b>", "act stickerBtn");
+    const bGal = U.btn(KP.art("gallery", "🖼️"), "act galBtn");
+    const bMusic = U.btn(KP.art("TOP-music", "🎵"), "act musicBtn");
     const bSet = U.btn(KP.E("⚙️", "", true), "act setBtn");
     acts.append(bKey, bSt, bGal, bMusic, bSet); // 전체 화면(📺)은 아이가 잘못 눌러 풀지 않게 설정 화면으로 옮김
     top.append(brand, acts);
@@ -504,7 +504,7 @@
 
     KP.CATS.forEach((c) => {
       // 이름(음성으로도 읽음) + 좁은 화면용 짧은 이름(폰에서 잘리지 않게)
-      const t = U.btn(KP.E(c.icon, "", true) + '<span class="tFull">' + c.name + '</span><span class="tShort">' + (c.short || c.name) + "</span>", "tab");
+      const t = U.btn(KP.art("TAB-" + c.id, c.icon) + '<span class="tFull">' + c.name + '</span><span class="tShort">' + (c.short || c.name) + "</span>", "tab");
       t.dataset.cat = c.id;
       t.style.setProperty("--cat", c.color);
       t.style.setProperty("--tsoft", c.soft);
@@ -571,8 +571,8 @@
       const isHero = id === hero;
       const card = U.btn(
         isHero
-          ? '<span class="hTag">오늘의 도전</span><span class="cIco">' + KP.E(g.icon) + '</span><span class="cName">' + g.name + '</span><span class="hGo">시작!</span>'
-          : '<span class="cIco">' + KP.E(g.icon, "", true) + '</span><span class="cName">' + g.name + "</span>",
+          ? '<span class="hTag">오늘의 도전</span><span class="cIco">' + (KP.ICON_ART && KP.ICON_ART.includes(id) ? KP.art(id, g.icon) : KP.E(g.icon)) + '</span><span class="cName">' + g.name + '</span><span class="hGo">시작!</span>'
+          : '<span class="cIco">' + KP.art(id, g.icon) + '</span><span class="cName">' + g.name + "</span>",
         "card" + (isHero ? " hero" : "")
       );
       card.style.setProperty("--i", i);
@@ -614,7 +614,7 @@
             if (id === hero) {
               // 오늘의 도전은 맨 위에 있음 — 제자리에는 작은 카드로 한 번 더 (어디 있는지 알게)
               const g = KP.GAMES[id];
-              const c = U.btn('<span class="cIco">' + KP.E(g.icon, "", true) + '</span><span class="cName">' + g.name + "</span>", "card");
+              const c = U.btn('<span class="cIco">' + KP.art(id, g.icon) + '</span><span class="cName">' + g.name + "</span>", "card");
               c.style.setProperty("--i", n);
               c.style.setProperty("--rot", ROT[n++ % ROT.length] + "deg");
               c.dataset.sec = sb.id;
