@@ -125,8 +125,8 @@ window.KP = window.KP || {};
 
 /* ==== js/gen/emoji-map.js ==== */
 /* 자동 생성 — tools/build.js */
-KP.EMAP={"1️⃣":"keycap-1","1⃣":"keycap-1","2️⃣":"keycap-2","2⃣":"keycap-2","3️⃣":"keycap-3","3⃣":"keycap-3","4️⃣":"keycap-4","4⃣":"keycap-4","5️⃣":"keycap-5","5⃣":"keycap-5","↔":"left-right-arrow","↩️":"right-arrow-curving-left","↩":"right-arrow-curving-left","⌚":"watch","⏰":"alarm-clock","⏳":"hourglass-not-done","⏹️":"stop-button","⏹":"stop-button","▶":"play-button","▶️":"play-button","☀️":"sun","☀":"sun","☁️":"cloud","☁":"cloud","☂️":"umbrella","☂":"umbrella","☕":"hot-beverage","☝️":"index-pointing-up","☝":"index-pointing-up","⚖️":"balance-scale","⚖":"balance-scale","⚙️":"gear","⚙":"gear","⚡":"high-voltage","⚪":"white-circle","⚽":"soccer-ball","⚾":"baseball","⛄":"snowman-without-snow","⛈️":"cloud-with-lightning-and-rain","⛈":"cloud-with-lightning-and-rain","⛰️":"mountain","⛰":"mountain","⛱️":"umbrella-on-ground","⛱":"umbrella-on-ground","⛵":"sailboat","⛺":"tent","⛽":"fuel-pump","✂️":"scissors","✂":"scissors","✅":"check-mark-button","✈️":"airplane","✈":"airplane","✊":"raised-fist","✋":"raised-hand","✌️":"victory-hand","✌":"victory-hand","✍️":"writing-hand","✍":"writing-hand","✏️":"pencil","✏":"pencil","✔":"check-mark","✔️":"check-mark","✖":"multiply","✖️":"multiply","✨":"sparkles","❄️":"snowflake","❄":"snowflake","❓":"red-question-mark","❗":"red-exclamation-mark","❤️":"red-heart","❤":"red-heart","➕":"plus","➖":"minus","➡️":"right-arrow","➡":"right-arrow","⬆️":"up-arrow","⬆":"up-arrow","⬇️":"down-arrow","⬇":"down-arrow","⬛":"black-large-square","⭐":"star","⭕":"hollow-red-circle","〰️":"wavy-dash","〰":"wavy-dash","🃏":"joker","🌀":"cyclone","🌃":"night-with-stars","🌈":"rainbow","🌊":"water-wave","🌋":"volcano","🌍":"globe-showing-europe-africa","🌐":"globe-with-meridians","🌓":"first-quarter-moon","🌕":"full-moon","🌙":"crescent-moon","🌛":"first-quarter-moon-face","🌞":"sun-with-face","🌟":"glowing-star","🌧️":"cloud-with-rain","🌧":"cloud-with-rain","🌰":"chestnut","🌱":"seedling","🌲":"evergreen-tree","🌳":"deciduous-tree","🌴":"palm-tree","🌶️":"hot-pepper","🌶":"hot-pepper","🌷":"tulip","🌸":"cherry-blossom","🌹":"rose","🌺":"hibiscus","🌻":"sunflower","🌼":"blossom","🌽":"ear-of-corn","🌾":"sheaf-of-rice","🌿":"herb","🍁":"maple-leaf","🍂":"fallen-leaf","🍃":"leaf-fluttering-in-wind","🍄":"mushroom","🍅":"tomato","🍆":"eggplant","🍇":"grapes","🍉":"watermelon","🍊":"tangerine","🍋":"lemon","🍌":"banana","🍍":"pineapple","🍎":"red-apple","🍏":"green-apple","🍐":"pear","🍑":"peach","🍒":"cherries","🍓":"strawberry","🍔":"hamburger","🍕":"pizza","🍖":"meat-on-bone","🍙":"rice-ball","🍚":"cooked-rice","🍛":"curry-rice","🍜":"steaming-bowl","🍞":"bread","🍠":"roasted-sweet-potato","🍢":"oden","🍦":"soft-ice-cream","🍩":"doughnut","🍪":"cookie","🍫":"chocolate-bar","🍬":"candy","🍭":"lollipop","🍯":"honey-pot","🍰":"shortcake","🍲":"pot-of-food","🍳":"cooking","🍴":"fork-and-knife","🍽️":"fork-and-knife-with-plate","🍽":"fork-and-knife-with-plate","🎀":"ribbon","🎁":"wrapped-gift","🎂":"birthday-cake","🎃":"jack-o-lantern","🎆":"fireworks","🎈":"balloon","🎉":"party-popper","🎋":"tanabata-tree","🎐":"wind-chime","🎒":"backpack","🎞️":"film-frames","🎞":"film-frames","🎤":"microphone","🎧":"headphone","🎨":"artist-palette","🎩":"top-hat","🎪":"circus-tent","🎮":"video-game","🎯":"bullseye","🎲":"game-die","🎵":"musical-note","🎶":"musical-notes","🎸":"guitar","🎹":"musical-keyboard","🎺":"trumpet","🎻":"violin","🎼":"musical-score","🏀":"basketball","🏁":"chequered-flag","🏃":"person-running","🏅":"sports-medal","🏆":"trophy","🏎️":"racing-car","🏎":"racing-car","🏖️":"beach-with-umbrella","🏖":"beach-with-umbrella","🏜️":"desert","🏜":"desert","🏝️":"desert-island","🏝":"desert-island","🏞️":"national-park","🏞":"national-park","🏠":"house","🏡":"house-with-garden","🏥":"hospital","🏫":"school","🏰":"castle","🐄":"cow","🐇":"rabbit","🐈":"cat","🐉":"dragon","🐊":"crocodile","🐌":"snail","🐍":"snake","🐑":"ewe","🐒":"monkey","🐓":"rooster","🐔":"chicken","🐕":"dog","🐘":"elephant","🐙":"octopus","🐚":"spiral-shell","🐛":"bug","🐜":"ant","🐝":"honeybee","🐞":"lady-beetle","🐟":"fish","🐠":"tropical-fish","🐡":"blowfish","🐢":"turtle","🐣":"hatching-chick","🐤":"baby-chick","🐥":"front-facing-baby-chick","🐦":"bird","🐧":"penguin","🐨":"koala","🐫":"two-hump-camel","🐬":"dolphin","🐭":"mouse-face","🐮":"cow-face","🐯":"tiger-face","🐰":"rabbit-face","🐱":"cat-face","🐳":"spouting-whale","🐴":"horse-face","🐵":"monkey-face","🐶":"dog-face","🐷":"pig-face","🐸":"frog","🐹":"hamster","🐺":"wolf","🐻":"bear","🐼":"panda","🐾":"paw-prints","🐿️":"chipmunk","🐿":"chipmunk","👀":"eyes","👂":"ear","👃":"nose","👄":"mouth","👆":"backhand-index-pointing-up","👇":"backhand-index-pointing-down","👈":"backhand-index-pointing-left","👋":"waving-hand","👍":"thumbs-up","👏":"clapping-hands","👐":"open-hands","👑":"crown","👓":"glasses","👕":"t-shirt","👖":"jeans","👗":"dress","👙":"bikini","👜":"handbag","👟":"running-shoe","👦":"boy","👧":"girl","👨":"man","👩":"woman","👩‍⚕️":"woman-health-worker","👩‍⚕":"woman-health-worker","👴":"old-man","👵":"old-woman","👶":"baby","👸":"princess","👻":"ghost","💇":"person-getting-haircut","💊":"pill","💎":"gem-stone","💓":"beating-heart","💕":"two-hearts","💖":"sparkling-heart","💗":"growing-heart","💙":"blue-heart","💚":"green-heart","💛":"yellow-heart","💜":"purple-heart","💝":"heart-with-ribbon","💡":"light-bulb","💢":"anger-symbol","💤":"zzz","💥":"collision","💦":"sweat-droplets","💧":"droplet","💨":"dashing-away","💪":"flexed-biceps","💫":"dizzy","💮":"white-flower","💯":"hundred-points","💰":"money-bag","💾":"floppy-disk","📂":"open-file-folder","📄":"page-facing-up","📈":"chart-increasing","📊":"bar-chart","📋":"clipboard","📌":"pushpin","📍":"round-pushpin","📒":"ledger","📓":"notebook","📕":"closed-book","📖":"open-book","📗":"green-book","📘":"blue-book","📙":"orange-book","📚":"books","📝":"memo","📣":"megaphone","📦":"package","📴":"mobile-phone-off","📷":"camera","📸":"camera-with-flash","📺":"television","📻":"radio","🔁":"repeat-button","🔄":"counterclockwise-arrows-button","🔊":"speaker-high-volume","🔍":"magnifying-glass-tilted-left","🔐":"locked-with-key","🔑":"key","🔒":"locked","🔓":"unlocked","🔔":"bell","🔗":"link","🔟":"keycap-10","🔢":"input-numbers","🔤":"input-latin-letters","🔥":"fire","🔦":"flashlight","🔧":"wrench","🔨":"hammer","🔫":"water-pistol","🔴":"red-circle","🔵":"blue-circle","🔶":"large-orange-diamond","🔷":"large-blue-diamond","🔺":"red-triangle","🕊️":"dove","🕊":"dove","🕯️":"candle","🕯":"candle","🕶️":"sunglasses","🕶":"sunglasses","🕷️":"spider","🕷":"spider","🖊️":"pen","🖊":"pen","🖌️":"paintbrush","🖌":"paintbrush","🖍️":"crayon","🖍":"crayon","🖤":"black-heart","🖨️":"printer","🖨":"printer","🖼️":"framed-picture","🖼":"framed-picture","🗂️":"card-index-dividers","🗂":"card-index-dividers","🗑️":"wastebasket","🗑":"wastebasket","🗺️":"world-map","🗺":"world-map","🗽":"statue-of-liberty","😀":"grinning-face","😃":"grinning-face-with-big-eyes","😄":"grinning-face-with-smiling-eyes","😆":"grinning-squinting-face","😊":"smiling-face-with-smiling-eyes","😋":"face-savoring-food","😎":"smiling-face-with-sunglasses","😖":"confounded-face","😠":"angry-face","😢":"crying-face","😣":"persevering-face","😨":"fearful-face","😮":"face-with-open-mouth","😲":"astonished-face","😳":"flushed-face","😴":"sleeping-face","😷":"face-with-medical-mask","🙂":"slightly-smiling-face","🙈":"see-no-evil-monkey","🙋":"person-raising-hand","🙌":"raising-hands","🚀":"rocket","🚁":"helicopter","🚂":"locomotive","🚌":"bus","🚎":"trolleybus","🚑":"ambulance","🚒":"fire-engine","🚓":"police-car","🚗":"automobile","🚙":"sport-utility-vehicle","🚛":"articulated-lorry","🚜":"tractor","🚦":"vertical-traffic-light","🚧":"construction","🚩":"triangular-flag","🚪":"door","🚲":"bicycle","🚶":"person-walking","🚽":"toilet","🚿":"shower","🛁":"bathtub","🛏️":"bed","🛏":"bed","🛝":"playground-slide","🛡️":"shield","🛡":"shield","🛣️":"motorway","🛣":"motorway","🛤️":"railway-track","🛤":"railway-track","🛷":"sled","🛸":"flying-saucer","🟠":"orange-circle","🟡":"yellow-circle","🟢":"green-circle","🟣":"purple-circle","🟥":"red-square","🟦":"blue-square","🟧":"orange-square","🟨":"yellow-square","🟩":"green-square","🟪":"purple-square","🟰":"heavy-equals-sign","🤍":"white-heart","🤎":"brown-heart","🤔":"thinking-face","🤖":"robot","🤝":"handshake","🤡":"clown-face","🤤":"drooling-face","🤧":"sneezing-face","🤨":"face-with-raised-eyebrow","🤫":"shushing-face","🤲":"palms-up-together","🥁":"drum","🥄":"spoon","🥅":"goal-net","🥒":"cucumber","🥕":"carrot","🥚":"egg","🥛":"glass-of-milk","🥜":"peanuts","🥝":"kiwi-fruit","🥣":"bowl-with-spoon","🥦":"broccoli","🥬":"leafy-green","🥳":"partying-face","🥵":"hot-face","🥾":"hiking-boot","🦀":"crab","🦁":"lion","🦄":"unicorn","🦅":"eagle","🦆":"duck","🦇":"bat","🦈":"shark","🦉":"owl","🦊":"fox","🦋":"butterfly","🦌":"deer","🦑":"squid","🦒":"giraffe","🦓":"zebra","🦕":"sauropod","🦖":"t-rex","🦙":"llama","🦛":"hippopotamus","🦜":"parrot","🦝":"raccoon","🦟":"mosquito","🦠":"microbe","🦩":"flamingo","🦭":"seal","🦴":"bone","🦵":"leg","🦶":"foot","🦷":"tooth","🦸":"person-superhero","🧀":"cheese-wedge","🧁":"cupcake","🧃":"beverage-box","🧊":"ice","🧒":"child","🧠":"brain","🧡":"orange-heart","🧢":"billed-cap","🧣":"scarf","🧤":"gloves","🧥":"coat","🧦":"socks","🧩":"puzzle-piece","🧪":"test-tube","🧮":"abacus","🧱":"brick","🧲":"magnet","🧸":"teddy-bear","🧹":"broom","🧺":"basket","🧻":"roll-of-paper","🧼":"soap","🧽":"sponge","🩳":"shorts","🩴":"thong-sandal","🩷":"pink-heart","🩹":"adhesive-bandage","🩻":"x-ray","🪀":"yo-yo","🪁":"kite","🪄":"magic-wand","🪇":"maracas","🪈":"flute","🪐":"ringed-planet","🪜":"ladder","🪣":"bucket","🪥":"toothbrush","🪨":"rock","🪵":"wood","🪸":"coral","🪺":"nest-with-eggs","🪻":"hyacinth","🪼":"jellyfish","🫂":"people-hugging","🫐":"blueberries","🫗":"pouring-liquid","🫘":"beans","🫙":"jar","🫧":"bubbles"};
-KP.EPRE={"abacus":1,"artist-palette":1,"balance-scale":1,"balloon":1,"basket":1,"bathtub":1,"bear":1,"beating-heart":1,"bell":1,"birthday-cake":1,"books":1,"bowl-with-spoon":1,"brain":1,"bubbles":1,"bullseye":1,"butterfly":1,"card-index-dividers":1,"carrot":1,"clown-face":1,"crayon":1,"crocodile":1,"cyclone":1,"dashing-away":1,"deciduous-tree":1,"dog-face":1,"door":1,"drum":1,"duck":1,"ear":1,"egg":1,"film-frames":1,"fireworks":1,"first-quarter-moon":1,"fish":1,"framed-picture":1,"gear":1,"glowing-star":1,"guitar":1,"hamster":1,"handshake":1,"hospital":1,"hundred-points":1,"input-latin-letters":1,"input-numbers":1,"joker":1,"keycap-1":1,"large-blue-diamond":1,"ledger":1,"light-bulb":1,"link":1,"lion":1,"locomotive":1,"lollipop":1,"magnet":1,"magnifying-glass-tilted-left":1,"memo":1,"musical-keyboard":1,"musical-note":1,"musical-notes":1,"musical-score":1,"notebook":1,"open-book":1,"package":1,"paintbrush":1,"pen":1,"pencil":1,"people-hugging":1,"person-superhero":1,"puzzle-piece":1,"racing-car":1,"rainbow":1,"raised-hand":1,"raising-hands":1,"red-apple":1,"red-question-mark":1,"red-triangle":1,"repeat-button":1,"robot":1,"rocket":1,"round-pushpin":1,"seedling":1,"smiling-face-with-smiling-eyes":1,"soap":1,"soft-ice-cream":1,"sponge":1,"sports-medal":1,"t-shirt":1,"test-tube":1,"toilet":1,"toothbrush":1,"vertical-traffic-light":1,"wavy-dash":1,"wind-chime":1};
+KP.EMAP={"1️⃣":"keycap-1","1⃣":"keycap-1","2️⃣":"keycap-2","2⃣":"keycap-2","3️⃣":"keycap-3","3⃣":"keycap-3","4️⃣":"keycap-4","4⃣":"keycap-4","5️⃣":"keycap-5","5⃣":"keycap-5","↔":"left-right-arrow","↩️":"right-arrow-curving-left","↩":"right-arrow-curving-left","⌚":"watch","⏰":"alarm-clock","⏳":"hourglass-not-done","⏹️":"stop-button","⏹":"stop-button","▶":"play-button","▶️":"play-button","☀️":"sun","☀":"sun","☁️":"cloud","☁":"cloud","☂️":"umbrella","☂":"umbrella","☕":"hot-beverage","☝️":"index-pointing-up","☝":"index-pointing-up","⚖️":"balance-scale","⚖":"balance-scale","⚙️":"gear","⚙":"gear","⚡":"high-voltage","⚪":"white-circle","⚽":"soccer-ball","⚾":"baseball","⛄":"snowman-without-snow","⛈️":"cloud-with-lightning-and-rain","⛈":"cloud-with-lightning-and-rain","⛰️":"mountain","⛰":"mountain","⛱️":"umbrella-on-ground","⛱":"umbrella-on-ground","⛵":"sailboat","⛺":"tent","⛽":"fuel-pump","✂️":"scissors","✂":"scissors","✅":"check-mark-button","✈️":"airplane","✈":"airplane","✊":"raised-fist","✋":"raised-hand","✌️":"victory-hand","✌":"victory-hand","✍️":"writing-hand","✍":"writing-hand","✏️":"pencil","✏":"pencil","✔":"check-mark","✔️":"check-mark","✖":"multiply","✖️":"multiply","✨":"sparkles","❄️":"snowflake","❄":"snowflake","❓":"red-question-mark","❗":"red-exclamation-mark","❤️":"red-heart","❤":"red-heart","➕":"plus","➖":"minus","➡️":"right-arrow","➡":"right-arrow","⬆️":"up-arrow","⬆":"up-arrow","⬇️":"down-arrow","⬇":"down-arrow","⬛":"black-large-square","⭐":"star","⭕":"hollow-red-circle","〰️":"wavy-dash","〰":"wavy-dash","🃏":"joker","🌀":"cyclone","🌃":"night-with-stars","🌈":"rainbow","🌊":"water-wave","🌋":"volcano","🌍":"globe-showing-europe-africa","🌐":"globe-with-meridians","🌓":"first-quarter-moon","🌕":"full-moon","🌙":"crescent-moon","🌛":"first-quarter-moon-face","🌞":"sun-with-face","🌟":"glowing-star","🌧️":"cloud-with-rain","🌧":"cloud-with-rain","🌰":"chestnut","🌱":"seedling","🌲":"evergreen-tree","🌳":"deciduous-tree","🌴":"palm-tree","🌶️":"hot-pepper","🌶":"hot-pepper","🌷":"tulip","🌸":"cherry-blossom","🌹":"rose","🌺":"hibiscus","🌻":"sunflower","🌼":"blossom","🌽":"ear-of-corn","🌾":"sheaf-of-rice","🌿":"herb","🍁":"maple-leaf","🍂":"fallen-leaf","🍃":"leaf-fluttering-in-wind","🍄":"mushroom","🍅":"tomato","🍆":"eggplant","🍇":"grapes","🍉":"watermelon","🍊":"tangerine","🍋":"lemon","🍌":"banana","🍍":"pineapple","🍎":"red-apple","🍏":"green-apple","🍐":"pear","🍑":"peach","🍒":"cherries","🍓":"strawberry","🍔":"hamburger","🍕":"pizza","🍖":"meat-on-bone","🍙":"rice-ball","🍚":"cooked-rice","🍛":"curry-rice","🍜":"steaming-bowl","🍞":"bread","🍠":"roasted-sweet-potato","🍢":"oden","🍦":"soft-ice-cream","🍩":"doughnut","🍪":"cookie","🍫":"chocolate-bar","🍬":"candy","🍭":"lollipop","🍯":"honey-pot","🍰":"shortcake","🍲":"pot-of-food","🍳":"cooking","🍴":"fork-and-knife","🍽️":"fork-and-knife-with-plate","🍽":"fork-and-knife-with-plate","🎀":"ribbon","🎁":"wrapped-gift","🎂":"birthday-cake","🎃":"jack-o-lantern","🎆":"fireworks","🎈":"balloon","🎉":"party-popper","🎋":"tanabata-tree","🎐":"wind-chime","🎒":"backpack","🎞️":"film-frames","🎞":"film-frames","🎤":"microphone","🎧":"headphone","🎨":"artist-palette","🎩":"top-hat","🎪":"circus-tent","🎮":"video-game","🎯":"bullseye","🎲":"game-die","🎵":"musical-note","🎶":"musical-notes","🎸":"guitar","🎹":"musical-keyboard","🎺":"trumpet","🎻":"violin","🎼":"musical-score","🏀":"basketball","🏁":"chequered-flag","🏃":"person-running","🏅":"sports-medal","🏆":"trophy","🏎️":"racing-car","🏎":"racing-car","🏖️":"beach-with-umbrella","🏖":"beach-with-umbrella","🏜️":"desert","🏜":"desert","🏝️":"desert-island","🏝":"desert-island","🏞️":"national-park","🏞":"national-park","🏠":"house","🏡":"house-with-garden","🏥":"hospital","🏫":"school","🏰":"castle","🐄":"cow","🐇":"rabbit","🐈":"cat","🐉":"dragon","🐊":"crocodile","🐌":"snail","🐍":"snake","🐑":"ewe","🐒":"monkey","🐓":"rooster","🐔":"chicken","🐕":"dog","🐘":"elephant","🐙":"octopus","🐚":"spiral-shell","🐛":"bug","🐜":"ant","🐝":"honeybee","🐞":"lady-beetle","🐟":"fish","🐠":"tropical-fish","🐡":"blowfish","🐢":"turtle","🐣":"hatching-chick","🐤":"baby-chick","🐥":"front-facing-baby-chick","🐦":"bird","🐧":"penguin","🐨":"koala","🐫":"two-hump-camel","🐬":"dolphin","🐭":"mouse-face","🐮":"cow-face","🐯":"tiger-face","🐰":"rabbit-face","🐱":"cat-face","🐳":"spouting-whale","🐴":"horse-face","🐵":"monkey-face","🐶":"dog-face","🐷":"pig-face","🐸":"frog","🐹":"hamster","🐺":"wolf","🐻":"bear","🐼":"panda","🐾":"paw-prints","🐿️":"chipmunk","🐿":"chipmunk","👀":"eyes","👂":"ear","👃":"nose","👄":"mouth","👆":"backhand-index-pointing-up","👇":"backhand-index-pointing-down","👈":"backhand-index-pointing-left","👋":"waving-hand","👍":"thumbs-up","👏":"clapping-hands","👐":"open-hands","👑":"crown","👓":"glasses","👕":"t-shirt","👖":"jeans","👗":"dress","👙":"bikini","👜":"handbag","👟":"running-shoe","👦":"boy","👧":"girl","👨":"man","👩":"woman","👩‍⚕️":"woman-health-worker","👩‍⚕":"woman-health-worker","👴":"old-man","👵":"old-woman","👶":"baby","👸":"princess","👻":"ghost","💇":"person-getting-haircut","💊":"pill","💍":"ring","💎":"gem-stone","💓":"beating-heart","💕":"two-hearts","💖":"sparkling-heart","💗":"growing-heart","💙":"blue-heart","💚":"green-heart","💛":"yellow-heart","💜":"purple-heart","💝":"heart-with-ribbon","💡":"light-bulb","💢":"anger-symbol","💤":"zzz","💥":"collision","💦":"sweat-droplets","💧":"droplet","💨":"dashing-away","💪":"flexed-biceps","💫":"dizzy","💮":"white-flower","💯":"hundred-points","💰":"money-bag","💾":"floppy-disk","📂":"open-file-folder","📄":"page-facing-up","📈":"chart-increasing","📊":"bar-chart","📋":"clipboard","📌":"pushpin","📍":"round-pushpin","📒":"ledger","📓":"notebook","📕":"closed-book","📖":"open-book","📗":"green-book","📘":"blue-book","📙":"orange-book","📚":"books","📝":"memo","📣":"megaphone","📦":"package","📴":"mobile-phone-off","📷":"camera","📸":"camera-with-flash","📺":"television","📻":"radio","🔁":"repeat-button","🔄":"counterclockwise-arrows-button","🔊":"speaker-high-volume","🔍":"magnifying-glass-tilted-left","🔐":"locked-with-key","🔑":"key","🔒":"locked","🔓":"unlocked","🔔":"bell","🔗":"link","🔘":"radio-button","🔟":"keycap-10","🔢":"input-numbers","🔤":"input-latin-letters","🔥":"fire","🔦":"flashlight","🔧":"wrench","🔨":"hammer","🔫":"water-pistol","🔴":"red-circle","🔵":"blue-circle","🔶":"large-orange-diamond","🔷":"large-blue-diamond","🔺":"red-triangle","🕊️":"dove","🕊":"dove","🕯️":"candle","🕯":"candle","🕶️":"sunglasses","🕶":"sunglasses","🕷️":"spider","🕷":"spider","🖊️":"pen","🖊":"pen","🖌️":"paintbrush","🖌":"paintbrush","🖍️":"crayon","🖍":"crayon","🖤":"black-heart","🖨️":"printer","🖨":"printer","🖼️":"framed-picture","🖼":"framed-picture","🗂️":"card-index-dividers","🗂":"card-index-dividers","🗑️":"wastebasket","🗑":"wastebasket","🗺️":"world-map","🗺":"world-map","🗽":"statue-of-liberty","😀":"grinning-face","😃":"grinning-face-with-big-eyes","😄":"grinning-face-with-smiling-eyes","😆":"grinning-squinting-face","😊":"smiling-face-with-smiling-eyes","😋":"face-savoring-food","😎":"smiling-face-with-sunglasses","😖":"confounded-face","😠":"angry-face","😢":"crying-face","😣":"persevering-face","😨":"fearful-face","😮":"face-with-open-mouth","😲":"astonished-face","😳":"flushed-face","😴":"sleeping-face","😷":"face-with-medical-mask","🙂":"slightly-smiling-face","🙈":"see-no-evil-monkey","🙋":"person-raising-hand","🙌":"raising-hands","🚀":"rocket","🚁":"helicopter","🚂":"locomotive","🚌":"bus","🚎":"trolleybus","🚑":"ambulance","🚒":"fire-engine","🚓":"police-car","🚗":"automobile","🚙":"sport-utility-vehicle","🚛":"articulated-lorry","🚜":"tractor","🚦":"vertical-traffic-light","🚧":"construction","🚩":"triangular-flag","🚪":"door","🚲":"bicycle","🚶":"person-walking","🚽":"toilet","🚿":"shower","🛁":"bathtub","🛏️":"bed","🛏":"bed","🛝":"playground-slide","🛡️":"shield","🛡":"shield","🛣️":"motorway","🛣":"motorway","🛤️":"railway-track","🛤":"railway-track","🛷":"sled","🛸":"flying-saucer","🟠":"orange-circle","🟡":"yellow-circle","🟢":"green-circle","🟣":"purple-circle","🟥":"red-square","🟦":"blue-square","🟧":"orange-square","🟨":"yellow-square","🟩":"green-square","🟪":"purple-square","🟰":"heavy-equals-sign","🤍":"white-heart","🤎":"brown-heart","🤔":"thinking-face","🤖":"robot","🤝":"handshake","🤡":"clown-face","🤤":"drooling-face","🤧":"sneezing-face","🤨":"face-with-raised-eyebrow","🤫":"shushing-face","🤲":"palms-up-together","🥁":"drum","🥄":"spoon","🥅":"goal-net","🥒":"cucumber","🥕":"carrot","🥚":"egg","🥛":"glass-of-milk","🥜":"peanuts","🥝":"kiwi-fruit","🥣":"bowl-with-spoon","🥦":"broccoli","🥬":"leafy-green","🥳":"partying-face","🥵":"hot-face","🥾":"hiking-boot","🦀":"crab","🦁":"lion","🦄":"unicorn","🦅":"eagle","🦆":"duck","🦇":"bat","🦈":"shark","🦉":"owl","🦊":"fox","🦋":"butterfly","🦌":"deer","🦑":"squid","🦒":"giraffe","🦓":"zebra","🦕":"sauropod","🦖":"t-rex","🦙":"llama","🦛":"hippopotamus","🦜":"parrot","🦝":"raccoon","🦟":"mosquito","🦠":"microbe","🦩":"flamingo","🦭":"seal","🦴":"bone","🦵":"leg","🦶":"foot","🦷":"tooth","🦸":"person-superhero","🧀":"cheese-wedge","🧁":"cupcake","🧃":"beverage-box","🧊":"ice","🧒":"child","🧠":"brain","🧡":"orange-heart","🧢":"billed-cap","🧣":"scarf","🧤":"gloves","🧥":"coat","🧦":"socks","🧩":"puzzle-piece","🧪":"test-tube","🧮":"abacus","🧱":"brick","🧲":"magnet","🧸":"teddy-bear","🧹":"broom","🧺":"basket","🧻":"roll-of-paper","🧼":"soap","🧽":"sponge","🩳":"shorts","🩴":"thong-sandal","🩷":"pink-heart","🩹":"adhesive-bandage","🩻":"x-ray","🪀":"yo-yo","🪁":"kite","🪄":"magic-wand","🪇":"maracas","🪈":"flute","🪐":"ringed-planet","🪜":"ladder","🪞":"mirror","🪣":"bucket","🪥":"toothbrush","🪨":"rock","🪵":"wood","🪸":"coral","🪺":"nest-with-eggs","🪻":"hyacinth","🪼":"jellyfish","🫂":"people-hugging","🫐":"blueberries","🫗":"pouring-liquid","🫘":"beans","🫙":"jar","🫧":"bubbles"};
+KP.EPRE={"abacus":1,"artist-palette":1,"balance-scale":1,"balloon":1,"basket":1,"bathtub":1,"bear":1,"beating-heart":1,"bell":1,"birthday-cake":1,"books":1,"bowl-with-spoon":1,"brain":1,"bubbles":1,"bullseye":1,"butterfly":1,"card-index-dividers":1,"carrot":1,"clown-face":1,"crayon":1,"crocodile":1,"cyclone":1,"dashing-away":1,"deciduous-tree":1,"dog-face":1,"door":1,"drum":1,"duck":1,"ear":1,"egg":1,"film-frames":1,"fireworks":1,"first-quarter-moon":1,"fish":1,"framed-picture":1,"gear":1,"glowing-star":1,"guitar":1,"hamster":1,"handshake":1,"hospital":1,"hundred-points":1,"input-latin-letters":1,"input-numbers":1,"joker":1,"keycap-1":1,"large-blue-diamond":1,"ledger":1,"light-bulb":1,"link":1,"lion":1,"locomotive":1,"lollipop":1,"magnet":1,"magnifying-glass-tilted-left":1,"memo":1,"musical-keyboard":1,"musical-note":1,"musical-notes":1,"musical-score":1,"notebook":1,"open-book":1,"package":1,"paintbrush":1,"pen":1,"pencil":1,"people-hugging":1,"person-superhero":1,"plus":1,"puzzle-piece":1,"racing-car":1,"rainbow":1,"raised-hand":1,"raising-hands":1,"red-apple":1,"red-question-mark":1,"red-triangle":1,"repeat-button":1,"robot":1,"rocket":1,"round-pushpin":1,"seedling":1,"smiling-face-with-smiling-eyes":1,"soap":1,"soft-ice-cream":1,"sponge":1,"sports-medal":1,"t-shirt":1,"test-tube":1,"toilet":1,"toothbrush":1,"vertical-traffic-light":1,"wavy-dash":1,"wind-chime":1};
 
 ;
 
@@ -4115,9 +4115,14 @@ void main(){
      partStrokes: (part) => 획,   // 낱말 쓰기에서 한 칸(글자)의 획
      partSmall: bool,            // 낱말 칸 획이 작은지(한글 글자 = 자음+모음이 한 칸에)
      firstHint: "처음 안내",
+     partSyl: (part) => 3|true,  // (선택) 낱말 칸 크기 단계 — 3 = 받침 글자(3층, 안내 선 가늘게)
+     bookSig: () => "",          // (선택) 값이 바뀌면 열 때 목차를 다시 만듦 (예: 아이 이름)
+     bridge: (item) => null | {pic, label, btn, go(), say(), tapSay()}, // (선택) 다 쓴 뒤 도장 옆 카드 + 다른 놀이 단추
    })
    항목: {id, kind:"line"|"jamo"|"word", label, ch, say(한국어로 읽기), en(영어로 읽기, 선택),
-          color, strokes, word:[낱말, 그림], syl(획이 작은 칸), parts(낱말의 칸들)}
+          color, strokes, word:[낱말, 그림], syl(획이 작은 칸, 3=받침 글자), parts(낱말의 칸들),
+          card(그림 카드 assets/cards/<card>.webp, 못 읽으면 word[1] 이모지), noNext('이어서 쓰기' 차례에서 뺌),
+          intro(시작 안내 문장), doneSay(완성 때 '참 잘했어요!' 뒤 문장)}
    한 항목 = 공책 한 줄: ① 보고 따라 쓰기(획순 시범·번호·화살표) ② 흐린 글씨 ③ 보고 혼자 쓰기
    펜을 쓰면 손바닥 터치 무시, 필압 굵기, 획마다 85%·빠진 곳 15% 판정, 별 1~3·도장
    쓰는 중 크게 벗어나면 이어 쓸 곳 반짝(혼자 쓰기 칸 제외), 시범은 획 수를 "하나, 둘…" 세며
@@ -4178,6 +4183,14 @@ void main(){
           .hwModel .pic{display:flex;flex-direction:column;align-items:center;font-size:clamp(16px,2.2vw,24px);color:var(--ink)}
           .hwModel .pic .e{font-size:clamp(46px,min(6vw,9vh),78px)}
           .hwModel .pic b{color:var(--c);font-weight:400}
+          .hwModel .pic img.card{width:clamp(56px,min(7.5vw,11vh),96px);height:auto;aspect-ratio:1;object-fit:contain}
+          /* 다 쓴 뒤 다리 카드 (ABC 쓰기 → 그 글자 그림·낱말 + 단어 만들기) */
+          .hwTop{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,40px);flex-wrap:wrap}
+          .hwBridge{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border-radius:22px;padding:10px 16px 12px;box-shadow:0 5px 0 #eceff6;color:var(--c)}
+          .hwBridge .bcard{display:flex;flex-direction:column;align-items:center;font-size:clamp(24px,3vw,34px);line-height:1.1;color:var(--ink);background:none;border:0;padding:0}
+          .hwBridge .bcard .e{font-size:clamp(58px,min(8vw,11vh),96px)}
+          .hwBridge .bcard b{color:var(--c);font-weight:400}
+          .hwBridge .btn{min-height:60px;font-size:clamp(16px,2vw,20px)}
           .hwStepName{font-size:clamp(17px,2.2vw,24px);color:var(--night);background:var(--star);border-radius:14px;padding:4px 14px}
           .hwBoard{position:relative;min-width:0;min-height:0}
           .hwBoard canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none}
@@ -4229,48 +4242,10 @@ void main(){
           .hwStars .off{filter:grayscale(1) opacity(.25)}
           .hwRes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:0 8px}
           @media (max-width:520px){.hwRes .btn.big{font-size:18px;padding:10px 16px;min-height:64px}}
+          @media (max-height:500px){.hwStamp{gap:6px}.hwSeal{width:120px;border-width:6px;font-size:24px}.hwStars{font-size:28px}.hwBridge{padding:6px 12px 8px;gap:4px}.hwBridge .bcard .e{font-size:44px}.hwBridge .bcard{font-size:20px}.hwBridge .btn{min-height:52px;font-size:15px;padding:4px 12px}.hwRes .btn.big{min-height:56px;font-size:17px;padding:6px 14px}}
         `);
-        ctx.book = cfg.book();
-        ctx.items = ctx.book.flatMap((s) => s.items);
-        ctx.stars = KP.store.get(cfg.key, {});
-        if (!ctx.stars || typeof ctx.stars !== "object") ctx.stars = {};
-
-        /* ---- 목차 화면 ---- */
         ctx.vBook = U.el("div", "hwView");
-        const book = U.el("div", "hwBook");
-        const go = U.el("div", "hwGo");
-        ctx.bGo = U.btn(KP.E("✏️") + " 이어서 쓰기", "btn big primary");
-        go.appendChild(ctx.bGo);
-        book.appendChild(go);
-        ctx.tap(ctx.bGo, () => self.openItem(ctx, self.nextIdx(ctx)));
-        ctx.tiles = [];
-        ctx.book.forEach((s, si) => {
-          const box = U.el("section", "hwSec" + (s.fold ? " fold" : ""));
-          const head = U.el("div", "hwSecH", '<span class="n">' + (si + 1) + "</span>" + s.name + " <small>" + s.items.length + "개</small>");
-          box.appendChild(head);
-          if (s.fold) {
-            // 양이 많은 묶음은 접어 둠 — [펼쳐 보기]를 누르거나 차례가 오면 펼침
-            const bOpen = U.btn(KP.E("👀") + " 펼쳐 보기", "btn hwFold");
-            head.appendChild(bOpen);
-            ctx.tap(bOpen, () => {
-              KP.audio.sfx("open");
-              box.classList.add("open");
-            });
-          }
-          const grid = U.el("div", "hwTiles");
-          s.items.forEach((it) => {
-            const t = U.btn('<span class="ch">' + (it.kind === "line" ? KP.E(it.label) : it.label) + '</span><span class="st"></span>', "hwTile" + (it.kind === "word" || String(it.label).length > 2 ? " word" : ""));
-            t.style.setProperty("--c", it.color);
-            const idx = ctx.items.indexOf(it);
-            ctx.tap(t, () => self.openItem(ctx, idx));
-            t.dataset.idx = idx;
-            grid.appendChild(t);
-            ctx.tiles[idx] = t;
-          });
-          box.appendChild(grid);
-          book.appendChild(box);
-        });
-        ctx.vBook.appendChild(book);
+        this.buildBook(ctx);
 
         /* ---- 쓰기 화면 ---- */
         ctx.vPage = U.el("div", "hwView");
@@ -4312,7 +4287,57 @@ void main(){
         });
       },
 
+      /** 목차 만들기 (처음 한 번 + cfg.bookSig 가 바뀌면 다시 — 예: 설정에서 아이 이름을 바꿈) */
+      buildBook(ctx) {
+        const U = KP.u;
+        const self = this;
+        ctx.vBook.innerHTML = "";
+        ctx.bookSig = cfg.bookSig ? cfg.bookSig() : "";
+        ctx.book = cfg.book();
+        ctx.items = ctx.book.flatMap((s) => s.items);
+        ctx.stars = KP.store.get(cfg.key, {});
+        if (!ctx.stars || typeof ctx.stars !== "object") ctx.stars = {};
+
+        /* ---- 목차 화면 ---- */
+        const book = U.el("div", "hwBook");
+        const go = U.el("div", "hwGo");
+        ctx.bGo = U.btn(KP.E("✏️") + " 이어서 쓰기", "btn big primary");
+        go.appendChild(ctx.bGo);
+        book.appendChild(go);
+        ctx.tap(ctx.bGo, () => self.openItem(ctx, self.nextIdx(ctx)));
+        ctx.tiles = [];
+        let num = 0; // 묶음 번호 (mark 가 있는 묶음 — 내 이름 — 은 번호 대신 표시)
+        ctx.book.forEach((s) => {
+          const box = U.el("section", "hwSec" + (s.fold ? " fold" : ""));
+          const head = U.el("div", "hwSecH", '<span class="n">' + (s.mark || ++num) + "</span>" + s.name + " <small>" + s.items.length + "개</small>");
+          box.appendChild(head);
+          if (s.fold) {
+            // 양이 많은 묶음은 접어 둠 — [펼쳐 보기]를 누르거나 차례가 오면 펼침
+            const bOpen = U.btn(KP.E("👀") + " 펼쳐 보기", "btn hwFold");
+            head.appendChild(bOpen);
+            ctx.tap(bOpen, () => {
+              KP.audio.sfx("open");
+              box.classList.add("open");
+            });
+          }
+          const grid = U.el("div", "hwTiles");
+          s.items.forEach((it) => {
+            const t = U.btn('<span class="ch">' + (it.kind === "line" ? KP.E(it.label) : it.label) + '</span><span class="st"></span>', "hwTile" + (it.kind === "word" || String(it.label).length > 2 ? " word" : ""));
+            t.style.setProperty("--c", it.color);
+            const idx = ctx.items.indexOf(it);
+            ctx.tap(t, () => self.openItem(ctx, idx));
+            t.dataset.idx = idx;
+            grid.appendChild(t);
+            ctx.tiles[idx] = t;
+          });
+          box.appendChild(grid);
+          book.appendChild(box);
+        });
+        ctx.vBook.appendChild(book);
+      },
+
       start(ctx) {
+        if (cfg.bookSig && cfg.bookSig() !== ctx.bookSig) this.buildBook(ctx);
         const want = KP.nbWant && KP.nbWant.id === cfg.id ? KP.nbWant.ch : null;
         KP.nbWant = null;
         const i = want != null ? ctx.items.findIndex((it) => it.ch === want) : -1;
@@ -4325,7 +4350,7 @@ void main(){
 
       /* ================= 목차 ================= */
       nextIdx(ctx) {
-        const i = ctx.items.findIndex((it) => !ctx.stars[it.id]);
+        const i = ctx.items.findIndex((it) => !it.noNext && !ctx.stars[it.id]); // noNext: 차례에 넣지 않는 칸(내 이름)
         return i < 0 ? 0 : i;
       },
       showBook(ctx, first) {
@@ -4357,9 +4382,10 @@ void main(){
         if (it.kind === "line") return [{ strokes: it.strokes, mode: "dot", demo: true }, { strokes: it.strokes, mode: "faint" }, { strokes: it.strokes, mode: "faint" }];
         if (it.kind === "word") {
           const sm = !!cfg.partSmall;
-          const a = it.parts.map((s) => ({ strokes: cfg.partStrokes(s), mode: "dot", demo: true, syl: sm, ch: s }));
+          const sy = (s) => (sm && cfg.partSyl ? cfg.partSyl(s) : sm); // 3 = 받침 글자(3층)
+          const a = it.parts.map((s) => ({ strokes: cfg.partStrokes(s), mode: "dot", demo: true, syl: sy(s), ch: s }));
           if (cfg.wordOnce) return a; // 낱말을 한 줄만 (긴 낱말이 두 배로 늘어나지 않게 — ABC 쓰기 공책)
-          const b = it.parts.map((s) => ({ strokes: cfg.partStrokes(s), mode: "faint", syl: sm, ch: s }));
+          const b = it.parts.map((s) => ({ strokes: cfg.partStrokes(s), mode: "faint", syl: sy(s), ch: s }));
           return a.concat(b);
         }
         const cells = [
@@ -4399,6 +4425,7 @@ void main(){
         const U = KP.u;
         const nat = (t) => !!(KP.voice._natUrls && KP.voice._natUrls(t));
         if (it.kind === "line") return KP.voice.say(it.guide);
+        if (it.intro) return KP.voice.say(it.intro); // 항목이 정한 안내 (내 이름: "{부름} 이름을 써 봐요!")
         const tail = it.kind === "word" ? " 한 글자씩!" : "";
         const full = U.josa(it.say, "을/를") + " 써 봐요!" + tail;
         const part = it.say + "! 써 봐요!" + tail;
@@ -4421,8 +4448,9 @@ void main(){
         const step = it.kind === "line" ? (cell.mode === "dot" ? "① 점선 따라 긋기" : ctx.ci === 1 ? "② 흐린 선 따라 긋기" : "③ 한 번 더!") : cell.mode === "dot" ? "① 보고 따라 쓰기" : cell.mode === "faint" ? "② 흐린 글씨 따라 쓰기" : "③ 보고 혼자 쓰기";
         let pic = "";
         if (it.kind === "line") pic = '<div class="pic"><span>' + it.name + "</span></div>";
-        else if (it.word) pic = '<div class="pic">' + KP.E(it.word[1]) + "<span>" + (it.kind === "word" ? it.word[0] : "<b>" + it.word[0][0] + "</b>" + it.word[0].slice(1)) + "</span></div>";
+        else if (it.word) pic = '<div class="pic">' + (it.card ? '<img class="card" alt="" src="assets/cards/' + it.card + '.webp">' : KP.E(it.word[1])) + "<span>" + (it.kind === "word" ? it.word[0] : "<b>" + it.word[0][0] + "</b>" + it.word[0].slice(1)) + "</span></div>";
         ctx.model.innerHTML = '<div class="hwStepName">' + step + '</div><div class="big">' + big + "</div>" + pic;
+        if (it.card) this.cardFallback(ctx.model.querySelector("img.card"), it.word[1]);
         // [다시 보기]는 모든 칸에서 (혼자 쓰기 칸은 본보기 자리에서만 보여 줌 — demo 참고)
         ctx.bShow.classList.remove("hwDone");
         ctx.bDone.classList.remove("glowNext");
@@ -4442,6 +4470,18 @@ void main(){
           });
         else KP.voice.say(say);
         ctx.hint(() => this.startPoint(ctx), cell.mode === "alone" ? "옆의 글자를 보고 써요!" : "노란 동그라미에서 시작해요!");
+      },
+      /** 그림 카드를 못 읽으면 이모지로 (CSP 때문에 인라인 onerror 대신 addEventListener) */
+      cardFallback(img, emoji) {
+        if (!img) return;
+        const swap = () => {
+          if (!img.isConnected) return;
+          const t = document.createElement("span");
+          t.innerHTML = KP.E(emoji);
+          img.replaceWith(...t.childNodes);
+        };
+        img.addEventListener("error", swap, { once: true });
+        if (img.complete && !img.naturalWidth && img.src) swap();
       },
       fit(ctx) {
         const w = ctx.board.clientWidth,
@@ -4545,7 +4585,7 @@ void main(){
           if (s.o) g.arc(s.o[0] * k, s.o[1] * k, s.o[2] * k, 0, Math.PI * 2);
           else s.forEach(([x, y], j) => (j ? g.lineTo(x * k, y * k) : g.moveTo(x * k, y * k)));
         };
-        const lw = (c.syl ? 9 : 13) * k;
+        const lw = (c.syl === 3 ? 7.5 : c.syl ? 9 : 13) * k; // syl 3 = 받침 글자(3층) — 획 사이가 좁아 가늘게
         g.lineCap = g.lineJoin = "round";
         const nextS = T.sdone.indexOf(false);
         strokes.forEach((s, si) => {
@@ -4577,9 +4617,16 @@ void main(){
               b = P[Math.min(P.length - 1, Math.floor(P.length * 0.5) + 2)];
             const ang = Math.atan2(b.y - a.y, b.x - a.x);
             // 획 옆으로 살짝 비켜서 그림
-            const off = (c.syl ? 7.5 : 10.5) * k;
-            const ox = Math.cos(ang - Math.PI / 2) * off,
+            const off = (c.syl === 3 ? 6.5 : c.syl ? 7.5 : 10.5) * k;
+            let ox = Math.cos(ang - Math.PI / 2) * off,
               oy = Math.sin(ang - Math.PI / 2) * off;
+            // 칸 가장자리 밖으로 나가면(받침 글자의 맨 윗획 등) 획 반대쪽에 그림
+            const ex = a.x + ox / k,
+              ey = a.y + oy / k;
+            if (ex < 4 || ex > 96 || ey < 4 || ey > 96) {
+              ox = -ox;
+              oy = -oy;
+            }
             const x = a.x * k + ox,
               y = a.y * k + oy,
               L = (c.syl ? 4 : 5.5) * k;
@@ -4601,7 +4648,7 @@ void main(){
         // 시작점 번호 (따라 쓰기: 모든 획 / 흐린 글씨: 다음 획만)
         if (!T.done && c.mode !== "alone") {
           // 번호 동그라미가 서로 겹치지 않게 놓은 자리를 기억 (ㄷ·ㄹ·ㅁ·ㅌ, '피'처럼 획이 많은 글자)
-          const ru = c.syl ? 4.2 : 5.6;
+          const ru = c.syl === 3 ? 3.7 : c.syl ? 4.2 : 5.6;
           const placed = [];
           strokes.forEach((s, si) => {
             const mine = T.pts.filter((z) => z.s === si);
@@ -4674,7 +4721,7 @@ void main(){
         this.playStrokes(ctx, {
           g,
           k,
-          lw: (c.syl ? 6.5 : 8.5) * k,
+          lw: (c.syl === 3 ? 5.5 : c.syl ? 6.5 : 8.5) * k,
           alive,
           count,
           wait: count ? intro : null, // 세는 글자는 "잘 봐요!"가 끝난 뒤 "하나"와 함께 첫 획 시작
@@ -4725,7 +4772,7 @@ void main(){
           g.fillStyle = "#fff";
           g.fillRect(0, 0, cv.width, cv.height);
           g.strokeStyle = "#e3e7f2";
-          g.lineWidth = (c.syl ? 9 : 13) * k;
+          g.lineWidth = (c.syl === 3 ? 7.5 : c.syl ? 9 : 13) * k;
           g.lineCap = g.lineJoin = "round";
           (c.strokes || []).forEach((s) => {
             g.beginPath();
@@ -4739,7 +4786,7 @@ void main(){
         this.playStrokes(ctx, {
           g,
           k,
-          lw: (c.syl ? 6.5 : 8.5) * k,
+          lw: (c.syl === 3 ? 5.5 : c.syl ? 6.5 : 8.5) * k,
           alive,
           count,
           under,
@@ -4844,7 +4891,7 @@ void main(){
           const r = ink.getBoundingClientRect();
           return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100, p: e.pressure };
         };
-        const width = (p) => (ctx.cell && ctx.cell.syl ? 0.75 : 1) * (T.isPen ? 3.5 + 6 * Math.min(1, p > 0 ? p : 0.5) : 10);
+        const width = (p) => (ctx.cell && ctx.cell.syl ? (ctx.cell.syl === 3 ? 0.65 : 0.75) : 1) * (T.isPen ? 3.5 + 6 * Math.min(1, p > 0 ? p : 0.5) : 10);
         ink.addEventListener("pointerdown", (e) => {
           e.preventDefault();
           KP.audio.unlock();
@@ -5166,14 +5213,30 @@ void main(){
         const bNext = U.btn("다음 " + KP.E("▶️"), "btn big primary");
         const bList = U.btn(KP.E("📒") + " 목차", "btn big");
         row.append(bRe, bNext, bList);
-        ctx.stamp.append(seal, starsEl, row);
+        // 다리 카드 (cfg.bridge: 그 글자의 그림·낱말 + 다른 놀이로 가는 단추) — 도장 옆에
+        const br = cfg.bridge ? cfg.bridge(it) : null;
+        if (br) {
+          const top = U.el("div", "hwTop");
+          const bx = U.el("div", "hwBridge");
+          const card = U.btn(KP.E(br.pic) + "<span>" + br.label + "</span>", "bcard");
+          const bGo = U.btn(br.btn, "btn");
+          bx.append(card, bGo);
+          top.append(seal, bx);
+          ctx.stamp.append(top, starsEl, row);
+          ctx.tap(card, () => br.tapSay && br.tapSay());
+          ctx.tap(bGo, () => {
+            KP.audio.sfx("open");
+            br.go();
+          });
+        } else ctx.stamp.append(seal, starsEl, row);
         ctx.stamp.classList.add("on");
         ctx.tap(bRe, () => this.openItem(ctx, ctx.idx));
         ctx.tap(bNext, () => this.openItem(ctx, ctx.idx + 1));
         ctx.tap(bList, () => this.showBook(ctx));
         KP.audio.sfx("sparkle");
         if (it.en) KP.voice.en(it.en + "!");
-        KP.voice.say(word + "! " + (it.kind === "line" ? it.name : it.say) + " 완성!", it.en ? { queue: true } : undefined);
+        KP.voice.say(word + "! " + (it.doneSay || (it.kind === "line" ? it.name : it.say) + " 완성!"), it.en ? { queue: true } : undefined);
+        if (br && br.say) br.say(); // 다리 카드 낱말 ("Apple!") — 칭찬 뒤에 이어서
         ctx.hint(() => (ctx.stamp.classList.contains("on") ? bNext : null), "다음 것도 써 볼까요?");
         KP.confetti && KP.confetti(stars === 3 ? 160 : 90);
         // 세 개 완성할 때마다 스티커 한 장 — 새로 완성했거나 별이 늘었을 때만 셈 (같은 글자 반복으로 계속 받지 않게)
@@ -7680,7 +7743,7 @@ void main(){
     // 똑똑 놀이: 보고·듣고 고르기 (색·모양·소리 → 기억·마음)
     "color", "shape", "animals", "listen", "feed", "floatsink", "size", "mix", "odd", "shadow", "seasons", "memory", "missing", "emotion", "candy",
     // 공부 놀이: 숫자·글자 익히기 → 쓰기 공책은 뒤에
-    "numbers", "count", "dots", "train", "more", "hangul", "hmerge", "abc", "n100", "nwrite", "hwrite", "awrite",
+    "numbers", "count", "dots", "train", "more", "add", "hangul", "hmerge", "abc", "n100", "nwrite", "hwrite", "awrite",
     // 도전 놀이 (이름을 넣으면 "동훈이 도전"): 끌어 놓기·길 따라가기 → 기호·순서·추론
     "sorter", "jigsaw", "sort", "spatial", "dress", "trace", "maze", "connect", "dotdot", "pattern", "sequence", "colororder",
   ];
@@ -7688,7 +7751,7 @@ void main(){
      탭 id → [{id, name(화면·음성), txt(제목 동그라미 글자), color(칸 제목 띠 색), games}] — 목록에 없는 놀이는 맨 끝 '그 밖에' 칸 */
   KP.SUBS = {
     study: [
-      { id: "num", name: "숫자", txt: "123", color: "#ffd36b", games: ["numbers", "count", "dots", "train", "more", "n100", "nwrite"] },
+      { id: "num", name: "숫자", txt: "123", color: "#ffd36b", games: ["numbers", "count", "dots", "train", "more", "add", "n100", "nwrite"] },
       { id: "han", name: "한글", txt: "가", color: "#ffb0c8", games: ["hangul", "hmerge", "hwrite"] },
       { id: "eng", name: "영어", txt: "ABC", color: "#a9d8ff", games: ["abc", "awrite"] },
     ],

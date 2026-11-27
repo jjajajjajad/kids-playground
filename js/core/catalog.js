@@ -14,7 +14,7 @@
     // 똑똑 놀이: 보고·듣고 고르기 (색·모양·소리 → 기억·마음)
     "color", "shape", "animals", "listen", "feed", "floatsink", "size", "mix", "odd", "shadow", "seasons", "memory", "missing", "emotion", "candy",
     // 공부 놀이: 숫자·글자 익히기 → 쓰기 공책은 뒤에
-    "numbers", "count", "dots", "train", "more", "hangul", "hmerge", "abc", "n100", "nwrite", "hwrite", "awrite",
+    "numbers", "count", "dots", "train", "more", "add", "hangul", "hmerge", "abc", "n100", "nwrite", "hwrite", "awrite",
     // 도전 놀이 (이름을 넣으면 "동훈이 도전"): 끌어 놓기·길 따라가기 → 기호·순서·추론
     "sorter", "jigsaw", "sort", "spatial", "dress", "trace", "maze", "connect", "dotdot", "pattern", "sequence", "colororder",
   ];
@@ -22,7 +22,7 @@
      탭 id → [{id, name(화면·음성), txt(제목 동그라미 글자), color(칸 제목 띠 색), games}] — 목록에 없는 놀이는 맨 끝 '그 밖에' 칸 */
   KP.SUBS = {
     study: [
-      { id: "num", name: "숫자", txt: "123", color: "#ffd36b", games: ["numbers", "count", "dots", "train", "more", "n100", "nwrite"] },
+      { id: "num", name: "숫자", txt: "123", color: "#ffd36b", games: ["numbers", "count", "dots", "train", "more", "add", "n100", "nwrite"] },
       { id: "han", name: "한글", txt: "가", color: "#ffb0c8", games: ["hangul", "hmerge", "hwrite"] },
       { id: "eng", name: "영어", txt: "ABC", color: "#a9d8ff", games: ["abc", "awrite"] },
     ],

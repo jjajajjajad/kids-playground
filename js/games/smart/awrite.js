@@ -109,8 +109,39 @@
       { id: "word", name: "단어", items: WORDS.map((w, i) => ({ id: "W" + w[0], kind: "word", label: w[0], ch: w[0], say: w[1], en: enW(w[0]), color: COLORS[i % 9], word: [w[0], w[2]], parts: [...w[0]] })) },
     ];
   }
+  /** 글자·단어를 다 쓰면: 그 글자의 그림·낱말 카드 + [단어 만들기] (ABC 놀이로) */
+  function bridge(it) {
+    if (it.kind !== "jamo" && it.kind !== "word") return null;
+    const w = it.kind === "word" ? it.word[0] : L.find((l) => l[0] === it.en)[2]; // 대문자·소문자 모두 "Apple"
+    const sayW = it.kind === "word" ? it.en : w; // 단어는 book() 에서 고른 음성 글자(enW), 글자는 "Apple"(대문자 낱말 음성)
+    const first = it.kind === "word" ? "" : it.ch; // 글자 칸: 낱말 첫 글자를 색으로
+    const label = first ? "<b>" + (it.ch === it.ch.toLowerCase() ? w[0].toLowerCase() : w[0]) + "</b>" + (it.ch === it.ch.toLowerCase() ? w.slice(1).toLowerCase() : w.slice(1)) : w;
+    return {
+      pic: it.word[1],
+      label,
+      btn: KP.E("🧩") + " 단어 만들기",
+      say: first ? () => KP.voice.en(sayW + "!", { queue: true }) : null, // 단어 칸은 완성 때 이미 그 단어를 말함
+      tapSay: () => (first ? (KP.voice.en(it.en + "!"), KP.voice.en(sayW + "!", { queue: true })) : KP.voice.en(sayW + "!")),
+      go: () => {
+        // ABC 놀이의 [단어 만들기]로. abc.js 가 KP.abcWant 를 읽으면 그쪽에서 처리, 아니면 열린 뒤 모드만 바꿈
+        KP.abcWant = { mode: "spell", letter: it.en ? String(it.en)[0].toUpperCase() : null, at: Date.now() };
+        KP.open("abc");
+        const c = KP.current && KP.current();
+        const g = KP.GAMES && KP.GAMES.abc;
+        if (KP.abcWant && c && c.id === "abc" && g && typeof g.mode === "function") {
+          KP.abcWant = null;
+          try {
+            g.mode(c, "spell");
+          } catch (e) {
+            console.error(e);
+          }
+        }
+      },
+    };
+  }
   KP.notebook({
     id: "awrite",
+    bridge,
     icon: "🖊️",
     name: "ABC 쓰기 공책",
     cat: "study",

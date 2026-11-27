@@ -6,6 +6,9 @@
    - 퀴즈(단계별): 1단계 첫소리 그림 찾기·자음 찾기(보기 2개)
                    2단계 + 모음 찾기·글자 듣고 찾기(보기 3개)
                    3단계 + 그림 보고 첫 글자(보기 4개)·낱말 읽기(첫 글자 강조, 읽을 거리가 많아 보기 3개) — '글자 만들기'는 글자 합체 2단계로 옮김
+                   (2026-11-28) 2·3단계 + 소리 듣고 자음 찾기("그! 소리를 찾아요!" → ㄱ). '첫 소리' 문제(first·reverse·findS)에는 이응을 내지 않음
+                   4단계(형님) 받침 낱말 읽기: 받침 그림 카드 25장(KP.hangul.CARDS), 보기는 첫 글자가 같은 낱말끼리 → 끝까지 읽어야 풂
+   배우기 카드(자음): "기역! 그! 기차의 기!" — 이름 + 소리 + 낱말. 이응은 "이응은 소리가 없어요!"
    말: 오답·정답 설명은 이미 녹음된 조각("이건 기차!", "기역을 찾아 봐요!")을 이어 자연 음성으로 (natPick)
    KP.hangul: 자음·모음 표와 글자 합치기 도우미(이 파일이 내보내고 hmerge.js 가 setup 때 읽음) */
 "use strict";
@@ -64,7 +67,7 @@ KP.hangul = (function () {
     ["ㅛ", "요", [["요요", "🪀"], ["요리", "🍳"]]],
     ["ㅜ", "우", [["우유", "🥛"], ["우산", "☂️"]]],
     ["ㅠ", "유", [["유니콘", "🦄"], ["유령", "👻"]]],
-    ["ㅡ", "으", [["으르렁", "🦁"], ["으쌰", "💪"]]],
+    ["ㅡ", "으", [["음악", "🎵"], ["으르렁", "🦁"]]], // '으쌰💪'는 그림만 보고 떠올리기 어려워 '음악🎵'으로 (2026-11-28)
     ["ㅣ", "이", [["이불", "🛏️"], ["이", "🦷"]]],
   ];
   // 글자 합체·퀴즈에서 보여 줄 낱말(그 글자로 시작하는 쉬운 낱말)
@@ -90,6 +93,39 @@ KP.hangul = (function () {
   D.VC = ["#ff5b6e", "#ff8a3d", "#e6a700", "#3fbf6a", "#14b8a6", "#2f95f5", "#5b7cfa", "#8a63ee", "#d94fc2", "#2fb466"];
   D.nameOfC = (c) => (D.H.find((h) => h[0] === c) || [c, c])[1];
   D.nameOfV = (v) => (D.V.find((x) => x[0] === v) || [v, v])[1];
+  /* 자음 '소리'(이름이 아니라 읽을 때 나는 소리): ㄱ 은 [그]. ㅇ 은 첫소리에서 소리가 없어 "" (2026-11-28 검토 A) */
+  D.SND = { ㄱ: "그", ㄴ: "느", ㄷ: "드", ㄹ: "르", ㅁ: "므", ㅂ: "브", ㅅ: "스", ㅇ: "", ㅈ: "즈", ㅊ: "츠", ㅋ: "크", ㅌ: "트", ㅍ: "프", ㅎ: "흐" };
+  D.sndOfC = (c) => D.SND[c] || "";
+  /* 받침 있는 낱말 그림 카드 25장 [낱말, 이모지, 그림 이름] — assets/cards/<그림 이름>.webp, 그림을 못 읽으면 이모지로 */
+  D.CARDS = [
+    ["사탕", "🍬", "satang"], ["수박", "🍉", "subak"], ["우산", "☂️", "usan"], ["기린", "🦒", "girin"], ["공룡", "🦕", "gongryong"],
+    ["가방", "🎒", "gabang"], ["김밥", "🍙", "gimbap"], ["양말", "🧦", "yangmal"], ["연필", "✏️", "yeonpil"], ["호박", "🎃", "hobak"],
+    ["풍선", "🎈", "pungseon"], ["달걀", "🥚", "dalgyal"], ["침대", "🛏️", "chimdae"], ["문어", "🐙", "muneo"], ["인형", "🧸", "inhyeong"],
+    ["장갑", "🧤", "janggap"], ["신발", "👟", "sinbal"], ["거울", "🪞", "geoul"], ["선물", "🎁", "seonmul"], ["반지", "💍", "banji"],
+    ["망치", "🔨", "mangchi"], ["수건", "🧺", "sugeon"], ["단추", "🔘", "danchu"], ["거북", "🐢", "geobuk"], ["사슴", "🦌", "saseum"],
+  ];
+  /** 그림 카드 HTML (KP.E 처럼 .e 크기 규칙을 따름). 카드가 아닌 낱말이면 이모지 */
+  D.card = (w, em, cls) => {
+    const k = D.CARDS.find((x) => x[0] === w);
+    if (!k) return KP.E(em, cls || "");
+    return '<img class="e ecard ' + (cls || "") + '" src="assets/cards/' + k[2] + '.webp" data-em="' + k[1] + '" alt="" draggable="false">';
+  };
+  /** root 안의 그림 카드에 '못 읽으면 이모지' 연결 (CSP: 인라인 onerror 금지라 JS 로) — innerHTML 직후에 부를 것 */
+  D.wire = (root) => {
+    if (!root) return;
+    root.querySelectorAll("img.ecard:not([data-w])").forEach((img) => {
+      img.dataset.w = "1";
+      const bad = () => {
+        if (!img.parentNode) return;
+        const t = document.createElement("span");
+        t.innerHTML = KP.E(img.dataset.em, img.className.replace(/\b(e|ecard)\b/g, "").trim());
+        img.replaceWith(...t.childNodes);
+      };
+      if (img.complete && !img.naturalWidth) bad();
+      else img.addEventListener("error", bad, { once: true });
+    });
+  };
+  KP.css("kpcard", "img.e.ecard{width:1.18em;height:1.18em;margin:-.09em;vertical-align:-.23em}");
   return D;
 })();
 
@@ -98,7 +134,7 @@ KP.game({
   icon: "📖",
   name: "한글 놀이",
   cat: "study",
-  levels: 3,
+  levels: 4,
   score: "⭐",
   setup(ctx) {
     const U = KP.u;
@@ -135,6 +171,11 @@ KP.game({
       .hgPic .hgW{font-size:clamp(26px,4vw,44px)}
       .hgPic .hgW b{color:var(--c);font-weight:400}
       .hgBtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+      .hgChCol{display:flex;flex-direction:column;align-items:center;gap:4px}
+      .hgSnd{font-size:clamp(24px,min(3.6vw,6vh),40px);min-height:64px;min-width:96px;padding:4px 18px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);
+        border:3px solid color-mix(in srgb,var(--c) 45%,#fff);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 40%,#fff);display:flex;align-items:center;justify-content:center;gap:6px}
+      .hgSnd .e{font-size:.8em}
+      .hgOpt.word.long{font-size:calc(var(--sz) * .44)}
       @media (max-aspect-ratio:1/1){.hgSpotRow{flex-direction:column;gap:4px}}
       /* 퀴즈 */
       .hgProg{position:absolute;top:6px;left:10px;display:flex;gap:clamp(5px,.8vw,8px);pointer-events:none;z-index:2}
@@ -158,7 +199,7 @@ KP.game({
 
     /* ---------- 글자 자료 (KP.hangul 공용) ---------- */
     const D = KP.hangul;
-    ["cho", "jung", "compose", "H", "V", "WORDS", "wordFor", "LIKE", "VLIKE", "CC", "VC", "nameOfC"].forEach((k) => (ctx[k] = D[k]));
+    ["cho", "jung", "jong", "compose", "H", "V", "WORDS", "wordFor", "LIKE", "VLIKE", "CC", "VC", "nameOfC", "sndOfC", "CARDS", "card", "wire"].forEach((k) => (ctx[k] = D[k]));
 
     /* ---------- 화면 틀 ---------- */
     const modes = U.el("div", "hgModes");
@@ -279,7 +320,19 @@ KP.game({
     const box = U.el("div", "hgSpotBox");
     const row = U.el("div", "hgSpotRow");
     const pic = U.btn(KP.E(em) + '<span class="hgW"><b>' + w[0] + "</b>" + w.slice(1) + "</span>", "hgPic");
-    row.append(U.el("span", "hgCh", c), pic);
+    // 자음은 '소리' 단추를 글자 아래에: [그] 누르면 "그! 그!" (ㅇ 은 소리가 없어 🤫)
+    const snd = kind === "cons" ? ctx.sndOfC(c) : "";
+    if (kind === "cons") {
+      const col = U.el("div", "hgChCol");
+      const chip = U.btn(snd ? KP.E("🔊") + snd : KP.E("🤫"), "hgSnd");
+      chip.setAttribute("aria-label", snd ? snd + " 소리" : "소리 없음");
+      ctx.tap(chip, () => {
+        U.replay(chip, "wig");
+        KP.voice.say(snd ? snd + "! " + snd + "! " + w + "의 " + w[0] + "!" : "이응은 소리가 없어요! " + w + "의 " + w[0] + "!");
+      });
+      col.append(U.el("span", "hgCh", c), chip);
+      row.append(col, pic);
+    } else row.append(U.el("span", "hgCh", c), pic);
     const btns = U.el("div", "hgBtns");
     const bWrite = U.btn(KP.E("✍️") + "따라 쓰기", "btn big primary");
     const bNext = U.btn(KP.E("🔄") + "다른 낱말", "btn big");
@@ -293,8 +346,9 @@ KP.game({
       KP.nbWant = { id: "hwrite", ch: c }; // 쓰기 공책에서 이 글자로 바로
       KP.open("hwrite");
     });
-    // "기역! 기차의 기!" / "아! 아기의 아!"
-    KP.voice.say(nm + "! " + w + "의 " + w[0] + "!");
+    // "기역! 그! 기차의 기!" (자음은 이름 + 소리) / "이응! 이응은 소리가 없어요! 오리의 오!" / "아! 아기의 아!"
+    if (kind === "cons") KP.voice.say(nm + "! " + (snd ? snd + "! " : "이응은 소리가 없어요! ") + w + "의 " + w[0] + "!");
+    else KP.voice.say(nm + "! " + w + "의 " + w[0] + "!");
     if (ctx.seen.size >= 6 && !ctx.suggested && this.mergeOn()) {
       ctx.suggested = true;
       ctx.after(3200, () => {
@@ -318,7 +372,12 @@ KP.game({
     const U = KP.u;
     const lv = ctx.level;
     // 낱말 읽기(read)는 첫 글자 단서가 있어도 어려워 3단계에만
-    const types = lv === 1 ? ["first", "first", "findC"] : lv === 2 ? ["first", "findC", "findV", "hear"] : ["first", "reverse", "findV", "hear", "read"];
+    // findS(소리 듣고 자음 찾기, 2026-11-28)는 2·3단계에 하나 더. 4단계(형님): 받침 낱말 읽기(read2) 위주 + 소리·글자
+    const types =
+      lv === 1 ? ["first", "first", "findC"]
+      : lv === 2 ? ["first", "findC", "findV", "hear", "findS"]
+      : lv === 3 ? ["first", "reverse", "findV", "hear", "read", "findS"]
+      : ["read2", "findS", "read2", "reverse", "read2", "hear"];
     let t = U.pick(types);
     if (t === ctx.lastType && types.length > 1) t = U.pick(types.filter((x) => x !== t));
     ctx.lastType = t;
@@ -345,6 +404,7 @@ KP.game({
     const big = U.el("div", "hgBig " + (cfg.bigCls || ""));
     big.style.setProperty("--c", cfg.color || "var(--ink)");
     big.innerHTML = cfg.big;
+    KP.hangul.wire(big); // 받침 낱말 그림 카드: 못 읽으면 이모지로
     const ans = U.el("div", "hgAns");
     ans.style.setProperty("--cl", cfg.cl || cfg.list.length);
     ans.style.setProperty("--cp", cfg.cp || (cfg.list.length === 4 ? 2 : Math.min(cfg.list.length, 3)));
@@ -388,7 +448,7 @@ KP.game({
   /** 그림 보고 첫 자음: "기역으로 시작하는 건?" */
   q_first(ctx, n) {
     const U = KP.u;
-    const ti = this.pickIdx(ctx);
+    const ti = this.pickIdx(ctx, true);
     const [c, nm, ws] = ctx.H[ti];
     const t = U.pick(ws);
     const others = U.sample(ctx.H.filter((h) => h[0] !== c), n - 1).map((h) => U.pick(h[2]).concat([h[1]]));
@@ -415,16 +475,18 @@ KP.game({
       szp: n === 3 ? "clamp(64px,22vw,96px)" : "clamp(70px,30vw,120px)",
     };
   },
-  pickIdx(ctx) {
-    let i = KP.u.rand(ctx.H.length);
-    if (i === ctx.lastI) i = (i + 1) % ctx.H.length;
+  /** 자음 하나 고르기 (지난번과 다르게). noO: 이응 빼기 — '첫 소리' 문제에서 우산의 첫 소리는 [우]라 이응이 헷갈림(검토 A) */
+  pickIdx(ctx, noO) {
+    const n = ctx.H.length;
+    let i = KP.u.rand(n);
+    for (let k = 0; k < n && (i === ctx.lastI || (noO && ctx.H[i][0] === "ㅇ")); k++) i = (i + 1) % n;
     ctx.lastI = i;
     return i;
   },
   /** 그림 보고 첫 글자(자음) 고르기 — 모양이 닮은 글자끼리 */
   q_reverse(ctx, n) {
     const U = KP.u;
-    const ti = this.pickIdx(ctx);
+    const ti = this.pickIdx(ctx, true);
     const [c, nm, ws] = ctx.H[ti];
     const t = U.pick(ws);
     const like = (ctx.LIKE.find((g) => g.includes(c)) || "").replace(c, "");
@@ -480,7 +542,9 @@ KP.game({
     const [v, snd, ws] = ctx.V[vi];
     const like = (ctx.VLIKE.find((g) => g[0] === v) || "").slice(1);
     const pool = [...like].concat(U.shuffle(ctx.V.map((x) => x[0]).filter((x) => x !== v && !like.includes(x))));
-    const speak = U.josa(snd, "을/를") + " 찾아요! " + ws[0][0] + "의 " + snd + "!";
+    // "○○의 으!" 는 첫 글자가 그 모음 소리 그대로인 낱말로 (음악처럼 받침이 붙으면 "음악의 으"가 어색함 — 콜드 리뷰 2026-11-28)
+    const w0 = (ws.find((w) => w[0][0] === snd) || ws[0])[0];
+    const speak = U.josa(snd, "을/를") + " 찾아요! " + w0 + "의 " + snd + "!";
     const nameV = (x) => ctx.V.find((y) => y[0] === x)[1];
     return {
       big: KP.E("👂"),
@@ -493,7 +557,7 @@ KP.game({
       render: (x) => x,
       cls: "hgOpt letter",
       wrongMsg: (x) => this.natPick(["이건 " + nameV(x) + "! " + U.josa(snd, "을/를") + " 찾아 봐요!", "이건 " + U.josa(nameV(x), "이에요/예요") + ". " + U.josa(snd, "을/를") + " 찾아 봐요!"]),
-      sayRight: () => snd + "! " + ws[0][0] + "의 " + snd + "!",
+      sayRight: () => snd + "! " + w0 + "의 " + snd + "!",
       szl: "clamp(80px,min(12vw,22vh),130px)",
       szp: "clamp(70px,22vw,96px)",
     };
@@ -559,4 +623,78 @@ KP.game({
     };
   },
 
+  /** 소리 듣고 자음 찾기: "그! 소리를 찾아요!" → ㄱ (이름이 아니라 소리, 2026-11-28 검토 A) — 이응은 소리가 없어 뺌 */
+  q_findS(ctx, n) {
+    const U = KP.u;
+    const ti = this.pickIdx(ctx, true);
+    const [c, nm, ws] = ctx.H[ti];
+    const snd = ctx.sndOfC(c);
+    const like = (ctx.LIKE.find((g) => g.includes(c)) || "").replace(c, "").replace("ㅇ", "");
+    const pool = U.shuffle([...like]).concat(U.shuffle(ctx.H.map((h) => h[0]).filter((x) => x !== c && x !== "ㅇ" && !like.includes(x))));
+    const w = ws[0][0];
+    const speak = snd + "! " + snd + "! 소리를 찾아요!";
+    return {
+      big: KP.E("👂"), // 소리 글자(브)를 쓰면 모양으로 맞힐 수 있어 귀만
+      bigCls: "ear",
+      color: ctx.CC[ti],
+      speak,
+      ask: speak,
+      bubble: "👂 소리를 찾아요!",
+      list: U.shuffle([c, ...pool.slice(0, Math.min(n, 3) - 1)]),
+      right: (v) => v === c,
+      render: (v) => v,
+      cls: "hgOpt letter",
+      // "이건 니은! 느! 그! 소리를 찾아요!"
+      wrongMsg: (v) => "이건 " + ctx.nameOfC(v) + "! " + ctx.sndOfC(v) + "! " + snd + "! 소리를 찾아요!",
+      sayRight: () => nm + "! " + snd + "! " + w + "의 " + w[0] + "!",
+      szl: "clamp(80px,min(12vw,22vh),130px)",
+      szp: "clamp(70px,22vw,96px)",
+    };
+  },
+  /** 4단계 받침 낱말 읽기: 그림(받침 낱말 카드)을 보고 낱말 고르기.
+      보기는 첫 글자가 같거나(사탕·사자·사슴) 받침만 다른(공룡·고래) 낱말을 먼저 넣어서, 첫 글자만 보면 못 풂 → 끝까지 읽기 */
+  q_read2(ctx, n) {
+    const U = KP.u;
+    const D = KP.hangul;
+    let t = U.pick(ctx.CARDS);
+    if (t[0] === ctx.lastR2) t = U.pick(ctx.CARDS.filter((x) => x[0] !== t[0]));
+    ctx.lastR2 = t[0];
+    const tw = t[0], f = tw[0];
+    // 낱말 모음(받침 카드 + 한글 놀이 낱말), 같은 낱말·같은 그림은 한 번만
+    const all = [];
+    const seenW = new Set([tw]), seenE = new Set([t[1]]);
+    ctx.CARDS.concat(ctx.WORDS).forEach((x) => {
+      if (seenW.has(x[0]) || x[0].length > 3) return;
+      seenW.add(x[0]);
+      all.push(x);
+    });
+    // 헷갈리는 정도: 첫 글자 같음 3 > 받침만 다름(첫 글자의 자음+모음 같음) 2 > 첫 자음 같음 1
+    const score = (x) => (x[0][0] === f ? 3 : D.cho(x[0]) === D.cho(f) && D.jung(x[0]) === D.jung(f) ? 2 : D.cho(x[0]) === D.cho(f) ? 1 : 0);
+    const ranked = U.shuffle(all).sort((a, b) => score(b) - score(a));
+    const k = Math.min(n, 3);
+    const picked = [];
+    for (const x of ranked) {
+      if (picked.length >= k - 1) break;
+      if (seenE.has(x[1])) continue;
+      seenE.add(x[1]);
+      picked.push(x);
+    }
+    const ask = "이건 뭘까요? 끝까지 읽어 봐요!";
+    const list = U.shuffle([t, ...picked]);
+    return {
+      big: ctx.card(tw, t[1]),
+      list,
+      right: (v) => v[0] === tw,
+      render: (v) => v[0],
+      cls: "hgOpt word" + (list.some((v) => v[0].length > 2) ? " long" : ""),
+      bubble: "❓ " + ask,
+      ask,
+      wrongMsg: (v) => "이건 " + v[0] + "! 끝까지 읽어 봐요!",
+      sayRight: () => tw + "! " + tw + "!",
+      cl: list.length,
+      cp: 1,
+      szl: "clamp(80px,min(12vw,20vh),120px)",
+      szp: "clamp(80px,24vw,110px)",
+    };
+  },
 });
