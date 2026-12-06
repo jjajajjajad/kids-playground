@@ -68,6 +68,10 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
 - 낱말 그림 카드: `assets/cards/<로마자>.webp` 25장(받침 낱말, 같은 스티커 화풍) — `KP.hangul.CARDS`/`card()`, 못 읽으면 이모지(addEventListener). 원본 `tools/out/cards/`.
 - 공부 탭은 `catalog.js` 의 `KP.SUBS.study` 로 숫자·한글·영어 칸을 나눔(새 공부 놀이는 칸 목록에도 넣을 것).
 - 앱 안 음성 파일: `voice-clips.tsv` 주소에 `assets/voice/<이름>.wav|mp3` 를 쓸 수 있음(예: '셋' — "하나, 둘, 셋!"에서 잘라냄. 한 글자 낱말은 ElevenLabs 가 영어로 읽기도 함 → 문장 속 음성에서 잘라 쓰기).
+- `js/games/smart/storybook.js` — 동화책(2026-12-06). 책장 → 책 읽기(문장마다 읽고 색 표시, 밀어 넘기기, 콕=다시 읽기, 4초 가만있으면 다음 장).
+  책 데이터는 파일 안 `BOOKS`(pages[0]=표지). 그림 `assets/books/<책id>/NN.webp`(00 표지, 960px). `{이름}` 은 문장 **맨 앞**에만(이름 음성+문장 음성 이어 붙임), 이름 없으면 "우리 친구".
+  새 책 만들기(약 16크레딧): `tools/out/book/` — `<책>.json`(문장·장면 설명) → 주인공 참고 job(아이 a8bba3f1-…, 칫솔·설탕 벌레 ef9bf308-…)으로 4:3 장면 생성
+  (**장면에 나오는 캐릭터의 참고 그림만** 줄 것 — 다 주면 모든 장에 모든 캐릭터가 나옴) → `dl.sh`·`sheet.js` 로 받아 검수 → `python bake.py <책>` → `voice-need.js <책>.json` 로 없는 음성 조각 → 녹음·글자 대조 → tsv.
 - `js/games/bigkid/maze.js` — 미로 + 술래 도전(BFS 추적, 속도 자동 조절 `maze:chaseK`).
 - `css/app.css`, `css/games/*.css`.
 - 홈 메뉴: 탭 6개(`KP.CATS`, id 는 잠금 설정과 묶여 있어 바꾸지 말 것). `name` 은 화면·음성용, `short` 는 폰(세로·가로)에서 보이는 짧은 이름.

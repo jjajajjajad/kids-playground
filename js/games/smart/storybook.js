@@ -1,0 +1,290 @@
+/* 동화책 — 책장에서 책을 골라 그림을 보며 이야기를 들어요 (2026-12-06)
+   - 그림: 힉스필드(gpt_image_2_6) 장면 그림 → assets/books/<책>/NN.webp (00 = 표지). 원본·주문서·굽기: tools/out/book/
+   - 글: 문장마다 차례로 읽어 주고, 읽는 문장을 색으로 표시. {이름} → 아이 이름(동훈이/근호), 없으면 "우리 친구"
+     (음성은 [이름 음성] + [문장 음성] 이어 붙임 — 이름은 문장 맨 앞에만 둘 것)
+   - 넘기기: ▶·◀ 단추, 그림을 옆으로 밀기. 그림을 콕 → 그 장 다시 읽기. 다 읽고 4초 가만있으면 다음 장으로
+   - 놀이(이기기) 아님: 열쇠 별·단계 없음. 마지막 장 뒤 '끝!' — 시간이 끝나 기다리는 중이면 여기서 마무리 */
+"use strict";
+(function () {
+  // pages[0] 은 표지(제목만 읽음)
+  const BOOKS = [
+    {
+      id: "brush",
+      title: "치카치카 설탕 벌레",
+      col: "#5bb8f5",
+      pages: [
+        ["{이름} 맛있는 사탕을 냠냠 먹었어요.", "달콤해서 기분이 좋아요."],
+        ["그런데 이 사이에서 작은 소리가 들려요.", "히히, 달콤한 집이다!"],
+        ["설탕 벌레들이에요!", "설탕 벌레들이 이 사이에 숨어서 놀아요."],
+        ["여기서 살 거야!", "설탕 벌레들이 이를 콕콕 찔러요."],
+        ["아야, 이가 간질간질해!", "{이름} 깜짝 놀랐어요."],
+        ["그때 칫솔 친구가 나타났어요.", "걱정 마! 내가 도와줄게!"],
+        ["치약을 콩 짜고,", "위에도 치카치카, 아래도 치카치카."],
+        ["거품이 뽀글뽀글!", "설탕 벌레들이 으악, 미끄러워! 하고 외쳐요."],
+        ["안쪽 이도 구석구석 치카치카.", "설탕 벌레들이 숨을 곳이 없어요."],
+        ["물로 우르르 퉤!", "설탕 벌레들이 안녕 하고 멀리 떠나갔어요."],
+        ["거울을 보니 이가 반짝반짝!", "{이름} 활짝 웃었어요."],
+        ["먹고 나면 치카치카!", "내일도 같이 닦자!"],
+      ],
+    },
+  ];
+  const IMG = (b, n) => "assets/books/" + b.id + "/" + String(n).padStart(2, "0") + ".webp";
+  const who = () => (KP.kid && KP.kid.nick()) || "우리 친구";
+  const fill = (s) => s.replace(/\{이름\}/g, who());
+
+  KP.game({
+    id: "storybook",
+    icon: "📚",
+    name: "동화책",
+    cat: "smart",
+    bubble: false,
+    setup(ctx) {
+      const U = KP.u;
+      KP.css("storybook", `
+        .sb{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;padding:4px 12px 10px}
+        .sb-shelf{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(140px,26vw,250px),1fr));gap:clamp(12px,2vw,22px);
+          align-content:start;padding:8px 4px 16px}
+        .sb-cv{position:relative;border-radius:18px;overflow:hidden;background:#fff;padding:0;border:4px solid #fff;
+          box-shadow:0 7px 0 rgba(47,58,102,.16);animation:itemIn .4s backwards cubic-bezier(.2,1.4,.4,1);animation-delay:calc(var(--i)*70ms)}
+        .sb-cv img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+        .sb-cv b{display:block;padding:6px 8px 8px;font-size:clamp(15px,2.1vw,21px);line-height:1.2;color:#fff;background:var(--c)}
+        .sb-cv:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(47,58,102,.16)}
+        .sb-cv .sb-done{position:absolute;top:6px;right:6px;width:28%;max-width:52px}
+        .sb-cv .sb-done .e{width:100%;height:auto;display:block}
+        .sb-read{flex:1;min-height:0;display:none;flex-direction:column;justify-content:center;gap:8px}
+        .sb.reading .sb-shelf{display:none}
+        .sb.reading .sb-read{display:flex}
+        .sb.wide .sb-read{flex-direction:row;align-items:center;justify-content:center}
+        .sb-pic{flex:0 0 auto;min-height:0;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+        .sb-frame{position:relative;width:var(--fw,320px);height:var(--fh,240px);flex:0 0 auto;border-radius:22px;overflow:hidden;background:#fff;
+          box-shadow:0 6px 0 rgba(47,58,102,.14);border:4px solid #fff}
+        .sb-frame img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+        .sb-frame.in-r{animation:sb-inr .38s cubic-bezier(.2,.9,.3,1)}
+        .sb-frame.in-l{animation:sb-inl .38s cubic-bezier(.2,.9,.3,1)}
+        @keyframes sb-inr{from{transform:translateX(18%) rotate(2deg);opacity:0}}
+        @keyframes sb-inl{from{transform:translateX(-18%) rotate(-2deg);opacity:0}}
+        .sb-title{position:absolute;left:4%;right:4%;top:5%;text-align:center;font-size:clamp(24px,4.4vw,54px);line-height:1.15;color:#fff;
+          -webkit-text-stroke:clamp(4px,.7vw,8px) var(--c);paint-order:stroke;text-shadow:0 5px 0 rgba(0,0,0,.18);pointer-events:none}
+        .sb-text{flex:0 0 auto;background:#fff;border-radius:20px;padding:clamp(8px,1.4vw,14px) clamp(12px,2vw,22px);box-shadow:0 5px 0 rgba(47,58,102,.1);
+          font-size:clamp(19px,2.7vw,30px);line-height:1.45;color:#5b6475;min-height:2.9em}
+        .sb.wide .sb-text{flex:0 0 34%;font-size:clamp(16px,2.2vw,24px)}
+        .sb-text span{display:block;width:fit-content;transition:color .2s}
+        .sb-text span.on{color:#2f3a66;background:linear-gradient(transparent 62%,#ffe58a 62%)}
+        .sb-nav{position:absolute;top:50%;width:clamp(56px,8vw,84px);height:clamp(56px,8vw,84px);margin-top:calc(clamp(56px,8vw,84px)/-2);border-radius:50%;
+          background:rgba(255,255,255,.92);border:3px solid #fff;box-shadow:0 5px 0 rgba(47,58,102,.18);display:flex;align-items:center;justify-content:center;padding:0;z-index:2}
+        .sb-nav .e{width:64%;height:64%}
+        .sb-nav.prev{left:2px}
+        .sb-nav.prev .e{transform:scaleX(-1)}
+        .sb-nav.next{right:2px}
+        .sb-nav[hidden]{display:none}
+        .sb-nav.go{animation:rl-beat 1.2s ease-in-out infinite}
+        @keyframes rl-beat{50%{transform:scale(1.1)}}
+        .sb-nav:active{transform:translateY(3px)}
+        .sb-top{position:absolute;left:14px;top:8px;z-index:3;display:flex;gap:8px}
+        .sb-sbtn{width:clamp(48px,6.4vw,64px);height:clamp(48px,6.4vw,64px);border-radius:30%;background:linear-gradient(#fff,#f3ece2);border:2.5px solid #fff;
+          box-shadow:0 4px 0 #c9b49a;padding:0;display:flex;align-items:center;justify-content:center}
+        .sb-sbtn .e{width:72%;height:72%}
+        .sb-dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+        .sb-dots i{width:9px;height:9px;border-radius:50%;background:#d9dde8}
+        .sb-dots i.on{background:var(--c);transform:scale(1.3)}
+        .sb-end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:4;
+          background:rgba(255,250,235,.86);border-radius:22px}
+        .sb-end.show{display:flex;animation:popIn .4s}
+        .sb-end .sb-big{font-size:clamp(54px,10vw,110px);color:#fff;-webkit-text-stroke:10px var(--c);paint-order:stroke;text-shadow:0 6px 0 rgba(0,0,0,.15)}
+        .sb-end .row{display:flex;gap:18px}
+        .sb-end .sb-sbtn{width:clamp(76px,11vw,110px);height:clamp(76px,11vw,110px)}
+      `);
+      const root = U.el("div", "sb");
+      const shelf = U.el("div", "sb-shelf");
+      const read = U.el("div", "sb-read");
+      const pic = U.el("div", "sb-pic");
+      const frame = U.el("div", "sb-frame", '<img alt="" draggable="false"><div class="sb-title"></div>');
+      const prev = U.el("button", "sb-nav prev", KP.ui("next", "▶️"));
+      const next = U.el("button", "sb-nav next", KP.ui("next", "▶️"));
+      pic.append(frame, prev, next);
+      const side = U.el("div", "sb-side");
+      side.style.cssText = "display:flex;flex-direction:column;gap:6px;min-height:0";
+      const text = U.el("div", "sb-text");
+      const dots = U.el("div", "sb-dots");
+      side.append(text, dots);
+      read.append(pic, side);
+      const top = U.el("div", "sb-top");
+      const toShelf = U.el("button", "sb-sbtn", KP.E("📚"));
+      top.append(toShelf);
+      const end = U.el("div", "sb-end", '<div class="sb-big">끝!</div><div class="row"></div>');
+      const again = U.el("button", "sb-sbtn", KP.ui("redo", "🔁"));
+      const back = U.el("button", "sb-sbtn", KP.E("📚"));
+      U.$(".row", end).append(again, back);
+      pic.appendChild(end);
+      root.append(shelf, read, top);
+      ctx.body.append(root);
+      Object.assign(ctx, { sbRoot: root, sbShelf: shelf, sbFrame: frame, sbImg: U.$("img", frame), sbTitle: U.$(".sb-title", frame),
+        sbPrev: prev, sbNext: next, sbText: text, sbDots: dots, sbTop: top, sbEnd: end });
+
+      ctx.sbSize = () => {
+        const W = root.clientWidth, H = root.clientHeight;
+        root.classList.toggle("wide", W > H * 1.75);
+        // 그림 틀은 4:3 을 지키며 남은 칸에 꽉 (CSS 만으로는 폰 세로에서 세로로 길어져 그림이 잘렸음)
+        // 남는 칸 = 읽기 칸 − 글 칸 (폰 세로에서 그림과 글이 위아래로 멀리 떨어지지 않게 가운데로 모음)
+        const wide = root.classList.contains("wide");
+        const pw = wide ? read.clientWidth * 0.66 - 8 : read.clientWidth;
+        const ph = wide ? read.clientHeight : read.clientHeight - side.offsetHeight - 8;
+        if (pw <= 0 || ph <= 0) return;
+        const fw = Math.min(pw, (ph * 4) / 3);
+        root.style.setProperty("--fw", Math.floor(fw) + "px");
+        root.style.setProperty("--fh", Math.floor((fw * 3) / 4) + "px");
+      };
+      addEventListener("resize", () => ctx._active && ctx.sbSize());
+
+      ctx.tap(prev, () => this.go(ctx, ctx.sbPage - 1));
+      ctx.tap(next, () => this.go(ctx, ctx.sbPage + 1));
+      ctx.tap(toShelf, () => this.shelf(ctx));
+      ctx.tap(back, () => this.shelf(ctx));
+      ctx.tap(again, () => this.open(ctx, ctx.sbBook));
+      // 그림: 옆으로 밀면 넘기기, 콕 누르면 다시 읽기
+      let sx = null, sy = 0, pid = null; // 첫 손가락만 (두 손가락이 섞이면 엉뚱하게 넘어감)
+      frame.addEventListener("pointerdown", (e) => {
+        if (sx !== null) return;
+        pid = e.pointerId;
+        sx = e.clientX;
+        sy = e.clientY;
+        KP.audio.unlock();
+      });
+      frame.addEventListener("pointerup", (e) => {
+        if (sx === null || e.pointerId !== pid || !ctx._active || !ctx.sbBook) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        sx = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) this.go(ctx, ctx.sbPage + (dx < 0 ? 1 : -1));
+        else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+          U.replay(ctx.sbFrame, "pop");
+          this.readPage(ctx);
+        }
+      });
+      frame.addEventListener("pointercancel", (e) => e.pointerId === pid && (sx = null));
+    },
+
+    start(ctx) {
+      requestAnimationFrame(() => ctx._active && ctx.sbSize());
+      this.shelf(ctx, true);
+    },
+
+    stop(ctx) {
+      ctx.sbTok = (ctx.sbTok || 0) + 1;
+    },
+
+    shelf(ctx, first) {
+      const U = KP.u;
+      ctx.sbTok = (ctx.sbTok || 0) + 1;
+      ctx.sbBook = null;
+      ctx.sbRoot.classList.remove("reading");
+      ctx.sbTop.style.display = "none";
+      ctx.sbEnd.classList.remove("show");
+      const done = KP.store.get("storybook:done", {});
+      ctx.sbShelf.innerHTML = "";
+      BOOKS.forEach((b, i) => {
+        const c = U.el("button", "sb-cv", '<img alt="" src="' + IMG(b, 0) + '"><b>' + b.title + "</b>" + (done[b.id] ? '<span class="sb-done">' + KP.E("⭐") + "</span>" : ""));
+        c.style.setProperty("--i", i);
+        c.style.setProperty("--c", b.col);
+        ctx.tap(c, () => {
+          KP.audio.sfx("open");
+          this.open(ctx, b);
+        });
+        ctx.sbShelf.appendChild(c);
+      });
+      if (!first) KP.audio.sfx("back");
+      KP.voice.say("어떤 책을 읽을까?");
+      ctx.hint(() => ctx.sbShelf.firstChild, "어떤 책을 읽을까?");
+    },
+
+    open(ctx, b) {
+      ctx.sbBook = b;
+      ctx.sbRoot.classList.add("reading");
+      requestAnimationFrame(() => ctx._active && ctx.sbSize());
+      ctx.sbRoot.style.setProperty("--c", b.col);
+      ctx.sbTop.style.display = "";
+      ctx.sbEnd.classList.remove("show");
+      ctx.hint(null);
+      ctx.sbDots.innerHTML = "<i></i>".repeat(b.pages.length + 1);
+      this.show(ctx, 0, 1);
+    },
+
+    go(ctx, n) {
+      const b = ctx.sbBook;
+      if (!b || !ctx._active) return;
+      if (n < 0) return;
+      if (n > b.pages.length) return this.end(ctx);
+      KP.audio.sfx("slide");
+      this.show(ctx, n, n > ctx.sbPage ? 1 : -1);
+    },
+
+    show(ctx, n, dir) {
+      const U = KP.u,
+        b = ctx.sbBook;
+      ctx.sbPage = n;
+      ctx.sbEnd.classList.remove("show");
+      ctx.sbImg.src = IMG(b, n);
+      if (n < b.pages.length) new Image().src = IMG(b, n + 1); // 다음 장 미리
+      U.replay(ctx.sbFrame, dir > 0 ? "in-r" : "in-l");
+      ctx.sbTitle.textContent = n === 0 ? b.title : "";
+      const lines = n === 0 ? [b.title] : b.pages[n - 1];
+      ctx.sbText.innerHTML = "";
+      ctx.sbLines = lines.map((s) => {
+        const sp = U.el("span", "", fill(s) + " ");
+        ctx.sbText.appendChild(sp);
+        return sp;
+      });
+      [...ctx.sbDots.children].forEach((d, i) => d.classList.toggle("on", i === n));
+      ctx.sbPrev.hidden = n === 0;
+      ctx.sbNext.classList.remove("go");
+      this.readPage(ctx);
+    },
+
+    /* 한 장 읽기: 문장마다 표시하며 차례로. 다른 장으로 가거나 나가면 멈춤(sbTok) */
+    async readPage(ctx) {
+      const b = ctx.sbBook;
+      if (!b) return;
+      const tok = (ctx.sbTok = (ctx.sbTok || 0) + 1);
+      const n = ctx.sbPage;
+      const lines = n === 0 ? [b.title] : b.pages[n - 1];
+      ctx.sbNext.classList.remove("go");
+      await ctx.wait(n === 0 ? 300 : 450);
+      for (let i = 0; i < lines.length; i++) {
+        if (tok !== ctx.sbTok || !ctx._active) return;
+        ctx.sbLines.forEach((s, k) => s.classList.toggle("on", k === i));
+        await Promise.all([KP.voice.say(fill(lines[i])), ctx.wait(700)]);
+        if (tok !== ctx.sbTok || !ctx._active) return;
+        await ctx.wait(350);
+      }
+      if (tok !== ctx.sbTok || !ctx._active) return;
+      ctx.sbLines.forEach((s) => s.classList.remove("on"));
+      ctx.sbNext.classList.add("go");
+      // 가만있으면 다음 장으로 (그림 볼 시간 4초)
+      await ctx.wait(4000);
+      if (tok !== ctx.sbTok || !ctx._active || Date.now() - ctx._idleAt < 3500) return;
+      this.go(ctx, n + 1);
+    },
+
+    async end(ctx) {
+      const b = ctx.sbBook;
+      const tok = (ctx.sbTok = (ctx.sbTok || 0) + 1);
+      const done = KP.store.get("storybook:done", {});
+      done[b.id] = (done[b.id] || 0) + 1;
+      KP.store.set("storybook:done", done);
+      // 시간이 끝나 '마지막 판'을 기다리는 중이면 책 한 권 끝 = 바로 마무리 (다시 읽기로 미루지 못하게)
+      if (KP.lastRoundWaiting && KP.lastRoundWaiting()) {
+        ctx.sbEnd.classList.add("show");
+        KP.voice.say("끝! 재미있었지?");
+        return KP.lastRoundNow();
+      }
+      ctx.sbEnd.classList.add("show");
+      ctx.sbNext.classList.remove("go");
+      KP.audio.sfx("levelup");
+      const r = ctx.sbFrame.getBoundingClientRect();
+      KP.confetti(80, r.left + r.width / 2, r.top + r.height * 0.4);
+      await Promise.all([KP.voice.say("끝! 재미있었지?"), ctx.wait(1500)]);
+      if (tok !== ctx.sbTok || !ctx._active) return;
+      if (KP.lastRoundWaiting && KP.lastRoundWaiting()) return KP.lastRoundNow();
+      KP.voice.say("또 읽어 볼까?", { queue: true });
+    },
+  });
+})();

@@ -12,7 +12,7 @@
     // 음악 (진짜 피아노는 실제 피아노가 있어야 해서 맨 뒤)
     "piano", "xylo", "drum", "band", "musicbox", "inst", "simon", "realpiano",
     // 똑똑 놀이: 보고·듣고 고르기 (색·모양·소리 → 기억·마음)
-    "color", "shape", "animals", "listen", "feed", "floatsink", "size", "mix", "odd", "shadow", "seasons", "memory", "missing", "emotion", "candy",
+    "storybook", "color", "shape", "animals", "listen", "feed", "floatsink", "size", "mix", "odd", "shadow", "seasons", "memory", "missing", "emotion", "candy",
     // 공부 놀이: 숫자·글자 익히기 → 쓰기 공책은 뒤에
     "numbers", "count", "dots", "train", "more", "add", "hangul", "hmerge", "abc", "n100", "nwrite", "hwrite", "awrite",
     // 도전 놀이 (이름을 넣으면 "동훈이 도전"): 끌어 놓기·길 따라가기 → 기호·순서·추론
