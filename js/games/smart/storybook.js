@@ -27,6 +27,26 @@
         ["먹고 나면 치카치카!", "내일도 같이 닦자!"],
       ],
     },
+    {
+      id: "baby",
+      title: "우리 집에 아기가 와요",
+      col: "#f59bb8",
+      pages: [
+        ["엄마 배가 동그랗게 커졌어요.", "여기에 아기가 있대요!"],
+        ["모두 아기 이야기만 해요.", "{이름} 마음이 쪼그매졌어요."],
+        ["그때 질투 구름이 속삭였어요.", "엄마는 이제 아기만 좋아할 거야!"],
+        ["{이름} 마음이 콕콕 아팠어요.", "엄마가 꼭 안아 주었어요.", "속상했구나. 그런 마음이 들어도 괜찮아."],
+        ["엄마 사랑은 촛불 같아.", "불을 나눠 줘도 작아지지 않아."],
+        ["드디어 아기가 태어났어요!", "아주 작고 꼬물꼬물해요."],
+        ["아기가 응애응애 울어요.", "엄마가 바빠서 조금 기다려야 해요."],
+        ["질투 구름이 또 왔어요.", "흥, 아기 미워!"],
+        ["{이름} 숨을 후 크게 쉬었어요.", "그리고 말했어요. 나도 안아 줘!"],
+        ["아빠가 번쩍 안아 주었어요.", "지금은 우리 둘만의 시간이야!"],
+        ["{이름} 기저귀를 가져다줬어요.", "노래도 불러 줬어요."],
+        ["아기가 방긋방긋 웃어요.", "아기는 네가 제일 좋은가 봐!"],
+        ["질투 구름이 스르르 사라졌어요.", "{이름} 이제 아기의 첫 번째 친구예요."],
+      ],
+    },
   ];
   const IMG = (b, n) => "assets/books/" + b.id + "/" + String(n).padStart(2, "0") + ".webp";
   const who = () => (KP.kid && KP.kid.nick()) || "우리 친구";
@@ -199,6 +219,8 @@
     open(ctx, b) {
       ctx.sbBook = b;
       ctx.sbRoot.classList.add("reading");
+      // 글 칸은 이 책에서 가장 긴 장(줄 수)에 맞춰 미리 확보 — 3줄 장에서 셋째 줄이 잘리지 않게, 장마다 그림 크기가 출렁이지 않게
+      ctx.sbText.style.minHeight = (Math.max(2, ...b.pages.map((p) => p.length)) * 1.45).toFixed(2) + "em";
       requestAnimationFrame(() => ctx._active && ctx.sbSize());
       ctx.sbRoot.style.setProperty("--c", b.col);
       ctx.sbTop.style.display = "";
@@ -226,6 +248,7 @@
       if (n < b.pages.length) new Image().src = IMG(b, n + 1); // 다음 장 미리
       U.replay(ctx.sbFrame, dir > 0 ? "in-r" : "in-l");
       ctx.sbTitle.textContent = n === 0 ? b.title : "";
+      requestAnimationFrame(() => ctx._active && ctx.sbBook === b && ctx.sbSize()); // 긴 문장이 폰에서 여러 줄로 접혀도 글이 잘리지 않게
       const lines = n === 0 ? [b.title] : b.pages[n - 1];
       ctx.sbText.innerHTML = "";
       ctx.sbLines = lines.map((s) => {
