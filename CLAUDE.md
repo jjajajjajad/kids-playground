@@ -93,6 +93,8 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
   그래도 요청이 `\uXXXX` 로 바뀌어 나가 틀린 적 있음(dentist: 슉→쉉) → 녹음 뒤 대조는 절대 생략 금지(`dentist-vsentchk.js` 는 글자 번호도 찍음). 다시 녹음하면 `<책>-vsent.tsv` 의 틀린 옛 줄은 지울 것(`add.js` 가 멈춤).
   **캐릭터 대사**(세균·벌레 등 작은 악당): 같은 Hana 녹음을 `node tools/voice-pitch.js 입력.mp3 assets/voice/book-<책>-<이름>.wav 1.35` 로 높게(차장 선택 "C").
   대사와 해설이 한 문장에 섞이면 나눠 녹음("설탕 벌레들이" 해설 + "으악, 미끄러워!" 대사 → tsv 에서 합친 문장 줄은 지움, 낱말 단위로 이어 붙음). 칫솔 같은 착한 친구는 아직 이야기꾼 목소리.
+- `js/games/smart/myname.js` — 내 이름 쓰기(2026-12-13, 공부 탭 한글 칸): 이름 퍼즐(글자 카드 차례대로 콕) → 쓰기 공책 엔진으로 모든 글자 따라 쓰기·흐린 글씨·혼자 쓰기(`it.modes`) → 혼자 쓴 획으로 이름표(`KP.db` "art", kind "myname", `nk`=이름 FNV — 내 작품에도 보임).
+  이름이 없거나 한글 1~4글자가 아니면 '이름을 넣어 주세요'(어른 단추 → 설정 이름 칸). 글자 획은 hwrite.js 의 `KP.hangulWrite`. 엔진 훅(`setup/start/showBook/onCell/onDone/bookBtn`)은 notebook.js 머리말. 점검 `tools/out/myname-check.js`(MN_NAME=시험 이름).
 - `js/games/bigkid/maze.js` — 미로 + 술래 도전(BFS 추적, 속도 자동 조절 `maze:chaseK`).
 - `css/app.css`, `css/games/*.css`.
 - 홈 메뉴: 탭 6개(`KP.CATS`, id 는 잠금 설정과 묶여 있어 바꾸지 말 것). `name` 은 화면·음성용, `short` 는 폰(세로·가로)에서 보이는 짧은 이름.
