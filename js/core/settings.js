@@ -118,22 +118,34 @@
       n: "https://d8j0ntlcm91z4.cloudfront.net/user_3GrLGEslsPa61Qgpp8m440Yjp4M/hf_20261020_054107_840509a1-6121-4d58-a80b-07aaaed82621.mp3",
     },
   };
+  /* 성까지 넣었으면 부를 때는 성을 뺌: "장하늘" → "하늘아" (쓰기 놀이는 name() 으로 성까지 씀).
+     한글 3글자 + 흔한 한 글자 성, 4글자 + 두 글자 성일 때만. 2글자("김산")는 그대로 */
+  const SUR1 = "김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경사부황";
+  const SUR2 = ["남궁", "황보", "제갈", "선우", "서문", "독고", "사공", "동방", "어금"];
+  const given = (n) => {
+    if (!/^[가-힣]{3,4}$/.test(n)) return n;
+    if (n.length === 3 && SUR1.includes(n[0])) return n.slice(1);
+    if (n.length === 4 && SUR2.includes(n.slice(0, 2))) return n.slice(2);
+    return n;
+  };
   const kid = (KP.kid = {
     name: () => cur.kidName,
+    /** 부를 때 쓰는 이름(성 뺀 것) */
+    given: () => (cur.kidName ? given(cur.kidName) : ""),
     /** 부르는 말: 동훈아 / 근호야 (한글 아니면 이름 그대로) */
     call() {
-      const n = cur.kidName;
+      const n = kid.given();
       if (!n) return "";
       return isHangul(n) ? n + (hasBatchim(n) ? "아" : "야") : n;
     },
     /** 이름(문장 속): 동훈이 / 근호 */
     nick() {
-      const n = cur.kidName;
+      const n = kid.given();
       if (!n) return "";
       return isHangul(n) && hasBatchim(n) ? n + "이" : n;
     },
     /** 지금 이름의 음성 {v, n} — 코드로 넣은 것 또는 미리 만들어 둔 것, 없으면 null */
-    voice: () => (cur.kidName ? cur.kidVoice || NAME_VOICES[fnv(cur.kidName)] || null : null),
+    voice: () => (cur.kidName ? cur.kidVoice || NAME_VOICES[fnv(cur.kidName)] || NAME_VOICES[fnv(kid.given())] || null : null),
     /** 이름 음성이 있으면 그 주소 (음성 조각 찾기에서 씀) */
     clip(word) {
       const v = kid.voice();
