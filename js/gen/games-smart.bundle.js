@@ -11242,7 +11242,7 @@ KP.game({
       KP.css("storybook", `
         .sb{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;padding:4px 12px 10px}
         .sb-shelf{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(140px,26vw,250px),1fr));gap:clamp(12px,2vw,22px);
-          align-content:start;padding:8px 4px 16px}
+          grid-auto-rows:max-content;align-content:start;padding:8px 4px 16px}
         .sb-cv{position:relative;border-radius:18px;overflow:hidden;background:#fff;padding:0;border:4px solid #fff;
           box-shadow:0 7px 0 rgba(47,58,102,.16);animation:itemIn .4s backwards cubic-bezier(.2,1.4,.4,1);animation-delay:calc(var(--i)*70ms)}
         .sb-cv img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
