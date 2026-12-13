@@ -11277,6 +11277,9 @@ KP.game({
         .sb-nav.next{right:2px}
         .sb-nav[hidden]{display:none}
         .sb-nav.go{animation:rl-beat 1.2s ease-in-out infinite}
+        .sb-nav.wait{opacity:.35}
+        .sb-nav.no{animation:sb-no .35s}
+        @keyframes sb-no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
         @keyframes rl-beat{50%{transform:scale(1.1)}}
         .sb-nav:active{transform:translateY(3px)}
         .sb-top{position:absolute;left:14px;top:8px;z-index:3;display:flex;gap:8px}
@@ -11336,7 +11339,11 @@ KP.game({
       addEventListener("resize", () => ctx._active && ctx.sbSize());
 
       ctx.tap(prev, () => this.go(ctx, ctx.sbPage - 1));
-      ctx.tap(next, () => this.go(ctx, ctx.sbPage + 1));
+      // 다음 장은 이 장을 다 읽어 준 뒤에만 (아이가 다음 버튼을 마구 눌러 책을 건너뛰지 않게). 한 번 다 읽은 장은 자유롭게
+      ctx.tap(next, () => {
+        if (!this.canNext(ctx)) return KP.u.replay(next, "no");
+        this.go(ctx, ctx.sbPage + 1);
+      });
       ctx.tap(toShelf, () => this.shelf(ctx));
       ctx.tap(back, () => this.shelf(ctx));
       ctx.tap(again, () => this.open(ctx, ctx.sbBook));
@@ -11353,7 +11360,10 @@ KP.game({
         if (sx === null || e.pointerId !== pid || !ctx._active || !ctx.sbBook) return;
         const dx = e.clientX - sx, dy = e.clientY - sy;
         sx = null;
-        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) this.go(ctx, ctx.sbPage + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0 && !this.canNext(ctx)) return;
+          this.go(ctx, ctx.sbPage + (dx < 0 ? 1 : -1));
+        }
         else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
           U.replay(ctx.sbFrame, "pop");
           this.readPage(ctx);
@@ -11406,7 +11416,12 @@ KP.game({
       ctx.sbEnd.classList.remove("show");
       ctx.hint(null);
       ctx.sbDots.innerHTML = "<i></i>".repeat(b.pages.length + 1);
+      ctx.sbHeard = {}; // 이번에 끝까지 읽어 준 장
       this.show(ctx, 0, 1);
+    },
+
+    canNext(ctx) {
+      return !!(ctx.sbBook && ctx.sbHeard && ctx.sbHeard[ctx.sbPage]);
     },
 
     go(ctx, n) {
@@ -11438,6 +11453,7 @@ KP.game({
       [...ctx.sbDots.children].forEach((d, i) => d.classList.toggle("on", i === n));
       ctx.sbPrev.hidden = n === 0;
       ctx.sbNext.classList.remove("go");
+      ctx.sbNext.classList.toggle("wait", !this.canNext(ctx));
       this.readPage(ctx);
     },
 
@@ -11459,6 +11475,8 @@ KP.game({
       }
       if (tok !== ctx.sbTok || !ctx._active) return;
       ctx.sbLines.forEach((s) => s.classList.remove("on"));
+      ctx.sbHeard[n] = true;
+      ctx.sbNext.classList.remove("wait");
       ctx.sbNext.classList.add("go");
       // 가만있으면 다음 장으로 (그림 볼 시간 4초)
       await ctx.wait(4000);
