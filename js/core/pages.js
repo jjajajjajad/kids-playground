@@ -483,6 +483,7 @@
     const nameIn = U.el("input", "pinIn textIn");
     nameIn.maxLength = 8;
     nameIn.placeholder = "예: 동훈";
+    nameIn.dataset.k = "kidName"; // 내 이름 쓰기 놀이가 이 칸으로 바로 데려옴
     nameIn.autocomplete = "off";
     nameIn.value = KP.kid.name();
     const bName = U.btn("저장", "chip");

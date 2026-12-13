@@ -186,6 +186,8 @@
     if (!/^[가-힣]{1,4}$/.test(n)) return "";
     return [...n].every((ch) => sylStrokes(ch)) ? n : "";
   };
+  // 내 이름 쓰기(myname.js)가 같은 글자 획·이름 확인을 씀
+  KP.hangulWrite = { sylStrokes, tier, kidName };
   /* ---------- 목차 만들기 ---------- */
   function buildBook() {
     const sec = [];

@@ -11,11 +11,19 @@
      partSyl: (part) => 3|true,  // (선택) 낱말 칸 크기 단계 — 3 = 받침 글자(3층, 안내 선 가늘게)
      bookSig: () => "",          // (선택) 값이 바뀌면 열 때 목차를 다시 만듦 (예: 아이 이름)
      bridge: (item) => null | {pic, label, btn, go(), say(), tapSay()}, // (선택) 다 쓴 뒤 도장 옆 카드 + 다른 놀이 단추
+     // (선택) 공책 틀을 빌려 쓰는 놀이(내 이름 쓰기)용 — 없으면 예전 그대로
+     setup: (ctx, eng) => {},    // 공책 화면을 만든 뒤 한 번 (자기 화면 덧붙이기)
+     start: (ctx, eng) => {},    // 열 때마다 — 주면 목차 대신 이것 (eng.openItem(ctx, i) 로 쓰기 시작)
+     showBook: (ctx, eng) => {}, // [목차]·도장 [목차] 를 누를 때 목차 대신 (공책 화면은 숨긴 뒤 부름)
+     bookBtn: "단추 글",         // 쓰기 화면 [📒 목차] 단추 글
+     onCell: (ctx, cell, T) => {}, // 칸 하나를 다 썼을 때 (T.segs = 쓴 선) — 혼자 쓴 글씨 모으기
+     onDone: (ctx, stars) => true, // 항목 완성 — true 를 돌려주면 도장 화면 대신 놀이가 알아서 (별·열쇠 별 기록은 엔진이 함)
    })
    항목: {id, kind:"line"|"jamo"|"word", label, ch, say(한국어로 읽기), en(영어로 읽기, 선택),
           color, strokes, word:[낱말, 그림], syl(획이 작은 칸, 3=받침 글자), parts(낱말의 칸들),
           card(그림 카드 assets/cards/<card>.webp, 못 읽으면 word[1] 이모지), noNext('이어서 쓰기' 차례에서 뺌),
-          intro(시작 안내 문장), doneSay(완성 때 '참 잘했어요!' 뒤 문장)}
+          intro(시작 안내 문장), doneSay(완성 때 '참 잘했어요!' 뒤 문장),
+          modes(낱말: 칸 차례 — 예 ["dot","faint","alone"] 이면 모든 글자 따라 쓰기 → 흐린 글씨 → 혼자 쓰기)}
    한 항목 = 공책 한 줄: ① 보고 따라 쓰기(획순 시범·번호·화살표) ② 흐린 글씨 ③ 보고 혼자 쓰기
    펜을 쓰면 손바닥 터치 무시, 필압 굵기, 획마다 85%·빠진 곳 15% 판정, 별 1~3·도장
    쓰는 중 크게 벗어나면 이어 쓸 곳 반짝(혼자 쓰기 칸 제외), 시범은 획 수를 "하나, 둘…" 세며
@@ -153,7 +161,7 @@
         ctx.bShow = U.btn(KP.ui("look", "👀") + " 다시 보기", "btn");
         ctx.bAgain = U.btn(KP.ui("redo", "🔄") + " 지우기", "btn");
         ctx.bDone = U.btn(KP.ui("thumbs", "👍") + " 다 썼어요", "btn primary");
-        ctx.bBook = U.btn(KP.ui("hm-dex", "📒") + " 목차", "btn");
+        ctx.bBook = U.btn(cfg.bookBtn || KP.ui("hm-dex", "📒") + " 목차", "btn");
         ctx.side.append(ctx.bShow, ctx.bAgain, ctx.bDone, ctx.bBook);
         ctx.line = U.el("div", "hwLine");
         page.append(ctx.model, ctx.board, ctx.side, ctx.line);
@@ -169,6 +177,7 @@
 
         ctx.body.append(ctx.vBook, ctx.vPage);
         this.setupInk(ctx);
+        if (cfg.setup) cfg.setup(ctx, this);
         addEventListener("resize", () => {
           if (ctx._active && ctx.vPage.classList.contains("on") && ctx.cell) {
             self.fit(ctx);
@@ -231,6 +240,7 @@
 
       start(ctx) {
         if (cfg.bookSig && cfg.bookSig() !== ctx.bookSig) this.buildBook(ctx);
+        if (cfg.start) return cfg.start(ctx, this);
         const want = KP.nbWant && KP.nbWant.id === cfg.id ? KP.nbWant.ch : null;
         KP.nbWant = null;
         const i = want != null ? ctx.items.findIndex((it) => it.ch === want) : -1;
@@ -248,6 +258,11 @@
       },
       showBook(ctx, first) {
         ctx.tok = (ctx.tok || 0) + 1;
+        if (cfg.showBook) {
+          ctx.vBook.classList.remove("on");
+          ctx.vPage.classList.remove("on");
+          return cfg.showBook(ctx, this);
+        }
         ctx.vBook.classList.add("on");
         ctx.vPage.classList.remove("on");
         const nx = this.nextIdx(ctx);
@@ -277,6 +292,7 @@
           const sm = !!cfg.partSmall;
           const sy = (s) => (sm && cfg.partSyl ? cfg.partSyl(s) : sm); // 3 = 받침 글자(3층)
           const a = it.parts.map((s) => ({ strokes: cfg.partStrokes(s), mode: "dot", demo: true, syl: sy(s), ch: s }));
+          if (it.modes) return it.modes.flatMap((m) => it.parts.map((s) => ({ strokes: cfg.partStrokes(s), mode: m, demo: m === "dot", syl: sy(s), ch: s })));
           if (cfg.wordOnce) return a; // 낱말을 한 줄만 (긴 낱말이 두 배로 늘어나지 않게 — ABC 쓰기 공책)
           const b = it.parts.map((s) => ({ strokes: cfg.partStrokes(s), mode: "faint", syl: sy(s), ch: s }));
           return a.concat(b);
@@ -1056,6 +1072,7 @@
         T.pid = null;
         const st = this.grade(ctx);
         ctx.cellStars[ctx.ci] = st;
+        if (cfg.onCell) cfg.onCell(ctx, ctx.cell, T);
         this.drawGuide(ctx);
         // 공책 줄 칸에 작게 남기기
         const cellEl = ctx.cellEls[ctx.ci];
@@ -1093,12 +1110,22 @@
         // 열쇠 별: 글자는 '혼자 쓰기 칸 ★★ 이상'일 때만. 낱말(혼자 쓰기 칸 없음 — 여러 글자를 이어 따라 쓰는 긴 항목)은 전체 ★★ 이상이면.
         // 선 긋기(따라 긋기만, 쉬움)는 공책 별·도장만, 열쇠 별 없음
         const alone = ctx.cells.map((c, i) => (c.mode === "alone" ? ctx.cellStars[i] || 0 : -1)).filter((v) => v >= 0);
-        const keyStars = it.kind === "word" ? stars : alone.length ? Math.min.apply(null, alone) : 0;
+        // (it.modes 로 혼자 쓰기 칸이 있는 낱말 — 내 이름 쓰기 — 은 글자처럼 혼자 쓰기 칸 기준)
+        const keyStars = it.kind === "word" && !alone.length ? stars : alone.length ? Math.min.apply(null, alone) : 0;
         KP.earn && KP.earn.onNotebook(ctx, keyStars);
         const prev = ctx.stars[it.id] || 0;
         ctx.stars[it.id] = Math.max(prev, stars);
         KP.store.set(cfg.key, ctx.stars);
+        // 세 개 완성할 때마다 스티커 한 장 — 새로 완성했거나 별이 늘었을 때만 셈 (같은 글자 반복으로 계속 받지 않게)
+        const better = stars > prev;
+        const n = (KP.store.get("nb:count", 0) || 0) + (better ? 1 : 0);
+        if (better) KP.store.set("nb:count", n);
+        if (better && n % 3 === 0 && KP.stickers) {
+          const [e, nm] = KP.stickers.award();
+          ctx.after(1600, () => KP.toast(e + " " + nm + " 스티커를 받았어요!"));
+        }
         ctx.cellEls.forEach((e) => e.classList.remove("cur"));
+        if (cfg.onDone && cfg.onDone(ctx, stars) === true) return;
         const word = stars === 3 ? "참 잘했어요" : stars === 2 ? "잘했어요" : "좋아요";
         ctx.stamp.innerHTML = "";
         const seal = U.el("div", "hwSeal", word.replace(" ", "<br>") + "<small>" + (it.kind === "line" ? it.name : it.label) + "</small>");
@@ -1134,14 +1161,6 @@
         if (br && br.say) br.say(); // 다리 카드 낱말 ("Apple!") — 칭찬 뒤에 이어서
         ctx.hint(() => (ctx.stamp.classList.contains("on") ? bNext : null), "다음 것도 써 볼까요?");
         KP.confetti && KP.confetti(stars === 3 ? 160 : 90);
-        // 세 개 완성할 때마다 스티커 한 장 — 새로 완성했거나 별이 늘었을 때만 셈 (같은 글자 반복으로 계속 받지 않게)
-        const better = stars > prev;
-        const n = (KP.store.get("nb:count", 0) || 0) + (better ? 1 : 0);
-        if (better) KP.store.set("nb:count", n);
-        if (better && n % 3 === 0 && KP.stickers) {
-          const [e, nm] = KP.stickers.award();
-          ctx.after(1600, () => KP.toast(e + " " + nm + " 스티커를 받았어요!"));
-        }
       },
     });
   };
