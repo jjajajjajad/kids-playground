@@ -84,6 +84,7 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
   옷을 거꾸로 입어 그림이 등에 가야 하는 장면은 "worn BACKWARDS" 라고 쓰면 그림이 가슴에 나옴(dress 4·5장 2번 실패) → '거꾸로'를 빼고 프롬프트 맨 앞에 "REAR VIEW: 카메라가 아이 등 뒤, 얼굴은 옆모습만"으로 구도를 정할 것.
   소품(공 등)은 모든 장에 생김새를 못박을 것 — "orange ball" 만 쓰면 축구공·농구공으로 바뀜(road). 녹음 글자 사고는 된소리 받침에서도 남(road: 번쩍→번착, shy: 찡긋→챡긋 — 책마다 1~2건 꼭 나옴). 받침 ㅎ 도 잘 틀림(sea 파랗고→파랑고, season 노랗게→노랑게·춥지→쵥지).
   공통 문구 "그 밖의 생물 없음"이 있으면 장면에만 나오는 작은 생물(매미·잠자리)은 "The one exception: ONE small …" 으로 따로 허용(season). 실내 장면(기차 안)에서 mk.js 가 "train NOT in this scene" 을 붙이면 "INSIDE the train car" 로 바꿀 것(train).
+  다음 장(▶·왼쪽으로 밀기)은 그 장을 끝까지 읽어 준 뒤에만 됨(`ctx.sbHeard`, 버튼 흐림 `.wait`) — 아이가 연타로 건너뛰어서(2026-12-13 차장 요청). 이전 장·읽은 장은 자유. 점검 `tools/out/sb-nextlock.js`.
   책장(.sb-shelf, 스크롤 grid)은 `grid-auto-rows:max-content` 필수 — 없으면 책이 화면보다 많아질 때 표지 카드가 납작한 띠로 눌림(37권 때 실기기에서 발견). 책을 넣은 뒤 책장 화면도 확인(`tools/out/shelf-shot.js`, 카드 높이 출력).
   보정 문구를 모든 장에 똑같이 붙이면 원고 동작·표정과 부딪힘(sea: '두 손으로 등딱지 잡기' vs '가리키기') → 장마다 덧붙인 글을 출력해 확인.
   보정 스크립트가 원고 낱말로 소품 설명을 덧붙일 때 "No finish line" 같은 부정문에도 걸림(lose) → 보내기 전 장마다 덧붙인 글을 눈으로 확인.
