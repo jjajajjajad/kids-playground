@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, "..");
 const args = process.argv.slice(2);
 const SHOTS = args.includes("--shots");
 const ONLY = args.filter((a) => !a.startsWith("--"));
-const PORT = 8800 + (process.pid % 900);
+const PORT = 20000 + (process.pid % 20000); // 여러 점검을 동시에 돌려도 겹치지 않게
 const VPS = [
   { name: "tablet", viewport: { width: 1180, height: 820 } },
   { name: "phone", viewport: { width: 390, height: 844 } },

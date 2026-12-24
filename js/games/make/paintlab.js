@@ -5,6 +5,8 @@
    - 나무 주걱(손가락)으로 빙글빙글 저으면 걸쭉한 물감이 줄무늬로 끌리다가 한 색이 됨 (두께 음영·광택·주걱 자국)
    - 다 섞이면 색 이름을 말해 주고, 처음 만든 색이면 "새 색깔 발견!" → 도감에 기록 (못 찾은 색은 레시피 방울로 힌트)
    - 🫙 내 물감에 담기 → 🖌️ 칠하러 가기(색칠 공방, 방금 담은 색을 골라 둠)·그림 그리기·색칠 놀이·데칼코마니 팔레트
+   - (2026-12-24) 🎯 색 친구 찾아 주기: 색을 잃어버린 친구(당근·포도·고래… 도감 색마다 하나)가 지금 그릇 색으로 그때그때 물듦
+     → 똑같아지면 제 색을 찾고 좋아함. 다 섞였는데 다른 색이면 더 넣을 물감 통이 콩콩(KP.paint.advise), 못 찾은 색은 도감에서 골라 도전
    - 그릇 상태는 나갔다 와도, 앱을 껐다 켜도 그대로 (예전 44칸 그릇도 옮겨 담음)
 ===================================================================== */
 "use strict";
@@ -17,11 +19,17 @@ KP.game({
   setup(ctx) {
     const U = KP.u,
       P = KP.paint;
+    // 도감 색마다 그 색을 잃어버린 친구 [그림, 이름]
+    ctx.PALS = {
+      주황: ["🥕", "당근"], 귤색: ["🍊", "귤"], 다홍: ["🍅", "토마토"], 연노랑: ["🐥", "병아리"], 연두: ["🐛", "애벌레"], 초록: ["🐸", "개구리"], 진초록: ["🐊", "악어"],
+      청록: ["🐬", "돌고래"], 하늘색: ["🐳", "고래"], 남색: ["🫐", "블루베리"], 보라: ["🍇", "포도"], 연보라: ["🪻", "히아신스"], 자주: ["🍠", "고구마"], 분홍: ["🐷", "돼지"],
+      살구색: ["🍑", "복숭아"], 황토색: ["🦁", "사자"], 갈색: ["🐻", "곰"], 고동색: ["🍫", "초콜릿"], 회색: ["🐘", "코끼리"],
+    };
     const TILT = 0.74; // 그릇을 탁자 위처럼 눕힌 정도
     KP.css("paintlab", `
       .plStage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;margin:0 10px 10px;border-radius:26px;overflow:hidden;box-shadow:var(--shadow)}
       .plW{flex:1;min-height:0;display:grid;gap:8px;padding:8px 10px 10px;
-        grid-template-areas:"jars" "bowl" "acts" "mine";grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:center;align-items:center}
+        grid-template-areas:"jars" "bowl" "acts" "mine";grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center}
       .plBowlCell{grid-area:bowl;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
       .plJarsCell{grid-area:jars}
       .plActs{grid-area:acts;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -37,11 +45,23 @@ KP.game({
       .plSw{flex:0 0 auto;width:64px;height:64px;border-radius:50%;border:4px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.13);position:relative} /* 44 → 64px (2026-11-09 2라운드) */
       /* 오늘의 색: 아직 못 찾은 색 하나를 목표로 (레시피 방울 = 어떤 물감을 몇 번) */
       .plGoal{position:absolute;left:1%;top:1%;z-index:3;background:rgba(255,250,240,.96);border-radius:22px;box-shadow:0 5px 0 rgba(110,70,30,.18);padding:6px 12px 6px 8px;display:flex;align-items:center;gap:8px;min-height:64px;color:var(--ink)}
-      .plGoal .gb{width:48px;height:48px;flex:0 0 auto;border-radius:46% 54% 50% 50%/52% 46% 54% 48%;background:var(--c);box-shadow:inset -5px -6px 0 rgba(0,0,0,.12),0 0 0 3px #fff}
+      .plGoal .gb{width:30px;height:30px;flex:0 0 auto;border-radius:46% 54% 50% 50%/52% 46% 54% 48%;background:var(--c);box-shadow:inset -4px -5px 0 rgba(0,0,0,.12),0 0 0 3px #fff}
+      .plGoal .gn{display:flex;align-items:center;gap:6px;font-size:clamp(15px,1.7vw,20px)}
+      /* 색을 잃어버린 친구: 흑백 그림 위에 지금 그릇 색(--now)을 친구 모양대로 곱하기로 입힘 */
+      .plPal{position:relative;display:block;width:var(--pal,clamp(76px,13vh,112px));height:var(--pal,clamp(76px,13vh,112px));flex:0 0 auto}
+      .plPal .e{position:absolute;inset:0;width:100%;height:100%;filter:grayscale(1) brightness(1.45);transition:filter .8s}
+      .plPal i{position:absolute;inset:0;background:var(--now,transparent);mix-blend-mode:multiply;transition:background .5s,opacity .8s;
+        -webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+      .plPal.on .e{filter:none}
+      .plPal.on i{opacity:0}
+      .plBowlCell>.plPal{position:absolute;left:50%;top:50%;--pal:min(46vh,46vw,300px);margin:calc(var(--pal) / -2) 0 0 calc(var(--pal) / -2);z-index:6;pointer-events:none;filter:drop-shadow(0 10px 8px rgba(80,50,20,.35));animation:plPal 2.4s ease-in-out both}
+      @keyframes plPal{0%{transform:scale(.2);opacity:0}18%{transform:scale(1);opacity:1}40%{transform:scale(1) rotate(-6deg)}55%{transform:scale(1.08) rotate(6deg)}70%{transform:scale(1) rotate(-6deg)}85%{transform:scale(1.04);opacity:1}100%{transform:scale(.3);opacity:0}}
+      .psJar.call .tb{animation:plCall .6s ease-in-out 4}
+      @keyframes plCall{50%{transform:translateX(-50%) translateY(-14%) rotate(180deg) scale(1.12)}}
       .plGoal .gt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:13px;line-height:1}
       .plGoal .dxRec i{width:15px;height:19px}
       .plGoal.done{animation:popBig .6s}
-      .plGoal.done .gb::after{content:"✓";display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#fff;font-size:28px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+      .plGoal.done .gb::after{content:"✓";display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#fff;font-size:22px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
       .plSw.new{animation:popBig .5s}
       .plName{position:absolute;left:50%;top:2%;transform:translateX(-50%);background:#fffaf0;border-radius:999px;padding:6px 18px;font-size:clamp(20px,2.8vw,28px);box-shadow:0 5px 0 rgba(110,70,30,.18);display:none;align-items:center;gap:8px;white-space:nowrap;z-index:4}
       .plName.on{display:flex;animation:popIn .35s}
@@ -61,6 +81,8 @@ KP.game({
         .plStage{margin:0 6px 6px}
         .plW{padding:6px 6px 8px;gap:6px}
         .plJarsCell{max-width:100%}
+        .plGoal{--pal:58px;left:0;top:0;padding:4px 10px 4px 6px;gap:6px}
+        .plName{left:auto;right:4px;transform:none}
         .plJarsCell .psJars{flex-wrap:nowrap;gap:4px}
         .plJarsCell .psJar{width:clamp(52px,16.5vw,64px);height:86px;flex:0 0 auto} /* 390px 폰에서 64px */
         .plJarsCell .psJar .jn{left:-3px;right:-3px;font-size:13px}
@@ -71,6 +93,7 @@ KP.game({
       }
       @media (orientation:landscape) and (max-height:500px){
         .plStage{margin:0 8px 6px}
+        .plGoal{--pal:52px;left:0;top:0;padding:3px 8px 3px 5px;gap:5px}
         .plW{grid-template-areas:"bowl jars" "bowl acts" "bowl mine";grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;align-content:center;padding:4px 10px 6px;gap:6px 12px}
         .plBowlCell{grid-row:1/4;align-self:stretch}
         .plJarsCell .psJars{flex-wrap:nowrap;gap:4px;padding:4px 6px 6px}
@@ -92,6 +115,10 @@ KP.game({
       .dxC{background:#fff;border-radius:22px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 5px 0 rgba(110,70,30,.1);border:3px dashed #eadfcd}
       .dxC.got{border:3px solid #fff}
       .dxBlob{width:64px;height:64px;border-radius:46% 54% 50% 50%/52% 46% 54% 48%;background:#f1ebe0;display:flex;align-items:center;justify-content:center;font-size:28px;color:#c9bca6;box-shadow:inset -5px -6px 0 rgba(0,0,0,.08)}
+      .dxTop{display:flex;align-items:center;justify-content:center;gap:4px}
+      .dxTop .dxBlob{width:48px;height:48px;flex:0 0 auto}
+      .dxTop>.e{width:48px;height:48px}
+      .dxTop>.e.gray{filter:grayscale(1) opacity(.55)}
       .dxC b{font-weight:400;font-size:17px}
       .dxC small{font-size:12px;color:var(--ink2)}
       .dxRec{display:flex;gap:2px;align-items:center;min-height:16px}
@@ -129,7 +156,9 @@ KP.game({
     goalEl.addEventListener("click", () => {
       KP.audio.sfx("tap2");
       U.replay(goalEl, "jump");
-      if (ctx.goal) KP.voice.say(ctx.goal + " 만들어 봐요!");
+      if (!ctx.goal) return;
+      KP.voice.say((ctx.PALS[ctx.goal] ? ctx.PALS[ctx.goal][1] + "! " : "") + ctx.goal + " 만들어 봐요!");
+      this.callJar(ctx);
     });
 
     const img = (f) => '<img class="pi" alt="" draggable="false" src="' + P.ART + f + '">';
@@ -140,7 +169,7 @@ KP.game({
     const bDex = mk(KP.E("📖"), "색깔 도감");
     const bDecal = mk(KP.E("🦋"), "데칼코마니");
     acts.append(bKeep, bGo, bDrain, bDex, bDecal);
-    Object.assign(ctx, { bKeep, bGo });
+    Object.assign(ctx, { bKeep, bGo, bDrain });
 
     // 비우기: 실수로 톡 쳐서 애써 섞은 물감이 사라지지 않게 '꾹(0.6초)' 눌러야 비워짐 (데칼코마니 새 종이와 같은 방식)
     const drain = async () => {
@@ -151,6 +180,7 @@ KP.game({
       ctx.lastName = null;
       ctx.changed = false;
       this.saveBowl(ctx);
+      this.jarHint(ctx);
     };
     KP.hold(bDrain, 600, drain, () => KP.audio.sfx("tick"));
     let drainDownAt = 0;
@@ -174,7 +204,7 @@ KP.game({
 
     // 크기 맞추기 + 배경의 팔레트 접시를 그릇 밑에
     ctx.fitBowl = () => {
-      const r = bowlCell.getBoundingClientRect();
+      const r = { width: bowlCell.offsetWidth, height: bowlCell.offsetHeight }; // 열리는 움직임(0.96배) 중에 재도 진짜 크기로
       const meterH = 36;
       studio.fit(Math.min(r.width * 0.96, (r.height - meterH - 8) / TILT, 760));
       requestAnimationFrame(ctx.alignBg);
@@ -194,6 +224,7 @@ KP.game({
 
   start(ctx) {
     ctx.dx.classList.remove("on");
+    ctx._pick = false;
     ctx.nameTag.classList.remove("on");
     ctx.studio.setEnabled(true);
     ctx.studio.bowl.load(KP.store.get("lab:bowl", null));
@@ -217,6 +248,7 @@ KP.game({
         if (checkT < 0.3) return;
         checkT = 0;
         ctx.alignBg();
+        this.tintPal(ctx);
         const st = ctx.studio.state,
           bowl = ctx.studio.bowl;
         const vol = bowl.volume();
@@ -237,7 +269,49 @@ KP.game({
       (ctx.studio.bowl.volume() > 0.5 ? "만들던 물감이 그대로 있어요! 더 넣거나 저어 봐요." : "물감 통을 눌러서 그릇에 넣고, 손가락으로 빙글빙글 저어 봐요!") +
         " " + ctx.goal + " 만들어 봐요!"
     );
-    ctx.hint(() => ctx.studio.jar(1), "물감 통을 눌러 봐요!");
+    this.jarHint(ctx);
+  },
+  /** 목표 색으로 가려면 다음에 넣을 물감 (없으면 null = 비우고 다시) */
+  nextJar(ctx) {
+    const P = KP.paint,
+      g = ctx.goal && P.named(ctx.goal);
+    if (!g) return null;
+    const b = P.advise(ctx.studio.bowl.total(), g.v, g.rgb, 9, ctx.studio.bowl.capacity);
+    return b ? b.id : null;
+  },
+  jarHint(ctx) {
+    // 지금 그릇으로는 못 만드는 색이면 비우기부터
+    if (ctx.goal && ctx.studio.bowl.volume() > 0.5 && this.nextJar(ctx) == null) return ctx.hint(() => ctx.bDrain, "비우고 다시 해 볼까요?");
+    ctx.hint(() => {
+      const id = this.nextJar(ctx);
+      return ctx.studio.jar(id == null ? 1 : id);
+    }, "물감 통을 눌러 봐요!", { answer: true });
+  },
+  /** 넣을 물감 통이 콩콩 */
+  callJar(ctx) {
+    const id = this.nextJar(ctx);
+    const j = id == null ? null : ctx.studio.jar(id);
+    if (j) {
+      KP.u.replay(j, "call");
+      ctx.after(2600, () => j.classList.remove("call"));
+      ctx._hinted = true; // 넣을 통을 짚어 줬으니 손가락 힌트처럼 이 판은 열쇠 별 없음
+    }
+    return id;
+  },
+  /** 색 친구 그림 (흑백 + 지금 색) */
+  palEl(ctx, name) {
+    const p = ctx.PALS[name];
+    if (!p || !KP.esrc(p[0])) return "";
+    return '<span class="plPal" style="--m:url(&quot;' + new URL(KP.esrc(p[0]), document.baseURI).href + '&quot;)">' + KP.E(p[0]) + "<i></i></span>";
+  },
+  /** 목표 친구를 지금 그릇 색으로 물들임 */
+  tintPal(ctx) {
+    const b = ctx.studio.bowl,
+      c = b.volume() > 0.3 && b.color();
+    const hex = c ? KP.paint.hex(c) : "transparent";
+    if (hex === ctx.nowHex) return;
+    ctx.nowHex = hex;
+    ctx.goalEl.style.setProperty("--now", hex);
   },
   stop(ctx) {
     this.saveBowl(ctx);
@@ -269,7 +343,7 @@ KP.game({
     });
     ctx.goalEl.classList.remove("done");
     ctx.goalEl.style.setProperty("--c", g.hex);
-    ctx.goalEl.innerHTML = '<span class="gb"></span><span class="gt"><span>' + KP.E("🎯") + " " + g.n + '</span><span class="dxRec">' + h + "</span></span>";
+    ctx.goalEl.innerHTML = this.palEl(ctx, g.n) + '<span class="gt"><span class="gn"><span class="gb"></span>' + g.n + '</span><span class="dxRec">' + h + "</span></span>";
   },
 
   /** 다 섞였을 때 */
@@ -293,6 +367,21 @@ KP.game({
       ctx.goalEl.classList.add("done");
       KP.audio.sfx("levelup");
       ctx.lastName = nm.n;
+      // 친구가 그릇 위로 크게 나와 제 색을 찾고 춤춤
+      const pal = KP.esrc((ctx.PALS[made] || [""])[0]) && ctx.PALS[made];
+      const sess = ctx._session;
+      if (pal) {
+        ctx.hint(null);
+        const card = ctx.goalEl.querySelector(".plPal");
+        if (card) card.classList.add("on");
+        const t = U.el("div", "", this.palEl(ctx, made)).firstChild;
+        t.style.setProperty("--now", hex);
+        ctx.bowlCell.appendChild(t);
+        setTimeout(() => t.classList.add("on"), 700);
+        setTimeout(() => t.remove(), 2400);
+        await Promise.all([ctx.wait(2300), KP.voice.say(pal[1] + "! 친구가 색을 찾았어요! 고마워요!")]);
+        if (!ctx._active || ctx._session !== sess) return;
+      }
       const ok = await ctx.win({ msg: "와, 똑같아요! " + nm.n + "! 됐어요!", big: true });
       if (!ok || !ctx._active) return;
       const me = ctx.goalEl;
@@ -301,7 +390,8 @@ KP.game({
         if (ctx.goal || me !== ctx.goalEl) return; // 그사이 다시 시작해 새 목표가 정해졌으면 그대로
         this.setGoal(ctx, null, made);
         KP.u.replay(ctx.goalEl, "pop");
-        KP.voice.say(ctx.goal + " 만들어 봐요!");
+        KP.voice.say(this.goalLine(ctx));
+        this.jarHint(ctx);
       });
       return;
     }
@@ -314,6 +404,26 @@ KP.game({
       KP.voice.say(nm.n + "! 됐어요!");
     }
     ctx.lastName = nm.n;
+    if (ctx._active && ctx.goal) this.helpNext(ctx);
+  },
+  /** 새 목표를 알리는 말 */
+  goalLine(ctx) {
+    const p = ctx.PALS[ctx.goal];
+    return (p ? p[1] + "! 친구가 색을 잃어버렸어요! " : "") + ctx.goal + " 만들어 봐요!";
+  },
+  /** 다 섞였는데 목표 색이 아님 → 무엇을 더 넣을지 알려 줌 (앞 말이 끝난 뒤). 되돌릴 수 없으면 비우기 */
+  helpNext(ctx) {
+    const P = KP.paint;
+    ctx.after(1500, () => {
+      if (!ctx.goal || ctx.changed || KP.celebrating) return; // 그사이 물감을 더 넣었으면 그만
+      const id = this.callJar(ctx);
+      if (id != null) KP.voice.say(P.BASE[id].n + "! 조금 더 넣어 봐요!", { queue: true });
+      else {
+        KP.u.replay(ctx.bDrain, "jump");
+        KP.voice.say("비우고 다시 해 볼까요?", { queue: true });
+      }
+      this.jarHint(ctx);
+    });
   },
 
   /** 내 물감에 담기 */
@@ -422,10 +532,23 @@ KP.game({
       c.style.animation = "cardIn .4s backwards";
       c.style.animationDelay = i * 25 + "ms";
       c.innerHTML =
-        '<span class="dxBlob" style="' + (has ? "background:" + x.hex : "") + '">' + (has ? "" : "?") + "</span><b>" + (has ? x.n : "???") + "</b>" + (has ? "<small>" + has + "</small>" : recipe(x.v));
+        '<span class="dxTop"><span class="dxBlob" style="' + (has ? "background:" + x.hex : "") + '">' + (has ? "" : "?") + "</span>" + (ctx.PALS[x.n] ? KP.E(ctx.PALS[x.n][0], has ? "" : "gray") : "") + "</span><b>" + x.n + "</b>" + (has ? "<small>" + has + "</small>" : recipe(x.v));
       c.addEventListener("click", () => {
         U.replay(c, has ? "jump" : "wrong");
-        KP.voice.say(has ? x.n + "! 찾았다!" : "아직 못 찾은 색이에요. 섞어서 찾아봐요!"); // 날짜는 화면에만
+        if (has) return KP.voice.say(x.n + "! 찾았다!"); // 날짜는 화면에만
+        // 못 찾은 색을 고르면 그 색에 도전 (실험실로 돌아감)
+        if (ctx._pick) return;
+        ctx._pick = true;
+        KP.audio.sfx("select");
+        ctx.after(500, () => {
+          ctx._pick = false;
+          if (!dx.classList.contains("on")) return;
+          dx.classList.remove("on");
+          this.setGoal(ctx, x.n);
+          U.replay(ctx.goalEl, "pop");
+          ctx.say(this.goalLine(ctx));
+          this.jarHint(ctx);
+        });
       });
       grid.appendChild(c);
     });

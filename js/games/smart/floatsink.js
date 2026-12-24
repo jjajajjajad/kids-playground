@@ -6,6 +6,10 @@
    1단계: 자유롭게 넣어 보기 (물건 4개) — 별 없는 탐구형 (해 본 것을 칭찬)
    2단계: 넣기 전에 '뜰까? 가라앉을까?' 예상(둥실/퐁당 그림) → 넣어서 확인 (물건 3개)
    3단계: 두 물건 비교 — "어느 게 둥실 뜰까?" 하나 고르고 같이 넣기 (3쌍)
+          묻는 말은 판마다 "어느 게 둥실 뜰까요?" / "어느 게 퐁당 가라앉을까요?" 번갈아
+   모든 단계 사이사이: '배에 돌 싣기' — 떠 있는 배에 돌을 하나씩 실으며 세기, 많이 실으면 배가 꼬르륵 퐁당 (별 없는 탐구 판)
+   3단계는 넷 중 한 판이 '마음껏 넣기'(1단계 놀이에 물건 6개) — 3단계에서는 직접 넣어 볼 일이 없었음
+          판 차례는 저장(floatsink:n) — 한 번 열어 한 판만 하고 나가도 다음에 열면 다른 판
    열쇠 별: 2·3단계는 보기가 2개라 한 번만으로는 '찍어도 반' → 한 판의 예상 3번이 모두 맞을 때만 깨끗한 판
             (찍어서 다 맞힐 확률 1/8 — 보기 3개 한 문제(1/3)보다 낮음). 하나라도 다르면 _fewChoice 로 별 없음.
             예상이 달라도 틀림 소리·단계 내림 없음(직접 해 보고 알게 되는 놀이).
@@ -39,6 +43,11 @@ KP.game({
       .fo .w i{position:absolute;inset:0;transform:translateX(3%) scale(1.05,1);background:linear-gradient(rgba(120,205,240,.26),rgba(50,140,205,.4));
         -webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
       .fo .ln{position:absolute;left:8%;right:8%;height:6px;margin-top:-3px;border-radius:50%;border:2px solid rgba(255,255,255,.85);border-bottom-color:rgba(255,255,255,.25);display:none}
+      .fsBoat .up{position:absolute;inset:0}
+      .fsBoat .w img{transform:none;filter:saturate(.75) brightness(.95) hue-rotate(-8deg) opacity(.82)}
+      .fsBoat .hull{inset:auto 0 0 0;top:auto;width:100%;height:47%;object-fit:fill}
+      .fsLoads img{inset:auto;width:27%;height:27%;transform:translateX(-50%)!important;animation:fsLoad .38s cubic-bezier(.5,0,.9,.6)}
+      @keyframes fsLoad{from{margin-top:-55%}}
       .fsTag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font-size:clamp(14px,1.9vw,20px);background:#fffaf2;border-radius:999px;padding:2px 10px;white-space:nowrap;box-shadow:0 3px 0 rgba(120,80,40,.15);animation:fsTagIn .3s cubic-bezier(.2,1.5,.4,1);pointer-events:none!important;z-index:5}
       @keyframes fsTagIn{from{scale:.5;opacity:0}}
       .fsDrop{position:absolute;left:0;top:0;width:12px;height:16px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#bfe8ff;box-shadow:inset -2px -3px 0 rgba(60,150,220,.35);pointer-events:none!important;z-index:6;animation:fsDrop .75s ease-out forwards}
@@ -142,20 +151,21 @@ KP.game({
       const portrait = vh > vw;
       const n = ctx.shelf.children.length || 4;
       let is;
-      if (row) is = U.clamp(Math.min((Math.min(vw * 0.4, 300) - 30) / Math.min(n, 2) - 10, vh * 0.2), 58, 96);
+      const cols = n > 4 ? 3 : 2; // 물건 6개 판은 3개씩 두 줄
+      if (row) is = U.clamp(n > 4 ? Math.min((Math.min(vw * 0.4, 300) - 30) / 3 - 10, vh * 0.2) : Math.min((Math.min(vw * 0.4, 300) - 30) / Math.min(n, 2) - 10, vh * 0.2), 58, 96);
       else if (portrait) is = U.clamp(Math.min((vw - 60) / n - 14, vh * 0.18), 64, 120); // 세로 폰: 어항 아래 빈 곳이 커서 조금 크게(64px 이상)
       else is = U.clamp(Math.min((vw * 0.55) / n - 14, vh * 0.12), 60, 104);
       // 좁은 세로 화면(폰): 한 줄 4개면 물건이 68px 안팎이고 쟁반 아래가 비어 → 남는 높이가 되면 쟁반을 두 줄(2+2·2+1)로, 물건을 크게
       let twoRow = false;
       if (!row && portrait && vw <= 600 && n >= 3 && !wrap.classList.contains("pair")) {
         const sh = side.clientHeight - (ctx.pred.hidden ? 0 : ctx.pred.offsetHeight + 12) - 40;
-        const is2 = Math.min((vw - 60) / 2 - 14, sh / 2 - 14, 120);
+        const is2 = Math.min((vw - 60) / cols - 14, sh / 2 - 14, 120);
         if (is2 > is * 1.2) {
           is = Math.round(is2);
           twoRow = true;
         }
       }
-      ctx.shelf.style.maxWidth = twoRow ? 2 * Math.round(is) + 44 + "px" : "";
+      ctx.shelf.style.maxWidth = twoRow ? cols * Math.round(is) + 22 * cols + "px" : "";
       wrap.style.setProperty("--is", Math.round(is) + "px");
       wrap.style.setProperty("--is2", Math.round(row ? U.clamp(Math.min(vw * 0.17, vh * 0.3), 70, 120) : U.clamp(Math.min(vw * 0.3, vh * 0.15), 80, 136)) + "px");
       ctx.pred.style.setProperty("--mw", Math.round(row ? U.clamp(vh * 0.2, 60, 84) : U.clamp(Math.min(vw * 0.18, vh * 0.1), 64, 96)) + "px");
@@ -240,6 +250,8 @@ KP.game({
     const act = ctx.actor;
     if (act) {
       const foot = p(1080, 690);
+      // 옆으로 긴 화면(1334×800 등)은 그림 아래가 잘려 인형이 머리만 보였음 → 발이 늘 장면 안에
+      foot.y = Math.min(foot.y, st.h - 14);
       const gr = (x, y) => st.bc.ground((x + v.ox) / v.fw, (y + v.oy) / v.fh);
       const g0 = gr(foot.x, foot.y) || st.spot("x");
       act.setH(st.fitH(g0[0], g0[1], st.h > st.w * 0.95 ? 0.3 : 0.4));
@@ -332,6 +344,7 @@ KP.game({
       this.poseStep(ctx, dt, st.time);
       if (ctx.fw) ctx.fw.update();
       this.stepObjs(ctx, dt, st.time);
+      if (ctx.boat) this.stepBoat(ctx, dt, st.time);
     });
     // 점검용
     ctx.fsState = () => ({ gl: !!st.gl, painted: !!(act && act.painted), who: act && act.name, objs: ctx.objs.map((o) => ({ n: o.t.name, fl: o.t.fl, st: o.state, wl: Math.round(o.wl) })), level: ctx.level, rid: ctx.rid, swaps: ctx.fsSwaps || 0 });
@@ -420,6 +433,7 @@ KP.game({
   clearObjs(ctx) {
     ctx.objs.forEach((o) => o.el.remove());
     ctx.objs = [];
+    ctx.boat = null;
     ctx.objL.innerHTML = "";
   },
   next(ctx) {
@@ -434,7 +448,13 @@ KP.game({
     this.pose(ctx, {});
     ctx.fsWrap.classList.toggle("pair", ctx.level === 3);
     const lv = ctx.level;
-    if (lv === 1) this.free(ctx);
+    const n = KP.store.get("floatsink:n", 0) || 0;
+    KP.store.set("floatsink:n", (n + 1) % 12);
+    ctx.askSink = n % 4 === 2;
+    const boat = lv === 3 ? n % 4 === 1 : n % 3 === 1;
+    if (boat || (lv === 3 && n % 4 === 3)) ctx.fsWrap.classList.remove("pair");
+    if (boat) this.boatRound(ctx);
+    else if (lv === 1 || (lv === 3 && n % 4 === 3)) this.free(ctx, lv === 1 ? 2 : 3);
     else if (lv === 2) this.guess(ctx);
     else this.pair(ctx);
     ctx.fsSize();
@@ -619,12 +639,12 @@ KP.game({
   },
 
   /* ---------- 1단계: 자유롭게 넣어 보기 ---------- */
-  free(ctx) {
+  free(ctx, each) {
     const U = KP.u;
     const self = this;
     const rid = ctx.rid,
       sess = ctx._session;
-    const { f, s } = this.pick(ctx, 2, 2);
+    const { f, s } = this.pick(ctx, each, each);
     const list = U.shuffle([...f, ...s]);
     let left = list.length;
     const els = list.map((t, i) => {
@@ -651,6 +671,121 @@ KP.game({
     };
     ctx.say("🫗 물건을 끌어서 물에 넣어 봐요!");
     setHint();
+  },
+
+  /* ---------- 배에 돌 싣기: 하나씩 세며 싣다가 많이 실으면 퐁당 ---------- */
+  boatRound(ctx) {
+    const U = KP.u,
+      A = KP.audio;
+    const self = this;
+    const rid = ctx.rid,
+      sess = ctx._session;
+    const cap = 3 + U.rand(3); // 이만큼까지는 뜨고, 하나 더 실으면 가라앉음
+    const stone = ctx.SINK[0];
+    const S = 330; // 배 상자 한 변 (그림 px)
+    // 배 그림: 코드로 그린 나무배
+    const svg =
+      "data:image/svg+xml," +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 150"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#c9803a"/><stop offset="1" stop-color="#7a431a"/></linearGradient></defs>' +
+          '<path d="M10 22 Q160 52 310 22 Q300 104 244 140 Q160 152 76 140 Q20 104 10 22Z" fill="url(#g)"/><path d="M22 62 Q160 92 298 62 M44 100 Q160 124 276 100" fill="none" stroke="#4a260c" stroke-opacity=".5" stroke-width="5"/>' +
+          '<path d="M10 22 Q160 52 310 22" fill="none" stroke="#e2a45c" stroke-width="15" stroke-linecap="round"/></svg>'
+      );
+    const inner = '<span class="fsLoads"></span><img class="hull" alt="" src="' + svg + '">';
+    const el = U.el("div", "fo fsBoat", '<div class="up">' + inner + '</div><div class="w dn">' + inner + "</div>");
+    ctx.objL.appendChild(el);
+    const o = (ctx.boat = { el, x: 672, y: 0, vy: 0, rot: 0, size: S, load: 0, cap, state: "float", up: el.querySelector(".up"), dn: el.querySelector(".dn"), bubT: 0 });
+    o.y = this.boatEq(ctx, o);
+    const SEAT = [[50, 40], [26, 40], [74, 40], [38, 22], [62, 22], [50, 5]];
+    let placed = 0;
+    const els = SEAT.map((_, i) => {
+      const it = this.item(ctx, stone, i);
+      const d = KP.drag(it, {
+        targets: () => (ctx.st && o.state === "float" && placed <= cap ? [ctx.zone] : []),
+        pad: 30,
+        snap: false,
+        onDrop: (tg) => {
+          if (!tg || !ctx.st) return;
+          d.lock();
+          it.classList.add("used");
+          it.style.transform = "";
+          const n = placed++;
+          el.querySelectorAll(".fsLoads").forEach((b) => {
+            const im = U.el("img");
+            im.src = stone.img;
+            im.alt = "";
+            im.style.cssText = "left:" + SEAT[n][0] + "%;top:" + SEAT[n][1] + "%";
+            b.appendChild(im);
+          });
+          A.tone(700, { to: 300, dur: 0.25, vol: 0.06, type: "sine" });
+          ctx.after(380, () => self.alive(ctx, rid, sess) && land());
+          setHint();
+        },
+      });
+      return it;
+    });
+    const land = () => {
+      o.load++;
+      o.vy += 90;
+      A.sfx("drop");
+      if (o.load <= cap) {
+        A.note(A.SCALE[o.load], { inst: "marimba", dur: 0.35, vol: 0.28 });
+        KP.voice.say(U.NAT[o.load] + "!");
+        if (ctx.actor) o.load === cap ? self.think(ctx, "!") : ctx.actor.hop();
+        return;
+      }
+      ctx.hint(null);
+      this.splash(ctx, o.x, 200);
+      o.state = "sink";
+      o.vy = 0;
+      o.res = async () => {
+        if (!self.alive(ctx, rid, sess)) return;
+        self.react(ctx, false, true);
+        await ctx.say("🛶 돌을 많이 실어서 배가 퐁당 가라앉았어요!");
+        if (self.alive(ctx, rid, sess)) self.done(ctx, "배에 돌을 실어 봤어요!", false, true);
+      };
+    };
+    const setHint = () => {
+      const e = els.find((x) => !x.classList.contains("used"));
+      ctx.hint(e && placed <= cap ? () => e : null, "돌을 끌어서 배에 실어 봐요!");
+    };
+    ctx.say("🛶 돌을 끌어서 배에 실어 봐요!");
+    setHint();
+  },
+  /** 배가 떠 있을 자리: 돌이 많을수록 깊이 잠김 (물높이 = 상자 위에서 86% → 63%) */
+  boatEq(ctx, o) {
+    const wl = 0.86 - 0.23 * Math.min(1, o.load / o.cap);
+    return ctx.TANK.surf + o.size * (0.5 - wl);
+  },
+  stepBoat(ctx, dt, time) {
+    const o = ctx.boat, TK = ctx.TANK, k = ctx.K, U = KP.u;
+    if (!ctx.P) return;
+    if (o.state === "float") {
+      o.vy += ((this.boatEq(ctx, o) - o.y) * 40 - o.vy * 4) * dt;
+      o.y += o.vy * dt;
+      o.rot = Math.sin(time * 1.6) * (o.load >= o.cap ? 3.5 : 2);
+    } else if (o.state === "sink") {
+      o.vy += (150 - o.vy) * Math.min(1, dt * 2);
+      o.y += o.vy * dt;
+      o.rot += (9 - o.rot) * Math.min(1, dt * 1.5);
+      o.bubT -= dt;
+      if (o.bubT <= 0) {
+        o.bubT = 0.14;
+        this.bubble(ctx, o, 0);
+      }
+      if (o.y + o.size * 0.5 >= TK.rest) {
+        o.state = "land";
+        KP.audio.tone(420, { to: 260, dur: 0.12, vol: 0.18, type: "triangle" });
+        o.res();
+      }
+    }
+    const c = ctx.P(o.x, o.y), s = o.size * k;
+    o.el.style.setProperty("--s", s + "px");
+    o.el.style.transform = `translate(${c.x - s / 2}px,${c.y - s / 2}px) rotate(${o.rot}deg)`;
+    const wl = U.clamp(((TK.surf - (o.y - o.size / 2)) / o.size) * 100, 0, 100);
+    // 위쪽은 상자 밖(막 떨어지는 돌)까지 보이게
+    o.up.style.clipPath = `inset(-60% -10% ${100 - wl}% -10%)`;
+    o.dn.style.clipPath = `inset(${wl}% -10% -10% -10%)`;
   },
 
   /* ---------- 2단계: 예상하고 넣기 ---------- */
@@ -758,6 +893,8 @@ KP.game({
     pairs.push([take(F), take(S)]);
     const order = U.shuffle(pairs);
     ctx.allRight = true;
+    const sinkQ = ctx.askSink; // 이번 판은 '가라앉는 것' 찾기
+    const Q = sinkQ ? "어느 게 퐁당 가라앉을까요? 하나를 눌러 봐요!" : "어느 게 둥실 뜰까요? 하나를 눌러 봐요!";
     const run = (n) => {
       const pr = U.shuffle(order[n].slice());
       ctx.shelf.innerHTML = "";
@@ -788,7 +925,7 @@ KP.game({
             const ps = pr.map((p, j) => (j === 0 ? self.dropIn(ctx, p, mid - 150) : new Promise((r) => ctx.after(150, () => r(self.dropIn(ctx, p, mid + 150))))));
             await Promise.all(ps);
             if (!self.alive(ctx, rid, sess)) return;
-            const right = chosen.fl;
+            const right = chosen.fl === !sinkQ;
             if (right) A.sfx("good");
             else ctx.allRight = false;
             self.react(ctx, true, !right);
@@ -804,15 +941,15 @@ KP.game({
         return el;
       });
       ctx.fsSize();
-      ctx.say("🤔 어느 게 둥실 뜰까요? 하나를 눌러 봐요!");
+      ctx.say("🤔 " + Q);
       // 힌트는 늘 왼쪽 물건 (자리가 매번 섞여 정답을 알려 주지 않음)
-      ctx.hint(() => els[0], "어느 게 둥실 뜰까요? 하나를 눌러 봐요!");
+      ctx.hint(() => els[0], Q);
     };
     run(0);
   },
 
   /** 한 판 끝: clean=false 면 열쇠 별 없음(보기 2개 판 규칙) */
-  async done(ctx, msg, clean) {
+  async done(ctx, msg, clean, noLevel) {
     if (ctx._fsDone === ctx.rid) return;
     ctx._fsDone = ctx.rid;
     ctx.hint(null);
@@ -829,7 +966,7 @@ KP.game({
     }
     await ctx.wait(600);
     const big = ctx.round % 4 === 0;
-    const ok = await ctx.win({ big, msg: big ? "{부름} 꼬마 과학자!" : msg });
+    const ok = await ctx.win({ big, msg: big ? "{부름} 꼬마 과학자!" : msg, noLevel });
     if (!ok) return;
     if (ctx.st) this.next(ctx);
     else ctx._fsNeedNext = true; // 무대를 바꾸는 중 → 바꾼 뒤 다음 판 (swap)

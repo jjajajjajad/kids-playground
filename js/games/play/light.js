@@ -1,6 +1,9 @@
 /* 초록불 빨간불 — 신호등을 보고 토끼를 당근까지 데려다줘요
    - 초록불일 때 누르면 토끼가 깡총 앞으로 / 빨간불일 때 누르면 깜짝 멈칫 ("빨간불엔 멈춰요!")
-   - 뒤로 가는 벌칙은 2단계부터 아주 조금만
+   - 뒤로 가는 건 2단계부터 아주 조금, 한 번 멈출 때 한 번만
+   - 초록불이 꺼진 뒤 1.8초(2·3단계 1.5초)까지 누른 건 '손이 늦은 것' → 틀림·꾸중 없음. 그 뒤로도 누르면 틀림, 멈춤 신호 한 번에 하나만
+     (예전 0.5초: 천천히 누르는 아이가 막 누르는 아이보다 더 많이 틀렸음 — 흉내 시험 tools/out/round3/playa-light-sim.js)
+   - 빨간불 내내 잘 참으면 토끼 머리 위에 👍
    1단계: 신호가 천천히 바뀜 / 2단계: 조금 빨리 / 3단계: 노란불 추가
    - 세로로 긴 화면(폰 세로·태블릿 세로)은 길을 세로로 놓고 아래→위(당근은 맨 위)로 깡총 (.vert)
      — 가로 길은 폰 세로에서 토끼 60px·한 칸 25px 로 움직임이 작게 보였음 */
@@ -57,6 +60,9 @@ KP.game({
       .lt-go:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
       .lt-go.r{background:#ff5b5b;box-shadow:0 7px 0 #c93a3a}.lt-go.y{background:#ffb020;box-shadow:0 7px 0 #c98600}
       .lt-go .e{font-size:1.2em}
+      .lt-go.g{animation:lt-gogo .7s ease-in-out infinite alternate}
+      @keyframes lt-gogo{to{transform:scale(1.06)}}
+      .lt-go.r,.lt-go.y{transform:scale(.92)}
       /* 세로 길 (아래 → 위) */
       .lt-scene.vert{background:linear-gradient(180deg,#bfe8ff 0%,#e6f7ff 9%,#9ddc86 9%,#74c262 100%)}
       .lt-scene.vert .lt-hill{display:none}
@@ -158,25 +164,33 @@ KP.game({
     ctx.lamps[2].style.display = ""; // 1·2단계 노란불 예고(초록불 자리) 도중 나갔을 때 되돌리기
     ctx.carrot.classList.remove("eat");
     ctx.rab.className = "lt-rab idle";
+    ctx.scene.querySelectorAll(".lt-bang,.lt-print,.lt-heart").forEach((e) => e.remove()); // 도중에 나가면 👍·✋ 가 토끼 머리 위에 남던 것
     ctx.size();
     let sig = "r",
       done = false,
       lastTalk = 0,
       started = false, // 첫 초록불 전(준비 시간)에는 눌러도 틀림 아님
       sawRed = false, // 이번 판에 초록불 → 빨간불을 겪었나
-      redMiss = 0, // 이번 판 빨간불에 누른 횟수 (첫 번째는 가볍게)
-      forcedSoft = false, // 당근 앞 '강제 신호 바꿈' 뒤 첫 실수는 가볍게 (연타하던 아이가 미처 못 멈춤)
+      redMiss = 0, // 이번 판 멈춤 신호를 어긴 횟수 (첫 번째는 가볍게)
+      badStop = false, // 이번 멈춤(노란불+빨간불)에서 이미 틀림을 셌나 — 멈춤 한 번에 한 번만
       lastHop = 0;
     const DUR = { g: [3.4, 3.2, 2.8][lv - 1], y: 1.3, r: [2.6, 2.6, 2.5][lv - 1] };
-    let sigAt = 0, // 신호가 바뀐 시각
-      fromG = false; // 초록불에서 바뀌었나 (바뀐 직후 누름 = 반응이 늦은 것 → 틀림 아님)
+    const LATE = [1800, 1500, 1500][lv - 1]; // 초록불이 꺼진 뒤 이만큼은 '손이 늦은 것' (3~4세는 보고·듣고 멈추는 데 1초 넘게 걸림)
+    let offAt = 0; // 초록불이 꺼진 시각 (노란불을 거쳐도 그대로)
     const setSig = (s, speak = true) => {
-      fromG = sig === "g" && s !== "g";
-      sigAt = performance.now();
+      if (sig === "g" && s !== "g") {
+        offAt = performance.now();
+        badStop = false;
+      } else if (s === "g" && started && sawRed && !badStop) waited();
       sig = s;
       if (s === "r" && started) sawRed = true;
       ctx.lamps.forEach((l) => l.classList.toggle("on", l.classList.contains(s)));
       ctx.go.className = "lt-go " + s;
+      const ic = s === "g" ? "🐾" : "✋"; // 글자를 못 읽어도 알게 그림도 바꿈
+      if (ctx.goIc !== ic) {
+        ctx.goIc = ic;
+        ctx.go.firstElementChild.outerHTML = KP.E(ic);
+      }
       ctx.go.querySelector("span").textContent = s === "g" ? "깡총!" : s === "y" ? "기다려" : "멈춰!";
       if (!speak) return;
       if (s === "g") {
@@ -191,6 +205,13 @@ KP.game({
         A.note("C4", { inst: "bell", dur: 0.4, vol: 0.18, when: 0.12 });
         KP.voice.say("빨간불! 멈춰요!");
       }
+    };
+    // 멈춤 신호 동안 잘 참았어요 → 👍 (말은 '초록불!'과 겹치지 않게 소리만)
+    const waited = () => {
+      const b = U.el("div", "lt-bang", KP.E("👍"));
+      ctx.rab.appendChild(b);
+      ctx.after(1100, () => b.remove());
+      A.note("E6", { inst: "bell", dur: 0.3, vol: 0.14, when: 0.24 });
     };
     const cycle = () => {
       if (done) return;
@@ -232,7 +253,6 @@ KP.game({
           ctx.cancel(ctx.sigT);
           ctx.sigT = ctx.after(350, () => {
             if (done || sig !== "g") return;
-            forcedSoft = true;
             if (ctx.yellow) {
               // 3단계: 원래 노란불이 있음 → 노란불(1.3초)이 예고
               setSig("y");
@@ -263,32 +283,28 @@ KP.game({
           lastTalk = now;
           KP.voice.say("초록불 기다려요");
         }
-      } else if (fromG && performance.now() - sigAt < 500) {
-        // 초록불이 막 바뀐 직후(0.5초 안) 누름: 손가락이 신호보다 조금 늦었을 뿐 → 틀림 아님, 멈칫만 (뒤로 밀림·말 없음)
+      } else if (badStop || now0 - offAt < LATE) {
+        // 손이 신호보다 늦었을 뿐이거나, 이번 멈춤에서 이미 알려 줌 → 멈칫만 (틀림·말·뒤로 밀림 없음)
+        if (badStop) ctx.noStar(); // 알려 줬는데도 계속 누름 = 안 멈추고 연타 → 이번 판 열쇠 별만 없음
         rab.classList.remove("hop", "idle");
         U.replay(rab, "oops");
         A.note("E5", { inst: "soft", dur: 0.12, vol: 0.12 });
       } else {
-        // 빨간불/노란불 — 깜짝 멈칫
+        // 빨간불/노란불에 계속 누름 — 깜짝 멈칫
+        badStop = true;
         rab.classList.remove("hop", "idle");
         U.replay(rab, "oops");
-        const b = U.el("div", "lt-bang", KP.E(sig === "r" ? "❗" : "✋"));
+        const b = U.el("div", "lt-bang", KP.E("✋"));
         rab.appendChild(b);
-        ctx.after(700, () => b.remove());
+        ctx.after(1100, () => b.remove());
         A.tone(700, { to: 500, dur: 0.15, vol: 0.1, type: "triangle" });
         if (sig === "r" && lv >= 2 && ctx.pos > 0) {
           ctx.pos = Math.max(0, ctx.pos - 0.35);
           ctx.after(250, ctx.placeRab);
         }
-        const now = Date.now();
-        if (now - lastTalk > 2200) {
-          lastTalk = now;
-          // 판마다 첫 번째는 가벼운 실수(배우는 중), 그다음부터 틀림
-          redMiss++;
-          const soft = redMiss === 1 || forcedSoft;
-          forcedSoft = false;
-          ctx.miss(null, sig === "r" ? "빨간불엔 멈춰요!" : "노란불엔 기다려요!", { soft });
-        }
+        // 판마다 첫 번째는 가벼운 실수(배우는 중), 그다음부터 틀림
+        redMiss++;
+        ctx.miss(null, sig === "r" ? "빨간불엔 멈춰요!" : "노란불엔 기다려요!", { soft: redMiss === 1 });
       }
     };
     ctx.onHop = hop;

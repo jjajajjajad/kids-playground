@@ -52,14 +52,28 @@
     name: "내 작품",
     cat: "sys",
     setup(ctx) {
+      ctx.kinds = U.el("div", "galKinds");
       ctx.grid = U.el("div", "galGrid");
-      ctx.body.appendChild(ctx.grid);
+      ctx.body.append(ctx.kinds, ctx.grid);
       ctx.viewer = U.el("div", "viewer");
       ctx.root.appendChild(ctx.viewer);
     },
     async start(ctx) {
       ctx.viewer.classList.remove("show");
-      const items = (await KP.db.all("art")).filter((x) => x.kind !== "zoo").reverse();
+      ctx.kinds.innerHTML = "";
+      ctx.grid.innerHTML = "";
+      ctx.grid.onscroll = null;
+      const sess = ctx._session;
+      let items = [];
+      const wait = ctx.after(400, () => (ctx.grid.innerHTML = '<div class="galWait">' + KP.E("🖼️") + "</div>")); // 처음 색인할 때만 잠깐 보임
+      try {
+        items = (await KP.works.metas()).filter((x) => x.kind !== "zoo").reverse();
+      } catch (e) {
+        items = (await KP.db.all("art")).filter((x) => x.kind !== "zoo").reverse();
+      }
+      ctx.cancel(wait);
+      if (ctx._session !== sess || !ctx._active) return; // 읽는 사이에 나감
+      ctx.items = items;
       ctx.say(items.length ? "내가 만든 작품이 " + items.length + "개 있어요!" : "그림 그리기에서 저장하면 여기에 모여요!", items.length ? "내가 만든 작품이 있어요!" : true);
       ctx.grid.innerHTML = "";
       if (!items.length) {
@@ -68,20 +82,83 @@
         go.addEventListener("click", () => KP.open("draw"));
         ctx.grid.appendChild(go);
       }
-      items.forEach((it, i) => {
-        const c = U.el("button", "galItem");
-        c.style.setProperty("--i", i);
-        const im = U.el("img");
-        im.alt = "";
-        im.src = KP.safeImg(it.img);
-        const dt = U.el("span", "galDate");
-        dt.textContent = String(it.date || "");
-        c.append(im, dt);
-        c.addEventListener("click", () => open(ctx, it));
-        ctx.grid.appendChild(c);
-      });
+      // 종류별로 보기 (작품이 많고 두 종류 이상일 때만)
+      const kinds = Object.keys(GAL_KIND).filter((k) => items.some((x) => x.kind === k));
+      if (items.length > 12 && kinds.length > 1) {
+        [""].concat(kinds).forEach((k) => {
+          const g = k ? KP.GAMES[GAL_KIND[k]] : KP.GAMES.gallery;
+          if (!g) return;
+          const b = U.btn(KP.art(g.id, g.icon), "galKind" + (k ? "" : " sel"));
+          b.setAttribute("aria-label", k ? g.name : "모두");
+          b.addEventListener("click", () => {
+            U.$$(".galKind", ctx.kinds).forEach((x) => x.classList.toggle("sel", x === b));
+            KP.audio.sfx("select");
+            KP.voice.say(g.name);
+            show(ctx, k ? items.filter((x) => x.kind === k) : items);
+          });
+          ctx.kinds.appendChild(b);
+        });
+      }
+      if (items.length) show(ctx, items);
     },
   });
+  // 작품 종류 → 만든 놀이 (단추 그림·이름)
+  const GAL_KIND = { draw: "draw", paint: "paintbook", decal: "decal", face: "face", icecream: "icecream", myname: "myname" };
+  /** 작은 그림 칸: 화면 가까이 왔을 때만 그림을 채움 */
+  let galIO = null;
+  function thumbCell(m) {
+    const box = U.el("span", "galTh");
+    const im = U.el("img");
+    im.alt = "";
+    im.decoding = "async";
+    box.appendChild(im);
+    box._fill = async () => {
+      const th = await KP.works.thumb(m);
+      if (th && box.isConnected) im.src = KP.safeImg(th);
+    };
+    if (!window.IntersectionObserver) box._fill();
+    else {
+      if (!galIO)
+        galIO = new IntersectionObserver(
+          (es) =>
+            es.forEach((e) => {
+              if (!e.isIntersecting) return;
+              galIO.unobserve(e.target);
+              e.target._fill();
+            }),
+          { rootMargin: "300px" }
+        );
+      galIO.observe(box);
+    }
+    return box;
+  }
+  /** 작품 카드 늘어놓기 — 한 번에 24장씩, 아래로 내리면 이어서 */
+  function show(ctx, list) {
+    const g = ctx.grid;
+    if (galIO) galIO.disconnect(); // 바뀌기 전 목록의 칸은 그만 지켜봄
+    g.innerHTML = "";
+    g.scrollTop = 0;
+    ctx.shown = list;
+    // 몇 장 늘어놓았는지는 화면의 카드 수로 셈 — 따로 세면 한 장 지울 때마다 다음 한 장이 건너뛰어 안 보였음
+    const more = () => {
+      const n = g.childElementCount;
+      list.slice(n, n + 24).forEach((it, i) => {
+        const c = U.el("button", "galItem");
+        c.style.setProperty("--i", i);
+        c.dataset.id = it.id;
+        const dt = U.el("span", "galDate");
+        dt.textContent = String(it.date || "");
+        c.append(thumbCell(it), dt);
+        c.addEventListener("click", () => open(ctx, it));
+        g.appendChild(c);
+      });
+    };
+    more();
+    g.onscroll = () => {
+      while (g.childElementCount < list.length && g.scrollTop + g.clientHeight > g.scrollHeight - 900) more();
+    };
+    g.onscroll();
+  }
   /** 그림 한 장 출력
       - iPad/iPhone: 홈 화면 앱에서는 인쇄 창이 안 뜰 수 있어 공유 창을 띄움 → 거기서 '프린트' (또는 '이미지 저장')
       - 그 밖(안드로이드·PC): 브라우저 인쇄 창 (A4 가로, 그림만 한 장) */
@@ -145,12 +222,29 @@
       KP.toast("이 기기에서는 출력할 수 없어요");
     }
   };
-  function open(ctx, it) {
+  async function open(ctx, m) {
     KP.audio.sfx("open");
     const v = ctx.viewer;
+    const tok = (ctx.viewTok = (ctx.viewTok || 0) + 1);
+    const sess = ctx._session;
+    const it = await KP.db.get("art", m.id); // 큰 그림은 여기서만 읽음
+    if (!ctx._active || ctx._session !== sess || ctx.viewTok !== tok) return; // 읽는 사이에 나갔거나 다른 작품을 엶
+    if (!it) return KP.toast("그림을 읽지 못했어요. 다시 눌러 주세요");
     v.innerHTML = "";
     const img = U.el("img", "viewImg");
+    img.alt = "";
     img.src = KP.safeImg(it.img);
+    // 옆 작품으로 넘기기
+    const list = ctx.shown || [],
+      at = list.indexOf(m);
+    [[-1, "prev", "‹"], [1, "next", "›"]].forEach(([d, cls, ch]) => {
+      const to = list[at + d];
+      if (at < 0 || !to) return;
+      const b = U.btn(ch, "viewNav " + cls);
+      b.setAttribute("aria-label", d < 0 ? "앞 작품" : "다음 작품");
+      b.addEventListener("click", () => open(ctx, to));
+      v.appendChild(b);
+    });
     const row = U.el("div", "viewRow");
     const bClose = U.btn(KP.E("↩️") + " 돌아가기", "btn");
     const bEdit = U.btn(KP.E("✏️") + " 이어 그리기", "btn primary");
@@ -171,9 +265,20 @@
       KP.open("draw");
     });
     KP.hold(bDel, 1500, async () => {
-      await KP.db.del("art", it.id);
+      if ((await KP.db.del("art", it.id)) === false) return KP.toast("지우지 못했어요. 다시 해 주세요");
       KP.toast("지웠어요");
-      KP.GAMES.gallery.start(ctx);
+      if (!ctx._active || ctx._session !== sess) return; // 지우는 사이에 나감 — 새 화면은 건드리지 않음
+      if (ctx.viewTok === tok) v.classList.remove("show"); // 그 사이 다른 작품을 열었으면 그대로 둠
+      // 보던 자리 그대로, 그 카드만 뺌
+      const i = ctx.items.indexOf(m);
+      if (i >= 0) ctx.items.splice(i, 1);
+      const j = list === ctx.items ? -1 : list.indexOf(m);
+      if (j >= 0) list.splice(j, 1);
+      if (list !== ctx.shown) return; // 그 사이 종류를 바꿔 봄
+      const card = [...ctx.grid.children].find((c) => c.dataset.id === String(it.id));
+      if (card) card.remove();
+      if (list.length && ctx.grid.onscroll) ctx.grid.onscroll(); // 빈 자리만큼 이어서 채움
+      if (!list.length) KP.GAMES.gallery.start(ctx);
     });
   }
 
@@ -200,6 +305,30 @@
       box.appendChild(d);
       return d;
     };
+
+    // 저장 공간 문제가 있으면 맨 위에 알림
+    const sFull = U.el("section", "pWarn");
+    sFull.hidden = true;
+    box.appendChild(sFull);
+    KP.storage.state().then((st) => {
+      if (!st.failAt && !st.low) return;
+      const p = U.el("p", "");
+      const d = st.failAt ? new Date(st.failAt + 9 * 3600e3) : null; // 한국 시간
+      p.innerHTML =
+        "<b>" + KP.E("⚠️") + (st.failAt ? " 저장하지 못한 것이 있어요" : " 저장 공간이 거의 찼어요") + "</b><br>" +
+        (d ? d.getUTCMonth() + 1 + "월 " + d.getUTCDate() + "일에 그림이나 기록을 저장하지 못했어요. 기기 저장 공간이 모자랄 때 생겨요.<br>" : "") +
+        "① 아래 '저장된 데이터'에서 백업을 내보낸 뒤 ② '작품 정리'로 오래된 그림을 지우거나, 기기에서 안 쓰는 앱·동영상을 지워 주세요.";
+      sFull.appendChild(p);
+      if (st.failAt) {
+        const bOk = U.btn("확인했어요", "chip");
+        bOk.addEventListener("click", () => {
+          KP.storage.clear();
+          sFull.hidden = true;
+        });
+        sFull.appendChild(bOk);
+      }
+      sFull.hidden = false;
+    });
 
     // 소리
     const sSnd = sec("소리");
@@ -549,10 +678,13 @@
     const sData = sec("저장된 데이터");
     const info = U.el("p", "pNote", "계산 중…");
     sData.appendChild(info);
-    Promise.all([KP.db.all("art"), KP.db.all("photos")]).then(([a, p]) => {
+    const PHOTO = ["jigsaw", "me", "wipe"]; // 어른이 등록한 사진 (그리다 만 그림 등은 빼고 셈)
+    Promise.all([KP.works.metas().catch(() => []), KP.db.all("photos"), KP.storage.state()]).then(([a, p, st]) => {
       const zoo = a.filter((x) => x.kind === "zoo").length;
+      const mb = (n) => (n >= 1073741824 ? (n / 1073741824).toFixed(1) + "GB" : Math.round(n / 1048576) + "MB");
       info.innerHTML =
-        "스티커 " + KP.stickers.count() + "개 · 그림 작품 " + (a.length - zoo) + "개 · 동물원 친구 " + zoo + "마리 · 등록 사진 " + p.length + "장" +
+        "스티커 " + KP.stickers.count() + "개 · 그림 작품 " + (a.length - zoo) + "개 · 동물원 친구 " + zoo + "마리 · 등록 사진 " + p.filter((x) => PHOTO.includes(x.kind)).length + "장" +
+        (st.quota ? "<br>앱이 쓰는 공간 약 " + mb(st.usage) + " (이 기기에서 쓸 수 있는 공간 약 " + mb(st.quota) + ")" : "") +
         "<br>모든 기록은 이 기기 안에만 저장돼요. 기기를 바꾸거나 앱을 지우기 전에는 백업 파일을 내보내 두세요." +
         "<br>백업 파일에는 등록한 사진과 그림이 들어 있으니, 믿을 수 있는 곳에만 보관하세요." +
         (KP.u.isApp() ? "" : "<br><b>홈 화면에 추가한 앱으로 쓰면 기록이 더 안전하게 남아요.</b> (Safari 탭으로만 쓰다가 오래 안 열면 기기가 기록을 지울 수 있어요)");
@@ -577,8 +709,72 @@
       KP.toast("초기화했어요");
     });
     const bZoo = U.btn(KP.E("🦁") + " 동물원 정리", "chip");
-    dRow.append(bExp, bImp, bReset, bZoo);
+    const bArt = U.btn(KP.E("🖼️") + " 작품 정리", "chip");
+    dRow.append(bExp, bImp, bReset, bArt, bZoo);
     sData.appendChild(dRow);
+
+    // 작품 정리: 그림·이름표가 많이 쌓였을 때 여러 장 골라 한꺼번에 지우기 (아이 화면은 한 장씩만)
+    const aBox = U.el("div", "zClean");
+    sData.appendChild(aBox);
+    let aBusy = false;
+    bArt.addEventListener("click", async () => {
+      if (aBusy) return;
+      if (aBox.childElementCount) return (aBox.innerHTML = ""); // 다시 누르면 닫기
+      aBusy = true;
+      const list = (await KP.works.metas().catch(() => [])).filter((x) => x.kind !== "zoo");
+      aBusy = false;
+      const sel = new Set();
+      aBox.appendChild(U.el("p", "pNote", "작품 " + list.length + "개. 오래된 작품이 앞에 있어요. 지운 작품은 되돌릴 수 없으니 먼저 백업을 내보내 두세요."));
+      const row = U.el("div", "pChips");
+      const bOld = U.btn("오래된 20개 고르기", "chip");
+      const bNone = U.btn("고르기 취소", "chip");
+      const bDel = U.btn("", "chip danger");
+      const grid = U.el("div", "zcGrid");
+      const cards = new Map();
+      const draw = () => {
+        cards.forEach((c, id) => c.classList.toggle("sel", sel.has(id)));
+        bDel.innerHTML = KP.E("🗑️") + " 고른 " + sel.size + "개 영구 지우기(꾹)";
+      };
+      list.forEach((m) => {
+        const c = U.btn("", "zcCard");
+        const cap = document.createElement("span");
+        cap.textContent = m.date.slice(0, 12);
+        c.append(thumbCell(m), cap);
+        c.addEventListener("click", () => {
+          sel.has(m.id) ? sel.delete(m.id) : sel.add(m.id);
+          draw();
+        });
+        cards.set(m.id, c);
+        grid.appendChild(c);
+      });
+      bOld.addEventListener("click", () => {
+        [...cards.keys()].filter((id) => !sel.has(id)).slice(0, 20).forEach((id) => sel.add(id));
+        draw();
+      });
+      bNone.addEventListener("click", () => {
+        sel.clear();
+        draw();
+      });
+      KP.hold(bDel, 2000, async () => {
+        if (!sel.size) return KP.toast("지울 작품을 먼저 골라 주세요");
+        let ok = 0,
+          fail = 0;
+        for (const id of [...sel]) {
+          if ((await KP.db.del("art", id)) === false) fail++;
+          else {
+            ok++;
+            sel.delete(id);
+            cards.get(id).remove();
+            cards.delete(id);
+          }
+        }
+        KP.toast(ok + "개를 지웠어요" + (fail ? " · " + fail + "개는 못 지웠어요" : ""));
+        draw();
+      });
+      row.append(bOld, bNone, bDel);
+      aBox.append(row, grid);
+      draw();
+    });
 
     // 동물원 정리 (부모만 — 아이 화면에는 영구 지우기가 없음): 여러 마리 골라 이 기기에서 영구 삭제
     const zBox = U.el("div", "zClean");
@@ -606,7 +802,7 @@
       const sel = new Set();
       const draw = async () => {
         zLoading = true;
-        const list = (await KP.db.all("art")).filter((x) => x && x.kind === "zoo").sort((a, b) => (a.t || 0) - (b.t || 0));
+        const list = (await KP.works.ofKind("zoo")).sort((a, b) => (a.t || 0) - (b.t || 0));
         zLoading = false;
         const total = list.reduce((n, x) => n + sizeOf(x), 0);
         const rest = list.filter((x) => x.rest).length;
@@ -660,6 +856,38 @@
       };
       draw();
     });
+
+    // 오류 기록: 최근에 난 문제 (어떤 놀이에서 언제) — 고칠 사람에게 보내기 쉽게
+    const errs = KP.errLog.all().slice().reverse();
+    if (errs.length) {
+      const sErr = sec(KP.E("🩹") + " 오류 기록");
+      sErr.appendChild(U.el("p", "pNote", "놀이 중에 난 문제예요. 아이가 노는 데 지장이 없었다면 그냥 두셔도 돼요. 같은 놀이가 자꾸 멈추면 '복사'해서 보내 주세요."));
+      const day = (t) => new Date((+t || 0) + 9 * 3600e3).toISOString().slice(5, 16).replace("T", " "); // 한국 시간
+      const lines = errs.map((x) => day(x.t) + " · " + ((KP.GAMES[x.game] || {}).name || "앱") + " · " + String(x.msg).slice(0, 60) + (x.n > 1 ? " (" + x.n + "번)" : "") + (x.v ? " · v" + String(x.v).slice(0, 10) : ""));
+      const ul = U.el("div", "pErr");
+      lines.forEach((l) => {
+        const d = U.el("div", "");
+        d.textContent = l;
+        ul.appendChild(d);
+      });
+      const row = U.el("div", "pChips");
+      const bC = U.btn(KP.E("📋") + " 복사", "chip");
+      bC.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(lines.join("\n"));
+          KP.toast("복사했어요. 메신저 등에 붙여 넣어 보내 주세요");
+        } catch (e) {
+          KP.toast("글자를 길게 눌러 복사해 주세요");
+        }
+      });
+      const bX = U.btn(KP.E("🧹") + " 기록 지우기", "chip");
+      bX.addEventListener("click", () => {
+        KP.errLog.clear();
+        sErr.remove();
+      });
+      row.append(bC, bX);
+      sErr.append(ul, row);
+    }
 
     // 사용 통계 (익명) — 놀이 보완용
     if (KP.stats) {

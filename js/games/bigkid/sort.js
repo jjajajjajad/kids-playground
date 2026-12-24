@@ -12,6 +12,7 @@ KP.game({
   name: "분류하기",
   cat: "bigkid",
   levels: 3,
+  hardMiss: 3, // 한 판에 여러 번 답하므로 3번 틀려야 "힘든 판"
   score: "⭐",
   setup(ctx) {
     const U = KP.u;
@@ -47,7 +48,7 @@ KP.game({
       ride: ["🚦", "탈것", "#7aa7e9", [["🚗", "자동차"], ["🚌", "버스"], ["🚒", "소방차"], ["🚜", "트랙터"], ["🚲", "자전거"], ["🚂", "기차"], ["🚓", "경찰차"]]],
       sea: ["🌊", "바다", "#4aa3df", [["🐳", "고래"], ["🐙", "문어"], ["🦀", "꽃게"], ["🐠", "열대어"], ["🐬", "돌고래"], ["🦈", "상어"], ["🐚", "조개"]]],
       sky: ["☁️", "하늘", "#8fc9f2", [["✈️", "비행기"], ["🚁", "헬리콥터"], ["🎈", "풍선"], ["🦋", "나비"], ["🚀", "로켓"], ["🐦", "새"], ["🪁", "연"]]],
-      land: ["🌳", "땅", "#8bc34a", [["🐘", "코끼리"], ["🚗", "자동차"], ["🐄", "소"], ["🦒", "기린"], ["🐢", "거북이"], ["🚜", "트랙터"], ["🐕", "개"]]],
+      land: ["🌳", "땅", "#8bc34a", [["🐘", "코끼리"], ["🚗", "자동차"], ["🐄", "소"], ["🦒", "기린"], ["🐓", "닭"], ["🚜", "트랙터"], ["🐕", "개"]]],
       red: ["🔴", "빨강", "#ef5350", [["🍎", "사과"], ["🍓", "딸기"], ["🚒", "소방차"], ["❤️", "하트"], ["🍒", "체리"], ["🌹", "장미"], ["🍅", "토마토"]]],
       blue: ["🔵", "파랑", "#42a5f5", [["🐳", "고래"], ["💙", "파란 하트"], ["🫐", "블루베리"], ["👖", "청바지"], ["🧢", "모자"], ["🦋", "나비"], ["🧊", "얼음"]]],
       yellow: ["🟡", "노랑", "#fdd835", [["🍌", "바나나"], ["🐥", "병아리"], ["🌻", "해바라기"], ["⭐", "별"], ["🍋", "레몬"], ["🌽", "옥수수"], ["🧀", "치즈"]]],
@@ -144,7 +145,8 @@ KP.game({
       ctx.baskets.appendChild(el);
       return el;
     });
-    let left = things.length;
+    let left = things.length,
+      talk = null; // 방금 부른 이름(다음 말에 잘리지 않게)
     const els = things.map((t, i) => {
       const el = U.el("div", "soItem " + (t.cls || ""), KP.E(t.em));
       el.style.setProperty("--i", i);
@@ -153,10 +155,19 @@ KP.game({
       const d = KP.drag(el, {
         targets: () => binEls,
         accept: (b) => b.dataset.key === t.key,
-        pad: 16,
+        pad: 40, // 바구니 가까이만 놓아도(두 바구니 사이면 가까운 쪽)
         snap: false,
-        onPick: () => KP.voice.say(t.name),
+        onPick: () => (talk = KP.voice.say(t.name)),
         onReject: (b) => {
+          t.miss = (t.miss || 0) + 1;
+          // 같은 물건을 두 번 틀리면 맞는 바구니가 통통 뛰며 이름을 말함
+          if (t.miss >= 2)
+            ctx.after(1900, () => {
+              if (!el.isConnected) return;
+              const k = bins.findIndex((x) => x.key === t.key);
+              U.replay(binEls[k], "jump");
+              KP.voice.say(bins[k].name + "!", { queue: true });
+            });
           const bn = bins.find((x) => x.key === b.dataset.key).name;
           // "강아지는 과일이 아니에요…" 에 자연 음성이 없으면 "강아지! 다른 바구니일까?"
           const full = U.josa(t.name, "은/는") + " " + U.josa(bn, "이/가") + " 아니에요. 다른 바구니일까?";
@@ -197,17 +208,19 @@ KP.game({
       ctx.round++;
       // 확인하기: 바구니를 하나씩 통통 — 바구니 이름을 말하고 담긴 것이 톡톡 (복습)
       ctx.hint(null);
-      const tk0 = ctx.round;
+      const tk0 = ctx.round,
+        ses = ctx._session;
+      await Promise.race([talk, ctx.wait(2000)]);
       for (let k = 0; k < binEls.length; k++) {
-        if (!ctx._active || tk0 !== ctx.round) return;
+        if (!ctx._active || tk0 !== ctx.round || ses !== ctx._session) return;
         const b = binEls[k];
         U.replay(b, "jump");
         b.querySelectorAll(".soIn").forEach((e, j) => ctx.after(j * 120, () => U.replay(e, "pop")));
         A.note(A.SCALE[Math.min(A.SCALE.length - 1, k * 2)], { inst: "bell", dur: 0.4, vol: 0.2 });
-        if (theme[0] !== "SIZE") KP.voice.say(bins[k].name + "!");
-        await ctx.wait(850);
+        const said = theme[0] !== "SIZE" ? KP.voice.say(bins[k].name + "!") : null;
+        await Promise.all([ctx.wait(850), Promise.race([said, ctx.wait(2500)])]);
       }
-      if (!ctx._active || tk0 !== ctx.round) return;
+      if (!ctx._active || tk0 !== ctx.round || ses !== ctx._session) return;
       const big = ctx.round % 4 === 0;
       const ok = await ctx.win({ big, msg: big ? "{부름} 정리 대장!" : "다 나눴어요!" });
       if (ok) this.next(ctx);

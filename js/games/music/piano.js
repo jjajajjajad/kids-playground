@@ -1,5 +1,5 @@
 /* 피아노 — 도~도 무지개 건반 8개 (+ 작은 검은 건반, 켜고 끄기)
-   - 악기: 피아노 / 오르골 / 마림바
+   - 악기: 피아노(진짜 피아노 녹음, 아직 안 불러왔으면 합성음) / 오르골 / 마림바
    - 누르면 건반 위로 음표가 날아오르고 동물 합창단이 들썩
    - 손가락을 건반 위로 쓸면 주르륵(글리산도), 여러 손가락 동시에 OK
    - 🌟 따라 치기: 동요를 고르면 다음에 칠 건반이 반짝 → 누르면 다음 음 → 한 곡 완성 시 축하
@@ -8,6 +8,28 @@
      (쓸어서 정답을 지나가는 것 방지) — 따라 치기는 콕 눌러야 다음으로. 틀린 횟수가 많으면 열쇠 별 없음
    - 폰 세로 따라 치기: 노래에 필요한 건반까지만 보여 넓게(비행기·나비야·곰 세 마리 5개, 반짝반짝·학교종 6개). 마음대로 칠 땐 8개 */
 "use strict";
+/* 새 노래 3곡 (2026-12-24) — piano·xylo·realpiano·musicbox 가 같이 씀. 저작권이 끝난 곡의 멜로디만(가사 없음)
+   - 징글벨: 제임스 피어폰트 1857년 발표, 1893년 사망 (후렴 뒷절)
+   - 기쁨의 노래: 베토벤 9번 교향곡 '환희의 송가', 1824년 초연, 1827년 사망
+   - 런던 다리: 작곡자 미상 영국 전래 동요, 19세기에 악보로 출판됨
+   모두 도~라 안의 음만 씀 → 건반 8개로 칠 수 있음 */
+Object.assign(KP.audio.SONGS, {
+  jingle: {
+    name: "징글벨",
+    notes: [["E4",1],["E4",1],["E4",2],["E4",1],["E4",1],["E4",2],["E4",1],["G4",1],["C4",1.5],["D4",0.5],["E4",4],
+            ["F4",1],["F4",1],["F4",1.5],["F4",0.5],["F4",1],["E4",1],["E4",1],["E4",1],["G4",1],["G4",1],["F4",1],["D4",1],["C4",4]],
+  },
+  joy: {
+    name: "기쁨의 노래",
+    notes: [["E4",1],["E4",1],["F4",1],["G4",1],["G4",1],["F4",1],["E4",1],["D4",1],["C4",1],["C4",1],["D4",1],["E4",1],["E4",1.5],["D4",0.5],["D4",2],
+            ["E4",1],["E4",1],["F4",1],["G4",1],["G4",1],["F4",1],["E4",1],["D4",1],["C4",1],["C4",1],["D4",1],["E4",1],["D4",1.5],["C4",0.5],["C4",2]],
+  },
+  london: {
+    name: "런던 다리",
+    notes: [["G4",1.5],["A4",0.5],["G4",1],["F4",1],["E4",1],["F4",1],["G4",2],["D4",1],["E4",1],["F4",2],["E4",1],["F4",1],["G4",2],
+            ["G4",1.5],["A4",0.5],["G4",1],["F4",1],["E4",1],["F4",1],["G4",2],["D4",2],["G4",2],["E4",1],["C4",3]],
+  },
+});
 KP.game({
   id: "piano",
   icon: "🎹",
@@ -16,7 +38,8 @@ KP.game({
   levels: 3,
   setup(ctx) {
     const U = KP.u,
-      A = KP.audio;
+      A = KP.audio,
+      SM = KP.sampler;
     KP.css("piano", `
       .pn{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 12px 12px}
       .pn-top{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;flex:0 0 auto}
@@ -53,7 +76,7 @@ KP.game({
       .pn-pick{position:absolute;inset:0;z-index:20;background:rgba(244,238,255,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
       .pn-pick.show{display:flex;animation:enter .3s}
       .pn-pick h3{font-weight:400;font-size:clamp(22px,3.4vw,32px)}
-      .pn-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(860px,100%)}
+      .pn-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(960px,100%)}
       .pn-card{background:#fff;border-radius:24px;padding:14px 8px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(17px,2.4vw,24px);animation:cardIn .4s backwards;animation-delay:calc(var(--i) * 50ms)}
       .pn-card .e{font-size:clamp(48px,8vw,80px)}
       .pn-card:active{transform:scale(.96)}
@@ -70,6 +93,18 @@ KP.game({
         .pn-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
         .pn-choir{font-size:min(8.5vh,14vw);gap:clamp(4px,1.6vw,14px)}
       }
+      @media (max-width:560px) and (max-aspect-ratio:1/1){
+        .pn-cards{gap:10px}
+        .pn-card{padding:8px 6px}
+      }
+      /* 폰 가로: 제목과 '돌아가기'가 잘리던 것 → 카드를 낮게 */
+      @media (orientation:landscape) and (max-height:500px){
+        .pn-pick{gap:8px;padding:6px 10px}
+        .pn-pick h3{font-size:20px}
+        .pn-cards{gap:8px}
+        .pn-card{padding:6px 4px;font-size:15px;gap:2px}
+        .pn-card .e{font-size:40px}
+      }
     `);
 
     const KEYS = [
@@ -79,7 +114,7 @@ KP.game({
     const BLACKS = [["C#4", 1], ["D#4", 2], ["F#4", 4], ["G#4", 5], ["A#4", 6]];
     const CHOIR = ["🐻", "🐰", "🐱", "🐶", "🐸"];
     const INSTS = [["piano", "🎹", "피아노"], ["bell", "🔔", "오르골"], ["marimba", "🪵", "마림바"]];
-    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"]];
+    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"], ["jingle", "🛷"], ["joy", "🌻"], ["london", "🌉"]];
     const pref = Object.assign({ inst: "piano", black: false }, KP.store.get("piano:prefs", {}));
     const savePref = () => KP.store.set("piano:prefs", pref);
 
@@ -87,6 +122,7 @@ KP.game({
     function play(n) {
       const f = A.hz(n);
       if (pref.inst === "piano") {
+        if (SM && SM.note("piano", n, { vol: 0.5, dur: 1.5 })) return;
         A.tone(f, { type: "triangle", dur: 1.7, vol: 0.2, attack: 0.004 });
         A.tone(f * 2, { dur: 1.0, vol: 0.07, attack: 0.004 });
         A.tone(f * 3, { dur: 0.55, vol: 0.035, attack: 0.003 });
@@ -397,6 +433,7 @@ KP.game({
     ctx.stopFollow = stopFollow;
   },
   start(ctx) {
+    if (KP.sampler) KP.sampler.load(["piano"]); // 진짜 피아노 소리 (기다리지 않음 — 그사이엔 합성음)
     ctx.init();
     // 피아노 칠 때는 배경음악 잠시 끄기
     ctx.bgmWas = KP.audio.bgm.on;

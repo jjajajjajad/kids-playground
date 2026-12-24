@@ -37,6 +37,8 @@
       step();
       t = setTimeout(() => {
         stop();
+        // 누르는 사이 다른 손가락으로 화면이 바뀌어 단추가 없어졌으면 실행하지 않음 (손을 떼도 알 수 없어 지우기가 실행되던 문제)
+        if (!el.isConnected || !el.getClientRects().length) return;
         KP.audio.sfx("good");
         onDone();
       }, ms);
@@ -113,7 +115,7 @@
     const N = usePin ? 4 : 8;
     const answer = () => (usePin ? pin : todayKST());
     pad = U.el("div", "gatePad" + (opt.adultOnly ? " top" : ""));
-    const box = U.el("div", "gateBox");
+    const box = U.el("div", "gateBox keypad"); // keypad: 폰 가로에서 안내(왼쪽)·숫자판(오른쪽) 두 칸
     box.innerHTML =
       '<div class="gateTitle">' + KP.E("🔒") + " 어른이 열어 주세요</div>" +
       (usePin
@@ -167,6 +169,7 @@
             return;
           }
           // 어른: 오늘 계속 열기 / 30분만 열기
+          box.classList.remove("keypad");
           box.innerHTML = '<div class="gateTitle">' + KP.E("🔓") + " 얼마나 열까요?</div>";
           const row = U.el("div", "gateChoice");
           const bAll = U.btn(KP.E("☀️") + " 오늘 계속", "gateKid");
@@ -280,6 +283,7 @@
     const need = KP.settings.get().kidQ;
     let got = 0,
       q = null;
+    box.classList.remove("keypad");
     box.innerHTML = "";
     const title = U.el("div", "gateTitle", KP.E("🐻") + " 문제를 맞히면 문이 열려요!");
     const dots = U.el("div", "gateDots");
@@ -635,6 +639,7 @@
     } else ids.forEach(card1);
     U.$(".stickerBtn b", home).textContent = KP.stickers.count();
     KP.earn && KP.earn.render();
+    KP.storage._mark(); // 저장 공간 문제가 있으면 톱니바퀴에 점
     U.$(".musicBtn", home).classList.toggle("off", !s.bgm);
   };
   KP.homeEl = home;
@@ -792,8 +797,10 @@
       showBedtime(why);
       return;
     }
-    if (!pill.parentNode) document.body.appendChild(pill);
     const inGame = !!KP.current();
+    // 홈에서는 제목 옆에 (예전엔 왼쪽 아래에 떠서 '도전 놀이' 탭 이름과 놀이 카드를 가렸음)
+    const at = inGame ? document.body : U.$(".brand", home) || document.body;
+    if (pill.parentNode !== at) at.appendChild(pill);
     const m = Math.ceil(left / 60);
     // 홈에서는 늘 보이고, 놀이 중에는 마지막 5분만 보임
     pill.classList.toggle("show", !bed && (!inGame || left <= 300));

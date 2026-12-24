@@ -1,42 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
   <defs>
-    <linearGradient id="meat-roast" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fb923c"/>
-      <stop offset="50%" stop-color="#ea580c"/>
-      <stop offset="100%" stop-color="#9a3412"/>
+    <linearGradient id="mob-roast" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#d9824a"/>
+      <stop offset="55%" stop-color="#a8501f"/>
+      <stop offset="100%" stop-color="#7c3110"/>
     </linearGradient>
-    <linearGradient id="meat-bone" x1="0%" y1="0%" x2="0%" y2="100%">
+    <linearGradient id="mob-bone" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#e8dcc6"/>
+    </linearGradient>
+    <linearGradient id="mob-cut" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffb3a7"/>
+      <stop offset="100%" stop-color="#f0786c"/>
     </linearGradient>
   </defs>
   <!-- 흰색 스티커 바탕 -->
-  <g stroke="#ffffff" stroke-width="8" stroke-linejoin="round" fill="#ffffff">
-    <!-- 좌우 뼈 -->
-    <circle cx="16" cy="43" r="5"/>
-    <circle cx="16" cy="53" r="5"/>
-    <rect x="16" y="44" width="16" height="8"/>
-    <circle cx="80" cy="43" r="5"/>
-    <circle cx="80" cy="53" r="5"/>
-    <rect x="64" y="44" width="16" height="8"/>
-    <!-- 고기 본체 -->
-    <rect x="22" y="24" width="52" height="48" rx="22"/>
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="10" stroke-linejoin="round">
+    <path d="M23 67C17 62 9 66 11 73C12 76 14 77 17 77C16 80 18 84 21 85C27 87 32 80 28 74L41 61L36 55Z"/>
+    <path d="M33 63C22 50 26 28 44 18C62 8 84 16 85 36C86 56 66 74 48 72C41 71 37 68 33 63Z"/>
   </g>
-  <!-- 왼쪽 뼈 -->
-  <rect x="16" y="45" width="14" height="6" fill="url(#meat-bone)" stroke="#475569" stroke-width="2.5"/>
-  <circle cx="16" cy="43" r="5" fill="url(#meat-bone)" stroke="#475569" stroke-width="2.5"/>
-  <circle cx="16" cy="53" r="5" fill="url(#meat-bone)" stroke="#475569" stroke-width="2.5"/>
-  <!-- 오른쪽 뼈 -->
-  <rect x="66" y="45" width="14" height="6" fill="url(#meat-bone)" stroke="#475569" stroke-width="2.5"/>
-  <circle cx="80" cy="43" r="5" fill="url(#meat-bone)" stroke="#475569" stroke-width="2.5"/>
-  <circle cx="80" cy="53" r="5" fill="url(#meat-bone)" stroke="#475569" stroke-width="2.5"/>
-  <!-- 고기 몸통 -->
-  <rect x="22" y="24" width="52" height="48" rx="22" fill="url(#meat-roast)" stroke="#7c2d12" stroke-width="3"/>
-  <!-- 단면 띠 및 그릴 자국 -->
-  <path d="M42 25 C46 36 46 60 42 71" stroke="#7c2d12" stroke-width="2.5" fill="none" opacity="0.6"/>
-  <!-- 윤기 하이라이트 -->
-  <path d="M30 32 C40 27 56 27 66 32" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8"/>
-  <circle cx="68" cy="38" r="2.5" fill="#ffffff"/>
-  <!-- 반짝이 -->
-  <circle cx="28" cy="20" r="2.5" fill="#fde047"/>
+  <!-- 뼈 손잡이 -->
+  <path d="M23 67C17 62 9 66 11 73C12 76 14 77 17 77C16 80 18 84 21 85C27 87 32 80 28 74L41 61L36 55Z" fill="url(#mob-bone)" stroke="#5b4636" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 구운 고기 -->
+  <path d="M33 63C22 50 26 28 44 18C62 8 84 16 85 36C86 56 66 74 48 72C41 71 37 68 33 63Z" fill="url(#mob-roast)" stroke="#4a1d0a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 잘린 단면(분홍 살 + 가운데 뼈) -->
+  <ellipse cx="65" cy="37" rx="14.5" ry="17" transform="rotate(38 65 37)" fill="#ffe3cf" stroke="#4a1d0a" stroke-width="2.5"/>
+  <ellipse cx="65" cy="37" rx="10.5" ry="13" transform="rotate(38 65 37)" fill="url(#mob-cut)"/>
+  <circle cx="65" cy="37" r="4.8" fill="url(#mob-bone)" stroke="#5b4636" stroke-width="2"/>
+  <!-- 윤기 -->
+  <path d="M34 45C34 36 39 28 46 24" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.75"/>
+  <circle cx="35" cy="53" r="2" fill="#ffffff" opacity="0.7"/>
+  <!-- 구운 자국 -->
+  <path d="M44 61L52 53M53 65L60 58" stroke="#4a1d0a" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
 </svg>

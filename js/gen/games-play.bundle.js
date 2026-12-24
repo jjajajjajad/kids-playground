@@ -14,12 +14,27 @@
        o.pass: 문지르기가 꺼져 있을 때 판 캔버스가 터치를 막지 않음 (장면 속 물건을 직접 누르는 놀이)
    - routine(ctx, o) : 도구 줄(큰 버튼)로 순서대로 하기. mode 1 안내(정답 반짝) / 2 다음 할 일 고르기 / 3 혼자서.
        도구에 el 을 주면 버튼을 만들지 않고 그 요소(장면 속 수도꼭지·비누 펌프 …)를 누르게 함
+       steps 의 also:[도구id] = 이것을 눌러도 맞음(예: 물 내리기 — 변기를 눌러도) · easy:{도구id: fn} / 도구의 easy: fn = 틀림으로 세지 않고 반응만
+       틀림은 한 순서에 한 번만 셈(연타로 단계가 내려가지 않게). 두 번째부터는 할 일을 말해 주고 그 물건이 반짝
+   - strip(ctx, host, 그림들, o) : 실제 화장실·세면대에 붙이는 '순서 그림 줄'. 끝난 것은 체크, 지금 할 것은 크게. 누르면 지금 할 일을 알려 줌
+   - turn(id) / turnSeen(id, n) : 판마다 바뀌는 차례를 기억 (다음에 열면 이어서)
    - pop(host, x, y, 글자) : 둥실 떠오르는 짧은 글자 ("치카", "끙!", "퉤!")
    이 파일은 놀이를 등록하지 않음. 각 놀이의 setup 안에서만 쓰므로 파일 순서와 상관없음. */
 "use strict";
 (function (KP) {
   const U = KP.u;
   const care = (KP.care = {});
+
+  /** 판마다 바뀌는 것(얼룩·간식·하마 색 …)의 차례를 기억 — 한 판만 하고 나가도 다음에 열면 이어지는 차례.
+      저장은 숫자 하나(care:<놀이>:n = 다음에 할 차례). 없거나 깨진 값이면 처음부터 */
+  care.turn = function (id) {
+    const n = KP.store.get("care:" + id + ":n", 0);
+    return Number.isInteger(n) && n >= 0 && n < 1e6 ? n : 0;
+  };
+  /** 이 차례를 시작함 → 다음에 열면 그다음 차례 (판 도중에 나가도 같은 것만 보지 않게) */
+  care.turnSeen = function (id, n) {
+    KP.store.set("care:" + id + ":n", n + 1);
+  };
 
   care.css = function () {
     KP.css("care", `
@@ -63,6 +78,18 @@
       .kc-zone.on::after{animation:kc-zone 1.3s ease-in-out infinite alternate}
       @keyframes kc-zoneA{from{opacity:1}to{opacity:0}}
       @keyframes kc-zone{from{opacity:0}to{opacity:1}}
+      /* 순서 그림 줄 */
+      .kc-seq{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:clamp(3px,.8vmin,8px);padding:5px clamp(6px,1.2vmin,12px);min-height:64px;border-radius:24px;
+        background:rgba(255,252,244,.86);box-shadow:0 3px 0 rgba(90,70,40,.16);cursor:pointer;touch-action:manipulation;transition:opacity .3s;box-sizing:border-box}
+      @media (orientation: landscape) and (max-height: 500px){.kc-seq{pointer-events:none}} /* 납작한 폰: 수도꼭지 위에 겹쳐서 누름은 아래 물건으로 */
+      .kc-seq span{position:relative;width:clamp(42px,7.4vmin,60px);height:clamp(42px,7.4vmin,60px);border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;opacity:.62;transition:transform .3s,opacity .3s}
+      .kc-seq span .e,.kc-seq span img{width:74%;height:74%;object-fit:contain;display:block;pointer-events:none}
+      .kc-seq span.now{opacity:1;transform:scale(1.1);box-shadow:0 0 0 4px #ffc93c}
+      .kc-seq span.done{opacity:1;background:#e2f8de}
+      .kc-seq span.done::after{content:"";position:absolute;right:-3px;bottom:-3px;width:38%;height:38%;border-radius:50%;background:#35b56a;box-shadow:0 0 0 2px #fff}
+      .kc-seq span.done::before{content:"";position:absolute;right:calc(-3px + 13%);bottom:calc(-3px + 13%);width:7%;height:15%;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg);z-index:1}
+      .kc-seq span.q>*{visibility:hidden}
+      .kc-seq span.q{background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 3px rgba(150,130,100,.28)}
       .kc-ask{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.35)}
       .kc-ask .qAns{gap:clamp(10px,2vw,22px)}
       .kc-ask .choice{width:clamp(92px,17vmin,150px);height:clamp(92px,17vmin,150px)}
@@ -80,6 +107,27 @@
     host.appendChild(e);
     ctx.after(1200, () => e.remove());
     return e;
+  };
+
+  /** 순서 그림 줄: pics = 그림 html 들. o.hidden: 아직 안 한 것은 빈칸(3단계 — 해낸 것만 채워짐) · o.onTap: 누르면(false 를 돌려주면 지금 안내를 다시 읽음)
+      돌려줌 {el, at(i)} — at(i): i 앞은 끝남, i 는 지금 */
+  care.strip = function (ctx, host, pics, o = {}) {
+    host.querySelectorAll(".kc-seq").forEach((e) => e.remove());
+    const el = U.el("div", "kc-seq", pics.map((h) => "<span>" + h + "</span>").join(""));
+    el.setAttribute("aria-label", "순서 그림");
+    host.appendChild(el);
+    el.addEventListener("click", () => (KP.audio.unlock(), U.replay(el, "bump"), o.onTap && o.onTap() === false && ctx.instr && KP.voice.say(ctx.instr.replace(/\p{Extended_Pictographic}|️/gu, ""))));
+    const T = { el, i: -1 };
+    T.at = (i) => {
+      T.i = i;
+      [...el.children].forEach((c, k) => {
+        c.classList.toggle("done", k < i);
+        c.classList.toggle("now", k === i);
+        c.classList.toggle("q", !!o.hidden && k >= i);
+      });
+    };
+    T.at(0);
+    return T;
   };
 
   /** 그림(이모지)의 실제 모양 안쪽 격자점 → 틀 기준 0~1 좌표 [{x,y}] (그림이 아직 안 불렸으면 둥근 모양으로) */
@@ -142,6 +190,13 @@
     }
     g.putImageData(id, 0, 0);
     return c;
+  };
+  /** 격자점 가운데 서로 겹치지 않게 n 개 (a: 틀 가로÷세로) — 진흙·세균이 한곳에 뭉치지 않게 */
+  care.spread = function (pts, n, a = 1, gap0 = 0.24) {
+    const all = U.shuffle(pts.slice()), got = [];
+    for (let gap = gap0; got.length < n && gap > 0.02; gap -= 0.04)
+      for (const p of all) if (got.length < n && !got.includes(p) && got.every((q) => Math.hypot(p.x - q.x, (p.y - q.y) / a) > gap)) got.push(p);
+    return got;
   };
   /** 모양 안 격자점 (틀 0~1) — erode: 가장자리에서 이만큼(틀 너비 비율) 안쪽만 */
   care.ptsIn = function (shape, n = 10, erode = 0) {
@@ -483,7 +538,7 @@
       for (const s of list) {
         const x = s.x * sk.w, y = s.y * sk.h, r = s.r * sk.w * 0.5;
         // s.paint(g, x, y, r, 표면): 진흙 대신 직접 그리기 (양치: 이 모양의 누런 막·치석) — 없으면 진흙 철퍽
-        clipStamp("dirt", x, y, r * 2.2, (gg) => (s.paint ? s.paint(gg, x, y, r, sk) : care.drawSplat(gg, x, y, r, s.seed, s.col)));
+        clipStamp("dirt", x, y, r * 2.2, (gg) => (s.paint ? s.paint(gg, x, y, r, sk) : care.drawSplat(gg, x, y, r, s.seed, s.col, s.core)));
       }
     };
     /** 점검용: 층의 그 자리(틀 0~1) 진하기 0~255 */
@@ -767,13 +822,13 @@
     g.fill();
   };
   /** 진흙 철퍽 (표면 마스크용): 울퉁불퉁 덩이 + 튄 방울 + 흘러내린 줄기 + 젖은 반짝임 */
-  care.drawSplat = (g, x, y, r, seed = 0.5, col = "#8a5a2b") => {
+  care.drawSplat = (g, x, y, r, seed = 0.5, col = "#8a5a2b", core) => { // core: 진흙이 아닌 것(물감·잼)의 가운데 진한 색
     let a = Math.floor(seed * 233280) || 1;
     const rnd = () => ((a = (a * 9301 + 49297) % 233280) / 233280);
     const gr = g.createRadialGradient(x - r * 0.2, y - r * 0.2, r * 0.1, x, y, r * 1.1);
-    gr.addColorStop(0, "#5e3b1c");
+    gr.addColorStop(0, core || "#5e3b1c");
     gr.addColorStop(0.6, col);
-    gr.addColorStop(1, "rgba(150,105,60,.85)");
+    gr.addColorStop(1, core ? col : "rgba(150,105,60,.85)");
     g.fillStyle = gr;
     g.beginPath();
     const n = 9, rot = rnd() * 6.28;
@@ -799,7 +854,7 @@
       g.fill();
     }
     // 젖은 흙 반짝임
-    g.fillStyle = "rgba(255,240,220,.28)";
+    g.fillStyle = core ? "rgba(255,255,255,.5)" : "rgba(255,240,220,.28)";
     g.beginPath();
     g.ellipse(x - r * 0.3, y - r * 0.35, r * 0.28, r * 0.14, -0.5, 0, 6.283);
     g.fill();
@@ -821,6 +876,7 @@
   };
 
   /* ---------------- 순서대로 하기 (도구 줄) ----------------
+     o.strip: care.strip 이 준 것 — steps 의 pic(그림 번호)에 맞춰 넘김
      o = { bar, tools:[{id, html, label}], steps:[{tool, say, act:async(btn)=>{}, auto?:true, wrong?}], mode:1|2|3, ask?:첫 질문 }
      돌려줌: Promise<boolean> — 다 끝나면 true, 화면을 나가면 끝나지 않음 */
   care.routine = function (ctx, o) {
@@ -833,7 +889,8 @@
     let want = null,
       waiting = null,
       busy = true,
-      wrongN = 0;
+      wrongN = 0,
+      saidAt = 0;
     // 장면 속 물건(el)은 판마다 같은 요소 → 지난 판에 단 듣기를 떼고 새로 닮
     if (bar._kcAc) bar._kcAc.abort();
     const ac = (bar._kcAc = window.AbortController ? new AbortController() : null);
@@ -845,7 +902,7 @@
       const onTap = (fn) =>
         tl.el
           ? b.addEventListener(
-              "click",
+              tl.fast ? "pointerdown" : "click", // fast: 문지르듯 끌어도 반응 (손)
               (e) => {
                 KP.audio.unlock();
                 fn(e);
@@ -855,26 +912,41 @@
           : ctx.tap(b, fn);
       onTap(() => {
         if (busy || !alive()) return;
-        if (b.dataset.tool === want) {
+        const id = b.dataset.tool;
+        if (id === want || (cur.also && cur.also.includes(id))) {
           const r = waiting;
           waiting = null;
           r && r(b);
         } else {
+          // 틀렸다고 할 수 없는 누름(친구를 콕, 방금 하던 일을 한 번 더 …) → 반응만
+          const easy = (cur.easy && cur.easy[id]) || tl.easy;
+          if (easy) return void easy(b, cur);
           wrongN++;
           // 이 물건을 쓸 차례가 뒤에 있으면 "나중 일", 아니면 "다른 걸 골라 볼까?" (둘 다 자연 음성 있는 문장)
           const ci = cur ? o.steps.indexOf(cur) : -1;
           const later = o.steps.some((s, k) => k > ci && !s.auto && s.tool === b.dataset.tool);
           const msg = later ? "음, 이건 조금 나중 일이에요." : "다른 걸 골라 볼까?";
-          if (o.mode === 1) ctx.miss(b, msg, { soft: true });
+          if (o.mode === 1) ctx.miss(b, cur.say, { soft: true }); // 안내 단계: 지금 할 일을 다시 말해 줌
+          else if (wrongN === 1) ctx.miss(b, cur.wrong || msg);
           else {
-            ctx.miss(b, cur && cur.wrong ? cur.wrong : msg);
-            if (wrongN >= 2 && btns[want]) btns[want].classList.add("glow"); // 두 번 헷갈리면 살짝 알려 주기
+            // 두 번 헷갈리면 할 일을 말해 주고 그 물건이 반짝 (틀림은 더 세지 않음)
+            // (연타하면 말은 처음부터 다시 하지 않고 그대로 이어서)
+            ctx.miss(b, Date.now() - saidAt > 2600 ? ((saidAt = Date.now()), cur.say) : "", { soft: true });
+            nudge();
           }
         }
       });
     }
     for (const tl of o.tools) if (tl.el) tl.el.classList.remove("glow");
     let cur = null;
+    const nudge = (say) => {
+      if (busy || !cur || !btns[want]) return false;
+      btns[want].classList.add("glow");
+      ctx._hinted = true;
+      if (say) KP.voice.say(cur.say);
+      return true;
+    };
+    care.nudge = nudge; // 순서 그림 줄·놀이가 '지금 할 일'을 알려 달라고 할 때
     const setRight = (id) => {
       for (const k in btns) {
         btns[k].classList.remove("glow");
@@ -887,6 +959,7 @@
       for (const st of o.steps) {
         if (!alive()) return false;
         cur = st;
+        if (o.strip && st.pic != null) o.strip.at(st.pic);
         if (st.auto) {
           busy = true;
           bar.classList.add("off");
@@ -901,7 +974,7 @@
         if (o.mode === 1) {
           ctx._hinted = true; // 정답이 반짝이는 안내 단계 — 열쇠 별 '깨끗한 판'은 아님
           btns[st.tool].classList.add("glow");
-          ctx.say(st.say);
+          ctx.say((first && o.ask ? o.ask + " " : "") + st.say); // 첫 안내는 이야기 + 할 일을 한 번에
           ctx.hint(() => btns[st.tool], st.say);
         } else if (o.mode === 2) {
           if (first && o.ask) ctx.say(o.ask);
@@ -909,12 +982,14 @@
           ctx.hint(() => btns[st.tool], st.say, { answer: true }); // 다음 도구(정답)를 가리킴 → 가리킨 판은 열쇠 별 없음
         } else {
           if (first && o.ask) ctx.say(o.ask);
+          else ctx.say("다음엔 뭘 할까요?", false); // 말풍선 글자만 — 지난 순서의 안내("친구를 콕콕…", "물을 잠가요!")가 남아 헷갈리지 않게
           ctx.hint(() => btns[st.tool], st.say, { answer: true });
         }
         first = false;
         busy = false;
         const b = await new Promise((r) => (waiting = r));
         if (!alive()) return false;
+        ctx._stuck = 0; // 이 순서는 해냄 → 앞에서 틀린 것 때문에 다음 순서의 힌트가 서두르지 않게
         if (btns[st.tool].classList.contains("glow") && o.mode !== 1) ctx._hinted = true;
         busy = true;
         bar.classList.add("off");
@@ -925,6 +1000,7 @@
         await st.act(b);
       }
       cur = null;
+      if (o.strip) o.strip.at(99);
       return alive();
     })();
   };
@@ -1234,7 +1310,9 @@ KP.game({
    - 단계: 1 진흙 4곳(첫 친구는 강아지): 진흙만 비누칠 → 진흙 자리만 샤워 → 수건 없이 부르르 털기
            2 진흙 6곳: 진흙만 비누칠 → 온몸 샤워 → 판마다 수건 / 부르르 털기 번갈아
            3 진흙 8곳: 진흙만 비누칠 → 온몸 샤워 → 수건 + 오리 물장난(오리를 누르면 친구에게 첨벙! 친구가 깔깔)
-     비누는 늘 '진흙 묻은 곳 찾기'(온몸을 다 문지르지 않음) — 예전 매 판 비누·샤워·수건 온몸 3번(스크립트로도 42~89초)을 줄임
+     비누는 늘 '묻은 곳 찾기', 샤워·수건도 몇 군데만(나머지는 스르륵) — 온몸을 다 문지르지 않음
+   - 판마다 다르게(2026-12: 매 판 같은 순서라 지루함): 묻은 것 = 진흙 / 물감 / 초콜릿, 비누와 샤워 사이에 놀이 하나 =
+     비눗방울 콕콕(6개) / 거품 모자(머리를 콕콕 3번) / 거품 속 장난감 찾기(3개). 순서대로 돌아가고 틀림 없음
      (모두 안내 있음, 시간 제한 없음)
    공용: _shared/clay-stage.js · doll-actor.js · play-feedback.js · play/_care.js(문지르기 판·표면 마스크) */
 "use strict";
@@ -1269,6 +1347,20 @@ KP.game({
       .ba-spray::before{content:"";position:absolute;left:0;right:0;top:-26px;bottom:0;
         background:repeating-linear-gradient(97deg,rgba(170,220,255,0) 0 5px,rgba(170,220,255,.95) 5px 8px,rgba(255,255,255,0) 8px 13px);animation:ba-spray .22s linear infinite}
       @keyframes ba-spray{from{transform:translateY(0)}to{transform:translateY(26px)}}
+      .ba-toy{position:absolute;left:0;top:0;z-index:7;width:var(--s);height:var(--s);margin:calc(var(--s)*-.5) 0 0 calc(var(--s)*-.5);touch-action:none;cursor:pointer;animation:popIn .4s cubic-bezier(.2,1.5,.4,1) backwards}
+      .ba-toy i{position:absolute;inset:0;display:block;border-radius:50%}
+      .ba-bub i{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.98) 0 9%,rgba(255,255,255,0) 17%),radial-gradient(circle at 68% 74%,rgba(255,255,255,.65) 0 6%,rgba(255,255,255,0) 13%),radial-gradient(circle,rgba(255,255,255,.12) 52%,rgba(190,225,255,.6) 82%,rgba(255,185,230,.75) 95%,rgba(255,255,255,.4));
+        box-shadow:0 0 0 2px rgba(255,255,255,.7);animation:ba-float 2.2s ease-in-out infinite alternate}
+      @keyframes ba-float{from{transform:translate(-4%,5%)}to{transform:translate(5%,-9%)}}
+      .ba-puff{background:radial-gradient(circle at 35% 30%,#fff 0 20%,rgba(255,255,255,0) 21%),radial-gradient(circle at 26% 62%,#f2f8ff 0 25%,rgba(200,222,245,.9) 27%,rgba(255,255,255,0) 28%),radial-gradient(circle at 72% 60%,#f6faff 0 26%,rgba(200,222,245,.9) 28%,rgba(255,255,255,0) 29%),radial-gradient(circle at 52% 36%,#fbfdff 0 32%,rgba(200,222,245,.9) 34%,rgba(255,255,255,0) 35%),radial-gradient(circle at 50% 70%,#eef6ff 0 29%,rgba(255,255,255,0) 30%);
+        filter:drop-shadow(0 3px 3px rgba(110,150,190,.4));transition:transform .35s ease-in,opacity .35s}
+      .ba-toy .e{position:absolute;left:14%;top:14%;width:72%;height:72%;display:block;filter:drop-shadow(0 4px 3px rgba(40,80,110,.3))}
+      .ba-toy.found{pointer-events:none} /* 찾은 장난감이 샤워·수건 문지르기를 막지 않게 */
+      .ba-toy.found .ba-puff{transform:scale(1.5);opacity:0}
+      .ba-toy.found .e{animation:ba-quack .5s ease-out 2}
+      .ba-hat{position:absolute;left:0;top:0;z-index:4;width:0;height:0;pointer-events:none;transition:opacity .5s}
+      .ba-hat.off{opacity:0}
+      .ba-hat i{position:absolute;display:block;border-radius:50%;animation:popIn .35s cubic-bezier(.2,1.5,.4,1)}
       .ba-load{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:9;background:rgba(255,250,240,.9);border-radius:999px;padding:.4em 1em;font-size:22px}
     `);
     const scene = (ctx.scene = U.el("div", "kc-scene ba-scene"));
@@ -1322,6 +1414,13 @@ KP.game({
       shower: '<div class="ba-shw"><i class="ba-spray"></i><img alt="" src="' + IMG + 'shower.png"></div>',
       towel: '<img alt="" src="' + IMG + 'towel.png">',
     };
+    // 묻은 것 (판마다): line = 자연 음성 문장, cols/core = 색
+    ctx.DIRT = [
+      { line: null, cols: ["#8a5a2b", "#7a4e24", "#9b6a3a"] }, // 진흙 (친구 이름을 넣은 문장)
+      { line: "물감투성이 친구! 깨끗이 씻겨 줘요!", cols: ["#ff5b6e", "#3aa0ff", "#ffc531", "#3fd17a", "#8a63ee"], core: true },
+      { line: "초콜릿투성이 친구! 깨끗이 씻겨 줘요!", cols: ["#5a3018", "#6b3a1e"], core: "#43210f" },
+    ];
+    ctx.PLAYS = ["bubbles", "hat", "toys"];
     ctx.token = 0;
   },
 
@@ -1381,12 +1480,15 @@ KP.game({
       ctx.lastDoll = it.id;
       return { item: it };
     }
-    const sp = ctx.level === 1 && !ctx.round ? "dog" : U.pick(D.ORDER.filter((s) => s !== ctx.lastDoll));
+    const sp = ctx.level === 1 && !ctx.turn ? "dog" : U.pick(D.ORDER.filter((s) => s !== ctx.lastDoll));
     ctx.lastDoll = sp;
     return { species: sp };
   },
   async start(ctx, again) {
-    if (!again) ctx.round = 0;
+    if (!again) {
+      ctx.round = 0;
+      ctx.turn = KP.care.turn("bath"); // 지난번에 이어지는 차례 (얼룩·거품 놀이)
+    }
     const tok = ++ctx.token;
     ctx.scene.querySelectorAll(".ba-load").forEach((e) => e.remove());
     const wait = KP.u.el("div", "ba-load", KP.E("🛁") + " 준비 중");
@@ -1487,6 +1589,12 @@ KP.game({
     ctx.track = null;
     ctx.say("누가 나올까? 🛁"); // 지난 판 안내("수건으로…")가 말풍선에 남지 않게
     ctx.rest.classList.add("hide");
+    ctx.scene.querySelectorAll(".ba-toy,.ba-hat").forEach((e) => e.remove());
+    let hat = null; // 거품 모자 (머리를 따라감)
+    let relay = null, // 거품 놀이 물건 다시 놓기 (화면을 돌리면 비눗방울이 화면 밖에 남아 끝낼 수 없었음)
+      relayT = null;
+    KP.care.turnSeen("bath", ctx.turn);
+    const dirt = ctx.DIRT[ctx.turn % ctx.DIRT.length];
     ctx.stage = "enter";
     ctx.baState = null;
 
@@ -1520,6 +1628,10 @@ KP.game({
       seat = layout();
       if (!entering && !act._jump) act.place(seat[0], seat[1]);
       // 화면 크기가 바뀌면 모양만 다시 뜸 (진흙·거품 층은 틀 비율이라 그대로)
+      if (relay) {
+        ctx.cancel(relayT);
+        relayT = ctx.after(120, () => live() && relay && relay());
+      }
       if (S.skin) {
         ctx.cancel(shapeT);
         shapeT = ctx.after(300, () => {
@@ -1557,6 +1669,10 @@ KP.game({
         ctx.rest.style.cssText = `--s:${rs}px;left:${lx}px;top:${ry}px`;
         ctx.rest.classList.toggle("hide", S.toolEl.classList.contains("on"));
       }
+      if (hat) {
+        const h = act.anchor("headTop");
+        hat.style.transform = `translate(${h.x}px,${h.y}px) scale(${b.w / hat._bw})`;
+      }
       // 비누로 문지르는 동안 간지러워 웃음
       if (ctx.stage === "soap") act.mood(S.toolEl.classList.contains("on") ? "happy" : "normal");
     };
@@ -1567,7 +1683,8 @@ KP.game({
 
     /* ---------- 들어오기: 폴짝 → 첨벙 ---------- */
     let line = "진흙투성이 " + name + "! 깨끗이 씻겨 줘요!";
-    if (!(KP.voice._natUrls && KP.voice._natUrls(line))) line = "진흙투성이 친구! 깨끗이 씻겨 줘요!";
+    if (dirt.line) line = dirt.line;
+    else if (!(KP.voice._natUrls && KP.voice._natUrls(line))) line = "진흙투성이 친구! 깨끗이 씻겨 줘요!";
     await Promise.race([act.jumpTo(seat[0], seat[1], 0.85, 0.55), ctx.wait(1300)]);
     if (!live()) return;
     entering = false;
@@ -1588,15 +1705,23 @@ KP.game({
     ctx.track();
     const shape = this.captureShape(ctx, ctx.F);
     S.setSkin(shape, { el: ctx.skinCv });
-    const body = C.ptsIn(shape, 10, 0.025);
-    const mudN = [4, 6, 8][lv - 1];
-    const COLS = ["#8a5a2b", "#7a4e24", "#9b6a3a"];
-    const cand = C.ptsIn(shape, 12, 0.06);
+    // 오리가 가린 곳은 뺌 (거기를 누르면 문지르기 대신 오리가 꽥 → 좁은 화면에서 못 끝냄)
+    const dr = ctx.duck.getBoundingClientRect(), sr = ctx.scene.getBoundingClientRect();
+    const free = (p) => {
+      const x = sr.left + ctx.F.x + p.x * ctx.F.w, y = sr.top + ctx.F.y + p.y * ctx.F.h;
+      return x < dr.left - 24 || x > dr.right + 24 || y < dr.top - 12 || y > dr.bottom + 12;
+    };
+    const body = C.ptsIn(shape, 10, 0.025).filter(free);
+    const mudN = [5, 6, 8][lv - 1];
+    const cand = C.ptsIn(shape, 12, 0.06).filter(free);
     // 진흙 점 = 비누 구간의 문지를 곳 (zone soap) → 진흙을 다 찾아 문지르면 비누 끝
-    const mud = U.sample(cand.length >= mudN ? cand : body, mudN).map((p) => ({ zone: "soap", x: p.x, y: p.y, r: U.randf(0.13, 0.18), need: 1.6, col: U.pick(COLS), seed: Math.random() }));
+    const mud = C.spread(cand.length >= mudN ? cand : body, mudN, ctx.F.w / ctx.F.h).map((p, i) => {
+      const col = dirt.cols[i % dirt.cols.length];
+      return { zone: "soap", x: p.x, y: p.y, r: U.randf(0.13, 0.18), need: 1.6, col, core: dirt.core === true ? col : dirt.core, seed: Math.random() };
+    });
     const mudXY = mud.map((m) => ({ x: m.x, y: m.y }));
     // 이번 판 순서: 1단계는 수건 없이 털기, 2단계는 판마다 수건/털기 번갈아, 3단계는 수건
-    const useTowel = lv === 3 || (lv === 2 && (ctx.round || 0) % 2 === 0);
+    const useTowel = lv === 3 || (lv === 2 && ctx.turn % 2 === 0);
     S.skinMud(mud);
     ctx.mud = mud;
     // 점검용
@@ -1645,7 +1770,8 @@ KP.game({
             if (part) act.poke(part, -0.012, 0.12); // 만진 자리가 살짝 쏙
           }
         };
-        ctx.say(say);
+        if (tool === "soap") ctx.say(say, false), KP.voice.say(say.replace(/\p{Extended_Pictographic}|️/gu, ""), { queue: true }); // 앞의 "…투성이 친구! 깨끗이 씻겨 줘요!"를 자르지 않게 이어서
+        else ctx.say(say);
         // 진흙 찾기 판은 아직 남은 진흙(문지를 곳)을 가리킴
         const spotPt = () => {
           const q = S.spots.find((z) => z.zone === tool && z.life > 0 && !z.fade);
@@ -1675,9 +1801,121 @@ KP.game({
     if (!live()) return;
     act.mood("normal");
 
-    // 1단계: 거품 묻은 곳(진흙 자리)만 헹굼 / 2·3단계: 온몸
-    await stage("shower", { unfoam: true, drops: true }, "샤워기로 거품을 씻어요! 🚿", 1.2, lv === 1 ? mudXY.map((p) => ({ zone: "shower", x: p.x, y: p.y, r: 0.2, need: 1 })) : null);
+    /* ---------- 비누와 샤워 사이: 거품 놀이 하나 (판마다 다름, 틀림 없음) ---------- */
+    S.reset(true);
+    ctx.stage = "play";
+    restTool = null;
+    ctx.rest.classList.add("hide");
+    const doneToy = (e) => {
+      delete e.dataset.next;
+      ctx.after(1, () => ctx.hint(() => ctx.scene.querySelector('.ba-toy[data-next="1"]'), ctx.instr));
+    };
+    const toys = (n, at, make, onTap) =>
+      new Promise((res) => {
+        let left = n;
+        const els = [];
+        const put = (e, i) => {
+          const [x, y, s] = at(i);
+          e.style.cssText = `--s:${s}px;left:${U.clamp(x, s * 0.55, st.w - s * 0.55)}px;top:${U.clamp(y, s * 0.6, st.h - s * 0.6)}px;animation-delay:${i * 70}ms`;
+        };
+        relay = () => els.forEach(put);
+        for (let i = 0; i < n; i++) {
+          const e = make(i);
+          els.push(e);
+          put(e, i);
+          e.dataset.next = "1";
+          ctx.scene.appendChild(e);
+          ctx.fast(e, () => {
+            if (!live() || !e.dataset.next) return;
+            doneToy(e);
+            onTap(e, n - left);
+            if (--left === 0) res();
+          });
+        }
+        ctx.hint(() => ctx.scene.querySelector('.ba-toy[data-next="1"]'), ctx.instr);
+      });
+    const play = ctx.PLAYS[(ctx.turn + Math.floor(ctx.turn / ctx.DIRT.length)) % ctx.PLAYS.length]; // 한 바퀴 돌면 얼룩과 놀이의 짝이 바뀜
+    let box, sz;
+    const measure = () => ((box = act.box()), (sz = U.clamp(st.bc.view.fh * 0.17, 76, 130)));
+    measure();
+    if (play === "bubbles") {
+      ctx.say("비눗방울을 콕 눌러 봐요! 🫧");
+      const SPOT = [[-0.95, 0.12], [0.95, 0.1], [-0.62, 0.52], [0.68, 0.5], [-0.3, 0.02], [0.36, 0.72]];
+      await toys(6, (i) => measure() && [box.cx + SPOT[i][0] * Math.min(box.w * 0.95, st.w * 0.42), box.t + SPOT[i][1] * box.h * 0.8, sz * (i % 2 ? 1 : 0.86)], () => U.el("div", "ba-toy ba-bub", "<i></i>"), (e, k) => {
+        A.sfx("pop");
+        A.note(["C5", "D5", "E5", "G5", "A5", "C6"][k % 6], { inst: "bell", dur: 0.3, vol: 0.18 });
+        const x = parseFloat(e.style.left), y = parseFloat(e.style.top);
+        S.burst(x, y, 9, "drop", 0.7);
+        C.pop(ctx, ctx.scene, x, y, "퐁!");
+        e.remove();
+        act.mood("happy");
+      });
+    } else if (play === "toys") {
+      ctx.say("거품 속에 누가 숨었을까?");
+      const PET = U.sample(["🐠", "🐢", "🐙", "🦀", "🐳", "⛵"], 3), W = [[0.4, 0.45], [0.5, 0.475], [0.605, 0.45]]; // 물 위
+      const gap = () => measure() && Math.max(sz * 1.12, 0.12 * st.bc.view.fw);
+      await toys(3, (i) => [st.uvToPx(0.5, 0.5).x + (i - 1) * gap(), st.uvToPx(W[i][0], W[i][1]).y, sz * 1.1], (i) => U.el("div", "ba-toy", KP.E(PET[i]) + '<i class="ba-puff"></i>'), (e, k) => {
+        e.classList.add("found");
+        A.sfx("bubble");
+        A.note(["C5", "E5", "G5"][k % 3], { inst: "marimba", dur: 0.3, vol: 0.2 });
+        KP.voice.say(k === 2 ? "모두 찾았다!" : "찾았다!");
+        S.burst(parseFloat(e.style.left), parseFloat(e.style.top), 8, "drop", 0.7);
+        act.happy();
+      });
+    } else {
+      // 거품 모자: 머리(누르는 곳)를 콕콕 → 거품이 점점 높이
+      ctx.say("머리를 콕콕! 거품 모자를 만들어요!");
+      hat = U.el("div", "ba-hat");
+      hat._bw = box.w; // 이 크기에 맞춰 만듦 (화면을 돌리면 인형 크기에 맞춰 늘이고 줄임)
+      ctx.scene.appendChild(hat);
+      const hw = box.w * 0.62, LAY = [[-0.42, 0.02, 0.62], [0.42, 0.02, 0.62], [0, -0.06, 0.8], [-0.2, -0.34, 0.6], [0.22, -0.34, 0.6], [0, -0.6, 0.55], [0.06, -0.86, 0.36]];
+      const PUT = [[0, 1, 2], [3, 4], [5, 6]];
+      const zone = U.el("div", "ba-toy");
+      (relay = () => {
+        const b = measure() && act.box(), h = act.anchor("headTop"), hs = Math.max(sz * 1.2, b.w * 0.7);
+        zone.style.cssText = `--s:${hs}px;left:${h.x}px;top:${Math.max(hs * 0.52, h.y + hs * 0.15)}px`;
+      })();
+      zone.dataset.next = "1";
+      ctx.scene.appendChild(zone);
+      ctx.hint(() => zone, ctx.instr);
+      await new Promise((res) => {
+        let k = 0;
+        ctx.fast(zone, () => {
+          if (!live() || k > 2) return;
+          for (const j of PUT[k]) {
+            const [ux, uy, us] = LAY[j], p = U.el("i", "ba-puff"), s = hw * us * 0.8;
+            p.style.cssText = `width:${s}px;height:${s}px;left:${ux * hw * 0.8 - s / 2}px;top:${uy * hw * 0.8 - s / 2 + hw * 0.1}px`;
+            hat.appendChild(p);
+          }
+          A.sfx("bubble");
+          A.note(["C5", "E5", "G5"][k], { inst: "marimba", dur: 0.3, vol: 0.2 });
+          act.react("forehead", -0.02);
+          const h = act.anchor("headTop");
+          C.pop(ctx, ctx.scene, h.x + box.w * 0.4, Math.max(56, h.y), ["뽀글", "뽀글뽀글", "짠!"][k]);
+          if (++k === 3) res();
+        });
+      });
+      zone.remove();
+    }
     if (!live()) return;
+    if (play !== "toys") relay = null; // 찾은 장난감은 샤워 동안 더 떠 있음
+    ctx.hint(null);
+    act.happy();
+    A.sfx("sparkle");
+    await Promise.all([ctx.wait(play === "toys" ? 1100 : 800), Promise.race([play === "hat" ? KP.voice.say("거품 모자 완성!") : ctx.wait(1), ctx.wait(2300)])]);
+    if (!live()) return;
+    for (const e of ctx.scene.querySelectorAll(".ba-toy")) ctx.after(2600, () => e.remove()); // 찾은 장난감은 샤워 동안 잠깐 더 둥실
+    act.mood("normal");
+
+    // 1단계: 거품 묻은 곳(진흙 자리)만 / 2·3단계: 진흙 자리 + 몇 군데 더 — 나머지 거품은 스르륵
+    const rinseAt = lv === 1 ? mudXY : mudXY.slice(0, 5).concat(U.sample(body, lv === 2 ? 3 : 5));
+    if (hat) rinseAt.push(body.reduce((a, p) => (p.y < a.y ? p : a), body[0])); // 거품 모자도 씻겨 내려가게
+    await stage("shower", { unfoam: true, drops: true }, "샤워기로 거품을 씻어요! 🚿", 1.2, rinseAt.map((p) => ({ zone: "shower", x: p.x, y: p.y, r: 0.2, need: 1 })));
+    if (!live()) return;
+    if (hat) {
+      hat.classList.add("off");
+      A.sfx("bubble");
+    }
     S.skinFade("foam");
     A.sfx("water");
     C.pop(ctx, ctx.scene, cx(), topY(), "쏴아");
@@ -1687,11 +1925,12 @@ KP.game({
     if (useTowel) {
       // 물기가 아직 없는 곳도 촉촉하게 (수건으로 닦을 게 보이게)
       S.skinFill("wet", 0.8);
-      await stage("towel", { dry: true, sparkle: true }, "수건으로 보송보송 닦아요!", 1.0);
+      await stage("towel", { dry: true, sparkle: true }, "수건으로 보송보송 닦아요!", 1.0, U.sample(body, 7).map((p) => ({ zone: "towel", x: p.x, y: p.y, r: 0.12, need: 1.1 })));
       if (!live()) return;
       S.skinFade("wet");
     } else ctx.after(900, () => live() && S.skinFade("wet")); // 수건 없는 판: 부르르 털어서 마름
     ctx.stage = "shake";
+    if (hat) hat.remove(), (hat = null);
     restTool = null;
     ctx.rest.classList.add("hide");
 
@@ -1730,6 +1969,7 @@ KP.game({
     if (!live()) return;
     ctx.score.add();
     ctx.round++;
+    ctx.turn++;
     const big = ctx.round % 4 === 0;
     const msg = big ? "{부름} 목욕 최고!" : U.pick(["뽀송뽀송 깨끗해!", "깨끗해졌어요!", "{부름} 고마워요!"]);
     // 말은 자연 음성이 있는 문장으로 ("목욕 최고!"·"뽀송뽀송 깨끗해!"는 녹음 전)
@@ -1750,6 +1990,7 @@ KP.game({
    - 구역 4곳: 위 앞니 · 아래 앞니 · 위 안쪽 이 · 아래 안쪽 이 (구역마다 85% 닦으면 반짝) — 문지른 거리로 지워짐(톡 누르기로는 안 지워짐)
    - 흐름: 치약 꾹(장면 속 치약을 누름) → 칫솔로 치카치카 → 컵을 누르면 물을 머금고 볼이 부풀었다(웃는 하마 그림 + 살짝 늘이기) '퉤!' → 웃는 하마
    - 단계: 1 앞니 위·아래 두 구역(안내) → 2 세 구역을 차례로(안내) → 3 네 구역 안내 없이 골고루(멈추면 덜 닦인 곳이 반짝). 시간 제한 없음
+   - 판마다 다르게: 하마 색(보라 → 분홍·초록·갈색)·이에 낀 것(얼룩 → 초콜릿·브로콜리·딸기). 세균이 뿅 하면 "으악, 미끄러워!"
    - 아이가 칠한 인형 친구(정면 그림)가 옆에서 작은 칫솔로 따라 하며 응원
    공통 도우미: js/games/play/_care.js (KP.care) */
 "use strict";
@@ -1768,6 +2009,7 @@ KP.game({
       .br-scene{background:#acd5f0}
       .br-face{position:absolute;left:0;top:0;z-index:1;pointer-events:none;transform-origin:50% 72%;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
       .br-face img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;transition:opacity .25s}
+      .br-face canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;transition:opacity .25s}
       .br-face .smile{opacity:0}
       .br-face.closed .smile{opacity:1}
       .br-face.puff{animation:br-puff .5s ease-in-out infinite alternate}
@@ -1914,7 +2156,64 @@ KP.game({
       im.src = IMG + k + ".png";
       ctx.PIC[k] = im;
     }
+    // 이에 낀 것 (판마다) — ask 없음 = 세균 이야기
+    ctx.FOOD = [
+      { ask: "하마 이에 세균이 있어요!" },
+      { em: "🍫", ask: "하마가 초콜릿을 먹었어요!" },
+      { em: "🥦", ask: "하마가 브로콜리를 먹었어요!" },
+      { em: "🍓", ask: "하마가 딸기를 먹었어요!" },
+    ];
+    KP.loadE(ctx.FOOD.filter((f) => f.em).map((f) => f.em));
+    ctx.HUES = [null, 335, 135, 28]; // 하마 색 (null = 원래 보라)
+    ctx.tint = []; // 색을 바꾼 하마 그림: 원래 그림 바로 위에 겹치는 캔버스 두 장 (setHippo)
     ctx.token = 0;
+  },
+
+  /** 하마 색 바꾸기: 보라색 점만 골라 색상(hue)을 돌림 — 이·입안·하늘은 그대로. 조금씩 나눠 칠함(저가 기기) */
+  async paintHippo(ctx, hue, ok) {
+    const W = ctx.IW, H = ctx.IH, STEP = 47, out = [];
+    if (hue == null) return out;
+    try {
+      for (const cls of ["open", "smile"]) {
+        const im = ctx.face.querySelector("img." + cls), cv = KP.u.el("canvas", cls);
+        if (!im.naturalWidth) return [];
+        out.push(cv);
+        cv.width = W;
+        cv.height = H;
+        const g = cv.getContext("2d", { willReadFrequently: true });
+        g.drawImage(im, 0, 0, W, H);
+        for (let y = 0; y < H; y += STEP) {
+          const id = g.getImageData(0, y, W, Math.min(STEP, H - y)), d = id.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], gg = d[i + 1], b = d[i + 2], c = b - gg;
+            if (c < 14 || gg > r || r > b * 1.1) continue; // 보라 = 파랑이 가장 크고 초록이 가장 작음
+            const k = Math.min(1, (c - 14) / 16), mx = Math.max(r, b), mn = Math.max(0, gg - (mx - gg) * 0.45), cc = mx - mn; // 조금 더 알록달록하게
+            let h = (hue + 60 * ((r - gg) / c - 0.45) * 0.5) / 60; // 원래의 작은 색 차이는 조금 남김
+            h = (h + 6) % 6;
+            const x = cc * (1 - Math.abs((h % 2) - 1)), s = h | 0;
+            const R = s === 0 || s === 5 ? cc : s === 1 || s === 4 ? x : 0, G = s === 1 || s === 2 ? cc : s === 0 || s === 3 ? x : 0, B = s === 3 || s === 4 ? cc : s === 2 || s === 5 ? x : 0;
+            d[i] = r + (mn + R - r) * k;
+            d[i + 1] = gg + (mn + G - gg) * k;
+            d[i + 2] = b + (mn + B - b) * k;
+          }
+          g.putImageData(id, 0, y);
+          await ctx.wait(12);
+          if (!ok()) return [];
+        }
+      }
+      return out;
+    } catch (e) {
+      return []; // 못 칠하면 원래 보라 하마
+    }
+  },
+  /** 하마 색 바꿔 끼우기 ([] = 원래 보라) */
+  setHippo(ctx, list) {
+    for (const c of ctx.tint) {
+      c.remove();
+      c.width = c.height = 0; // 옛 기기에서 그림 메모리를 바로 돌려줌
+    }
+    ctx.tint = list || [];
+    for (const c of ctx.tint) ctx.face.querySelector("img." + c.className).after(c);
   },
 
   /** 자리 잡기: 하마 그림을 화면에 맞춰 놓고(입이 잘리지 않게, 가능하면 얼굴 전체), 입 틀 F 와 소품 자리 계산 */
@@ -1987,6 +2286,8 @@ KP.game({
 
   async start(ctx) {
     ctx.round = 0;
+    ctx.turn = KP.care.turn("brush"); // 지난번에 이어지는 차례 (음식·하마 색)
+    this.setHippo(ctx, []);
     const tok = ++ctx.token;
     const run = (ctx.runId = (ctx.runId || 0) + 1); // 이 화면에 들어온 한 번 (판마다 바뀌는 token 과 따로)
     const wait = KP.u.el("div", "br-load", KP.E("🪥"));
@@ -2023,12 +2324,16 @@ KP.game({
       ctx.pal.classList.toggle("go", ctx.S.toolEl.classList.contains("on"));
       ctx.rest.classList.toggle("off", ctx.S.toolEl.classList.contains("on") || !ctx.restOn);
     });
+    // 이어지는 차례의 하마 색: 놀이는 바로 시작하고, 다 칠해지면 갈아 끼움 (느린 기기에서 첫 화면이 늦지 않게)
+    const hue = ctx.HUES[ctx.turn % ctx.HUES.length], here = () => run === ctx.runId && ctx._active;
+    if (hue != null) this.paintHippo(ctx, hue, here).then((l) => here() && !ctx.round && this.setHippo(ctx, l));
     this.next(ctx);
   },
   stop(ctx) {
     ctx.token++;
     ctx.runId = (ctx.runId || 0) + 1;
     ctx.onTube = ctx.onCup = null;
+    this.setHippo(ctx, []);
     if (ctx.S) {
       ctx.S.reset();
       ctx.S.dropSkin();
@@ -2092,6 +2397,8 @@ KP.game({
     const tok = ++ctx.token;
     const live = () => tok === ctx.token && ctx._active;
     const lv = ctx.level;
+    KP.care.turnSeen("brush", ctx.turn);
+    const food = ctx.FOOD[ctx.turn % ctx.FOOD.length];
     const keys = Object.keys(ctx.ZONES);
     // 1단계: 앞니 위·아래 두 구역 (한 구역만이면 너무 금방 끝남) / 2단계: 세 구역 / 3단계: 네 구역
     const list = lv === 1 ? U.shuffle(keys.filter((k) => k.endsWith("f"))) : lv === 2 ? U.sample(keys, 3) : U.shuffle(keys);
@@ -2160,7 +2467,12 @@ KP.game({
       g.rotate(Math.sin(t * 2.4 + s.seed * 9) * 0.18 + (1 - life) * Math.sin(t * 30) * 0.3);
       g.drawImage(im, -w / 2, -h / 2, w, h);
     };
-    const drawGerm = charOf("germ"), drawStain = charOf("stain");
+    const drawGerm = charOf("germ"), drawStain = food.em
+      ? (g, x, y, r, life, t, s) => {
+          g.globalAlpha = Math.min(1, life * 1.6);
+          KP.drawE(g, food.em, x, y, r * 2 * (0.45 + 0.55 * life), Math.sin(t * 2 + s.seed * 9) * 0.12 + (1 - life) * Math.sin(t * 30) * 0.3);
+        }
+      : charOf("stain");
     let ci = 0;
     for (const k of list)
       for (const t of ctx.ZONES[k].teeth) {
@@ -2174,7 +2486,7 @@ KP.game({
         const kind = (ci++ + (lv === 3 ? 1 : 0)) % 3; // 0 세균 · 1 얼룩 · 2 없음(막만)
         if (kind < 2) {
           const c = t.at(0.5, 0.5);
-          pts.push(add({ x: c.x, y: c.y, r: t.w * (kind ? 0.55 : 0.62), need: 2.2, draw: kind ? drawStain : drawGerm }));
+          pts.push(add({ x: c.x, y: c.y, r: t.w * (kind ? 0.55 : 0.62), need: 2.2, germ: !kind, draw: kind ? drawStain : drawGerm }));
         }
         S.add(pts);
       }
@@ -2213,8 +2525,13 @@ KP.game({
           g.restore();
         });
     };
+    let yelled = false;
     let watch = ctx.every(120, () => {
       if (!live()) return ctx.cancel(watch);
+      if (!yelled && S.spots.some((s) => s.germ && s.life <= 0)) {
+        yelled = true;
+        KP.voice.say("으악, 미끄러워!", { queue: true });
+      }
       for (const t of dirty) if (!t.shine && t.spots.every((s) => s.life <= 0)) toothClean(t);
     });
 
@@ -2256,8 +2573,7 @@ KP.game({
       if (guided) {
         if (lv === 1) guide();
         else {
-          ctx.say("하마 이에 세균이 있어요! 치카치카 닦아 줘요! 🪥");
-          ctx.after(2200, () => live() && S.on && guide());
+          guide(); // 이야기는 치약 누를 때 이미 함 → 바로 닦기 안내
         }
       } else {
         ctx.say("구석구석 다 닦아 볼까요? 🪥");
@@ -2279,7 +2595,7 @@ KP.game({
       }
       S.onAll = () => this.rinse(ctx, tok, live);
     };
-    ctx.say("치약을 꾹 눌러요! 🪥");
+    ctx.say(food.ask + " 치약을 꾹 눌러요! 🪥");
     ctx.tube.classList.add("glow");
     ctx.hint(() => ctx.tube, "치약을 꾹 눌러요!");
     ctx.onTube = () => {
@@ -2369,12 +2685,18 @@ KP.game({
       if (!live()) return;
       ctx.score.add();
       ctx.round++;
+      ctx.turn++;
       const big = ctx.round % 4 === 0;
       const msg = big ? "이제 진짜로 치카치카 해 볼까?" : U.pick(["반짝반짝 깨끗한 이!", "치카치카 최고!", "{부름} 치카치카 박사!"]);
       // 말은 자연 음성이 있는 문장으로 (화면 글자는 그대로)
       const say = { "반짝반짝 깨끗한 이!": "반짝반짝! 깨끗해졌어요!", "치카치카 최고!": "최고예요!", "{부름} 치카치카 박사!": "{부름} 참 잘했어요!" }[msg] || msg;
       ctx.noStar(); // 닦기만 하면 끝나는 판(틀릴 수 없음) → 열쇠 별 없음
+      // 축하하는 동안 다음 하마 색 준비
+      const hue = ctx.HUES[ctx.turn % ctx.HUES.length];
+      const painted = this.paintHippo(ctx, hue, () => tok === ctx.token && ctx._active);
       const ok = await ctx.win({ big, msg, say });
+      const list = ok && live() ? await painted : [];
+      if (ok && live()) this.setHippo(ctx, list);
       if (ok && live()) this.next(ctx);
     };
   },
@@ -2385,7 +2707,11 @@ KP.game({
 /* ==== js/games/play/bubble.js ==== */
 /* 비눗방울 팡팡 — 무지갯빛 비눗방울이 둥실둥실. 콕 누르거나 손가락으로 쓸면 팡!
    - 어떤 방울 안에는 작은 동물이 갇혀 있다 → 터뜨리면 기뻐하며 떨어져 나와 이름을 말함
-   - 10개마다 축하 / 단계: 방울 수·속도 */
+   - 빈 곳을 꾹 누르면 손끝에서 비눗방울이 후~ 점점 커짐 → 떼면(또는 다 커지면) 둥실 올라감. 크게 불면 동물이 들어 있음
+   - 가끔 특별한 방울: 왕방울(세 번 톡톡톡 → 작은 방울 여러 개로) / 무지개 방울(터뜨리면 화면의 방울이 차례로 다 팡팡)
+   - 구한 동물은 풀밭에 줄지어 섬(누르면 이름을 말함) → 6마리 모이면 다 같이 폴짝폴짝 춤추고 집으로
+   - 축하는 1단계 10개, 2단계 15개, 3단계 20개마다 / 단계: 방울 수·속도
+     (예전엔 모든 단계가 10개마다라, 쓸어서 터뜨리는 3단계는 몇 초마다 축하 화면이 놀이를 끊었음) */
 "use strict";
 KP.game({
   id: "bubble",
@@ -2427,6 +2753,18 @@ KP.game({
       .bb-free{position:absolute;font-size:clamp(70px,11vw,110px);line-height:1;z-index:5;pointer-events:none;margin:-.5em 0 0 -.5em}
       .bb-free b{position:absolute;left:50%;bottom:105%;transform:translateX(-50%);font-size:.28em;font-weight:400;white-space:nowrap;background:#fff;color:var(--ink);
         padding:2px 12px;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.1);animation:popBig .4s cubic-bezier(.2,1.6,.4,1)}
+      .bb.wand{z-index:4}
+      .bb-in.rain::before{opacity:1}
+      .bb-in.rain{box-shadow:0 0 22px 6px rgba(255,255,255,.75)}
+      .bb.king .bb-in{background:radial-gradient(circle at 50% 50%,rgba(255,240,170,.28) 55%,rgba(255,236,150,.5) 66%,rgba(255,255,255,.85) 71%,rgba(255,255,255,0) 72%)}
+      .bb.sq{animation:bb-sq .4s ease-out}
+      @keyframes bb-sq{35%{transform:scale(1.14,.84)}70%{transform:scale(.94,1.08)}}
+      .bb-pals{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:clamp(4px,1.4vw,18px);z-index:3;pointer-events:none}
+      .bb-pal{width:clamp(44px,6.4vw,72px);height:clamp(44px,6.4vw,72px);animation:popBig .4s cubic-bezier(.2,1.6,.4,1)}
+      .bb-pal .e{width:100%;height:100%;display:block}
+      .bb-pal.hop{animation:bb-hop .5s ease-out}
+      .bb-pals.party .bb-pal{animation:bb-hop .5s ease-out 4;animation-delay:calc(var(--i)*.08s)}
+      @keyframes bb-hop{40%{transform:translateY(-55%) rotate(-10deg)}70%{transform:translateY(0) scale(1.1,.9)}}
       .bb-heart{position:absolute;font-size:clamp(22px,3vw,30px);pointer-events:none;z-index:5;animation:bb-heart 1.1s ease-out forwards}
       @keyframes bb-heart{to{transform:translate(var(--dx),-90px) scale(1.3);opacity:0}}
     `);
@@ -2437,6 +2775,9 @@ KP.game({
       '<div class="bb-flower" style="left:6%">' + KP.E("🌷") + '</div><div class="bb-flower" style="left:30%">' + KP.E("🌼") + "</div>" +
       '<div class="bb-flower" style="right:24%">' + KP.E("🌸") + '</div><div class="bb-flower" style="right:5%">' + KP.E("🌷") + "</div>";
     field.dataset.tap = "1";
+    const pals = U.el("div", "bb-pals");
+    field.appendChild(pals);
+    ctx.pals = pals;
     ctx.body.appendChild(field);
     ctx.field = field;
     ctx.PETS = [
@@ -2444,19 +2785,22 @@ KP.game({
       ["🦋", "나비"], ["🐹", "햄스터"], ["🐧", "펭귄"], ["🐢", "거북이"], ["🐝", "꿀벌"], ["🐙", "문어"], ["🐼", "판다"],
     ];
 
-    ctx.make = (y) => {
+    const GOAL = () => [10, 15, 20][ctx.level - 1];
+    /* o.kind: "king"(왕방울) | "rain"(무지개 방울), o.d·o.x: 크기·자리 정하기, o.pet: 넣을 동물(null 이면 없음) */
+    ctx.make = (y, o = {}) => {
       const W = field.clientWidth,
         H = field.clientHeight;
       const lv = ctx.level;
-      const pet = Math.random() < 0.28 ? U.pick(ctx.PETS) : null;
+      const pet = o.pet !== undefined ? o.pet : !o.kind && Math.random() < 0.28 ? U.pick(ctx.PETS) : null;
       const base = U.clamp(Math.min(W, H) * 0.2, 80, 150);
-      const d = Math.max(72, Math.round(base * (pet ? U.randf(1.05, 1.25) : U.randf(0.8, 1.15)))); // 폰 가로 3단계도 72px 이상
-      const el = U.el("div", "bb");
+      // 폰 가로 3단계도 72px 이상. 왕방울은 두 배 가까이
+      const d = Math.round(o.d || Math.max(72, base * (o.kind === "king" ? 1.8 : pet ? U.randf(1.05, 1.25) : U.randf(0.8, 1.15))));
+      const el = U.el("div", "bb" + (o.kind ? " " + o.kind : ""));
       el.style.setProperty("--d", d + "px");
-      el.innerHTML = '<div class="bb-in" style="--h:' + U.rand(360) + 'deg;animation-delay:-' + Math.random() * 2 + 's"></div>' + (pet ? '<div class="bb-pet">' + KP.E(pet[0]) + "</div>" : "");
+      el.innerHTML = '<div class="bb-in' + (o.kind === "rain" ? " rain" : "") + '" style="--h:' + U.rand(360) + 'deg;animation-delay:-' + Math.random() * 2 + 's"></div>' + (pet ? '<div class="bb-pet">' + KP.E(pet[0]) + "</div>" : "") + (o.kind === "king" ? '<div class="bb-pet">' + KP.E("👑") + "</div>" : "");
       field.appendChild(el);
-      const sp = [32, 46, 62][lv - 1] * U.randf(0.8, 1.25) * (H / 650 + 0.4);
-      const b = { el, d, pet, x0: U.randf(d / 2, W - d / 2), y: y == null ? H + d * 0.2 : y, sp, ph: Math.random() * 6.28, amp: U.randf(14, 40), fq: U.randf(0.4, 0.9), x: 0, dead: false };
+      const sp = [32, 46, 62][lv - 1] * U.randf(0.8, 1.25) * (H / 650 + 0.4) * (o.kind === "king" ? 0.6 : 1);
+      const b = { el, d, pet, kind: o.kind, hp: o.kind === "king" ? 3 : 1, hitAt: 0, born: o.d ? performance.now() : 0, x0: o.x != null ? o.x : U.randf(d / 2, W - d / 2), y: y == null ? H + d * 0.2 : y, sp, ph: Math.random() * 6.28, amp: U.randf(14, 40), fq: U.randf(0.4, 0.9), x: 0, dead: false };
       ctx.bubbles.push(b);
       return b;
     };
@@ -2464,6 +2808,18 @@ KP.game({
     const NOTES = ["C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6"];
     ctx.popB = (b) => {
       if (b.dead) return;
+      // 왕방울: 세 번 눌러야 터짐 (한 번 쓸고 지나갈 때는 한 번으로 침)
+      if (b.hp > 1) {
+        const now = performance.now();
+        if (now - b.hitAt < 220) return;
+        b.hitAt = now;
+        b.hp--;
+        U.replay(b.el, "sq");
+        A.note(b.hp === 2 ? "C5" : "E5", { inst: "marimba", dur: 0.3, vol: 0.25 });
+        A.sfx("boing");
+        return;
+      }
+      if (b.hp === 1 && b.kind === "king" && performance.now() - b.hitAt < 220) return;
       b.dead = true;
       b.el.remove();
       const cx = b.x,
@@ -2486,12 +2842,32 @@ KP.game({
       }
       ctx.after(350, () => ring.remove());
       if (b.pet) ctx.free(b.pet, cx, cy);
+      if (b.kind === "king") {
+        // 작은 방울 5개로 나뉨 (가운데 하나는 동물)
+        A.sfx("sparkle");
+        const s = Math.max(72, b.d * 0.42),
+          W = field.clientWidth;
+        for (let i = 0; i < 5; i++) ctx.make(U.clamp(b.y + b.d / 2 + (i % 2 ? -0.35 : 0.2) * b.d, 0, field.clientHeight), { d: s, x: U.clamp(cx + (i - 2) * s * 0.8, s / 2, W - s / 2), pet: i === 2 ? U.pick(ctx.PETS) : null });
+      } else if (b.kind === "rain") {
+        // 무지개 방울: 화면에 보이는 방울이 차례로 팡팡 (왕방울은 남김)
+        A.sfx("levelup");
+        const H = field.clientHeight;
+        ctx.bubbles
+          .filter((o) => !o.dead && !o.kind && o.y > -o.d * 0.5 && o.y < H - o.d * 0.3)
+          .sort((p, q) => Math.abs(p.x - cx) - Math.abs(q.x - cx))
+          .forEach((o, i) => ctx.after(120 + i * 110, () => ctx.popB(o)));
+      }
       ctx.count++;
       ctx.score.add();
-      if (ctx.count % 10 === 0) {
+      if (ctx.count >= ctx.goal && !ctx.winning) {
+        ctx.winning = true;
         ctx.ms++;
         const big = ctx.ms % 3 === 0;
-        ctx.after(b.pet ? 1200 : 300, () => (ctx.noStar(), ctx.win({ big, msg: big ? "{부름} 비눗방울 대장!" : ctx.count + "개 팡팡!", say: big ? "" : ctx.count <= 100 ? KP.u.numSino(ctx.count) + "! 비눗방울 팡팡!" : "비눗방울 팡팡!" })));
+        const said = ctx.count; // 축하를 기다리는 사이 더 터뜨려도 처음 다 모은 수로
+        ctx.after(b.pet ? 1200 : 300, () => (ctx.noStar(), ctx.win({ big, msg: big ? "{부름} 비눗방울 대장!" : said + "개 팡팡!", say: big ? "" : said <= 100 ? KP.u.numSino(said) + "! 비눗방울 팡팡!" : "비눗방울 팡팡!" })).then(() => {
+          ctx.winning = false;
+          ctx.goal = ctx.count + GOAL();
+        }));
       }
     };
 
@@ -2508,9 +2884,37 @@ KP.game({
         field.appendChild(h);
         ctx.after(1500, () => h.remove());
       }
-      KP.voice.say(U.pick(["와, 고마워! ", "나왔다! ", "야호! "]) + "나는 " + name + "!");
+      // 무지개 방울로 여러 마리가 잇달아 나오면 0.1초마다 말이 잘렸음 → 첫 친구만 말함(이름표는 모두 보임). 축하 말도 자르지 않게
+      const now = performance.now();
+      if (!KP.celebrating && !(now - ctx.freeAt < 300)) KP.voice.say(U.pick(["와, 고마워! ", "나왔다! ", "야호! "]) + "나는 " + name + "!");
+      ctx.freeAt = now;
       A.sfx("levelup");
-      ctx.freed.push({ el: f, x, y, y0: y, vy: -320, floor: H - 50, t: 0, bounces: 0 });
+      ctx.freed.push({ pet: [em, name], el: f, x, y, y0: y, vy: -320, floor: H - 50, t: 0, bounces: 0 });
+    };
+
+    // 구한 동물이 풀밭에 줄 섬 → 6마리면 다 같이 춤추고 집으로
+    ctx.join = (pet) => {
+      if (ctx.party) return;
+      const el = U.el("div", "bb-pal", KP.E(pet[0]));
+      el.style.setProperty("--i", pals.children.length);
+      el._pet = pet;
+      pals.appendChild(el);
+      if (pals.children.length < 6) return;
+      ctx.party = true;
+      const go = () => {
+        if (KP.celebrating) return ctx.after(500, go); // 축하 화면에 가려지지 않게
+        pals.classList.add("party");
+        A.melody([["C5", 1], ["E5", 1], ["G5", 1], ["E5", 1], ["G5", 1], ["C6", 2]], { beat: 0.16, inst: "marimba", vol: 0.25 });
+        const r = pals.getBoundingClientRect();
+        KP.confetti(70, r.left + r.width / 2, r.top);
+        if (!KP.voice.busy()) KP.voice.say("동물 친구 다 모았어요!");
+        ctx.after(2800, () => {
+          pals.innerHTML = "";
+          pals.classList.remove("party");
+          ctx.party = false;
+        });
+      };
+      ctx.after(500, go);
     };
 
     // 손가락으로 쓸어도 터지게 — 판 전체에서 위치로 판정
@@ -2519,8 +2923,9 @@ KP.game({
       const x = e.clientX - r.left,
         y = e.clientY - r.top;
       let hit = false;
-      for (const b of ctx.bubbles) {
-        if (b.dead) continue;
+      for (const b of [...ctx.bubbles]) {
+        // 방금 나뉜 작은 방울(0.35초)·불던 손가락 밑의 방울은 바로 터지지 않게
+        if (b.dead || b === ctx.heldB || performance.now() - b.born < 350) continue;
         if (U.dist(x, y, b.x, b.y + b.d / 2) < b.d / 2 + 14) {
           ctx.popB(b);
           hit = true;
@@ -2529,18 +2934,85 @@ KP.game({
       return hit;
     };
     let down = false;
+    /* 비눗방울 불기: 빈 곳을 0.25초 넘게 누르고 있으면 손끝에서 커짐 */
+    let blow = null;
+    const spot = (e) => {
+      const r = field.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    };
+    ctx.blowStop = (drop) => {
+      if (!blow) return;
+      const w = blow;
+      blow = null;
+      if (!w.el) return;
+      w.el.remove();
+      if (drop || w.d < 60) return;
+      // 놓은 자리에서 그 크기로 둥실. 크게 불면(최대의 70% 이상) 동물이 들어 있음
+      ctx.heldB = ctx.make(w.y - w.d / 2, { d: Math.max(72, w.d), x: U.clamp(w.x, w.d / 2, field.clientWidth - w.d / 2), pet: w.d >= w.max * 0.7 ? U.pick(ctx.PETS) : null });
+      A.sfx("bubble");
+      ctx.blew = true;
+    };
+    ctx.blowFrame = (dt) => {
+      const w = blow;
+      if (!w) return;
+      w.t += dt;
+      if (w.t < 0.25) return;
+      if (!w.el) {
+        w.el = U.el("div", "bb wand", '<div class="bb-in"></div>');
+        field.appendChild(w.el);
+      }
+      w.d = Math.min(w.max, 30 + (w.t - 0.25) * w.max * 0.5);
+      w.el.style.setProperty("--d", w.d + "px");
+      w.el.style.translate = w.x - w.d / 2 + "px " + (w.y - w.d / 2) + "px";
+      w.snd -= dt;
+      if (w.snd <= 0) {
+        w.snd = 0.16;
+        A.tone(260 + (w.d / w.max) * 420, { to: 300 + (w.d / w.max) * 460, dur: 0.16, vol: 0.09 });
+      }
+      if (w.d >= w.max) ctx.blowStop();
+    };
     ctx.fast(field, (e) => {
+      if (down) return void hitAt(e); // 두 번째 손가락은 터뜨리기만
       down = true;
       try {
         field.setPointerCapture(e.pointerId);
       } catch (_) {}
-      if (!hitAt(e)) A.sfx("rub");
+      if (hitAt(e)) return;
+      const [x, y] = spot(e);
+      // 풀밭의 동물을 누르면 폴짝 + 이름
+      const pr = [...pals.children].find((p) => {
+        const q = p.getBoundingClientRect();
+        return e.clientX > q.left - 6 && e.clientX < q.right + 6 && e.clientY > q.top - 12;
+      });
+      if (pr && !ctx.party) {
+        U.replay(pr, "hop");
+        A.sfx("pop");
+        KP.voice.say("나는 " + pr._pet[1] + "!");
+        return;
+      }
+      A.sfx("rub");
+      blow = { x, y, t: 0, d: 0, id: e.pointerId, snd: 0, max: U.clamp(Math.min(field.clientWidth, field.clientHeight) * 0.42, 110, 230) };
     });
     field.addEventListener("pointermove", (e) => {
       if (!down && !(e.pointerType === "mouse" && e.buttons)) return;
+      if (blow && e.pointerId === blow.id) {
+        const [x, y] = spot(e);
+        // 아직 안 불었는데 손가락이 움직이면 쓸기로, 부는 중이면 방울이 손끝을 따라감
+        if (blow.el) {
+          blow.x = x;
+          blow.y = y;
+          return;
+        }
+        if (U.dist(x, y, blow.x, blow.y) > 24) blow = null;
+      }
       hitAt(e);
     });
-    const up = () => (down = false);
+    const up = (e) => {
+      if (blow && e.pointerId !== blow.id) return; // 다른 손가락을 뗀 것
+      down = false;
+      ctx.blowStop();
+      ctx.heldB = null;
+    };
     field.addEventListener("pointerup", up);
     field.addEventListener("pointercancel", up);
 
@@ -2549,13 +3021,22 @@ KP.game({
       const W = field.clientWidth;
       const lv = ctx.level;
       const maxN = [6, 8, 11][lv - 1];
+      ctx.blowFrame(dt);
+      // 한동안 안 불어 봤으면 한 번 알려 줌 (다른 말·축하 중이 아닐 때)
+      ctx.tipT -= dt;
+      if (ctx.tipT < 0 && !ctx.blew && !KP.celebrating && !KP.voice.busy()) {
+        ctx.blew = true;
+        ctx.say("빈 곳을 꾹! 누르고 있으면 비눗방울이 커져요 🫧");
+      }
       ctx.comboT -= dt;
       if (ctx.comboT < 0) ctx.combo = 0;
       const alive = ctx.bubbles.filter((b) => !b.dead);
       ctx.spawnT -= dt;
       if (ctx.spawnT <= 0 && alive.length < maxN) {
         ctx.spawnT = [0.9, 0.7, 0.5][lv - 1] * U.randf(0.6, 1.4);
-        ctx.make();
+        ctx.spN++;
+        // 특별한 방울은 차례로 섞어서: 7번째마다 왕방울 ↔ 무지개 방울
+        ctx.make(null, ctx.spN % 7 === 0 ? { kind: ctx.spN % 14 === 0 ? "rain" : "king" } : {});
       }
       for (const b of alive) {
         b.y -= b.sp * dt;
@@ -2583,6 +3064,7 @@ KP.game({
         if (f.t > 2.2) f.el.style.opacity = Math.max(0, 1 - (f.t - 2.2) * 2);
         if (f.t > 2.8) {
           f.el.remove();
+          ctx.join(f.pet);
           return false;
         }
         return true;
@@ -2598,6 +3080,16 @@ KP.game({
     ctx.combo = 0;
     ctx.comboT = 0;
     ctx.spawnT = 0.3;
+    ctx.spN = 0;
+    ctx.goal = [10, 15, 20][ctx.level - 1];
+    ctx.winning = false;
+    ctx.party = false;
+    ctx.blew = false;
+    ctx.tipT = 14;
+    ctx.blowStop(true);
+    ctx.heldB = null;
+    ctx.pals.innerHTML = "";
+    ctx.pals.classList.remove("party");
     ctx.say("비눗방울을 콕! 손가락으로 쓱쓱 쓸어도 터져요 🫧");
     requestAnimationFrame(() => {
       const H = ctx.field.clientHeight;
@@ -2620,7 +3112,8 @@ KP.game({
 /* 생일 촛불 끄기 — 오늘의 주인공 동물 친구 생일! 케이크 위 촛불을 콕 눌러 후~
    - 일렁이는 불꽃, 끄면 바람 소리 + 연기 모락모락
    - 다 끄면 생일 축하 노래 + "○○야 생일 축하해!"
-   1단계: 촛불 3개 (아무거나) / 2단계: 4개 + '숫자 촛불' — 촛불마다 1~4 숫자(자리는 섞임), 1부터 차례로 후~
+   - 판마다 케이크 맛(색)이 바뀌고, 놀이도 바뀜(round % 3): 그냥 촛불 → 케이크 꾸미기(동그라미를 콕) 먼저 → 노래 뒤 선물 상자 열기
+   1단계: 촛불 3~5개, 끌 때마다 같이 세기 (아무거나) / 2단계: 4개 + '숫자 촛불' — 촛불마다 1~4 숫자(자리는 섞임), 1부터 차례로 후~
    3단계: 5개 숫자 촛불 + 장난꾸러기 촛불 2개가 한 번씩 다시 켜짐(다시 켜진 건 아무 때나 후~)
    - 차례가 아닌 촛불은 흔들흔들 + "다음은 둘!"(가벼운 틀림, 1번은 봐줌) → 2·3단계는 열쇠 별 대상
    - 촛불은 한 개당 76px 간격 이상(유아 손가락) — 넓은 화면은 케이크를 옆으로 길게, 좁은 폰은 2층(아래층 앞줄·위층 뒷줄)에 엇갈려 꽂음
@@ -2655,12 +3148,23 @@ KP.game({
       .cd-pom{position:absolute;left:calc(58% + 15% - 9%);top:-34%;width:18%;height:18%;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffd84a;transform:rotate(18deg);z-index:2}
       .cd-cake{position:relative;z-index:1;width:100%;height:calc(var(--ck)*.62)}
       .cd-plate{position:absolute;left:-6%;right:-6%;bottom:-4%;height:16%;border-radius:50%;background:linear-gradient(#fff,#dfe3ef);box-shadow:0 6px 0 rgba(0,0,0,.08)}
-      .cd-t1{position:absolute;left:4%;right:4%;bottom:4%;height:46%;border-radius:18px;background:linear-gradient(90deg,#f39ac0,#ffc3dc 40%,#f39ac0)}
-      .cd-t2{position:absolute;left:12%;right:12%;bottom:47%;height:34%;border-radius:16px;background:linear-gradient(90deg,#fff1d6,#fffaf0 40%,#f6e2bd)}
+      .cd-t1{position:absolute;left:4%;right:4%;bottom:4%;height:46%;border-radius:18px;background:linear-gradient(90deg,var(--k1,#f39ac0),var(--k2,#ffc3dc) 40%,var(--k1,#f39ac0))}
+      .cd-t2{position:absolute;left:12%;right:12%;bottom:47%;height:34%;border-radius:16px;background:linear-gradient(90deg,var(--k3,#fff1d6),var(--k4,#fffaf0) 40%,var(--k3,#f6e2bd))}
       .cd-drip{position:absolute;left:0;right:0;top:0;height:42%;border-radius:16px 16px 0 0;
         background:radial-gradient(circle at 10% 100%,var(--f) 0 9%,transparent 9.5%) 0 0/20% 100% repeat-x,linear-gradient(var(--f),var(--f)) 0 0/100% 62% no-repeat}
-      .cd-t1 .cd-drip{--f:#fff}
-      .cd-t2 .cd-drip{--f:#ff8ac0}
+      .cd-t1 .cd-drip{--f:var(--d1,#fff)}
+      .cd-t2 .cd-drip{--f:var(--d2,#ff8ac0)}
+      /* 케이크 꾸미기: 아래층 동그라미 자리 3개 */
+      .cd-tops{position:absolute;left:4%;right:4%;bottom:4%;height:46%;display:flex;justify-content:space-evenly;align-items:center;z-index:4;pointer-events:none}
+      .cd-top{position:relative;width:clamp(56px,calc(var(--ck)*.2),88px);aspect-ratio:1;border-radius:50%;border:4px dashed #fff;background:rgba(255,255,255,.45);box-sizing:border-box;pointer-events:auto;cursor:pointer;font-size:clamp(40px,calc(var(--ck)*.15),66px);line-height:1;display:flex;align-items:center;justify-content:center}
+      .cd-top::before{content:"";position:absolute;inset:-12px}
+      .cd-top.on{border-color:transparent;background:none;pointer-events:none}
+      .cd-top.on .e{animation:popBig .4s cubic-bezier(.2,1.6,.4,1)}
+      /* 선물 상자 */
+      .cd-gift{position:absolute;left:76%;top:46%;width:clamp(130px,30vmin,230px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:8;cursor:pointer;font-size:clamp(110px,26vmin,200px);line-height:1;display:flex;align-items:center;justify-content:center}
+      .cd-gift>span{display:block;animation:cd-happy .5s ease-in-out infinite alternate}
+      .cd-gift.open>span{animation:popBig .5s cubic-bezier(.2,1.6,.4,1)}
+      .cd-gift.open::before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,#fff 0 45%,rgba(255,240,170,0) 70%);z-index:-1}
       .cd-dots{position:absolute;left:6%;right:6%;bottom:14%;height:30%;background:radial-gradient(circle,#ff5b6e 0 3px,transparent 4px) 0 0/24px 20px,radial-gradient(circle,#3aa0ff 0 3px,transparent 4px) 12px 10px/24px 20px}
       .cd-berry{position:absolute;bottom:72%;font-size:calc(var(--ck)*.09);line-height:1;z-index:3}
       .cd-candles{position:absolute;inset:0;z-index:2;pointer-events:none}
@@ -2709,6 +3213,16 @@ KP.game({
       ["🐶", "강아지"], ["🐱", "고양이"], ["🐰", "토끼"], ["🐻", "곰돌이"], ["🐼", "판다"], ["🦁", "사자"], ["🐯", "호랑이"],
       ["🐨", "코알라"], ["🐷", "돼지"], ["🐵", "원숭이"], ["🦊", "여우"], ["🐸", "개구리"], ["🦄", "유니콘"],
     ];
+    // 케이크 맛: [아래층 진한색, 밝은색, 위층 진한색, 밝은색, 아래 크림, 위 크림]
+    ctx.CAKES = [
+      ["#f39ac0", "#ffc3dc", "#f6e2bd", "#fffaf0", "#fff", "#ff8ac0"], // 딸기
+      ["#8a5636", "#b57a50", "#f1d9b5", "#fff3dd", "#fff3dd", "#6d3f25"], // 초코
+      ["#8fc56a", "#c3e6a4", "#f5efcf", "#fffdf0", "#fff", "#79b356"], // 멜론
+      ["#7ea6ee", "#b9d2ff", "#efe6ff", "#fbf8ff", "#fff", "#8a7be0"], // 블루베리
+      ["#f7b53c", "#ffdc87", "#fff0cf", "#fffaf0", "#fff", "#ff9c2e"], // 망고
+    ];
+    ctx.TOPS = ["🍓", "🍒", "🍫", "🍪", "🍬", "🥝", "🍊", "🍇"];
+    ctx.GIFTS = [["🚂", "기차!"], ["🧸", "곰 인형!"], ["⚽", "공!"], ["🎈", "풍선!"], ["🚗", "자동차!"], ["🤖", "로봇!"], ["✈️", "비행기!"], ["🦖", "공룡!"]];
     ctx.CCOL = ["#ff5b6e", "#3aa0ff", "#3fd17a", "#ffb020", "#8a63ee"];
     ctx.size = () => {
       const W = room.clientWidth,
@@ -2762,7 +3276,11 @@ KP.game({
     const U = KP.u,
       A = KP.audio;
     const lv = ctx.level;
-    const n = [3, 4, 5][lv - 1];
+    const n = lv === 1 ? 3 + (ctx.round % 3) : [3, 4, 5][lv - 1]; // 1단계도 3→4→5개로 바뀜 (같이 세기)
+    const kind = ctx.round % 3; // 0 그냥 / 1 케이크 꾸미기 먼저 / 2 노래 뒤 선물
+    const cake = ctx.CAKES[ctx.round % ctx.CAKES.length];
+    ["--k1", "--k2", "--k3", "--k4", "--d1", "--d2"].forEach((v, i) => ctx.wrap.style.setProperty(v, cake[i]));
+    U.$$(".cd-tops,.cd-gift,.cd-note", ctx.room).forEach((e) => e.remove());
     const hero = U.pick(ctx.HEROES.filter((h) => h !== ctx.lastHero));
     ctx.lastHero = hero;
     ctx.heroImg.innerHTML = KP.E(hero[0]);
@@ -2770,6 +3288,7 @@ KP.game({
     ctx.room.classList.remove("dark");
     ctx.banner.textContent = hero[1] + " 생일";
     ctx.candlesEl.innerHTML = "";
+    ctx.candlesEl.style.display = ""; // 케이크 꾸미기 도중 나갔다 들어왔을 때
     ctx.nC = n;
     // 3단계: 장난꾸러기 촛불 2개 (끄면 한 번씩 다시 켜짐)
     const trick = new Set(lv === 3 ? U.sample(Array.from({ length: n }, (_, i) => i), 2) : []);
@@ -2781,8 +3300,10 @@ KP.game({
     let next = 1;
     const relit = new Set(); // 다시 켜진 장난꾸러기 촛불 (아무 때나 끄기)
     const ORDER_TXT = "1부터 차례로 후~ 불어 줘요!"; // 새 문장 new-voice/candle.txt — 녹음 전에는 기기 목소리
-    if (numbered) ctx.say("오늘은 " + hero[1] + " 생일! 숫자 " + ORDER_TXT + " 🎂", "오늘은 " + hero[1] + " 생일! " + ORDER_TXT);
-    else ctx.say("오늘은 " + hero[1] + " 생일! 촛불을 콕 눌러서 후~ 불어 줘요 🎂");
+    const intro = () => {
+      if (numbered) ctx.say("오늘은 " + hero[1] + " 생일! 숫자 " + ORDER_TXT + " 🎂", "오늘은 " + hero[1] + " 생일! " + ORDER_TXT);
+      else ctx.say("오늘은 " + hero[1] + " 생일! 촛불을 콕 눌러서 후~ 불어 줘요 🎂");
+    };
     const candles = Array.from({ length: n }, (_, i) => {
       const c = U.el("div", "cd-c");
       c.style.setProperty("--c1", ctx.CCOL[i % ctx.CCOL.length]);
@@ -2807,6 +3328,7 @@ KP.game({
         next++;
         KP.voice.say(U.NAT[nums[i]] + "!"); // 하나! 둘! (같이 세기)
       }
+      if (!numbered) KP.voice.say(U.NAT[n - left + 1] + "!"); // 1단계도 같이 세기
       relit.delete(i);
       c.classList.add("blow");
       // 후~ 바람 소리
@@ -2848,7 +3370,69 @@ KP.game({
       numbered
         ? ctx.hint(() => candles.find((c, k) => !c.classList.contains("out") && (relit.has(k) || nums[k] === next)), "다음은 " + U.NAT[Math.min(next, n)] + "!", { answer: true })
         : ctx.hint(() => candles.find((c) => !c.classList.contains("out")), "촛불을 콕 눌러서 후~ 불어요!");
-    hint();
+    /* 케이크 꾸미기: 동그라미 3개를 콕콕 → 그다음 촛불이 꽂힘 (틀림 없음) */
+    const decorate = () => {
+      const box = U.el("div", "cd-tops");
+      const pool = U.sample(ctx.TOPS, 3);
+      let put = 0;
+      ctx.candlesEl.style.display = "none";
+      const spots = pool.map((em) => {
+        const t = U.el("div", "cd-top");
+        t.dataset.tap = "1";
+        ctx.fast(t, () => {
+          if (t.classList.contains("on")) return;
+          t.classList.add("on");
+          t.innerHTML = KP.E(em);
+          put++;
+          A.sfx("pop");
+          A.note(A.SCALE[put * 2], { inst: "marimba", dur: 0.3, vol: 0.22 });
+          KP.voice.say(U.NAT[put] + "!");
+          if (put < 3) return;
+          ctx.hint(null);
+          A.sfx("sparkle");
+          ctx.after(1100, () => {
+            ctx.candlesEl.style.display = "";
+            ctx.size();
+            candles.forEach((c) => U.replay(c, "jump"));
+            intro();
+            hint();
+          });
+        });
+        box.appendChild(t);
+        return t;
+      });
+      U.$(".cd-cake", ctx.wrap).appendChild(box);
+      ctx.say("케이크를 꾸며요! 동그라미를 콕 눌러요! 🍓", "케이크를 꾸며요! 동그라미를 콕 눌러요!");
+      ctx.hint(() => spots.find((t) => !t.classList.contains("on")), "동그라미를 콕 눌러요!");
+    };
+    if (kind === 1) decorate();
+    else {
+      intro();
+      hint();
+    }
+    /* 선물 상자: 콕 누르면 장난감이 짜잔 (누를 때까지 기다림) */
+    const openGift = () =>
+      new Promise((done) => {
+        const gift = U.pick(ctx.GIFTS.filter((g) => g !== ctx.lastGift));
+        ctx.lastGift = gift;
+        const g = U.el("div", "cd-gift", "<span>" + KP.E("🎁") + "</span>");
+        g.dataset.tap = "1";
+        ctx.room.appendChild(g);
+        ctx.say("선물이다! 선물을 열어 봐요! 🎁", "선물이다! 선물을 열어 봐요!");
+        ctx.hint(() => g, "선물을 열어 봐요!");
+        ctx.fast(g, () => {
+          if (g.classList.contains("open")) return;
+          ctx.hint(null);
+          g.classList.add("open");
+          g.innerHTML = "<span>" + KP.E(gift[0]) + "</span>";
+          A.sfx("sparkle");
+          KP.voice.say("짜잔! " + gift[1]);
+          ctx.after(2000, () => {
+            g.remove();
+            done();
+          });
+        });
+      });
     const party = async () => {
       if (busy) return;
       busy = true;
@@ -2871,6 +3455,7 @@ KP.game({
         });
       await ctx.wait(len * 1000 + 300);
       ctx.room.classList.remove("dark");
+      if (kind === 2) await openGift();
       ctx.score.add();
       ctx.round++;
       const big = ctx.round % 4 === 0;
@@ -3802,7 +4387,9 @@ KP.game({
 /* ==== js/games/play/firework.js ==== */
 /* 반짝반짝 불꽃 — 하늘을 누르면 로켓이 올라가 터진다 (아이 최애 놀이)
    - 아래 버튼으로 불꽃 모양 고르기: 랜덤/하트/별/웃는얼굴/꽃/무지개고리/버드나무/그림불꽃
-   - 손가락으로 쓸면 반짝이 꼬리, 8번마다 피날레 + 동요
+   - 손가락으로 쓸면 반짝이 꼬리
+   - 위쪽 별 8칸: 한 번 쏠 때마다 하나씩 켜짐 → 다 켜지면 피날레(7발 + 동요) + 커다란 그림 불꽃("짠! 토끼!") → 하늘 배경이 다음 곳으로
+     (도시 → 바다 → 눈 마을 → 놀이동산). 그림·배경 차례는 저장(firework:n)해 열 때마다 새로운 것부터
    - 가만히 있으면 저절로 불꽃이 올라감 */
 "use strict";
 KP.game({
@@ -3832,12 +4419,28 @@ KP.game({
       }
       .fwHint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:clamp(24px,4vw,40px);pointer-events:none;text-shadow:0 2px 8px #000;transition:opacity .6s}
       .fwBoard.dragHint .fwHint{opacity:0}
+      .fwStars{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:clamp(4px,.8vw,10px);padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);pointer-events:none;z-index:2}
+      .fwStars i{display:block;width:clamp(24px,3.4vw,38px);height:clamp(24px,3.4vw,38px);font-size:clamp(24px,3.4vw,38px);line-height:1}
+      .fwStars i>*{width:100%;height:100%;display:block;filter:grayscale(1) brightness(.75);opacity:.35;transition:opacity .2s}
+      .fwStars i.on>*{filter:none;opacity:1}
+      .fwStars i.on{animation:popBig .4s cubic-bezier(.2,1.6,.4,1)}
+      .fwBoard canvas{transition:opacity .35s}
+      .fwBoard.turn canvas{opacity:0}
+      .fwStars.full{animation:fw-full .5s ease-in-out 4}
+      @keyframes fw-full{50%{transform:translateX(-50%) scale(1.12)}}
+      .fwName{position:absolute;left:0;right:0;top:clamp(60px,8%,96px);text-align:center;color:#fff;font-size:clamp(34px,6vw,64px);-webkit-text-stroke:6px #8a63ee;paint-order:stroke;pointer-events:none;z-index:2;opacity:0}
+      /* 가로 화면: 이름은 그림 왼쪽에 (위에 두면 그림과 겹침) */
+      @media (orientation:landscape){.fwName{left:3%;right:auto;width:28%;top:36%}}
+      .fwName.show{animation:fw-name 3s ease-out forwards}
+      @keyframes fw-name{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.1)}20%{transform:none}80%{opacity:1}100%{opacity:0}}
     `);
     const board = U.el("div", "board fwBoard");
     const cv = U.el("canvas");
     const hint = U.el("div", "fwHint", KP.E("👆") + " 하늘을 콕! 눌러 보세요");
     const tools = U.el("div", "fwTools");
-    board.append(cv, hint, tools);
+    const starBox = U.el("div", "fwStars", ("<i>" + KP.E("⭐") + "</i>").repeat(8));
+    const nameEl = U.el("div", "fwName");
+    board.append(cv, hint, tools, starBox, nameEl);
     ctx.body.appendChild(board);
     const cx = cv.getContext("2d");
     ctx.cv = cv;
@@ -3865,6 +4468,11 @@ KP.game({
     // 그림 불꽃에 쓸 작은 그림들 미리 불러오기
     ctx.EMOJI_BITS = ["⭐", "💖", "🌟", "🎈", "🦋", "🍭", "💎", "🌸"];
     KP.loadE(ctx.EMOJI_BITS);
+    // 피날레의 커다란 그림 불꽃 (이름은 모두 자연 음성 있음)
+    const PICS = [
+      ["🐰", "토끼"], ["🚗", "자동차"], ["🦋", "나비"], ["🦖", "공룡"], ["🐱", "고양이"], ["🚀", "로켓"], ["🐟", "물고기"], ["🍓", "딸기"],
+      ["🦁", "사자"], ["🚂", "기차"], ["🌻", "해바라기"], ["🐘", "코끼리"], ["🍦", "아이스크림"], ["🦄", "유니콘"], ["🐼", "판다"], ["🚒", "소방차"],
+    ];
 
     /* ---------- 상태 ---------- */
     let W = 0,
@@ -3873,12 +4481,22 @@ KP.game({
       rockets = [],
       stars = [],
       taps = 0,
-      idle = 0;
+      idle = 0,
+      n = 0, // 지금까지 본 피날레 수 (저장) → 다음 그림·배경
+      big = false; // 피날레 중 (별 칸을 더 세지 않음)
+    const showStars = () => [...starBox.children].forEach((e, i) => e.classList.toggle("on", i < taps));
     ctx.resetState = () => {
       parts = [];
       rockets = [];
       taps = 0;
       idle = 2.2;
+      big = false;
+      n = Math.max(0, Math.floor(+KP.store.get("firework:n", 0)) || 0);
+      KP.loadE([PICS[n % PICS.length][0]]);
+      showStars();
+      starBox.classList.remove("full");
+      board.classList.remove("turn");
+      nameEl.classList.remove("show");
     };
     function fit() {
       const r = board.getBoundingClientRect();
@@ -3898,15 +4516,38 @@ KP.game({
         r: Math.random() * 1.5 + 0.4,
         t: Math.random() * 6,
       }));
-      cx.fillStyle = "#0b1030";
+      paintSky(d);
+    }
+    /* 배경 4가지: 하늘색(rgb) + 아래쪽 그림자 풍경 */
+    const SCENES = [
+      { bg: [11, 16, 48], draw: city },
+      { bg: [8, 30, 62], draw: sea },
+      { bg: [28, 22, 66], draw: snow },
+      { bg: [44, 14, 54], draw: park },
+    ];
+    let bg = SCENES[0].bg;
+    function paintSky(d) {
+      const S = SCENES[n % SCENES.length];
+      bg = S.bg;
+      cv.style.background = "rgb(" + bg + ")";
+      cx.globalCompositeOperation = "source-over";
+      cx.globalAlpha = 1;
+      cx.fillStyle = "rgb(" + bg + ")";
       cx.fillRect(0, 0, W, H);
-      // 건물 줄은 한 번만 그려 두고 매 장면 한 번에 찍음 (예전엔 매 장면 네모 100개 가까이 다시 그림)
-      const SH = 100;
+      // 풍경은 한 번만 그려 두고 매 장면 한 번에 찍음 (예전엔 매 장면 네모 100개 가까이 다시 그림)
+      // 태블릿은 아래 단추에 풍경이 가려지지 않게 크게 (k 배)
+      const k = W >= 700 && H > 480 ? 1.9 : W < 600 ? 1.25 : 1.35;
+      const SH = 100 * k;
       sky.width = cv.width;
       sky.height = Math.round(SH * d);
       const g = sky.getContext("2d");
       g.setTransform(d, 0, 0, d, 0, 0);
-      g.translate(0, SH - H);
+      g.scale(k, k);
+      g.translate(0, 100 - H);
+      S.draw(g, W / k);
+      skyH = SH;
+    }
+    function city(g, W) {
       g.fillStyle = "#141a44";
       const bw = W / 14;
       for (let i = 0; i < 15; i++) {
@@ -3918,7 +4559,132 @@ KP.game({
         const bh = 30 + ((i * 53) % 70);
         for (let kk = 12; kk < bh - 8; kk += 16) if ((i * 7 + kk) % 3) g.fillRect(i * bw + 8, H - bh + kk, 5, 6);
       }
-      skyH = SH;
+    }
+    function sea(g, W) {
+      // 물결 + 달빛 + 돛단배 + 등대
+      g.fillStyle = "#0f3f73";
+      g.fillRect(0, H - 46, W, 46);
+      g.strokeStyle = "rgba(170,220,255,.35)";
+      g.lineWidth = 2;
+      for (let y = 0; y < 3; y++)
+        for (let x = (y % 2) * 30; x < W; x += 74) {
+          g.beginPath();
+          g.arc(x + 14, H - 32 + y * 13, 14, Math.PI * 0.2, Math.PI * 0.8);
+          g.stroke();
+        }
+      const boat = (x, k) => {
+        g.fillStyle = "#1d2b5c";
+        g.beginPath();
+        g.moveTo(x - 30 * k, H - 50);
+        g.lineTo(x + 30 * k, H - 50);
+        g.lineTo(x + 18 * k, H - 50 + 15 * k);
+        g.lineTo(x - 18 * k, H - 50 + 15 * k);
+        g.fill();
+        g.fillStyle = "#9db4e6";
+        g.beginPath();
+        g.moveTo(x - 2, H - 52 - 42 * k);
+        g.lineTo(x - 2, H - 53);
+        g.lineTo(x - 24 * k, H - 53);
+        g.fill();
+        g.fillStyle = "#e58a9a";
+        g.beginPath();
+        g.moveTo(x + 2, H - 52 - 34 * k);
+        g.lineTo(x + 2, H - 53);
+        g.lineTo(x + 20 * k, H - 53);
+        g.fill();
+      };
+      boat(W * 0.2, 1);
+      boat(W * 0.66, 0.75);
+      g.fillStyle = "#c9d3ee";
+      g.beginPath();
+      g.moveTo(W * 0.9 - 12, H - 40);
+      g.lineTo(W * 0.9 - 7, H - 86);
+      g.lineTo(W * 0.9 + 7, H - 86);
+      g.lineTo(W * 0.9 + 12, H - 40);
+      g.fill();
+      g.fillStyle = "#d9596b";
+      g.fillRect(W * 0.9 - 10, H - 66, 20, 9);
+      g.fillStyle = "#ffe9a0";
+      g.fillRect(W * 0.9 - 6, H - 96, 12, 10);
+    }
+    function tree(g, x, k, c) {
+      g.fillStyle = c;
+      for (let i = 0; i < 3; i++) {
+        g.beginPath();
+        g.moveTo(x, H - 20 - (62 - i * 16) * k);
+        g.lineTo(x - (12 + i * 6) * k, H - 20 - (36 - i * 16) * k);
+        g.lineTo(x + (12 + i * 6) * k, H - 20 - (36 - i * 16) * k);
+        g.fill();
+      }
+    }
+    function snow(g, W) {
+      // 눈 언덕 + 나무 + 불 켜진 작은 집
+      g.fillStyle = "#4a4f8f";
+      g.beginPath();
+      g.ellipse(W * 0.25, H + 20, W * 0.45, 78, 0, 0, 7);
+      g.ellipse(W * 0.85, H + 20, W * 0.4, 88, 0, 0, 7);
+      g.fill();
+      [0.06, 0.13, 0.46, 0.53, 0.94].forEach((x, i) => tree(g, W * x, 0.8 + (i % 3) * 0.2, "#2c3f6e"));
+      g.fillStyle = "#aab4e0";
+      g.beginPath();
+      g.ellipse(W * 0.5, H + 34, W * 0.7, 60, 0, 0, 7);
+      g.fill();
+      [0.25, 0.72].forEach((x) => {
+        x *= W;
+        g.fillStyle = "#6b4a5e";
+        g.fillRect(x - 20, H - 58, 40, 32);
+        g.fillStyle = "#e6ecff";
+        g.beginPath();
+        g.moveTo(x - 28, H - 56);
+        g.lineTo(x, H - 82);
+        g.lineTo(x + 28, H - 56);
+        g.fill();
+        g.fillStyle = "#ffd978";
+        g.fillRect(x - 13, H - 50, 10, 11);
+        g.fillRect(x + 4, H - 50, 10, 11);
+      });
+    }
+    function park(g, W) {
+      // 놀이동산: 관람차 + 천막 + 전구 줄
+      g.fillStyle = "#2a1440";
+      g.fillRect(0, H - 20, W, 20);
+      const C = ["#ff8fa8", "#ffd76a", "#8fe0b0", "#8fc8ff", "#c9a2ff", "#ffb37a"];
+      [0.17, 0.8].forEach((x) => {
+        x *= W;
+        g.strokeStyle = "#8d78c9";
+        g.lineWidth = 3;
+        g.beginPath();
+        g.arc(x, H - 54, 36, 0, 7);
+        g.moveTo(x - 20, H - 14);
+        g.lineTo(x, H - 54);
+        g.lineTo(x + 20, H - 14);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * 6.283;
+          g.moveTo(x, H - 54);
+          g.lineTo(x + Math.cos(a) * 36, H - 54 + Math.sin(a) * 36);
+        }
+        g.stroke();
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * 6.283;
+          g.fillStyle = C[i];
+          g.beginPath();
+          g.arc(x + Math.cos(a) * 36, H - 54 + Math.sin(a) * 36, 7, 0, 7);
+          g.fill();
+        }
+      });
+      [0.4, 0.58].forEach((x, k) => {
+        x *= W;
+        const w = 46;
+        for (let i = 0; i < 4; i++) {
+          g.fillStyle = i % 2 ? "#f4e4ff" : C[k * 3];
+          g.beginPath();
+          g.moveTo(x, H - 74);
+          g.lineTo(x - w + (i * w) / 2, H - 42);
+          g.lineTo(x - w + ((i + 1) * w) / 2, H - 42);
+          g.fill();
+          g.fillRect(x - w * 0.86 + (i * w * 1.72) / 4, H - 42, (w * 1.72) / 4, 26);
+        }
+      });
     }
     const sky = document.createElement("canvas");
     let skyH = 0;
@@ -4085,15 +4851,71 @@ KP.game({
       boom(type === "willow" || type === "double");
       if (type === "willow" || Math.random() < 0.3) crackle();
     }
+    /* 그림 불꽃: 그림을 26칸으로 잘게 나눠 그 색 그대로 점을 퍼뜨림 */
+    const picCv = document.createElement("canvas");
+    function picBurst(x, y, em) {
+      const G = q > 0.7 ? 26 : 20;
+      picCv.width = picCv.height = G;
+      const g = picCv.getContext("2d", { willReadFrequently: true });
+      g.clearRect(0, 0, G, G);
+      let px = null;
+      try {
+        const im = KP.eImage(em);
+        if (im && im.complete && im.naturalWidth) {
+          g.drawImage(im, 0, 0, G, G);
+          px = g.getImageData(0, 0, G, G).data;
+        }
+      } catch (e) {}
+      if (!px) return explode(x, y, "double"); // 그림을 못 읽으면 큰 겹불꽃으로
+      const half = Math.min(W * 0.4, H * 0.36), // 다 퍼졌을 때 반지름
+        k = 0.0141; // 매 장면 0.986배씩 느려짐 → 멈출 때까지 가는 거리 = 속도 / k
+      for (let j = 0; j < G; j++)
+        for (let i = 0; i < G; i++) {
+          const o = (j * G + i) * 4;
+          if (px[o + 3] < 140) continue;
+          const dx = ((i + 0.5) / G) * 2 - 1,
+            dy = ((j + 0.5) / G) * 2 - 1;
+          parts.push({ x, y, vx: dx * half * k * 1.35, vy: dy * half * k * 1.35, hue: 0, rgb: "rgb(" + px[o] + "," + px[o + 1] + "," + px[o + 2] + ")", life: 1.35, decay: 0.0062 + Math.random() * 0.002, size: ((half * 2) / G) * 0.6, grav: 0.002 });
+        }
+      parts.push({ flash: true, x, y, life: 1, decay: 0.05, r: half, hue: 0 });
+      boom(true);
+      crackle();
+    }
     function launch(x, ty, type) {
       rockets.push({ x, y: H + 10, ty: Math.max(60, Math.min(ty, H - 80)), vy: -(H / 85 + Math.random() * 2), hue: U.rand(360), type, wob: Math.random() * 6 });
       whistle();
     }
     ctx.launch = launch;
-    function finale() {
-      KP.voice.say(U.pick(["우와아! 최고다!", "멋지다아!", "불꽃 대잔치!"]));
+    async function finale() {
+      const said = KP.voice.say(U.pick(["우와아! 최고다!", "멋지다아!", "불꽃 대잔치!"]));
       for (let i = 0; i < 7; i++) ctx.after(i * 260, () => launch(60 + Math.random() * (W - 120), 60 + Math.random() * H * 0.45, "random"));
       ctx.after(400, () => A.jingle());
+      const [em, name] = PICS[n % PICS.length];
+      await Promise.all([ctx.wait(2900), said, KP.loadE([em])]);
+      if (!ctx._active) return;
+      // 커다란 그림 불꽃
+      ctx.onPic = () => {
+        nameEl.textContent = name + "!";
+        U.replay(nameEl, "show");
+        KP.voice.say("짠! " + name + "!");
+      };
+      launch(W / 2, H * 0.46, "pic:" + em);
+      await ctx.wait(4600);
+      if (!ctx._active) return;
+      // 다음 배경으로
+      n++;
+      KP.store.set("firework:n", n);
+      board.classList.add("turn");
+      A.sfx("sparkle");
+      await ctx.wait(350);
+      if (!ctx._active) return;
+      paintSky(Math.round(cv.width / W) || 1);
+      board.classList.remove("turn");
+      KP.loadE([PICS[n % PICS.length][0]]);
+      taps = 0;
+      big = false;
+      starBox.classList.remove("full");
+      showStars();
     }
 
     /* ---------- 터치 ---------- */
@@ -4105,8 +4927,14 @@ KP.game({
       const r = cv.getBoundingClientRect();
       launch(e.clientX - r.left, e.clientY - r.top, ctx.type);
       idle = 0;
+      if (big) return;
       taps++;
-      if (taps % 8 === 0) ctx.after(700, finale);
+      showStars();
+      if (taps >= 8) {
+        big = true;
+        starBox.classList.add("full");
+        ctx.after(700, finale);
+      }
     });
     cv.addEventListener("pointermove", (e) => {
       if (!e.buttons && e.pointerType === "mouse") return;
@@ -4134,7 +4962,7 @@ KP.game({
 
       cx.globalCompositeOperation = "source-over";
       cx.globalAlpha = 1;
-      cx.fillStyle = "rgba(11,16,48," + Math.min(0.6, 0.22 * k).toFixed(3) + ")";
+      cx.fillStyle = "rgba(" + bg + "," + Math.min(0.6, 0.22 * k).toFixed(3) + ")";
       cx.fillRect(0, 0, W, H);
       // 별 (작은 네모가 원보다 훨씬 빠름)
       const t = performance.now() / 1000;
@@ -4155,7 +4983,10 @@ KP.game({
         cx.fillStyle = col(r.hue, 85);
         cx.fillRect(x - 3, r.y - 3, 6, 6);
         if (r.y <= r.ty) {
-          explode(x, r.ty, r.type, r.hue);
+          if (String(r.type).startsWith("pic:")) {
+            picBurst(x, r.ty, r.type.slice(4));
+            ctx.onPic && ctx.onPic();
+          } else explode(x, r.ty, r.type, r.hue);
           return false;
         }
         return true;
@@ -4196,7 +5027,14 @@ KP.game({
           }
         }
         if (p.trail && Math.random() < 0.25) P(p.x, p.y, 0, 0.3, p.hue, { decay: 0.04, size: 1.1, grav: 0.01, extra: true });
-        if (p.emoji) {
+        if (p.rgb) {
+          // 그림 불꽃은 제 색 그대로 (빛 더하기로 그리면 겹쳐서 하얗게 됨)
+          cx.globalCompositeOperation = "source-over";
+          cx.globalAlpha = Math.min(1, p.life * 1.8);
+          cx.fillStyle = p.rgb;
+          cx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+          cx.globalCompositeOperation = "lighter";
+        } else if (p.emoji) {
           cx.globalCompositeOperation = "source-over";
           cx.globalAlpha = Math.min(1, p.life * 1.6);
           p.rot += p.vr * k;
@@ -4582,6 +5420,8 @@ KP.game({
    - 바구니를 손가락으로 좌우로 끌기 (화면 아무 데나 눌러도 그 자리로 이동)
    - 받으면 바구니가 들썩 + 소리, 받은 과일이 바구니에 소복이 쌓임
    - 놓쳐도 벌 없음 (풀밭에 톡 떨어져 데굴) / 10개마다 축하
+   - 10개마다 '이번 판'이 바뀜(ctx.SETS): 보통 → 친구 주문(배고픈 친구가 먹고 싶은 과일을 골라 받기) → 과일 비(와르르)
+     주문이 아닌 과일을 받아도 틀림 아님(그대로 +1), 주문 과일이면 친구에게 날아가 냠냠 (예전엔 받기만 되풀이라 지루했음)
    1단계: 천천히 1개씩 / 2단계: 2개 / 3단계: 3개·빠르게 + 가끔 🐛 애벌레가 떨어짐 → '피하기'(받으면 애벌레가 폴짝 나가고 가벼운 틀림, 피하면 👍) */
 "use strict";
 KP.game({
@@ -4601,11 +5441,12 @@ KP.game({
       .fr-leaf{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 35%,#8fe07a,#46b04a 65%,#2f8f3c);box-shadow:inset -6px -8px 0 rgba(0,0,0,.08)}
       .fr-trunk{position:absolute;top:0;width:clamp(26px,3.4vw,40px);height:34%;background:linear-gradient(90deg,#9b6230,#c78a4f,#8a5426);border-radius:0 0 10px 10px;z-index:0;pointer-events:none}
       .fr-grass{position:absolute;left:-5%;right:-5%;bottom:-20px;height:60px;border-radius:50% 50% 0 0/26px 26px 0 0;background:linear-gradient(#8ddc7a,#55b955);pointer-events:none}
-      .fr-f{position:absolute;left:0;top:0;width:var(--s);height:var(--s);font-size:var(--s);line-height:1;pointer-events:none;z-index:2}
+      .fr-f{position:absolute;left:0;top:0;width:var(--s);height:var(--s);font-size:var(--s);line-height:1;pointer-events:none;z-index:2;will-change:transform}
       .fr-f .e{width:100%;height:100%;display:block}
       .fr-f.hang .e{animation:fr-hang .25s ease-in-out infinite alternate;transform-origin:50% 0}
       @keyframes fr-hang{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
-      .fr-basket{position:absolute;left:0;bottom:8px;width:var(--bw);height:calc(var(--bw)*.62);z-index:3;cursor:grab}
+      .fr-basket{position:absolute;left:0;bottom:8px;width:var(--bw);height:calc(var(--bw)*.62);z-index:3;cursor:grab;will-change:transform}
+      .fr-in{position:absolute;inset:0}
       .fr-basket.hintGlow{position:absolute;border-radius:30px}
       .fr-handle{position:absolute;left:14%;right:14%;top:-34%;height:70%;border:clamp(7px,1vw,11px) solid #b5793b;border-bottom:none;border-radius:999px 999px 0 0;box-shadow:inset 0 3px 0 rgba(255,255,255,.25)}
       .fr-back{position:absolute;left:4%;right:4%;top:2%;height:22%;border-radius:50%;background:#7b4a1d}
@@ -4616,12 +5457,23 @@ KP.game({
         background:repeating-linear-gradient(90deg,rgba(0,0,0,.1) 0 3px,transparent 3px 22px),repeating-linear-gradient(0deg,#d79a55 0 10px,#c3833f 10px 20px)}
       .fr-rim{position:absolute;left:-2%;right:-2%;top:6%;height:18%;border-radius:12px;background:linear-gradient(#e2a865,#b7793a);box-shadow:0 3px 0 rgba(0,0,0,.12)}
       .fr-bump{animation:fr-bump .35s}
+      .fr-bump2{animation:fr-bump2 .35s}
       @keyframes fr-bump{30%{transform:translateY(8px) scale(1.06,.92)}60%{transform:translateY(-6px) scale(.97,1.04)}}
+      @keyframes fr-bump2{30%{transform:translateY(8px) scale(1.06,.92)}60%{transform:translateY(-6px) scale(.97,1.04)}}
       .fr-f.bug .e{animation:fr-wig .3s ease-in-out infinite alternate}
       @keyframes fr-wig{from{transform:rotate(-14deg) scaleX(.92)}to{transform:rotate(14deg) scaleX(1.06)}}
       .fr-out{position:absolute;width:var(--s);height:var(--s);font-size:var(--s);line-height:1;pointer-events:none;z-index:6;animation:fr-out .9s ease-out forwards}
       .fr-out .e{width:100%;height:100%;display:block}
       @keyframes fr-out{40%{transform:translate(calc(var(--dx)*.5),-90px) rotate(-30deg)}100%{transform:translate(var(--dx),40px) rotate(-60deg);opacity:0}}
+      /* 배고픈 친구 + 먹고 싶은 과일 말풍선 */
+      .fr-pal{position:absolute;left:3%;top:27%;z-index:1;display:none;align-items:center;gap:6px;pointer-events:none;--ps2:clamp(64px,13vmin,120px)}
+      .fr-pal.on{display:flex;animation:popBig .4s cubic-bezier(.2,1.6,.4,1)}
+      .fr-pal .who{width:var(--ps2);height:var(--ps2);font-size:var(--ps2);line-height:1}
+      .fr-pal .who .e,.fr-pal .want .e{width:100%;height:100%;display:block}
+      .fr-pal .want{width:calc(var(--ps2)*.86);height:calc(var(--ps2)*.86);font-size:calc(var(--ps2)*.6);line-height:1;padding:calc(var(--ps2)*.12);box-sizing:border-box;background:#fff;border-radius:50% 50% 50% 12%;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+      .fr-pal .who.jump{animation:jumpA .5s 2}
+      .fr-fly{position:absolute;left:0;top:0;width:var(--s);height:var(--s);font-size:var(--s);line-height:1;pointer-events:none;z-index:6}
+      .fr-fly .e{width:100%;height:100%;display:block}
       .fr-plus{position:absolute;font-size:clamp(26px,4vw,40px);color:#fff;-webkit-text-stroke:3px #f07a1a;paint-order:stroke;pointer-events:none;z-index:6;animation:fr-plus .8s ease-out forwards}
       @keyframes fr-plus{to{transform:translateY(-70px);opacity:0}}
     `);
@@ -4635,13 +5487,28 @@ KP.game({
     }
     tree += "</div>";
     field.innerHTML = '<div class="fr-trunk" style="left:8%"></div><div class="fr-trunk" style="right:8%"></div>' + tree + '<div class="fr-grass"></div>';
-    const basket = U.el("div", "fr-basket", '<div class="fr-handle"></div><div class="fr-back"></div><div class="fr-pile"></div><div class="fr-front"></div><div class="fr-rim"></div>');
+    const basket = U.el("div", "fr-basket", '<div class="fr-in"><div class="fr-handle"></div><div class="fr-back"></div><div class="fr-pile"></div><div class="fr-front"></div><div class="fr-rim"></div></div>');
     field.appendChild(basket);
+    const pal = U.el("div", "fr-pal", '<div class="who"></div><div class="want"></div>');
+    field.appendChild(pal);
     ctx.body.appendChild(field);
     ctx.field = field;
     ctx.basket = basket;
     ctx.pile = U.$(".fr-pile", basket);
     ctx.FRUITS = [["🍎", "사과"], ["🍐", "배"], ["🍊", "귤"], ["🍋", "레몬"], ["🍑", "복숭아"], ["🍒", "체리"], ["🍇", "포도"], ["🍓", "딸기"], ["🍌", "바나나"], ["🥝", "키위"]];
+    /* 끊김 줄이기(2026-12-24, 재기: tools/out/round3/playa-perf.js):
+       - 과일 그림은 처음 한 번만 만들어 두고 베껴 씀(떨어질 때마다 그림을 새로 읽지 않게)
+       - 과일·바구니는 transform 으로만 움직이고, 화면 크기는 바뀔 때만 잼(매 프레임 자리 계산을 다시 하지 않게) */
+    const PICS = {};
+    ctx.FRUITS.concat([["🐛"]]).forEach(([em]) => (PICS[em] = U.el("div", "", KP.E(em)).firstChild));
+    const pic = (em) => PICS[em].cloneNode(true);
+    let bumpN = 0;
+    const bump = () => {
+      // 이름만 다른 같은 움직임을 번갈아 → 크기를 다시 재지 않고도 처음부터 다시 재생
+      const b = basket.firstElementChild;
+      b.classList.remove("fr-bump", "fr-bump2");
+      b.classList.add(bumpN++ % 2 ? "fr-bump2" : "fr-bump");
+    };
 
     /* ---------- 바구니 끌기 ---------- */
     let down = false;
@@ -4667,24 +5534,80 @@ KP.game({
     ctx.size = () => {
       const W = field.clientWidth,
         H = field.clientHeight;
+      ctx.W = W;
+      ctx.H = H;
       ctx.bw = Math.round(U.clamp(Math.min(W * 0.36, H * 0.32), 130, 220));
       basket.style.setProperty("--bw", ctx.bw + "px");
+      // 화면을 돌려 좁아졌을 때 바구니가 화면 밖에 남지 않게
+      if (ctx.tx != null && W) ctx.tx = U.clamp(ctx.tx, ctx.bw / 2, W - ctx.bw / 2);
       ctx.fs = Math.round(U.clamp(Math.min(W, H) * 0.12, 56, 92));
       ctx.pile.style.setProperty("--ps", Math.round(ctx.bw * 0.26) + "px");
     };
     addEventListener("resize", () => ctx._active && ctx.size());
+    // 말풍선이 두 줄이 되면 놀이판 높이만 바뀜(resize 없음) → 그때도 다시 잼
+    if (window.ResizeObserver) new ResizeObserver(() => ctx._active && field.clientWidth && ctx.size()).observe(field);
 
     // 3단계 애벌레 안내 (새 문장 new-voice/fruit.txt — 녹음 전에는 기기 목소리)
     ctx.BUG_TXT = "애벌레는 피해요!";
+    /* ---------- 판마다 다른 놀이 ---------- */
+    ctx.SETS = ["basic", "order", "rain"];
+    ctx.PALS = [["🐰", "토끼"], ["🐵", "원숭이"], ["🐼", "판다"], ["🐶", "강아지"], ["🐷", "돼지"], ["🐸", "개구리"]];
+    ctx.newSet = () => {
+      ctx.set = ctx.SETS[ctx.ms % ctx.SETS.length];
+      ctx.want = null;
+      pal.classList.remove("on");
+      if (ctx.set === "order") {
+        ctx.want = U.pick(ctx.FRUITS.filter((f) => f !== ctx.lastWant));
+        ctx.lastWant = ctx.want;
+        const who = U.pick(ctx.PALS.filter((p) => p !== ctx.lastPal));
+        ctx.lastPal = who;
+        U.$(".who", pal).innerHTML = KP.E(who[0]);
+        U.$(".want", pal).innerHTML = KP.E(ctx.want[0]);
+        pal.classList.add("on");
+        ctx.say(who[1] + "가 배고파요! " + ctx.want[0] + " " + ctx.want[1] + " 주세요!", who[1] + "가 배고파요! " + ctx.want[1] + " 주세요!");
+        ctx.pause = 2;
+      } else if (ctx.set === "rain") ctx.say("과일이 와르르 떨어져요! 🍎🍌🍇", "과일이 와르르 떨어져요!"); // '쏟' 은 앱 글꼴에 없는 글자라 안 씀
+      else if (ctx.ms) ctx.say("바구니를 끌어서 떨어지는 과일을 받아요! 🧺");
+    };
+    /* 주문한 과일을 받음: 바구니에서 친구에게 날아가 냠냠 */
+    ctx.feed = (f) => {
+      const fr = field.getBoundingClientRect(),
+        w = U.$(".who", pal),
+        r = w.getBoundingClientRect();
+      const o = U.el("div", "fr-fly");
+      o.appendChild(pic(f.em));
+      o.style.setProperty("--s", f.s + "px");
+      field.appendChild(o);
+      const x0 = ctx.bx - f.s / 2,
+        y0 = ctx.H - ctx.bw * 0.9,
+        x1 = r.left - fr.left + r.width / 2 - f.s / 2,
+        y1 = r.top - fr.top + r.height / 2 - f.s / 2;
+      if (o.animate)
+        o.animate(
+          [
+            { transform: "translate(" + x0 + "px," + y0 + "px)" },
+            { transform: "translate(" + (x0 + x1) / 2 + "px," + (Math.min(y0, y1) - 30) + "px) scale(1.1)" },
+            { transform: "translate(" + x1 + "px," + y1 + "px) scale(.4)" },
+          ],
+          { duration: 600, easing: "ease-in-out", fill: "forwards" }
+        );
+      ctx.after(600, () => {
+        o.remove();
+        U.replay(w, "jump");
+        A.sfx("sparkle");
+        if (KP.pfx) KP.pfx.hearts(field, x1 + f.s / 2, y1 + f.s / 2, 4, ctx);
+      });
+    };
     ctx.spawn = () => {
-      const W = field.clientWidth,
-        H = field.clientHeight;
+      const W = ctx.W,
+        H = ctx.H;
       // 3단계: 다섯에 하나쯤 애벌레 (연달아 둘은 안 나오게)
       const bug = ctx.level === 3 && !ctx.lastBug && Math.random() < 0.22;
       ctx.lastBug = bug;
-      const [em, name] = bug ? ["🐛", "애벌레"] : U.pick(ctx.FRUITS);
+      const [em, name] = bug ? ["🐛", "애벌레"] : ctx.want && Math.random() < 0.45 ? ctx.want : U.pick(ctx.FRUITS);
       const s = ctx.fs;
-      const el = U.el("div", "fr-f hang" + (bug ? " bug" : ""), KP.E(em));
+      const el = U.el("div", "fr-f hang" + (bug ? " bug" : ""));
+      el.appendChild(pic(em));
       if (bug) {
         ctx.bugSeen++;
         if (!ctx.bugTold) {
@@ -4697,6 +5620,7 @@ KP.game({
       let x = U.randf(10, W - s - 10);
       for (let k = 0; k < 8 && ctx.fruits.some((f) => Math.abs(f.x - x) < s * 1.3); k++) x = U.randf(10, W - s - 10);
       const f = { el, em, name, s, x, y: H * 0.1, vy: 0, hang: [0.7, 0.55, 0.45][ctx.level - 1] + (bug ? 0.35 : 0), state: "hang", rot: 0, vr: 0, bug };
+      el.style.transform = "translate(" + x + "px," + H * 0.1 + "px)";
       field.insertBefore(el, basket);
       ctx.fruits.push(f);
       A.tone(700, { to: 900, dur: 0.06, vol: 0.05 });
@@ -4707,7 +5631,7 @@ KP.game({
       if (n >= 14) ctx.pile.firstElementChild.remove();
       const i = ctx.pileN++;
       const row = Math.floor(Math.min(i, 13) / 4.5);
-      const img = U.el("div", "", KP.E(em)).firstElementChild;
+      const img = pic(em);
       const ps = ctx.bw * 0.26;
       img.style.left = U.clamp(((i * 37) % 80) + U.randf(-6, 6), 0, 78) + "%";
       img.style.bottom = ps * 0.3 + row * ps * 0.36 + "px";
@@ -4721,28 +5645,31 @@ KP.game({
       if (f.bug) {
         // 애벌레를 받았어요: 바구니에서 폴짝 나감 — 가벼운 틀림(1번은 봐줌), 점수 그대로
         const o = U.el("div", "fr-out", KP.E("🐛"));
-        o.style.cssText = "--s:" + f.s + "px;--dx:" + (ctx.bx > field.clientWidth / 2 ? -1 : 1) * 120 + "px;left:" + (ctx.bx - f.s / 2) + "px;top:" + (field.clientHeight - ctx.bw * 0.9) + "px";
+        o.style.cssText = "--s:" + f.s + "px;--dx:" + (ctx.bx > ctx.W / 2 ? -1 : 1) * 120 + "px;left:" + (ctx.bx - f.s / 2) + "px;top:" + (ctx.H - ctx.bw * 0.9) + "px";
         field.appendChild(o);
         ctx.after(950, () => o.remove());
-        U.replay(ctx.basket, "fr-bump");
+        bump();
         A.sfx("boing");
         ctx.miss(null, ctx.BUG_TXT, { soft: true });
         return;
       }
-      ctx.addToPile(f.em);
-      U.replay(ctx.basket, "fr-bump");
+      bump();
       A.note(NOTES[ctx.count % 10], { inst: "marimba", dur: 0.35, vol: 0.28 });
       A.noise({ dur: 0.06, vol: 0.08, lp: 1200 });
+      // 받는 순간 일이 몰리지 않게: 쌓이는 과일·점수는 바로 다음 장면들에 (눈으로는 같은 순간)
+      ctx.after(20, () => ctx.addToPile(f.em));
+      ctx.after(45, () => ctx.score.add());
       const p = U.el("div", "fr-plus", "+1");
       p.style.left = ctx.bx - 16 + "px";
-      p.style.top = field.clientHeight - ctx.bw * 0.9 + "px";
+      p.style.top = ctx.H - ctx.bw * 0.9 + "px";
       field.appendChild(p);
       ctx.after(820, () => p.remove());
-      KP.voice.say(f.name + "!");
+      const wanted = ctx.want && ctx.want[1] === f.name;
+      if (wanted) ctx.feed(f);
+      KP.voice.say(f.name + (wanted ? "! 냠냠!" : "!"));
       ctx.count++;
-      ctx.score.add();
       // 5개마다 바구니에서 하트 뿅
-      if (ctx.count % 5 === 0 && KP.pfx) KP.pfx.hearts(field, ctx.bx, field.clientHeight - ctx.bw * 0.7, 4, ctx);
+      if (ctx.count % 5 === 0 && KP.pfx) KP.pfx.hearts(field, ctx.bx, ctx.H - ctx.bw * 0.7, 4, ctx);
       if (ctx.count % 10 === 0) {
         ctx.ms++;
         const big = ctx.ms % 3 === 0;
@@ -4754,6 +5681,7 @@ KP.game({
           ctx.bugSeen = 0;
           const ok = await ctx.win({ big, msg: big ? "{부름} 과일 부자!" : ctx.count + "개 받았다!", say: big ? "" : ctx.count <= 100 ? KP.u.numSino(ctx.count) + "! 바구니가 꽉 찼어요!" : "바구니가 꽉 찼어요!" });
           if (ok) {
+            ctx.newSet();
             ctx.setHint();
             // 바구니 비우기
             ctx.pile.innerHTML = "";
@@ -4768,21 +5696,21 @@ KP.game({
     ctx.setHint = () => ctx.hint(() => ctx.basket, "바구니를 끌어서 과일 밑으로 가요!");
 
     ctx.frame = (dt) => {
-      const W = field.clientWidth,
-        H = field.clientHeight;
+      const H = ctx.H;
       const lv = ctx.level;
       // 바구니 따라가기
       ctx.bx += (ctx.tx - ctx.bx) * Math.min(1, dt * 14);
-      basket.style.left = ctx.bx - ctx.bw / 2 + "px";
+      const bt = "translate(" + (ctx.bx - ctx.bw / 2).toFixed(1) + "px,0)";
+      if (bt !== ctx.bt) basket.style.transform = ctx.bt = bt;
       const bTop = H - 8 - ctx.bw * 0.62 + ctx.bw * 0.06;
       // 떨어뜨리기
       ctx.pause -= dt;
       ctx.spawnT -= dt;
       const active = ctx.fruits.filter((f) => f.state !== "ground").length;
       // 1단계도 기다림이 짧게: 간격 줄이고 한 번에 2개까지 (예전 1개·1.4초 → 과일 하나에 약 4초)
-      if (!KP.celebrating && ctx.pause <= 0 && ctx.spawnT <= 0 && active < [2, 2, 3][lv - 1]) {
+      if (!KP.celebrating && ctx.pause <= 0 && ctx.spawnT <= 0 && active < (ctx.set === "rain" ? [4, 5, 6] : [2, 2, 3])[lv - 1]) {
         ctx.spawn();
-        ctx.spawnT = [0.9, 0.7, 0.55][lv - 1] * U.randf(0.8, 1.3);
+        ctx.spawnT = [0.9, 0.7, 0.55][lv - 1] * U.randf(0.8, 1.3) * (ctx.set === "rain" ? 0.45 : 1);
       }
       const g = H / ([3.4, 2.4, 1.8][lv - 1] ** 2) * 1.3; // 떨어지는 데 걸리는 시간에 맞춘 중력
       for (const f of ctx.fruits) {
@@ -4832,9 +5760,8 @@ KP.game({
           if (f.t > 0.9) f.el.style.opacity = Math.max(0, 1 - (f.t - 0.9) * 2.5);
           if (f.t > 1.4) f.state = "done";
         }
-        f.el.style.left = f.x + "px";
-        f.el.style.top = f.y + "px";
-        f.el.style.rotate = (f.state === "hang" ? 0 : f.rot % 360) + "deg";
+        // 매달려 있는 동안은 자리가 그대로 → 쓰지 않음
+        if (f.state !== "hang") f.el.style.transform = "translate(" + f.x.toFixed(1) + "px," + f.y.toFixed(1) + "px) rotate(" + (f.rot % 360).toFixed(1) + "deg)";
       }
       ctx.fruits = ctx.fruits.filter((f) => {
         if (f.state === "done") {
@@ -4846,7 +5773,7 @@ KP.game({
     };
   },
   start(ctx) {
-    ctx.field.querySelectorAll(".fr-f,.fr-plus").forEach((e) => e.remove());
+    ctx.field.querySelectorAll(".fr-f,.fr-plus,.fr-fly,.fr-out").forEach((e) => e.remove());
     ctx.pile.innerHTML = "";
     ctx.pileN = 0;
     ctx.fruits = [];
@@ -4857,6 +5784,7 @@ KP.game({
     ctx.ms = 0;
     ctx.pause = 0;
     ctx.spawnT = 1.0;
+    ctx.newSet();
     ctx.say("바구니를 끌어서 떨어지는 과일을 받아요! 🧺");
     requestAnimationFrame(() => {
       ctx.size();
@@ -4878,9 +5806,12 @@ KP.game({
    - 장면 속 물건을 직접 눌러요: 꽃 수도꼭지(물 틀기·잠그기, 손잡이가 돌아감) → 물비누 펌프(꾹 → 거품 덩이) → 손 문지르기 → 헹구기 → 수건
    - 손 그림 3자세(손바닥 → 손등 → 깍지)로 바뀌며, 문지른 자리만 거품이 생김 (표면 마스크 KP.care setSkin — 손 모양 안에서만)
      3단계는 놀다 온 흙 묻은 손: 문지른 곳만 깨끗해짐. 헹굴 때는 물줄기 아래에서 비빈 자리만 거품이 흘러내림
-   - 단계: 1 순서 안내(할 물건이 반짝)·손바닥과 깍지 두 자세만·덜 문질러도 됨 → 2 '다음엔 뭘 할까요?' 순서 고르기(두 자세, 판마다 손등/깍지 번갈아)
-     → 3 흙·물감 묻은 손을 혼자서: 묻은 곳만 찾아 문지르기(두 자세, 판마다 번갈아) + 물은 아이가 직접 잠그기 (시간 제한 없음)
-   - 한 판 1~2분 안: 1·2단계는 물이 저절로 잠기고(쏴아→뚝), 헹굼·수건은 조금만 문질러도 됨 (예전 2단계 세 자세·잠그기 2번 = 스크립트로도 95초)
+   - 첫 화면부터 할 일이 보이게(2026-12: 4번 중 4번 30초 안에 나감 — 깨끗한 손만 나오고, 손을 만지면 "나중 일이에요"만 되풀이했음):
+     모든 단계에서 손에 무언가 묻어 있음(판마다 세균 / 흙 / 딸기잼 / 물감) + 꼬물꼬물 세균. 손을 만지면 언제든 세균이 폴짝(틀림 아님), 두 번째부터는 할 일을 알려 줌
+   - 문지르기 = '묻은 곳·세균 찾기'. 다 씻으면 깨끗한 손으로 하이파이브 / 간식 냠냠(판마다 번갈아)
+   - 단계: 1 순서 안내(할 물건이 반짝)·손바닥과 깍지 → 2 '다음엔 뭘 할까요?' 순서 고르기(판마다 손등/깍지 번갈아)
+     → 3 묻은 것이 더 많고 혼자서 + 물은 아이가 직접 잠그기 (시간 제한 없음). 위쪽 '순서 그림 줄'은 3단계에서 해낸 것만 채워짐
+   - 한 판 1분 안쪽: 1·2단계는 물이 저절로 잠기고(쏴아→뚝), 헹굼·수건은 몇 군데만 문질러도 됨
    - 자세가 바뀔 때 "휙!" 소리·글자로 알려 줌(손이 왜 바뀌었는지 알게)
    - 아이가 칠한 인형 친구(정면 그림)가 시작·끝에 옆에서 작게 응원
    공용: play/_care.js(문지르기 판·표면 마스크·순서) · _shared/clay-stage.js(배경 자르기만, 3D 없음) */
@@ -4891,6 +5822,7 @@ KP.game({
   name: "뽀득뽀득 손 씻기",
   cat: "play",
   levels: 3,
+  hardMiss: 3, // 한 판에 순서를 다섯 번 고름
   score: "🫧",
   setup(ctx) {
     const U = KP.u;
@@ -4937,6 +5869,10 @@ KP.game({
         background:radial-gradient(circle at 35% 35%,#fff 0 18%,rgba(255,255,255,0) 19%),radial-gradient(circle at 30% 60%,#f6faff 0 26%,rgba(255,255,255,0) 27%),
           radial-gradient(circle at 68% 58%,#eef6ff 0 28%,rgba(255,255,255,0) 29%),radial-gradient(circle at 52% 40%,#fbfdff 0 34%,rgba(255,255,255,0) 35%);
         filter:drop-shadow(0 2px 2px rgba(120,160,200,.45));transition:transform .55s cubic-bezier(.5,0,.9,.6)}
+      .hw-hands.clap img{animation:hw-clap .4s ease-out}
+      @keyframes hw-clap{40%{transform:translateY(-9%) scale(1.07)}}
+      .hw-snack{position:absolute;left:0;top:0;z-index:7;pointer-events:none;width:var(--s);height:var(--s);margin:calc(var(--s)*-.5) 0 0 calc(var(--s)*-.5);transition:transform .45s cubic-bezier(.4,0,.4,1)}
+      .hw-snack .e{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 5px rgba(60,40,20,.3));transition:transform .2s;animation:popIn .4s cubic-bezier(.2,1.5,.4,1)}
       .hw-pal{position:absolute;left:0;top:0;z-index:6;pointer-events:none;width:var(--s);height:var(--s);transition:transform .45s cubic-bezier(.3,1.3,.5,1),opacity .3s;opacity:0}
       .hw-pal img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 6px 5px rgba(60,40,20,.3))}
       .hw-pal.on{opacity:1}
@@ -4989,19 +5925,29 @@ KP.game({
     ];
     ctx.F = { x: 0, y: 0, w: 1, h: 1 };
     ctx.pose = 0;
+    // 세균 친구 (양치 놀이의 점토 세균)
+    ctx.germ = new Image();
+    ctx.germ.src = "assets/play-clay/brush/germ.png";
+    // 손에 묻은 것: 판마다 다르게 (ask = 이야기, cols = 묻은 색, dots = 묻은 덩이 비율 — 나머지는 세균)
+    ctx.THEMES = {
+      germ: { ask: "앗, 손에 세균이 붙었어요!", cols: [], dots: 0 },
+      mud: { ask: "밖에서 놀고 왔어요! 손에 흙이 묻었네.", cols: ["#8a5a2b", "#7a4e24", "#9b6a3a"], dots: 0.65 },
+      jam: { ask: "딸기잼 빵을 먹었어요! 손이 끈적끈적해요!", cols: ["#d8304a", "#c4203e", "#e8506a"], core: "#a3132e", dots: 0.65 },
+      paint: { ask: "물감 놀이 하고 왔어요!", cols: ["#ff5b6e", "#3aa0ff", "#ffc531", "#3fd17a", "#8a63ee"], core: true, dots: 0.75 },
+    };
     ctx.token = 0;
   },
   /** 손 그림 3장 불러와 모양(표면 마스크) 만들기 — 한 번만 */
   loadHands(ctx) {
     if (ctx._handsP) return ctx._handsP;
-    const load = (p) =>
+    const load = (p, again) =>
       new Promise((res, rej) => {
         const im = new Image();
         im.onload = () => res(im);
-        im.onerror = () => rej(new Error("손 그림을 못 읽었어요: " + p.f));
+        im.onerror = () => (again === true ? rej(new Error("손 그림을 못 읽었어요: " + p.f)) : ctx.after(400, () => load(p, true).then(res, rej))); // 한 번 더
         im.src = ctx.IMG + p.f + ".png";
       });
-    ctx._handsP = Promise.all(ctx.POSES.map(load))
+    ctx._handsP = Promise.all(ctx.POSES.map((p) => load(p)))
       .then((ims) => {
         ctx.POSES.forEach((p, i) => {
           const im = ims[i];
@@ -5017,6 +5963,8 @@ KP.game({
   },
   async start(ctx) {
     ctx.round = 0;
+    ctx.turn = KP.care.turn("handwash"); // 지난번에 이어지는 차례
+    ctx.order = ["germ", "mud", "jam", "paint"]; // 맨 처음은 꼬물꼬물 세균
     const tok = ++ctx.token;
     if (ctx.st) ctx.st.dispose();
     ctx.st = KP.clayStage.create(ctx.scene, ctx.BG, { flat: true });
@@ -5112,7 +6060,7 @@ KP.game({
     const ps = Math.max(72, Math.min(H * 0.24, W * 0.26));
     ctx.pal.style.setProperty("--s", ps + "px");
     ctx.pal.style.left = Math.max(6, W * 0.02) + "px";
-    ctx.pal.style.top = (tall ? 6 : H - ps - 6) + "px"; // 세로 화면은 아래 구석에 펌프가 있어 위 구석으로
+    ctx.pal.style.top = (tall ? 78 : H - ps - 6) + "px"; // 세로 화면은 아래 구석에 펌프가 있어 위 구석으로
     if (ctx.towelTool) ctx.S.setTool(ctx.towelTool, Math.max(80, w * 0.34));
   },
   /** 손 자세 바꾸기 (뒤집히듯 짧게) */
@@ -5140,7 +6088,10 @@ KP.game({
     const tok = ++ctx.token;
     const alive = () => tok === ctx.token && ctx._active;
     const lv = ctx.level;
-    const muddy = lv === 3;
+    KP.care.turnSeen("handwash", ctx.turn);
+    const theme = ctx.THEMES[ctx.order[ctx.turn % ctx.order.length]];
+    const odd = (ctx.turn + Math.floor(ctx.turn / ctx.order.length)) % 2 === 1; // 한 바퀴 돌면 얼룩과 손 모양·간식의 짝이 바뀜
+    ctx.scene.querySelectorAll(".hw-snack,.kc-seq").forEach((e) => e.remove());
     S.reset();
     S.dropSkin();
     ctx._closeTap = null;
@@ -5155,16 +6106,43 @@ KP.game({
       const r = ctx.scene.getBoundingClientRect();
       return { x: r.left + F().x + F().w / 2, y: r.top + F().y + F().h * 0.4 };
     };
-    // 3단계 '묻은 것': 두 판마다 흙 / 물감 번갈아 (색만 다름) — 자세(판마다 번갈아)와 엇갈려 4판에 네 가지
-    const paint = muddy && Math.floor((ctx.round || 0) / 2) % 2 === 1;
-    const COLS = paint ? ["#ff5b6e", "#3aa0ff", "#ffc531", "#3fd17a", "#8a63ee"] : ["#8a5a2b", "#7a4e24", "#9b6a3a"];
+    // 꼬물꼬물 세균: 손을 만지면 폴짝, 문지르면 작아지다 뿅
+    let jumpAt = -9;
+    const drawGerm = (g, x, y, r, life, t, s) => {
+      const im = ctx.germ, j = Math.max(0, 1 - (performance.now() / 1000 - jumpAt) / 0.5), k = 0.45 + 0.55 * life;
+      const w = r * 2 * k;
+      g.globalAlpha = Math.min(1, life * 1.6);
+      g.translate(x + Math.sin(t * 1.7 + s.seed * 20) * r * 0.18, y - Math.sin(Math.PI * j) * r * 0.9);
+      g.rotate(Math.sin(t * 2.6 + s.seed * 9) * 0.2 + (1 - life) * Math.sin(t * 30) * 0.3);
+      if (im.naturalWidth) g.drawImage(im, -w / 2, (-w / 2) * (im.naturalHeight / im.naturalWidth), w, w * (im.naturalHeight / im.naturalWidth));
+      else KP.drawE(g, "🦠", 0, 0, w);
+    };
+    /** 화면 안에 보이는 곳만 (손목 쪽은 화면 아래로 잘림 — 거기 있으면 문지를 수가 없어 못 끝냄) */
+    const seen = (p) => F().y + p.y * F().h < ctx.st.h - Math.max(26, F().h * 0.07);
+    /** 이 자세의 손에 묻히기 — 문지를 곳(zone "rub")은 이것뿐: 손 전체가 아니라 '묻은 곳 찾기' */
     const addMud = () => {
-      if (!muddy) return [];
-      const shape = ctx.POSES[ctx.pose].shape;
-      // 3단계는 묻은 곳만 문지르면 그 자세 끝 (zone "rub") — 손 전체를 다 문지르지 않고 '묻은 곳 찾기'
-      const m = U.sample(C.ptsIn(shape, 10, 0.07), 5).map((p) => ({ zone: "rub", x: p.x, y: p.y, r: 0.12, need: 1.8, col: U.pick(COLS), seed: Math.random() }));
-      S.skinMud(m);
+      const shape = ctx.POSES[ctx.pose].shape, n = [4, 5, 7][lv - 1], nd = Math.round(n * theme.dots);
+      const ci = U.rand(5);
+      // 서로 겹치지 않게 고르기
+      const m = C.spread(C.ptsIn(shape, 11, 0.06).filter(seen), n, ctx.POSES[ctx.pose].a, 0.2).map((p, i) =>
+        i < nd
+          ? { zone: "rub", x: p.x, y: p.y, r: 0.12, need: 1.6, col: theme.cols[(i + ci) % theme.cols.length], seed: Math.random() }
+          : { zone: "rub", x: p.x, y: p.y, r: 0.062, need: 1.8, germ: true, draw: drawGerm, seed: Math.random() }
+      );
+      for (const s of m) if (theme.core && s.col) s.core = theme.core === true ? s.col : theme.core;
+      S.skinMud(m.filter((s) => !s.germ));
+      S.add(m); // 문지르기 전에도 보이게
       return m;
+    };
+    /** 아직 손을 문지를 차례가 아닐 때 손을 만지면: 세균이 폴짝 (틀림 아님). 두 번째부터는 할 일을 알려 줌 */
+    let touchN = 0;
+    const pokeHands = () => {
+      jumpAt = performance.now() / 1000;
+      touchN++;
+      A.sfx("boing");
+      const left = S.spots.some((s) => s.life > 0 && s.zone === "rub");
+      C.pop(ctx, ctx.scene, cx() + U.randf(-F().w * 0.2, F().w * 0.2), F().y + F().h * 0.15, left ? U.pick(["꼬물꼬물", "히히", "폴짝"]) : "간질간질");
+      if (touchN % 2 === 0) C.nudge(true);
     };
     let mudNow = [];
     // 점검용
@@ -5204,13 +6182,14 @@ KP.game({
             };
           });
     /** 손 문지르기 한 번 (구역 rub·rinse·dry 를 80% 이상) */
+    let yelled = false,
+      yellP = null; // 세균 소리가 다음 안내에 잘리지 않게
     const rubZone = (zone, mode, say, need, extra) =>
       new Promise((res) => {
         S.reset(true);
-        // 3단계 문지르기: 묻은 곳(extra, zone rub)만 — 손 전체 격자는 넣지 않음
+        // 문지르기: 묻은 곳(extra)만 / 헹구기·닦기: 손 몇 군데만 (손 전체 격자는 너무 오래 걸림 — 나머지는 스르륵)
         const onlyExtra = zone === "rub" && extra && extra.length;
-        if (!onlyExtra) S.add(C.ptsIn(ctx.POSES[ctx.pose].shape, 9, 0.03).map((p) => ({ zone, x: p.x, y: p.y, need })));
-        if (extra && extra.length) S.add(extra);
+        S.add(onlyExtra ? extra : U.sample(C.ptsIn(ctx.POSES[ctx.pose].shape, 9, 0.04).filter(seen), lv === 3 ? 8 : 6).map((p) => ({ zone, x: p.x, y: p.y, need })));
         S.mode = mode;
         S.need = zone === "dry" ? 0.75 : 0.8;
         S.sound = zone === "rinse" ? () => A.noise({ dur: 0.08, vol: 0.05, bp: 1400, q: 1 }) : () => A.sfx("rub");
@@ -5218,6 +6197,17 @@ KP.game({
         S.onRub = (x, y, len) => {
           d += len;
           if (d > 120 && zone === "rub") (d = 0), A.sfx("bubble");
+          // 세균이 뿅
+          if (onlyExtra)
+            for (const s of extra)
+              if (s.germ && !s.gone && s.life <= 0) {
+                s.gone = true;
+                const gx = F().x + s.x * F().w, gy = F().y + s.y * F().h;
+                A.sfx("pop");
+                S.burst(gx, gy, 8, "star", 0.6);
+                C.pop(ctx, ctx.scene, gx, gy - 20, "뿅!");
+                if (!yelled) (yelled = true), yellP = KP.voice.say("으악, 미끄러워!", { queue: true });
+              }
         };
         if (ctx.towelTool && zone === "dry") S.setTool(ctx.towelTool, Math.max(80, F().w * 0.34));
         else S.setTool("", 0);
@@ -5236,7 +6226,7 @@ KP.game({
       });
 
     // 자세는 두 개만 (손바닥 + 판마다 손등/깍지 번갈아) — 1단계는 늘 손바닥·깍지. 손바닥이 늘 처음(비누가 손바닥에 떨어짐)
-    const poseList = lv === 1 ? [0, 2] : (ctx.round || 0) % 2 === 0 ? [0, 2] : [0, 1];
+    const poseList = lv === 1 ? [0, 2] : !odd ? [0, 2] : [0, 1];
     const rubNeed = lv === 1 ? 1.3 : 1.5;
     const autoTap = lv < 3; // 1·2단계: 물은 저절로 잠김 (3단계 '혼자서'만 아이가 잠그기 — 물 아끼기)
     const rubAll = async () => {
@@ -5255,23 +6245,23 @@ KP.game({
         }
         await rubZone("rub", { foam: true }, ctx.POSES[i].say, rubNeed, mudNow);
         if (!alive()) return;
-        S.finishZone("mud");
         S.skinFade("dirt");
         S.burst(cx(), F().y + F().h * 0.4, 14, "star", 0.8);
         A.sfx("sparkle");
         C.pop(ctx, ctx.scene, cx(), F().y + F().h * 0.12, "뽀득뽀득");
-        await ctx.wait(800);
+        await Promise.all([ctx.wait(800), Promise.race([yellP, ctx.wait(1700)])]);
       }
     };
     const TOOLS = [
       { id: "water", el: ctx.faucet },
       { id: "soap", el: ctx.pump },
-      { id: "rub", el: ctx.handsHit },
+      { id: "rub", el: ctx.handsHit, fast: true, easy: pokeHands },
       { id: "towel", el: ctx.towel },
     ];
     const steps = [
       {
         tool: "water",
+        pic: 0,
         say: "수도꼭지를 눌러 물을 틀어요!",
         act: async () => {
           faucet(true);
@@ -5289,6 +6279,7 @@ KP.game({
       },
       {
         tool: "soap",
+        pic: 1,
         say: "비누를 눌러요!",
         act: async () => {
           U.replay(ctx.pump, "press");
@@ -5311,9 +6302,10 @@ KP.game({
           await ctx.wait(300);
         },
       },
-      { tool: "rub", say: "거품을 싹싹 문질러요!", act: rubAll },
+      { tool: "rub", pic: 2, say: "거품을 싹싹 문질러요!", act: rubAll },
       {
         tool: "water",
+        pic: 3,
         say: "물로 헹궈요!",
         act: async () => {
           faucet(true);
@@ -5329,12 +6321,12 @@ KP.game({
           await waitClose();
           if (!alive()) return;
           faucet(false);
-          KP.voice.say("깨끗해졌어요!");
-          await ctx.wait(400);
+          await Promise.all([ctx.wait(400), Promise.race([KP.voice.say("깨끗해졌어요!"), ctx.wait(1500)])]);
         },
       },
       {
         tool: "towel",
+        pic: 4,
         say: "수건으로 닦아요!",
         act: async () => {
           A.sfx("slide");
@@ -5353,24 +6345,71 @@ KP.game({
         },
       },
     ];
-    // 3단계 물감 판 (새 문장 new-voice/handwash.txt — 녹음 전에는 기기 목소리)
-    const PAINT_ASK = "물감 놀이 하고 왔어요! 혼자서 씻어 볼까요?";
-    const ask = lv === 1 ? null : lv === 2 ? "손을 씻어요! 먼저 뭘 할까요?" : paint ? PAINT_ASK : "밖에서 놀고 왔어요! 손에 흙이 묻었네. 혼자서 씻어 볼까요?";
+    const ask = theme.ask + (lv === 1 ? "" : lv === 2 ? " 먼저 뭘 할까요?" : " 혼자서 씻어 볼까요?");
+    const pic = (f) => '<img alt="" src="' + f + '">';
+    const strip = C.strip(ctx, ctx.scene, [pic(ctx.IMG + "tap-blue.png"), pic(ctx.IMG + "pump.png"), pic(ctx.IMG + "palms.png"), KP.E("💦"), pic("assets/play-clay/bath/towel.png")], { hidden: lv === 3, onTap: () => C.nudge(true) });
+    /** 깨끗한 손으로: 하이파이브(짝!) / 간식 냠냠 — 손을 누르면. 안 눌러도 7초 뒤 저절로 */
+    const treat = async () => {
+      const snack = odd;
+      let e = null;
+      const s = Math.max(96, F().w * 0.3);
+      if (snack) {
+        e = U.el("div", "hw-snack", KP.E(U.pick(["🍎", "🍌", "🍓", "🍪"])));
+        e.style.cssText = `--s:${s}px;transform:translate(${cx()}px,${F().y + F().h * 0.32}px)`;
+        ctx.scene.appendChild(e);
+        A.sfx("pop");
+      }
+      const line = snack ? "깨끗한 손으로 냠냠 먹어요!" : "깨끗한 손으로 하이파이브!";
+      ctx.say(line);
+      ctx.handsHit.classList.add("glow");
+      ctx.handsHit.dataset.next = "1";
+      ctx.hint(() => ctx.handsHit, line);
+      await new Promise((res) => {
+        const go = () => (ctx.handsHit.removeEventListener("pointerdown", go), res());
+        ctx.handsHit.addEventListener("pointerdown", go);
+        ctx.after(7000, go);
+      });
+      delete ctx.handsHit.dataset.next;
+      ctx.handsHit.classList.remove("glow");
+      if (!alive()) return;
+      ctx.hint(null);
+      U.replay(ctx.pal, "hop");
+      if (snack) {
+        const yum = KP.voice.say("냠냠냠!");
+        for (let i = 1; i <= 3; i++) {
+          A.sfx("tick");
+          A.noise({ dur: 0.09, vol: 0.14, bp: 1800, q: 1 });
+          e.firstChild.style.transform = `scale(${1 - i * 0.3})`;
+          await ctx.wait(380);
+          if (!alive()) return;
+        }
+        e.remove();
+        await Promise.race([yum, ctx.wait(700)]); // "냠냠냠"이 축하 말에 잘리지 않게
+      } else {
+        U.replay(ctx.hands, "clap");
+        KP.voice.say("짝!");
+        A.noise({ dur: 0.07, vol: 0.4, bp: 1300, q: 0.7 });
+        C.pop(ctx, ctx.scene, cx(), F().y + F().h * 0.12, "짝!", true);
+        S.burst(cx(), F().y + F().h * 0.25, 26, "star", 1.1);
+        await ctx.wait(700);
+      }
+    };
     const pal = (on) => {
       ctx.pal.classList.toggle("on", on);
       if (on) U.replay(ctx.pal, "hop");
     };
     const go = () =>
-      C.routine(ctx, { bar: ctx._bar || (ctx._bar = U.el("div", "kc-bar")), tools: TOOLS, steps, mode: lv, ask }).then(async (ok) => {
+      C.routine(ctx, { bar: ctx._bar || (ctx._bar = U.el("div", "kc-bar")), tools: TOOLS, steps, mode: lv, ask, strip }).then(async (ok) => {
         if (!ok || !alive()) return;
         // 끝: 인형 친구가 폴짝 + 하트
         pal(true);
         const pr = ctx.pal.getBoundingClientRect(), hr = ctx.scene.getBoundingClientRect();
         KP.pfx.hearts(ctx.scene, pr.left - hr.left + pr.width / 2, pr.top - hr.top + pr.height * 0.2, 4, ctx);
-        await ctx.wait(700);
+        await treat();
         if (!alive()) return;
         ctx.score.add();
         ctx.round++;
+        ctx.turn++;
         const big = ctx.round % 4 === 0;
         const msg = big ? "이제 진짜로 손 씻어 볼까?" : U.pick(["뽀득뽀득 깨끗한 손!", "{부름} 손 씻기 박사!", "와, 깨끗해졌어요!"]);
         // 말은 자연 음성이 있는 문장으로 (화면 글자는 그대로)
@@ -5379,17 +6418,14 @@ KP.game({
         pal(false);
         if (r && alive()) this.next(ctx);
       });
-    // 시작: 손바닥 그림 (3단계는 흙 묻은 손) + 인형 친구 응원
+    // 시작: 무언가 묻은 손바닥 + 인형 친구 응원 — 첫 안내를 바로(예전엔 2초쯤 아무것도 못 눌렀음)
     (async () => {
       await this.setPose(ctx, 0, alive);
       if (!alive()) return;
       mudNow = addMud();
       pal(true);
       ctx.after(2400, () => alive() && pal(false));
-      if (lv === 1) {
-        ctx.say("손을 깨끗이 씻어 볼까요? 🧼");
-        ctx.after(1600, () => alive() && go());
-      } else go();
+      go();
     })();
   },
 });
@@ -6203,7 +7239,10 @@ KP.game({
 /* ==== js/games/play/light.js ==== */
 /* 초록불 빨간불 — 신호등을 보고 토끼를 당근까지 데려다줘요
    - 초록불일 때 누르면 토끼가 깡총 앞으로 / 빨간불일 때 누르면 깜짝 멈칫 ("빨간불엔 멈춰요!")
-   - 뒤로 가는 벌칙은 2단계부터 아주 조금만
+   - 뒤로 가는 건 2단계부터 아주 조금, 한 번 멈출 때 한 번만
+   - 초록불이 꺼진 뒤 1.8초(2·3단계 1.5초)까지 누른 건 '손이 늦은 것' → 틀림·꾸중 없음. 그 뒤로도 누르면 틀림, 멈춤 신호 한 번에 하나만
+     (예전 0.5초: 천천히 누르는 아이가 막 누르는 아이보다 더 많이 틀렸음 — 흉내 시험 tools/out/round3/playa-light-sim.js)
+   - 빨간불 내내 잘 참으면 토끼 머리 위에 👍
    1단계: 신호가 천천히 바뀜 / 2단계: 조금 빨리 / 3단계: 노란불 추가
    - 세로로 긴 화면(폰 세로·태블릿 세로)은 길을 세로로 놓고 아래→위(당근은 맨 위)로 깡총 (.vert)
      — 가로 길은 폰 세로에서 토끼 60px·한 칸 25px 로 움직임이 작게 보였음 */
@@ -6260,6 +7299,9 @@ KP.game({
       .lt-go:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
       .lt-go.r{background:#ff5b5b;box-shadow:0 7px 0 #c93a3a}.lt-go.y{background:#ffb020;box-shadow:0 7px 0 #c98600}
       .lt-go .e{font-size:1.2em}
+      .lt-go.g{animation:lt-gogo .7s ease-in-out infinite alternate}
+      @keyframes lt-gogo{to{transform:scale(1.06)}}
+      .lt-go.r,.lt-go.y{transform:scale(.92)}
       /* 세로 길 (아래 → 위) */
       .lt-scene.vert{background:linear-gradient(180deg,#bfe8ff 0%,#e6f7ff 9%,#9ddc86 9%,#74c262 100%)}
       .lt-scene.vert .lt-hill{display:none}
@@ -6361,25 +7403,33 @@ KP.game({
     ctx.lamps[2].style.display = ""; // 1·2단계 노란불 예고(초록불 자리) 도중 나갔을 때 되돌리기
     ctx.carrot.classList.remove("eat");
     ctx.rab.className = "lt-rab idle";
+    ctx.scene.querySelectorAll(".lt-bang,.lt-print,.lt-heart").forEach((e) => e.remove()); // 도중에 나가면 👍·✋ 가 토끼 머리 위에 남던 것
     ctx.size();
     let sig = "r",
       done = false,
       lastTalk = 0,
       started = false, // 첫 초록불 전(준비 시간)에는 눌러도 틀림 아님
       sawRed = false, // 이번 판에 초록불 → 빨간불을 겪었나
-      redMiss = 0, // 이번 판 빨간불에 누른 횟수 (첫 번째는 가볍게)
-      forcedSoft = false, // 당근 앞 '강제 신호 바꿈' 뒤 첫 실수는 가볍게 (연타하던 아이가 미처 못 멈춤)
+      redMiss = 0, // 이번 판 멈춤 신호를 어긴 횟수 (첫 번째는 가볍게)
+      badStop = false, // 이번 멈춤(노란불+빨간불)에서 이미 틀림을 셌나 — 멈춤 한 번에 한 번만
       lastHop = 0;
     const DUR = { g: [3.4, 3.2, 2.8][lv - 1], y: 1.3, r: [2.6, 2.6, 2.5][lv - 1] };
-    let sigAt = 0, // 신호가 바뀐 시각
-      fromG = false; // 초록불에서 바뀌었나 (바뀐 직후 누름 = 반응이 늦은 것 → 틀림 아님)
+    const LATE = [1800, 1500, 1500][lv - 1]; // 초록불이 꺼진 뒤 이만큼은 '손이 늦은 것' (3~4세는 보고·듣고 멈추는 데 1초 넘게 걸림)
+    let offAt = 0; // 초록불이 꺼진 시각 (노란불을 거쳐도 그대로)
     const setSig = (s, speak = true) => {
-      fromG = sig === "g" && s !== "g";
-      sigAt = performance.now();
+      if (sig === "g" && s !== "g") {
+        offAt = performance.now();
+        badStop = false;
+      } else if (s === "g" && started && sawRed && !badStop) waited();
       sig = s;
       if (s === "r" && started) sawRed = true;
       ctx.lamps.forEach((l) => l.classList.toggle("on", l.classList.contains(s)));
       ctx.go.className = "lt-go " + s;
+      const ic = s === "g" ? "🐾" : "✋"; // 글자를 못 읽어도 알게 그림도 바꿈
+      if (ctx.goIc !== ic) {
+        ctx.goIc = ic;
+        ctx.go.firstElementChild.outerHTML = KP.E(ic);
+      }
       ctx.go.querySelector("span").textContent = s === "g" ? "깡총!" : s === "y" ? "기다려" : "멈춰!";
       if (!speak) return;
       if (s === "g") {
@@ -6394,6 +7444,13 @@ KP.game({
         A.note("C4", { inst: "bell", dur: 0.4, vol: 0.18, when: 0.12 });
         KP.voice.say("빨간불! 멈춰요!");
       }
+    };
+    // 멈춤 신호 동안 잘 참았어요 → 👍 (말은 '초록불!'과 겹치지 않게 소리만)
+    const waited = () => {
+      const b = U.el("div", "lt-bang", KP.E("👍"));
+      ctx.rab.appendChild(b);
+      ctx.after(1100, () => b.remove());
+      A.note("E6", { inst: "bell", dur: 0.3, vol: 0.14, when: 0.24 });
     };
     const cycle = () => {
       if (done) return;
@@ -6435,7 +7492,6 @@ KP.game({
           ctx.cancel(ctx.sigT);
           ctx.sigT = ctx.after(350, () => {
             if (done || sig !== "g") return;
-            forcedSoft = true;
             if (ctx.yellow) {
               // 3단계: 원래 노란불이 있음 → 노란불(1.3초)이 예고
               setSig("y");
@@ -6466,32 +7522,28 @@ KP.game({
           lastTalk = now;
           KP.voice.say("초록불 기다려요");
         }
-      } else if (fromG && performance.now() - sigAt < 500) {
-        // 초록불이 막 바뀐 직후(0.5초 안) 누름: 손가락이 신호보다 조금 늦었을 뿐 → 틀림 아님, 멈칫만 (뒤로 밀림·말 없음)
+      } else if (badStop || now0 - offAt < LATE) {
+        // 손이 신호보다 늦었을 뿐이거나, 이번 멈춤에서 이미 알려 줌 → 멈칫만 (틀림·말·뒤로 밀림 없음)
+        if (badStop) ctx.noStar(); // 알려 줬는데도 계속 누름 = 안 멈추고 연타 → 이번 판 열쇠 별만 없음
         rab.classList.remove("hop", "idle");
         U.replay(rab, "oops");
         A.note("E5", { inst: "soft", dur: 0.12, vol: 0.12 });
       } else {
-        // 빨간불/노란불 — 깜짝 멈칫
+        // 빨간불/노란불에 계속 누름 — 깜짝 멈칫
+        badStop = true;
         rab.classList.remove("hop", "idle");
         U.replay(rab, "oops");
-        const b = U.el("div", "lt-bang", KP.E(sig === "r" ? "❗" : "✋"));
+        const b = U.el("div", "lt-bang", KP.E("✋"));
         rab.appendChild(b);
-        ctx.after(700, () => b.remove());
+        ctx.after(1100, () => b.remove());
         A.tone(700, { to: 500, dur: 0.15, vol: 0.1, type: "triangle" });
         if (sig === "r" && lv >= 2 && ctx.pos > 0) {
           ctx.pos = Math.max(0, ctx.pos - 0.35);
           ctx.after(250, ctx.placeRab);
         }
-        const now = Date.now();
-        if (now - lastTalk > 2200) {
-          lastTalk = now;
-          // 판마다 첫 번째는 가벼운 실수(배우는 중), 그다음부터 틀림
-          redMiss++;
-          const soft = redMiss === 1 || forcedSoft;
-          forcedSoft = false;
-          ctx.miss(null, sig === "r" ? "빨간불엔 멈춰요!" : "노란불엔 기다려요!", { soft });
-        }
+        // 판마다 첫 번째는 가벼운 실수(배우는 중), 그다음부터 틀림
+        redMiss++;
+        ctx.miss(null, sig === "r" ? "빨간불엔 멈춰요!" : "노란불엔 기다려요!", { soft: redMiss === 1 });
       }
     };
     ctx.onHop = hop;
@@ -6535,6 +7587,8 @@ KP.game({
    - 맞으면 '콩!' + 눈이 빙글빙글 + 별이 빙글빙글 돌며 쏙 들어감
    - 가끔 보너스 친구(토끼·개구리·병아리)가 나옴 → +3
    - 빈 구멍을 눌러도 벌 없음(흙만 폴폴) / 10마리마다 축하
+   - 10마리마다 '이번 판'이 바뀜(ctx.SETS): 보통 → 대왕 두더지(5번 콩!) → 줄줄이(구멍 차례로 쏙쏙) → 친구들이 많이.
+     배경도 낮 → 노을 → 밤 → 눈밭 (예전엔 3판째부터 똑같은 화면·똑같은 동작이라 지루했음)
    1단계: 구멍 4개·느리게 / 2단계: 6개 / 3단계: 9개·빠르게 + '모자 쓴 두더지는 쉿!'(누르면 모자가 날아가고 가벼운 틀림, 그냥 두면 👍)
    - 모자는 3단계에만 나옴(예전엔 꾸밈으로 1·2단계에도 30%) → 3단계 '골라 누르기' 규칙과 헷갈리지 않게 */
 "use strict";
@@ -6552,6 +7606,26 @@ KP.game({
       .ml-field{flex:1;min-height:0;position:relative;margin:0 12px 12px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);
         background:repeating-linear-gradient(100deg,rgba(255,255,255,.07) 0 40px,rgba(0,0,0,0) 40px 80px),radial-gradient(120% 90% at 50% 10%,#9be36f,#5cbf4a 70%,#4aa83d);
         display:flex;align-items:center;justify-content:center}
+      .ml-field.t1{background:repeating-linear-gradient(100deg,rgba(255,255,255,.07) 0 40px,rgba(0,0,0,0) 40px 80px),linear-gradient(180deg,#ffc58a,#e9b25c 45%,#a9b04a)}
+      .ml-field.t2{background:radial-gradient(circle at 20% 22%,#fff 0 2px,transparent 3px) 0 0/130px 110px,radial-gradient(circle at 70% 60%,#ffeaa0 0 2px,transparent 3px) 0 0/170px 150px,linear-gradient(180deg,#2c3a78,#2f5a72 55%,#2f6b4a)}
+      .ml-field.t3{background:radial-gradient(circle at 30% 30%,#fff 0 4px,transparent 5px) 0 0/90px 80px,linear-gradient(180deg,#bfe0f7,#e6f3fb 50%,#cfe4f2)}
+      /* 대왕 두더지: 한 칸(ml-cell)을 크게 키워 가운데에 */
+      .ml-king{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;pointer-events:none;visibility:hidden}
+      .ml-king.on{visibility:visible;animation:ml-kin .4s cubic-bezier(.2,1.5,.4,1)}
+      /* 대왕의 망치·글자·별은 미리 만들어 숨겨 두고, 때릴 때 켜기만 함 */
+      .ml-king .ml-ham,.ml-king .ml-kong,.ml-king .ml-stars{visibility:hidden;animation:none}
+      .ml-king .ml-stars i{animation:none}
+      .ml-king .ml-ham.on{visibility:visible;animation:ml-ham .5s ease-out forwards}
+      .ml-king .ml-kong.on{visibility:visible;animation:ml-kong .8s cubic-bezier(.2,1.6,.4,1) forwards}
+      .ml-king .ml-stars.on{visibility:visible;animation:ml-fade 1s forwards}
+      .ml-king .ml-stars.on i{animation:ml-orbit .7s linear infinite;animation-delay:var(--dl)}
+      .ml-king canvas{width:1em;height:1em;display:block}
+      .ml-crown canvas{margin:0 auto}
+      @keyframes ml-kin{from{transform:scale(.3)}}
+      .ml-king .ml-cell{pointer-events:auto;margin-top:calc(var(--cs)*.14)}
+      .ml-king .ml-cell.bonk .ml-body{animation:ml-squash .3s}
+      .ml-crown{position:absolute;left:25%;right:25%;top:-24%;font-size:calc(var(--cs)*.3);line-height:1;text-align:center}
+      .ml-field.boss .ml-grid{opacity:.35;transition:opacity .3s}
       .ml-deco{position:absolute;font-size:clamp(24px,3.6vw,36px);pointer-events:none;opacity:.95}
       .ml-grid{display:grid;grid-template-columns:repeat(var(--cols),var(--cs));grid-auto-rows:var(--cs);gap:calc(var(--cs)*.06);position:relative;z-index:1}
       .ml-cell{position:relative;width:var(--cs);height:var(--cs);cursor:pointer}
@@ -6612,6 +7686,14 @@ KP.game({
       d.style.transform = "translate(-50%,-50%)";
       field.appendChild(d);
     });
+    // 판마다 바뀌는 배경 (꾸밈 6개도 같이)
+    const DECO = [deco.map((d) => d[0]), ["🌻", "🍁", "🍄", "🌾", "🐞", "🌻"], ["🌙", "⭐", "🍄", "🌟", "🦉", "⭐"], ["❄️", "⛄", "🌲", "❄️", "🐧", "🌲"]];
+    const decoEls = U.$$(".ml-deco", field);
+    ctx.theme = (k) => {
+      field.classList.remove("t1", "t2", "t3");
+      if (k) field.classList.add("t" + k);
+      decoEls.forEach((d, i) => (d.innerHTML = KP.E(DECO[k][i])));
+    };
     const grid = U.el("div", "ml-grid");
     field.appendChild(grid);
     ctx.body.appendChild(field);
@@ -6639,6 +7721,7 @@ KP.game({
       grid.style.setProperty("--cols", cols);
       grid.style.setProperty("--cs", cs + "px");
       field.style.setProperty("--cs", cs + "px");
+      if (ctx.kingBox) ctx.kingBox.box.style.setProperty("--cs", Math.floor(Math.min(W * 0.7, (H - 20) / 1.3, 420)) + "px");
     };
     addEventListener("resize", () => ctx._active && ctx.layout());
 
@@ -6661,7 +7744,8 @@ KP.game({
       const r = Math.random();
       // 3단계: 모자 쓴 두더지(누르지 않기) 약 28% — 바로 앞도 모자였으면 보통 두더지로 (연달아 '참기'만 나오지 않게)
       const hatOk = lv === 3 && ctx.lastKind !== "hat";
-      h.kind = r < 0.13 ? "friend" : hatOk && r < 0.41 ? "hat" : "mole";
+      const fr = ctx.set === "friends" ? 0.4 : 0.13; // '친구들' 판엔 친구가 자주
+      h.kind = r < fr ? "friend" : hatOk && r < fr + 0.28 ? "hat" : "mole";
       ctx.lastKind = h.kind;
       h.el.classList.remove("hit", "dizzy", "friend", "hat", "hatoff");
       if (h.kind === "friend") {
@@ -6677,7 +7761,7 @@ KP.game({
         }
       }
       h.state = "up";
-      h.t = [2.1, 1.55, 1.15][lv - 1] * U.randf(0.9, 1.2);
+      h.t = [2.1, 1.55, 1.15][lv - 1] * U.randf(0.9, 1.2) * (ctx.set === "row" ? 1.15 : 1);
       void h.el.offsetWidth;
       h.el.classList.add("up");
       A.tone(320, { to: 760, dur: 0.12, vol: 0.12, type: "triangle" });
@@ -6753,6 +7837,10 @@ KP.game({
         if (ctx.count % 3 === 0) KP.voice.say(U.pick(["콩!", "잡았다!", "아야야~", "어지러워~"]));
       }
       h.t = 1.1;
+      ctx.gain(add);
+    };
+    /* 마릿수 더하기 → 10마리마다 축하하고 다음 판(배경·놀이)으로 */
+    ctx.gain = (add) => {
       const prev = ctx.count;
       ctx.count += add;
       ctx.score.add(add);
@@ -6763,8 +7851,126 @@ KP.game({
         // 열쇠 별: 1·2단계는 누르기만 하는 판 → 없음. 3단계는 모자 두더지가 2번 이상 나온 판만 (골라 누르기를 한 판)
         const judged = ctx.level === 3 && ctx.hatSeen >= 2;
         ctx.hatSeen = 0;
-        ctx.after(700, () => (judged || ctx.noStar(), ctx.win({ big, msg: big ? "{부름} 두더지 대장!" : ctx.count + "마리 콩콩!", say: big ? "" : ctx.cheer(ctx.count) })).then((ok) => ok && ctx.setHint()));
+        ctx.after(700, () =>
+          (judged || ctx.noStar(), ctx.win({ big, msg: big ? "{부름} 두더지 대장!" : ctx.count + "마리 콩콩!", say: big ? "" : ctx.cheer(ctx.count) })).then((ok) => {
+            if (!ok) return;
+            ctx.newSet();
+            ctx.setHint();
+          })
+        );
       }
+    };
+    /* ---------- 판마다 다른 놀이 ---------- */
+    ctx.SETS = ["basic", "king", "row", "friends"];
+    ctx.newSet = () => {
+      ctx.kingOff();
+      ctx.set = ctx.SETS[ctx.ms % ctx.SETS.length];
+      ctx.theme(ctx.ms % 4);
+      ctx.kingDone = false;
+      ctx.rowI = 0;
+      if (!ctx.ms) return;
+      ctx.say({ row: "두더지가 줄줄이 나와요!", friends: "친구들이 놀러 왔어요!" }[ctx.set] || "두더지가 쏙 나오면 콩!");
+      ctx.pause = 1;
+      if (ctx.set === "king") ctx.after(1200, ctx.kingMake); // 7마리 잡는 동안 미리 만들기
+    };
+    /* 대왕 두더지: 5번 콩! → 3마리로 침 (7마리 넘게 잡았을 때 나와 10마리를 채움). 기다려 주고, 도망가지 않음 */
+    /* 큰 그림은 제 크기로 한 번만 그려 둠(캔버스) — 나올 때·때릴 때 큰 그림을 처음 그리느라 멈칫하던 것 */
+    const bake = (em, px) => {
+      const cv = document.createElement("canvas");
+      cv.width = cv.height = Math.ceil(px * Math.min(2, devicePixelRatio || 1));
+      KP.drawE(cv.getContext("2d"), em, cv.width / 2, cv.width / 2, cv.width);
+      return cv;
+    };
+    const KING_E = ["👑", "🔨", "💫", "⭐"];
+    KP.loadE(KING_E);
+    /* 대왕을 숨긴 채 미리 만들기. 한꺼번에 하면 그 순간 멈칫 → 0.2초씩 나눠서 (급하면 kingUp 이 남은 것을 바로 함) */
+    ctx.kingMake = () => {
+      if (ctx.kingBox || ctx.set !== "king") return;
+      const box = U.el("div", "ml-king"),
+        c = U.el("div", "ml-cell", MOLE);
+      c.dataset.tap = "1";
+      box.appendChild(c);
+      field.appendChild(box);
+      const K = (ctx.kingBox = { box, el: c, n: 0, ham: [], kong: [] });
+      ctx.layout();
+      const cs = parseFloat(box.style.getPropertyValue("--cs")) || 300;
+      const add = (cls, kid) => {
+        const e = U.el("div", cls);
+        if (kid) e.appendChild(kid);
+        c.appendChild(e);
+        return e;
+      };
+      const text = (a, z) => {
+        for (let i = a; i <= z; i++) (K.kong[i] = add("ml-kong")).textContent = i < 5 ? U.NAT[i] + "!" : "뿅!";
+      };
+      K.jobs = [
+        () => U.$(".ml-mole", c).appendChild(U.el("div", "ml-crown")).appendChild(bake("👑", cs * 0.3)),
+        () => K.ham.push(add("ml-ham", bake("🔨", cs * 0.62))),
+        () => K.ham.push(add("ml-ham", bake("🔨", cs * 0.62))),
+        () => text(1, 2),
+        () => text(3, 5),
+        () => {
+          K.stars = add("ml-stars");
+          ["💫", "⭐", "💫"].forEach((e, i) => {
+            const s = U.el("i");
+            s.style.setProperty("--dl", -i * 0.23 + "s");
+            s.appendChild(bake(e, cs * 0.14));
+            K.stars.appendChild(s);
+          });
+        },
+      ];
+      const step = () => {
+        if (ctx.kingBox !== K || !K.jobs.length) return;
+        K.jobs.shift()();
+        ctx.after(200, step);
+      };
+      KP.loadE(KING_E).then(() => ctx.kingBox === K && ctx._active && step());
+    };
+    ctx.kingUp = () => {
+      ctx.kingMake();
+      const K = ctx.kingBox,
+        c = K.el;
+      while (K.jobs.length) K.jobs.shift()();
+      field.classList.add("boss");
+      ctx.kingDone = true;
+      ctx.king = K;
+      K.box.classList.add("on");
+      void c.offsetWidth;
+      c.classList.add("up");
+      A.tone(150, { to: 420, dur: 0.4, vol: 0.16, type: "triangle" });
+      ctx.say("대왕 두더지다! 콩콩콩 눌러요! 👑", "대왕 두더지다! 콩콩콩 눌러요!");
+      ctx.setHint();
+      ctx.fast(c, () => {
+        const k = ctx.king;
+        if (!k || k.n >= 5) return;
+        k.n++;
+        // 연타해도 앞 글자·앞 망치가 겹쳐 보이지 않게 앞의 것은 끔
+        k.ham[k.n % 2 ? 1 : 0].classList.remove("on");
+        k.ham[k.n % 2].classList.add("on");
+        if (k.kong[k.n - 1]) k.kong[k.n - 1].classList.remove("on");
+        k.kong[k.n].classList.add("on");
+        A.kick({ vol: 0.4 });
+        A.note(A.SCALE[k.n + 2], { inst: "marimba", dur: 0.25, vol: 0.3 });
+        if (k.n < 5) {
+          U.replay(c, "bonk");
+          KP.voice.say(U.NAT[k.n] + "!");
+          return;
+        }
+        c.classList.add("hit", "dizzy");
+        k.stars.classList.add("on");
+        ctx.after(60, () => c.classList.remove("up"));
+        A.sfx("sparkle");
+        KP.voice.say("다섯! 잡았다!");
+        ctx.after(1000, () => {
+          ctx.kingOff();
+          ctx.gain(3);
+        });
+      });
+    };
+    ctx.kingOff = () => {
+      if (ctx.kingBox) ctx.kingBox.box.remove();
+      ctx.king = ctx.kingBox = null;
+      field.classList.remove("boss");
     };
 
     // 축하 음성: 자연 음성 조각이 있는 말로 ("열 마리 콩콩!" / 없는 수는 "십삼! 잡았다!") — 예전 "십! 콩콩!" 은 '콩콩!' 조각이 없어 기기 목소리
@@ -6775,6 +7981,7 @@ KP.game({
     // 손가락 힌트: 축하(ctx.win)가 힌트를 지우므로 축하가 끝나면 다시 설정 (진행형 놀이)
     ctx.setHint = () =>
       ctx.hint(() => {
+        if (ctx.king) return ctx.king.el;
         const h = ctx.holes.find((x) => x.state === "up" && x.kind !== "hat");
         return h && h.el;
       }, "두더지가 나오면 콩 눌러요!");
@@ -6794,14 +8001,26 @@ KP.game({
       }
       ctx.spawnT -= dt;
       const ups = ctx.holes.filter((h) => h.state === "up").length;
-      const maxUp = [1, 2, 2][lv - 1];
+      const maxUp = [1, 2, 2][lv - 1] + (ctx.set === "row" ? 1 : 0);
+      if (ctx.king) return;
+      if (ctx.set === "king" && !ctx.kingDone && ctx.count % 10 >= 7) {
+        // 나와 있던 두더지가 다 들어가면 대왕 등장
+        if (!ups && ctx.pause <= 0) ctx.kingUp();
+        return;
+      }
       if (ctx.pause <= 0 && ctx.spawnT <= 0 && ups < maxUp) {
         const free = ctx.holes.filter((h) => h.state === "down" && h.t <= 0 && h !== ctx.lastHole);
         if (free.length) {
-          const h = U.pick(free);
+          let h = U.pick(free);
+          if (ctx.set === "row") {
+            // 줄줄이: 구멍 차례대로 (그 구멍이 아직 바쁘면 조금 기다림)
+            h = ctx.holes[ctx.rowI % ctx.holes.length];
+            if (h.state !== "down" || h.t > 0) return;
+            ctx.rowI++;
+          }
           ctx.lastHole = h;
           ctx.popUp(h);
-          ctx.spawnT = [0.9, 0.65, 0.45][lv - 1] * U.randf(0.7, 1.3);
+          ctx.spawnT = ctx.set === "row" ? [0.65, 0.5, 0.4][lv - 1] : [0.9, 0.65, 0.45][lv - 1] * U.randf(0.7, 1.3);
         }
       }
     };
@@ -6816,6 +8035,8 @@ KP.game({
     ctx.hatSeen = 0;
     ctx.hatTold = false;
     ctx.lastKind = null;
+    ctx.kingOff();
+    ctx.newSet();
     ctx.build(n);
     ctx.curN = n;
     ctx.say("두더지가 쏙 나오면 콩! 눌러요 🔨");
@@ -6827,7 +8048,12 @@ KP.game({
         if (want !== ctx.curN && !KP.celebrating) {
           ctx.curN = want;
           ctx.build(want);
-          KP.voice.say("구멍이 " + (want === 6 ? "여섯" : "아홉") + " 개가 되었어요!");
+          // 새 판 안내("친구들이 놀러 왔어요!")와 거의 동시에 말해 서로 잘리던 것 → 앞 말이 끝나면 말함
+          const told = () => {
+            if (KP.voice.busy()) return ctx.after(300, told);
+            KP.voice.say("구멍이 " + (want === 6 ? "여섯" : "아홉") + " 개가 되었어요!");
+          };
+          if (want > 4) ctx.after(400, told);
         }
         // 안전망: 힌트가 어디서든 지워졌으면(축하 등) 다시 걸기
         if (!ctx._hint && !KP.celebrating) ctx.setHint();
@@ -6846,7 +8072,8 @@ KP.game({
    2단계: 처음에 모두 잠깐 보여 준 뒤 닫고 "강아지는 어디 있을까?" 찾기 (2마리)
    3단계: 문 4개, 3마리 찾기 + 문을 닫은 뒤 "잘 보세요!" 두 집이 슝 자리를 바꿈(한 번) — 집을 눈으로 따라가야 함
    - 2·3단계 처음 보여 줄 때 이름을 말로도 ("곰!") — 글 못 읽는 아이도 이름을 들음
-   - 틀리면 문 속 친구가 "나 아니야~" 하고 다시 닫힘 */
+   - 틀리면 문 속 친구가 "나 아니야~" 하고, 찾을 때까지 문이 열려 있음 → 남은 집이 줄어 다시 찾기 쉬움
+     (2026-12: 틀림 11 : 이김 10 — 바로 닫혀서 같은 집을 또 여는 일이 많을 수 있었음). 두 번 틀리면 찾는 친구 집에서 똑똑! 울음소리 */
 "use strict";
 KP.game({
   id: "peekaboo",
@@ -6854,6 +8081,7 @@ KP.game({
   name: "까꿍 놀이",
   cat: "play",
   levels: 3,
+  hardMiss: 3, // 한 판에 2~3마리 찾음
   score: "⭐",
   setup(ctx) {
     const U = KP.u;
@@ -6963,6 +8191,7 @@ KP.game({
     };
     const close = (h) => {
       h.classList.remove("open", "pk-no", "pk-yes");
+      h.querySelectorAll(".pk-say").forEach((s) => s.remove()); // 문을 닫으면 이름표도 (남아 있으면 답이 보임)
       ctx.after(250, ctx.shut);
     };
 
@@ -6991,7 +8220,7 @@ KP.game({
         opened++;
         if (opened === n) {
           busy = true;
-          ctx.after(2200, async () => {
+          ctx.after(2600, async () => {
             ctx.score.add();
             ctx.round++;
             const big = ctx.round % 4 === 0;
@@ -7008,10 +8237,12 @@ KP.game({
 
     /* ---------- 기억해서 찾기 ---------- */
     const asks = U.sample(animals, lv === 3 ? 3 : 2);
-    let ai = 0;
-    ctx.say("누가 어디에 사는지 잘 보세요! 👀");
+    let ai = 0,
+      wrongN = 0; // 이번 친구를 찾는 동안 틀린 횟수
+    const intro = ctx.say("누가 어디에 사는지 잘 보세요! 👀");
     tapHouse = (h) => {
-      if (busy || h.classList.contains("open")) return;
+      if (busy) return;
+      if (h.classList.contains("open")) return void U.replay(h, "knock");
       const target = asks[ai];
       U.replay(h, "knock");
       open(h);
@@ -7020,12 +8251,16 @@ KP.game({
         h.classList.add("found", "pk-yes");
         A.sfx("good");
         bubble(h, "까꿍!");
-        KP.voice.say("까꿍! 찾았다! " + h.a[1] + "! " + h.a[2] + "!");
+        const said = KP.voice.say("까꿍! 찾았다! " + h.a[1] + "! " + h.a[2] + "!");
         ctx.score.add();
         ai++;
+        wrongN = 0;
+        ctx._stuck = 0;
         ctx.after(1800, async () => {
+          await Promise.race([said, ctx.wait(1700)]); // 울음소리가 다음 질문·축하에 잘리지 않게 (이 말은 3.2초쯤)
+          if (!live()) return;
           if (ai < asks.length) {
-            close(h);
+            houses.forEach((x) => x.classList.contains("open") && close(x));
             h.classList.remove("found");
             ctx.after(450, askNext);
           } else {
@@ -7040,10 +8275,22 @@ KP.game({
         bubble(h, "나 아니야~");
         ctx.miss(null, "나는 " + h.a[1] + "! 나 아니야~");
         busy = true;
-        ctx.after(1500, () => {
-          close(h);
+        // 이 문은 열어 둔 채로 다시 고르기 (여긴 아니라는 게 보이게)
+        ctx.after(1100, () => {
+          h.classList.remove("pk-no");
           busy = false;
         });
+        if (++wrongN >= 2)
+          ctx.after(1700, () => {
+            const r = houses.find((x) => x.a === target);
+            if (asks[ai] !== target || r.classList.contains("open")) return;
+            ctx._hinted = true; // 정답을 알려 줌 → 열쇠 별 없음
+            U.replay(r, "knock");
+            A.noise({ bp: 500, q: 2, dur: 0.07, vol: 0.3 });
+            A.noise({ bp: 500, q: 2, dur: 0.07, vol: 0.3, when: 0.2 });
+            bubble(r, target[2] + "!", 2000);
+            KP.voice.say(target[2] + "!", { queue: true });
+          });
       }
     };
     const askNext = () => {
@@ -7079,22 +8326,25 @@ KP.game({
       ctx.after(800, () => [a, b].forEach((h) => (h.classList.remove("swap"), (h.style.translate = ""))));
     };
     // 처음에 모두 보여 주기 (이름은 말로도)
-    const showMs = lv === 3 ? 3000 : 2500;
-    ctx.after(500, () => {
-      houses.forEach((h, i) =>
-        ctx.after(i * 650, () => {
-          open(h);
-          bubble(h, h.a[1], showMs);
-          KP.voice.say(h.a[1] + "!");
-        })
-      );
-      ctx.after((n - 1) * 650 + showMs, () => {
+    const round = ctx._pkTok = (ctx._pkTok || 0) + 1;
+    const live = () => ctx._active && round === ctx._pkTok;
+    ctx.after(500, async () => {
+      await Promise.race([intro, ctx.wait(2400)]); // 첫 안내가 첫 이름에 잘리지 않게
+      if (!live()) return;
+      // 한 집씩: 이름을 다 말한 뒤 다음 집 (예전엔 0.65초마다 열려 앞 이름이 잘림)
+      for (const h of houses) {
+        open(h);
+        bubble(h, h.a[1], 5200);
+        await Promise.all([ctx.wait(700), Promise.race([KP.voice.say(h.a[1] + "!"), ctx.wait(1500)])]);
+        if (!live()) return;
+      }
+      ctx.after(1500, () => {
         houses.forEach(close);
         KP.voice.say("문을 닫았어요!");
         if (lv < 3) return ctx.after(1100, askNext);
         // 3단계: 잘 보세요! → 두 집이 자리를 바꿈
         ctx.after(1200, () => {
-          KP.voice.say("잘 보세요!");
+          KP.voice.say("잘 보세요!", { queue: true });
           ctx.after(700, () => {
             swap();
             ctx.after(1300, askNext);
@@ -7117,6 +8367,10 @@ KP.game({
      (예전엔 앞가림이 허리 아래를 가려 변기에 빠진 것처럼 보였음 — 앞가림은 쓰지 않음). 앉아 있는 동안 시트 구멍은 물빛 대신 그늘색
    - 뚜껑은 배경 그림에서 닫혀 있어 → 변기에 가면 캔버스로 연 모습(세운 뚜껑·변기 시트·물)을 덮어 그림. 물 내림 소용돌이도 여기
    - 세로 화면(폰·태블릿 세로)은 배경이 양옆으로 잘려서 → 카메라가 친구를 따라 옆으로 이동(focusP 를 바꾸고 무대 다시 맞춤)
+   - 판마다 응가 / 쉬 번갈아(끙끙 ↔ 쪼르르), 헷갈리는 물건도 쿠키·사과 / 곰인형·공·자동차로 바뀜
+   - 위쪽 '순서 그림 줄'(실제 화장실에 붙이는 그림처럼): 끝난 것 체크, 지금 할 것 크게. 3단계는 해낸 것만 채워짐. 누르면 지금 할 일을 알려 줌
+   - 틀림으로 세지 않는 누름 (2026-12: 틀림 17 : 이김 7 의 까닭 — 잘하고 있는 아이의 누름이 틀림으로 세어지고 단계가 내려갔음):
+     친구를 콕(언제든 반응만) · 바지 전에 변기(뚜껑이 들썩 + "먼저 바지를 내려요!") · 물 내릴 때 변기(손잡이와 같게) · 쿠키/곰인형 연타(판마다 한 번만 셈)
    - 지저분한 그림·말 없음 ('퐁당!', '시원하다!' 정도). 단계: 1 순서 안내(할 물건이 반짝) → 2 '다음엔 뭘 할까요?' → 3 혼자서. 시간 제한 없음
    공용: _shared/clay-stage.js · doll-actor.js · play-feedback.js · play/_care.js(순서·문지르기 판·표면 마스크) */
 "use strict";
@@ -7126,6 +8380,7 @@ KP.game({
   name: "응가 끙끙 화장실",
   cat: "play",
   levels: 3,
+  hardMiss: 3, // 한 판에 순서를 여섯 번 고름 (한두 번 헷갈린 것은 괜찮음)
   score: "🧻",
   setup(ctx) {
     const U = KP.u;
@@ -7157,9 +8412,19 @@ KP.game({
       .pt-teddy{z-index:7}
       .pt-lever{z-index:5;pointer-events:none;transform-origin:72% 52%;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
       .pt-lever img{transform:scaleX(-1);clip-path:inset(0 0 21% 0)}
+      /* 순서 그림 줄: 바지 내리기(아래로 치우쳐 쭈글)·올리기(위로) */
+      .kc-seq .pt-dn{transform:translateY(18%) scaleY(.6)}
+      .kc-seq .pt-up{transform:translateY(-6%)}
+      .kc-seq .pt-lv{transform:scaleX(-1) scale(1.1)}
       .pt-lever.down{transform:rotate(-38deg)}
       .pt-lever.glow img{animation:pt-glowL 1.1s ease-in-out infinite alternate}
       @keyframes pt-glowL{from{filter:drop-shadow(0 4px 3px rgba(60,40,20,.3))}to{filter:drop-shadow(0 0 8px rgba(255,205,40,1)) drop-shadow(0 0 3px #fff)}}
+      /* 폰: 창턱이 화면 밖이라 창턱 대신 벽 선반 (쿠키·사과가 허공에 뜨거나 잘려 안 보이지 않게) */
+      .pt-shelf{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:9px 9px 12px 12px/45% 45% 60% 60%;
+        background:linear-gradient(#fbf0da,#efdcba 38%,#d3b88c);box-shadow:0 7px 7px rgba(80,60,30,.3),inset 0 2px 1px rgba(255,255,255,.6)}
+      .pt-shelf::before,.pt-shelf::after{content:"";position:absolute;top:86%;width:13%;height:75%;border-radius:0 0 45% 45%;background:linear-gradient(90deg,#e6d0a8,#cbb084);z-index:-1}
+      .pt-shelf::before{left:14%}
+      .pt-shelf::after{right:14%}
       .pt-strip{position:absolute;left:0;top:0;z-index:4;pointer-events:none;transform-origin:50% 0;transform:scaleY(0);border-radius:0 0 18% 18%/0 0 8% 8%;
         background:repeating-linear-gradient(180deg,transparent 0 31%,rgba(170,155,130,.35) 31% 32.5%),linear-gradient(90deg,#efe9dc,#fffdf7 30%,#fbf6ec 70%,#e6dfd0);
         box-shadow:0 3px 4px rgba(60,40,20,.2);transition:transform .45s ease-out,opacity .4s}
@@ -7191,6 +8456,8 @@ KP.game({
     };
     // 무대(clay-stage) 층 사이에 끼울 것: 뒤 캔버스(배경 바로 위) · 바지(3D 위, 앞가림 아래) — makeStage 에서 제자리로 옮김
     ctx.back = mk("pt-back", "", "canvas");
+    ctx.shelf = mk("pt-shelf");
+    ctx.shelf.hidden = true;
     ctx.pants = mk("pt-pants", '<img alt="" src="' + IMG + 'pants.png">');
     ctx.strip = mk("pt-strip");
     ctx.lever = mk("pt-obj pt-lever", '<img alt="" draggable="false" src="' + IMG + 'lever.png">');
@@ -7198,6 +8465,28 @@ KP.game({
     ctx.teddy = mk("pt-obj pt-teddy", '<img alt="" draggable="false" src="' + IMG + 'teddy.png">');
     ctx.cookie.setAttribute("aria-label", "쿠키");
     ctx.teddy.setAttribute("aria-label", "곰인형");
+    // 헷갈리는 물건 바꾸기 (창턱 / 바닥) — 그림이 아직 없으면 이모지
+    ctx.LURE = {
+      cookie: [["cookie.png"], ["apple.webp", "🍎"]],
+      teddy: [["teddy.png"], ["ball.webp", "⚽"], ["car.webp", "🚗"]],
+    };
+    ctx.setLure = (k, i) => {
+      const [f, em] = ctx.LURE[k][i % ctx.LURE[k].length], el = ctx[k];
+      if (el._lure === f) return;
+      el._lure = f;
+      el.innerHTML = "";
+      if (el._noArt && el._noArt[f]) return void (el.innerHTML = KP.E(em));
+      const im = new Image();
+      im.alt = "";
+      im.draggable = false;
+      if (em)
+        im.addEventListener("error", () => {
+          (el._noArt = el._noArt || {})[f] = 1;
+          if (el._lure === f) el.innerHTML = KP.E(em);
+        });
+      im.src = IMG + f;
+      el.appendChild(im);
+    };
     ctx.hit = {};
     for (const [k, label] of [["toilet", "변기"], ["paper", "휴지"], ["flush", "물 내림 손잡이"], ["sink", "세면대"], ["doll", "친구"]]) {
       ctx.hit[k] = mk("pt-hit pt-" + k);
@@ -7234,6 +8523,8 @@ KP.game({
       start: [0.5, 0.92], startP: [0.36, 0.92], front: [0.29, 0.94], seat: [0.1866, 0.775], sitAt: [0.19, 0.8], hip: 0.55, mid: [0.63, 0.92], sink: [0.83, 0.93],
       boxes: { toilet: [0.04, 0.33, 0.28, 0.66], flush: [0.025, 0.36, 0.11, 0.47], paper: [0.256, 0.333, 0.338, 0.5], sink: [0.735, 0.31, 0.95, 0.58] },
       strip: [0.2956, 0.49, 0.05], // 휴지 끝 (가운데 u, 위 v, 폭 u)
+      cookieP: [0.353, 0.262, 0.062], // 폰 세로: 휴지걸이 위쪽 벽 선반
+      cookieL: [0.682, 0.5, 0.062], // 폰 가로: 창문과 세면대 사이 벽 선반 (창턱은 화면 위로 잘림)
       cookie: [0.415, 0.295, 0.072], teddy: [0.1, 0.9, 0.055], // 가운데 u · 바닥 v · 폭 u (쿠키는 창턱, 곰인형은 변기 왼쪽 앞 바닥)
     };
     ctx.token = 0;
@@ -7274,7 +8565,7 @@ KP.game({
       st = CS.create(ctx.scene, ctx.BG, opt);
     }
     // 층 순서: 배경 → 뒤 캔버스(연 뚜껑) → [그림 인형] → 3D → 바지 → …
-    st.bgEl.after(ctx.back);
+    st.bgEl.after(ctx.back, ctx.shelf);
     st.frontEl.before(ctx.pants);
     ctx.st = st;
     return st;
@@ -7300,7 +8591,10 @@ KP.game({
     return { species: sp };
   },
   async start(ctx, again) {
-    if (!again) ctx.round = 0;
+    if (!again) {
+      ctx.round = 0;
+      ctx.turn = KP.care.turn("potty"); // 지난번에 이어지는 차례 (응가/쉬 …)
+    }
     const tok = ++ctx.token;
     ctx.scene.querySelectorAll(".pt-load").forEach((e) => e.remove());
     const wait = KP.u.el("div", "pt-load", KP.E("🚽") + " 준비 중");
@@ -7451,6 +8745,11 @@ KP.game({
     ctx.pantsDown = 0;
     ctx.sit = false;
     ctx.stage = "enter";
+    ctx.scene.querySelectorAll(".kc-seq").forEach((e) => e.remove());
+    KP.care.turnSeen("potty", ctx.turn);
+    const pee = ctx.turn % 2 === 1; // 판마다 응가 / 쉬
+    ctx.setLure("cookie", ctx.turn);
+    ctx.setLure("teddy", ctx.turn);
     ctx.lever.classList.remove("down", "glow");
     ctx.strip.classList.remove("on", "fly");
     ctx.cookie.classList.remove("away", "glow");
@@ -7540,6 +8839,7 @@ KP.game({
       box(e, x, p.y - h, x + w, p.y);
     };
     let wig = 0,
+      shelfOn = null, // 벽 선반 자리 (cookieP / cookieL)
       pantsBase = null,
       pantsWr = "";
     ctx.track = (dt) => {
@@ -7548,7 +8848,17 @@ KP.game({
       // 물 내림 손잡이 (배경의 손잡이 위에 점토 손잡이를 겹침)
       const lp = st.uvToPx(P.lever[0], P.lever[1]), lw = 0.06 * v.fw, lh = lw * (211 / 239);
       box(ctx.lever, lp.x - lw * 0.6, lp.y - lh * 0.5, lp.x + lw * 0.4, lp.y + lh * 0.5);
-      propAt(ctx.cookie, P.cookie, 252 / 219);
+      // 창턱이 잘려 안 보이면 벽 선반에 올림 (카메라가 옆으로 옮겨 간 뒤에는 그대로 둠)
+      if (ctx.stage === "enter" || ctx.stage === "wiggle") {
+        const c = st.uvToPx(P.cookie[0], P.cookie[1]), cw = Math.max(80, P.cookie[2] * v.fw);
+        shelfOn = tall() ? (c.x + cw / 2 > st.w - 8 ? P.cookieP : null) : c.y - cw * 0.6 < 0 ? P.cookieL : null;
+      }
+      ctx.shelf.hidden = !shelfOn || tall() !== (shelfOn === P.cookieP);
+      if (!ctx.shelf.hidden) {
+        const q = st.uvToPx(shelfOn[0], shelfOn[1]), hw = Math.max(80, shelfOn[2] * v.fw) * 0.56;
+        box(ctx.shelf, q.x - hw, q.y - 5, q.x + hw, q.y + Math.max(13, v.fh * 0.02));
+      }
+      propAt(ctx.cookie, ctx.shelf.hidden ? P.cookie : shelfOn, 252 / 219);
       propAt(ctx.teddy, P.teddy, 201 / 256);
       // 휴지 끝
       const sp = st.uvToPx(P.strip[0], P.strip[1]), sw = P.strip[2] * v.fw;
@@ -7578,8 +8888,9 @@ KP.game({
         box(ctx.hit.doll, b.l - 6, b.t, Math.max(b.cx + 30, Math.min(b.r + 6, pr - 2)), b.t + b.h * 0.62);
       }
       else {
+        // 서 있을 때는 머리부터 발까지 (얼굴을 눌러도 반응하게) — 옆의 변기는 가리지 않게 가운데만
         const hw = Math.max(pw * 0.75, 44);
-        box(ctx.hit.doll, kx - hw, Math.min(upY, py) - ph * 0.75, kx + hw, Math.max(b.b, py + ph * 0.6));
+        box(ctx.hit.doll, kx - hw, Math.min(b.t + b.h * 0.12, py - ph * 0.75), kx + hw, Math.max(b.b, py + ph * 0.6));
       }
       // 꼼지락: 들썩들썩 + 좌우로
       if (ctx.stage === "wiggle") {
@@ -7638,10 +8949,31 @@ KP.game({
     ctx.stage = "wiggle";
     C.pop(ctx, ctx.scene, dollCx(), dollTop(), "꼼지락");
     A.tone(520, { to: 640, dur: 0.12, vol: 0.1, type: "triangle" });
+    /** 친구를 콕: 언제 눌러도 반응만 (틀림 아님) */
+    let pokeN = 0;
+    const pokeDoll = () => {
+      act.react("belly", 0.04);
+      A.sfx("boing");
+      C.pop(ctx, ctx.scene, dollCx(), dollTop(), ["히히", "까르르", "간질간질"][pokeN++ % 3]);
+    };
+    let kidN = 0;
+    ctx.onKid = () => {
+      if (ctx.stage !== "wiggle" || !live()) return;
+      act.react("belly", 0.05);
+      A.tone(200, { to: 150, dur: 0.22, vol: 0.14 });
+      C.pop(ctx, ctx.scene, dollCx(), dollTop(), pee ? "쉬 마려워!" : "꾸르륵");
+      if (++kidN % 2) KP.voice.say("음, 배가 신호를 보내는 것 같아요!");
+      if (kidN >= 3) showToilet();
+    };
+    const showToilet = () => {
+      ctx._hinted = true;
+      ctx.hit.toilet.classList.add("glow");
+    };
+    let lureN = 0;
     const ac = window.AbortController ? new AbortController() : null;
     let done = false;
     // 물건은 바로 누를 수 있음 (말이 끝나기 전에 눌러도 됨)
-    ctx.after(900, () => live() && !done && ctx.say("어? 친구가 꼼지락꼼지락! 어디에 가야 할까요?"));
+    ctx.after(250, () => live() && !done && ctx.say("어? 친구가 꼼지락꼼지락! 어디에 가야 할까요?"));
     const picked = await new Promise((res) => {
       const right = () => {
         if (done || !live()) return;
@@ -7650,8 +8982,11 @@ KP.game({
       };
       const wrong = (el) => {
         if (done || !live()) return;
-        ctx.miss(el, "음, 배가 신호를 보내는 것 같아요!");
-        A.tone(400, { to: 300, dur: 0.15, vol: 0.1 });
+        // 틀림은 한 판에 한 번만 (1단계는 정답이 반짝이는 안내 판이라 안 셈) — 두 번째부터는 변기를 알려 줌
+        lureN++;
+        ctx.miss(el, lureN === 1 ? "음, 배가 신호를 보내는 것 같아요!" : "화장실을 눌러요!", { soft: lv === 1 || lureN > 1 });
+        act.play.tilt = 0.2;
+        if (lureN > 1) showToilet();
       };
       const on = (el, f) => el.addEventListener("click", () => (KP.audio.unlock(), f(el)), ac ? { signal: ac.signal } : false);
       on(ctx.hit.toilet, right);
@@ -7667,20 +9002,22 @@ KP.game({
     if (ac) ac.abort();
     if (!picked || !live()) return;
     ctx.hint(null);
+    ctx.onKid = null;
     ctx.hit.toilet.classList.remove("glow");
     A.sfx("good");
     ctx.cookie.classList.add("away");
     ctx.teddy.classList.add("away");
     ctx.stage = "walk";
-    KP.voice.say("응가가 마려운가 봐요! 화장실에 가요!");
+    // 걸어가는 동안 말이 다음 질문에 잘리지 않게 함께 기다림 (길어도 3.2초)
+    const goSay = ctx.say(pee ? "쉬가 마려워요. 화장실에 가요!" : "응가가 마려운가 봐요! 화장실에 가요!");
     pan(0.2);
-    await walk(P.front);
+    await Promise.all([walk(P.front), Promise.race([goSay, ctx.wait(3200)])]);
     if (!live()) return;
     act.a.yaw = 0;
 
     /* ---------- 2) 순서대로 (장면 속 물건) ---------- */
     const TOOLS = [
-      { id: "pants", el: ctx.hit.doll },
+      { id: "pants", el: ctx.hit.doll, easy: pokeDoll },
       { id: "toilet", el: ctx.hit.toilet },
       { id: "paper", el: ctx.hit.paper },
       { id: "flush", el: ctx.hit.flush },
@@ -7694,7 +9031,16 @@ KP.game({
     const steps = [
       {
         tool: "pants",
+        pic: 0,
         say: "먼저 바지를 내려요!",
+        easy: {
+          // 변기를 또 누름 = 맞는 생각. 뚜껑이 들썩 + 먼저 할 일을 알려 줌
+          toilet: () => {
+            A.tone(700, { to: 900, dur: 0.08, vol: 0.12, type: "triangle" });
+            tween(520, (k) => ctx.stage === "walk" && (ctx.lidOpen = Math.sin(Math.PI * k) * 0.35));
+            C.nudge(true);
+          },
+        },
         act: async () => {
           ctx.stage = "pants";
           await pantsTo(1);
@@ -7704,6 +9050,7 @@ KP.game({
       },
       {
         tool: "toilet",
+        pic: 1,
         say: "변기에 앉아요!",
         act: async () => {
           ctx.stage = "sit";
@@ -7728,31 +9075,33 @@ KP.game({
           new Promise((res) => {
             let n = 0;
             ctx.stage = "push";
-            ctx.say("끙끙 힘을 줘요! 친구를 콕콕 눌러요!");
+            ctx.say(pee ? "쉬이이. 친구를 콕콕 눌러요!" : "끙끙 힘을 줘요! 친구를 콕콕 눌러요!");
             ctx.hit.doll.classList.add("glow");
             ctx.hint(() => ctx.hit.doll, "친구를 콕콕 눌러요!");
             ctx.onKid = () => {
               if (n >= 3 || !live()) return;
               n++;
               act.react("belly", 0.05);
-              act.mood(n < 3 ? "pain" : "happy");
-              A.tone(220 - n * 20, { to: 180 - n * 20, dur: 0.18, vol: 0.18 });
-              C.pop(ctx, ctx.scene, dollCx() + U.randf(-20, 20), dollTop(), "끙!");
+              act.mood(n < 3 && !pee ? "pain" : "happy");
+              if (pee) A.noise({ dur: 0.5, vol: 0.09, bp: 1500, bpTo: 1100, q: 1.2 });
+              else A.tone(220 - n * 20, { to: 180 - n * 20, dur: 0.18, vol: 0.18 });
+              C.pop(ctx, ctx.scene, dollCx() + U.randf(-20, 20), dollTop(), pee ? "쉬이~" : "끙!");
               if (n < 3) return;
               ctx.onKid = null;
               ctx.hit.doll.classList.remove("glow");
               ctx.hint(null);
               ctx.after(600, () => {
-                A.sfx("drop");
+                A.sfx(pee ? "water" : "drop");
                 const lp = st.uvToPx(P.lid[0], P.lid[1]);
-                C.pop(ctx, ctx.scene, lp.x + act.box().w * 0.6, lp.y, "퐁당!", true);
+                C.pop(ctx, ctx.scene, lp.x + act.box().w * 0.6, lp.y, pee ? "쪼르르!" : "퐁당!", true);
                 ctx.after(700, () => {
-                  KP.voice.say("시원하다!");
+                  const cool = KP.voice.say("시원하다!");
                   act.happy();
                   const b = act.box();
                   S.burst(b.cx, b.t + b.h * 0.3, 18, "star", 0.8);
                   A.sfx("sparkle");
-                  ctx.after(900, () => {
+                  Promise.all([ctx.wait(900), Promise.race([cool, ctx.wait(1800)])]).then(() => {
+                    if (!live()) return;
                     act.mood("normal");
                     ctx.stage = "pushed";
                     res();
@@ -7764,6 +9113,7 @@ KP.game({
       },
       {
         tool: "paper",
+        pic: 2,
         say: "휴지로 쓱쓱 닦아요!",
         act: async () => {
           ctx.stage = "paper";
@@ -7785,7 +9135,10 @@ KP.game({
       },
       {
         tool: "pants",
+        pic: 3,
         say: "일어나서 바지를 올려요!",
+        // 물 먼저 내리는 집도 있음 → 틀렸다고 하지 않고 지금 할 일만 알려 줌
+        easy: { toilet: () => C.nudge(true), flush: () => C.nudge(true) },
         act: async () => {
           ctx.stage = "stand";
           A.sfx("boing");
@@ -7800,6 +9153,8 @@ KP.game({
       },
       {
         tool: "flush",
+        pic: 4,
+        also: ["toilet"], // 작은 손잡이 대신 변기를 눌러도 물 내리기
         say: "물을 내려요!",
         act: async () => {
           ctx.stage = "flush";
@@ -7824,6 +9179,7 @@ KP.game({
       },
       {
         tool: "wash",
+        pic: 5,
         say: "마지막으로 손을 뽀득뽀득 씻어요!",
         act: async () => {
           ctx.stage = "towash";
@@ -7842,16 +9198,20 @@ KP.game({
         },
       },
     ];
-    const ok = await C.routine(ctx, { bar: ctx._bar || (ctx._bar = U.el("div", "kc-bar")), tools: TOOLS, steps, mode: lv, ask: lv === 2 ? "화장실에 왔어요! 먼저 뭘 할까요?" : lv === 3 ? "혼자서 해 볼까요?" : null });
+    const pic = (f, cls) => '<img alt="" src="' + ctx.IMG + f + '"' + (cls ? ' class="' + cls + '"' : "") + ">";
+    const strip = C.strip(ctx, ctx.scene, [pic("pants.png", "pt-dn"), KP.E("🚽"), pic("paper.png"), pic("pants.png", "pt-up"), pic("lever.png", "pt-lv"), KP.E("🧼")], { hidden: lv === 3, onTap: () => live() && C.nudge(true) });
+    const ok = await C.routine(ctx, {
+      strip, bar: ctx._bar || (ctx._bar = U.el("div", "kc-bar")), tools: TOOLS, steps, mode: lv, ask: lv === 2 ? "화장실에 왔어요! 먼저 뭘 할까요?" : lv === 3 ? "혼자서 해 볼까요?" : null });
     if (!ok || !live()) return;
     ctx.stage = "done";
     ctx.say("다 했어요! 🧻", false); // 마지막 안내("거품을 싹싹…")가 축하 동안 말풍선에 남지 않게 (글자만)
     ctx.score.add();
     ctx.round++;
+    ctx.turn++;
     const big = ctx.round % 4 === 0;
-    const msg = big ? "화장실 가고 싶으면 말해 줘요!" : U.pick(["응가 끙끙, 시원하다!", "{부름} 화장실 박사!", "혼자서도 잘해요!"]);
+    const msg = big ? "화장실 가고 싶으면 말해 줘요!" : U.pick([pee ? "쉬이~ 시원하다!" : "응가 끙끙, 시원하다!", "{부름} 화장실 박사!", "혼자서도 잘해요!"]);
     // 말은 자연 음성이 있는 문장으로 (화면 글자는 그대로)
-    const say = { "응가 끙끙, 시원하다!": "시원하다!", "{부름} 화장실 박사!": "{부름} 참 잘했어요!", "혼자서도 잘해요!": "참 잘했어요!" }[msg] || msg;
+    const say = { "응가 끙끙, 시원하다!": "시원하다!", "쉬이~ 시원하다!": "시원하다!", "{부름} 화장실 박사!": "{부름} 참 잘했어요!", "혼자서도 잘해요!": "참 잘했어요!" }[msg] || msg;
     const r = await ctx.win({ big, msg, say });
     if (r && live()) this.next(ctx);
   },
@@ -7931,7 +9291,8 @@ KP.game({
     A.sfx("bubble");
     for (const [u, v] of [[0.27, 0.6], [0.73, 0.6]]) for (let k = 0; k < 4; k++) W2.skinDab("foam", u + U.randf(-0.05, 0.05), v + U.randf(-0.06, 0.06), 0.08);
     const F = () => ctx.wF;
-    const pts = ctx.palm ? C.ptsIn(ctx.palm.shape, 8, 0.03) : [{ x: 0.3, y: 0.6 }, { x: 0.7, y: 0.6 }];
+    // 손 전체가 아니라 거품 몇 군데만 (본격 손 씻기는 '손 씻기' 놀이에서 — 예전엔 이 부분이 한 판의 거의 절반)
+    const pts = ctx.palm ? U.sample(C.ptsIn(ctx.palm.shape, 8, 0.03).filter((p) => ctx.wF.y + p.y * ctx.wF.h < wst.h - 26), 8) : [{ x: 0.3, y: 0.6 }, { x: 0.7, y: 0.6 }];
     ctx.ptWashPts = () => pts.map((p) => {
       const r = ov.getBoundingClientRect();
       return { x: r.left + F().x + p.x * F().w, y: r.top + F().y + p.y * F().h };
@@ -7985,6 +9346,7 @@ KP.game({
 /* 자동차 경주 — 내 차를 고르고, 화면을 콕콕 연타하면 부릉부릉 달려요!
    - 차 5종(경주차·자동차·경찰차·소방차·버스)을 직접 그림, 바퀴가 진짜로 굴러감, 먼지 폴폴
    - 출발 신호등 → 결승 깃발. 상대 차(여우)는 대부분 아이가 이길 수 있게 (단계마다 조금씩 빨라짐)
+   - 경주마다 배경(들판·바닷가·눈밭·밤길)과 상대 친구가 바뀜, 두 번째 경주부터는 바로 셋·둘·하나
    - 지면 "아깝다! 다시 해 볼까?" — 벌 없음, 다음 판은 상대가 조금 더 느긋해짐
    - 세로로 긴 화면(폰 세로·태블릿 세로)은 도로를 세로로 놓고 아래→위로 달림(.vert) — 가로 도로는 폰 세로에서 차 96px·달리는 길 230px 뿐이었음 */
 "use strict";
@@ -8070,6 +9432,13 @@ KP.game({
       .rc-board.vert>.rc-car{rotate:-90deg}
       .rc-dust.v{animation-name:rc-dustV}
       @keyframes rc-dustV{from{transform:scale(.4)}to{transform:translate(var(--vx,0px),60px) scale(1.5);opacity:0}}
+      /* 배경: 하늘·들판 색만 바꿈 */
+      .rc-board.t1{background:linear-gradient(180deg,#7fd8f5 0%,#cdf3ff 26%,#f7e0a3 26%,#efcf82 100%)}
+      .rc-board.t2{background:linear-gradient(180deg,#a9cdf0 0%,#e4f1fb 26%,#fff 26%,#dcebf6 100%)}
+      .rc-board.t3{background:linear-gradient(180deg,#1f2a5c 0%,#4a5796 26%,#3f7d5a 26%,#2f6549 100%)}
+      .rc-board.t1.vert{background:linear-gradient(180deg,#7fd8f5 0%,#cdf3ff 17%,#f7e0a3 17%,#efcf82 100%)}
+      .rc-board.t2.vert{background:linear-gradient(180deg,#a9cdf0 0%,#e4f1fb 17%,#fff 17%,#dcebf6 100%)}
+      .rc-board.t3.vert{background:linear-gradient(180deg,#1f2a5c 0%,#4a5796 17%,#3f7d5a 17%,#2f6549 100%)}
     `);
     // 차 그리기 (오른쪽을 보는 옆모습, viewBox 200x100)
     const wheel = (x, r) =>
@@ -8335,7 +9704,13 @@ KP.game({
     const others = ctx.CARS.filter((c) => c !== car);
     const oc = U.pick(others);
     ctx.me.innerHTML = ctx.carHTML(car, "👦");
-    ctx.opp.innerHTML = ctx.carHTML(oc, "🦊");
+    // 이긴 뒤 새 경주면 배경·상대 친구를 바꿈 (진 뒤 다시 달릴 때는 그대로)
+    if (!again) {
+      ctx.rival = ["🦊", "🐻", "🐧", "🐨"][ctx.round % 4];
+      ctx.board.classList.remove("t1", "t2", "t3");
+      if (ctx.round % 4) ctx.board.classList.add("t" + (ctx.round % 4));
+    }
+    ctx.opp.innerHTML = ctx.carHTML(oc, ctx.rival);
     ctx.size();
     const lv = ctx.level;
     // 상대 차가 끝까지 가는 시간(초): 질수록 느긋해짐
@@ -8345,13 +9720,14 @@ KP.game({
     const T = [13, 11.5, 10.5][lv - 1] + Math.min(ctx.losses, 3) * 2.5;
     ctx.ctl = { state: "ready", p: 0, pT: 0, o: 0, ov: 1 / T, t: 0, taps: [22, 26, 30][lv - 1], vmax: [0.2, 0.22, 0.24][lv - 1], tapN: 0 };
     ctx.put(); // 출발선에 세우기 (예전엔 출발 신호 동안 지난 경주 자리에 서 있었음)
-    ctx.say("화면을 콕콕콕 빨리 누르면 내 차가 달려요!");
+    const quick = again || ctx.round > 0; // 한 번 이겨 봤으면 안내·기다림을 줄이고 바로 셋·둘·하나
+    ctx.say("화면을 콕콕콕 빨리 누르면 내 차가 달려요!", !quick);
     // 출발 신호 (진 뒤 다시 달릴 때는 기다림을 줄이고 바로 셋·둘·하나)
     const L = ctx.light,
       lamps = L.querySelectorAll("i");
     L.classList.remove("hide");
     lamps.forEach((l) => (l.className = ""));
-    await ctx.wait(again ? 600 : 1700);
+    await ctx.wait(quick ? 600 : 1700);
     if (!ctx._active) return;
     const SAY = ["셋", "둘", "하나"];
     for (let i = 0; i < 3; i++) {
@@ -8379,7 +9755,9 @@ KP.game({
 /* 로켓 발사 — 숫자를 차례대로 눌러 로켓에 힘을 모으고, 발사! 우주를 지나 달에 착륙!
    1단계: 1→5 세기 / 2단계: 1→10 세기 / 3단계: 10→1 카운트다운
    - 누를 때마다 큰 숫자 + 목소리, 로켓이 점점 더 덜덜 떨고 연기가 뭉게뭉게
-   - 발사: 연기 기둥 → 별·행성 지나기 → 달 착륙 → 곰돌이 우주인이 손 흔들기 */
+   - 발사: 연기 기둥 → 별·행성 지나기(누르면 반짝!) → 착륙 → 우주인 친구가 손 흔들기
+   - 가는 곳 5군데(달·화성·얼음 별·사탕 별·꽃 별)가 판마다 바뀜: 땅 색·꾸밈·지나가는 것·마중 나온 친구·불꽃색이 다름.
+     오른쪽 위 동그라미가 이번에 갈 곳 — 누르면 다른 곳으로 바꿀 수 있음(안 눌러도 됨). 차례는 저장(rocket:go)해 열 때마다 이어짐 */
 "use strict";
 KP.game({
   id: "rocket",
@@ -8387,12 +9765,14 @@ KP.game({
   name: "로켓 발사",
   cat: "play",
   levels: 3,
+  hardMiss: 4, // 한 판에 숫자를 5~10번 누르니, 4번 넘게 틀린 판만 "힘들었던 판"으로 침 (기본 2)
   score: "🚀",
   setup(ctx) {
     const U = KP.u;
     KP.css("rocket", `
       .rk-scene{flex:1;min-height:0;position:relative;margin:0 12px 8px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);
         background:linear-gradient(180deg,#3b4aa8 0%,#7a6fd1 45%,#f4a6c0 80%,#ffd3a1 100%)}
+      .rk-scene.reset *{transition:none!important} /* 새 판은 로켓이 바로 발사대에 (예전엔 하늘에서 스르르 내려오는 중에 숫자를 눌렀음) */
       .rk-night{position:absolute;inset:0;background:linear-gradient(180deg,#05071d,#121a4a);opacity:0;transition:opacity 1.6s;pointer-events:none}
       .rk-scene.fly .rk-night,.rk-scene.land .rk-night{opacity:1}
       .rk-stars{position:absolute;left:0;right:0;top:-100%;height:200%;pointer-events:none;opacity:.55;
@@ -8407,12 +9787,21 @@ KP.game({
       .rk-padbase{position:absolute;left:50%;bottom:28%;width:clamp(120px,18vw,200px);height:16px;margin-left:calc(clamp(120px,18vw,200px)/-2);background:#5d6684;border-radius:6px;box-shadow:0 6px 0 #3e4560}
       .rk-tower{position:absolute;left:calc(50% + clamp(50px,7vw,80px));bottom:28%;width:22px;height:min(clamp(120px,24vh,230px),var(--rs) * 1.5);
         background:repeating-linear-gradient(45deg,transparent 0 8px,#d64545 8px 11px),repeating-linear-gradient(-45deg,transparent 0 8px,#d64545 8px 11px);border-left:4px solid #b83232;border-right:4px solid #b83232}
-      .rk-moon{position:absolute;left:-20%;right:-20%;bottom:0;height:30%;border-radius:50% 50% 0 0/60% 60% 0 0;transform:translateY(110%);transition:transform 1.8s cubic-bezier(.2,.8,.3,1);pointer-events:none;
-        background:radial-gradient(circle at 30% 30%,#9aa0b5 0 6%,transparent 6.5%),radial-gradient(circle at 62% 50%,#9aa0b5 0 4%,transparent 4.5%),radial-gradient(circle at 80% 25%,#9aa0b5 0 3%,transparent 3.5%),radial-gradient(circle at 45% 70%,#a8aec2 0 5%,transparent 5.5%),linear-gradient(#e9ebf3,#b9bed0)}
+      .rk-moon{--k:#9aa0b5;--k2:#a8aec2;--g1:#e9ebf3;--g2:#b9bed0;position:absolute;left:-20%;right:-20%;bottom:0;height:30%;border-radius:50% 50% 0 0/60% 60% 0 0;transform:translateY(110%);transition:transform 1.8s cubic-bezier(.2,.8,.3,1);pointer-events:none;
+        background:radial-gradient(circle at 30% 30%,var(--k) 0 6%,transparent 6.5%),radial-gradient(circle at 62% 50%,var(--k) 0 4%,transparent 4.5%),radial-gradient(circle at 80% 25%,var(--k) 0 3%,transparent 3.5%),radial-gradient(circle at 45% 70%,var(--k2) 0 5%,transparent 5.5%),linear-gradient(var(--g1),var(--g2))}
+      .rk-deco{position:absolute;width:clamp(44px,7vw,84px);height:clamp(44px,7vw,84px)}
+      .rk-deco .e{width:100%;height:100%;display:block}
+      .rk-go{position:absolute;right:12px;top:12px;z-index:6;width:clamp(72px,8.4vw,96px);height:clamp(72px,8.4vw,96px);border-radius:50%;padding:0;border:4px solid #fff;overflow:hidden;
+        box-shadow:0 5px 0 rgba(20,24,70,.35),inset -8px -10px 14px rgba(0,0,0,.18);background:radial-gradient(circle at 28% 34%,var(--k) 0 9%,transparent 10%),radial-gradient(circle at 70% 28%,var(--k) 0 6%,transparent 7%),linear-gradient(var(--g1),var(--g2));transition:opacity .4s}
+      .rk-go .e{position:absolute;left:24%;top:30%;width:56%;height:56%}
+      .rk-go:active{transform:translateY(4px)}
+      .rk-scene.go .rk-go{opacity:0;pointer-events:none}
       .rk-scene.land .rk-moon{transform:none}
       .rk-thing{position:absolute;pointer-events:none;font-size:clamp(60px,10vw,110px);line-height:1;top:-30%;opacity:0}
-      .rk-scene.fly .rk-thing{animation:rk-pass 2.6s linear forwards;animation-delay:var(--dl)}
+      .rk-scene.fly .rk-thing{pointer-events:auto;touch-action:none;animation:rk-pass 2.6s linear forwards;animation-delay:var(--dl)}
       @keyframes rk-pass{0%{top:-30%;opacity:1}100%{top:120%;opacity:1}}
+      .rk-thing.hit>*{animation:rk-hit .6s cubic-bezier(.3,1.5,.5,1)}
+      @keyframes rk-hit{50%{transform:scale(1.5) rotate(180deg)}100%{transform:scale(1) rotate(360deg)}}
       .rk-rocket{position:absolute;left:50%;bottom:calc(6.7% + 16px);width:var(--rs);height:calc(var(--rs)*1.15);margin-left:calc(var(--rs)/-2);z-index:3;transition:bottom 1.6s ease-in}
       .rk-scene.fly .rk-rocket{bottom:42%}
       .rk-scene.land .rk-rocket{bottom:calc(30% - 18px);transition:bottom 2.2s cubic-bezier(.3,.7,.4,1)}
@@ -8421,7 +9810,7 @@ KP.game({
       .rk-img{position:absolute;left:0;right:0;top:0;height:var(--rs);font-size:var(--rs);line-height:1;transform:rotate(-45deg)}
       .rk-img .e{width:100%;height:100%;display:block}
       .rk-flame{position:absolute;left:50%;top:calc(var(--rs)*.9);width:calc(var(--rs)*.28);height:calc(var(--rs)*.55);margin-left:calc(var(--rs)*-.14);border-radius:50% 50% 50% 50%/30% 30% 70% 70%;
-        background:radial-gradient(ellipse at 50% 25%,#fff 0 18%,#ffe76a 35%,#ff9a2e 60%,rgba(255,80,40,0) 75%);transform-origin:50% 0;transform:scaleY(0);transition:transform .25s;filter:blur(.5px)}
+        background:radial-gradient(ellipse at 50% 25%,#fff 0 18%,var(--f1,#ffe76a) 35%,var(--f2,#ff9a2e) 60%,transparent 75%);transform-origin:50% 0;transform:scaleY(0);transition:transform .25s;filter:blur(.5px)}
       .rk-scene.go .rk-flame{transform:scaleY(1);animation:rk-flick .08s linear infinite alternate}
       .rk-scene.land .rk-flame{transform:scaleY(.45)}
       .rk-scene.landed .rk-flame{transform:scaleY(0);animation:none}
@@ -8442,6 +9831,12 @@ KP.game({
       .rk-astro .flag{position:absolute;left:-55%;bottom:0;font-size:clamp(40px,6vw,60px)}
       @keyframes rk-wave{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
       .rk-nums{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(6px,1vw,12px);padding:4px 12px 14px;max-width:1100px;margin:0 auto}
+      /* 숫자 10개: 넓은 화면은 한 줄, 태블릿 세로는 5개씩 두 줄 (1 하나만 아랫줄로 떨어지지 않게) */
+      @media (min-width:600px) and (orientation:portrait){.rk-nums.ten{display:grid;grid-template-columns:repeat(5,98px)}.rk-nums.ten .rk-n{width:98px;height:88px}}
+      @media (min-width:760px) and (orientation:landscape){
+        .rk-nums.ten{display:grid;grid-template-columns:repeat(10,minmax(0,98px));gap:clamp(5px,.9vw,12px);width:100%;max-width:1160px}
+        .rk-nums.ten .rk-n{width:100%}
+      }
       .rk-n{width:clamp(72px,8.6vw,98px);height:clamp(72px,8.6vw,98px);border-radius:24px;background:#fff;font-size:clamp(36px,5vw,54px);color:var(--ocean);box-shadow:0 7px 0 rgba(47,58,102,.14);
         display:flex;align-items:center;justify-content:center;animation:itemIn .35s backwards cubic-bezier(.2,1.4,.4,1);animation-delay:calc(var(--i)*50ms)}
       .rk-n:active{transform:translateY(5px)}
@@ -8451,17 +9846,28 @@ KP.game({
       .rk-nums.off{opacity:.35;pointer-events:none;transition:opacity .4s}
     `);
     const scene = U.el("div", "rk-scene");
+    // 가는 곳: say(다가갈 때) / hi(도착 뒤 인사) / msg(축하 글) / pass(지나가는 것 4개) / deco(땅 꾸밈)
+    ctx.PLACES = [
+      { k: "moon", name: "달", icon: "🌙", say: "달이 보여요! 살살 내려가요~", hi: "달에 도착! 곰돌이 우주인이 안녕~ 하고 손을 흔들어요!", msg: "달 착륙 성공!", who: "🐻",
+        g: ["#e9ebf3", "#b9bed0", "#9aa0b5", "#a8aec2"], f: ["#ffe76a", "#ff9a2e"], pass: ["🪐", "🌍", "🛸", "🌟"], deco: [] },
+      { k: "mars", name: "화성", icon: "👽", say: "화성이 보여요! 살살 내려가요~", hi: "화성에 도착! 초록 외계인이 안녕~ 하고 손을 흔들어요!", msg: "화성 도착 성공!", who: "👽",
+        g: ["#ff9d6b", "#cf5a34", "#b94a2a", "#d4693f"], f: ["#ffd0e8", "#ff5fa8"], pass: ["🛸", "🌙", "🪐", "⭐"], deco: ["🪨", "🛸", "🪨"] },
+      { k: "ice", name: "얼음 별", icon: "❄️", say: "얼음 별이 보여요! 살살 내려가요~", hi: "얼음 별에 도착! 펭귄이 안녕~ 하고 손을 흔들어요!", msg: "얼음 별 도착 성공!", who: "🐧",
+        g: ["#f4fcff", "#9fdcf7", "#c9efff", "#ffffff"], f: ["#c8f6ff", "#3aa8ff"], pass: ["🌍", "❄️", "🪐", "❄️"], deco: ["⛄", "🧊", "❄️"] },
+      { k: "candy", name: "사탕 별", icon: "🍭", say: "사탕 별이 보여요! 살살 내려가요~", hi: "사탕 별에 도착! 토끼가 안녕~ 하고 손을 흔들어요!", msg: "사탕 별 도착 성공!", who: "🐰",
+        g: ["#ffd6ec", "#ff9ccb", "#fff2a8", "#c9f2ff"], f: ["#fff2a8", "#ff8ac4"], pass: ["🍩", "🪐", "🍬", "🌟"], deco: ["🍭", "🍩", "🍬"] },
+      { k: "flower", name: "꽃 별", icon: "🌸", say: "꽃 별이 보여요! 살살 내려가요~", hi: "꽃 별에 도착! 유니콘이 안녕~ 하고 손을 흔들어요!", msg: "꽃 별 도착 성공!", who: "🦄",
+        g: ["#c8f2a4", "#7fcf74", "#a5e388", "#ffe38a"], f: ["#e2ffb0", "#59cf6a"], pass: ["🌈", "🌍", "🦋", "⭐"], deco: ["🌷", "🌻", "🌸"] },
+    ];
+    const TH = ["left:8%;--dl:.2s", "right:6%;--dl:1s;font-size:clamp(70px,12vw,130px)", "left:18%;--dl:1.7s;font-size:clamp(48px,6vw,64px)", "right:22%;--dl:.6s;font-size:clamp(48px,6vw,60px)"];
     scene.innerHTML =
       '<div class="rk-night"></div><div class="rk-stars"></div>' +
-      '<div class="rk-thing" style="left:8%;--dl:.2s">' + KP.E("🪐") + "</div>" +
-      '<div class="rk-thing" style="right:6%;--dl:1s;font-size:clamp(70px,12vw,130px)">' + KP.E("🌍") + "</div>" +
-      '<div class="rk-thing" style="left:18%;--dl:1.7s;font-size:clamp(36px,5vw,56px)">' + KP.E("🛸") + "</div>" +
-      '<div class="rk-thing" style="right:22%;--dl:.6s;font-size:clamp(30px,4vw,44px)">' + KP.E("🌟") + "</div>" +
+      TH.map((c) => '<div class="rk-thing" style="' + c + '"></div>').join("") +
       '<div class="rk-ground"><div class="rk-hill"></div><div class="rk-tower"></div><div class="rk-padbase"></div></div>' +
       '<div class="rk-moon"></div>' +
       '<div class="rk-rocket"><div class="rk-ship"><div class="rk-flame"></div><div class="rk-img">' + KP.E("🚀") + "</div></div></div>" +
-      '<div class="rk-astro"><div class="bear">' + KP.E("🐻") + '</div><div class="helm"></div><div class="wave">' + KP.E("👋") + '</div><div class="flag">' + KP.E("🚩") + "</div></div>" +
-      '<div class="rk-big"></div>';
+      '<div class="rk-astro"><div class="bear"></div><div class="helm"></div><div class="wave">' + KP.E("👋") + '</div><div class="flag">' + KP.E("🚩") + "</div></div>" +
+      '<div class="rk-big"></div><button class="rk-go" aria-label="가는 곳 바꾸기"></button>';
     const nums = U.el("div", "rk-nums");
     ctx.body.append(scene, nums);
     ctx.scene = scene;
@@ -8469,6 +9875,41 @@ KP.game({
     ctx.rocketEl = U.$(".rk-rocket", scene);
     ctx.ship = U.$(".rk-ship", scene);
     ctx.big = U.$(".rk-big", scene);
+    ctx.go = U.$(".rk-go", scene);
+    /** 이번에 갈 곳 차리기 */
+    ctx.setPlace = (i) => {
+      const P = (ctx.place = ctx.PLACES[(ctx.placeI = i % ctx.PLACES.length)]);
+      const vars = "--g1:" + P.g[0] + ";--g2:" + P.g[1] + ";--k:" + P.g[2] + ";--k2:" + P.g[3];
+      const moon = U.$(".rk-moon", scene);
+      moon.style.cssText = vars;
+      // 땅은 화면보다 양옆 20%씩 넓음 → 보이는 자리에 꾸밈 (로켓·친구가 서는 가운데는 비움)
+      moon.innerHTML = P.deco.map((e, k) => '<div class="rk-deco" style="left:' + [19, 29, 74][k] + "%;top:" + [14, 34, 12][k] + '%">' + KP.E(e) + "</div>").join("");
+      ctx.go.style.cssText = vars;
+      ctx.go.innerHTML = KP.E(P.icon);
+      scene.style.setProperty("--f1", P.f[0]);
+      scene.style.setProperty("--f2", P.f[1]);
+      U.$(".rk-astro .bear", scene).innerHTML = KP.E(P.who);
+      U.$$(".rk-thing", scene).forEach((t, k) => (t.innerHTML = "<div>" + KP.E(P.pass[k]) + "</div>"));
+    };
+    // 가는 곳 바꾸기 (발사 전에만)
+    ctx.fast(ctx.go, () => {
+      if (ctx.flying) return;
+      ctx.setPlace(ctx.placeI + 1);
+      KP.store.set("rocket:go", ctx.placeI);
+      U.replay(ctx.go, "pop");
+      KP.audio.sfx("select");
+      KP.voice.say(ctx.place.name + "!");
+    });
+    // 날아가는 동안 지나가는 것 누르기: 빙글 + 반짝
+    let hitN = 0;
+    U.$$(".rk-thing", scene).forEach((t) =>
+      ctx.fast(t, () => {
+        U.replay(t, "hit");
+        KP.audio.note(KP.audio.SCALE[7 + (hitN++ % 5)], { inst: "bell", dur: 0.35, vol: 0.25 });
+        const r = t.getBoundingClientRect();
+        KP.confetti(16, r.left + r.width / 2, r.top + r.height / 2);
+      })
+    );
     ctx.size = () => {
       const h = scene.clientHeight,
         w = scene.clientWidth;
@@ -8494,6 +9935,7 @@ KP.game({
   },
   start(ctx) {
     ctx.round = 0;
+    ctx.setPlace(Math.max(0, Math.floor(+KP.store.get("rocket:go", 0)) || 0));
     this.next(ctx);
   },
   next(ctx) {
@@ -8508,10 +9950,15 @@ KP.game({
     // (예전엔 모든 단계에서 늘 정답 버튼에 테두리 → 테두리만 따라 눌러도 '깨끗한 판' 열쇠 별)
     let ring = lv === 1;
     const scene = ctx.scene;
-    scene.className = "rk-scene";
+    scene.className = "rk-scene reset";
+    void scene.offsetWidth;
+    ctx.after(60, () => scene.classList.remove("reset"));
+    ctx.flying = false;
+    ctx.big.classList.remove("show"); // 나갔다 다시 오면 지난 "발사!"가 또 뜨던 것
     ctx.size();
     ctx.ship.style.setProperty("--a", 0);
     ctx.nums.classList.remove("off");
+    ctx.nums.classList.toggle("ten", seq.length === 10);
     ctx.nums.innerHTML = "";
     scene.querySelectorAll(".rk-puff").forEach((p) => p.remove());
     // 음성은 미리 만든 자연 음성으로: 1단계는 화면 문장 그대로, 2단계(10까지)는 같은 뜻의 있는 문장
@@ -8563,6 +10010,9 @@ KP.game({
 
     const launch = async () => {
       busy = true;
+      ctx.flying = true;
+      const P = ctx.place;
+      KP.store.set("rocket:go", (ctx.placeI + 1) % ctx.PLACES.length); // 다음엔 다른 곳으로 (도중에 나가도)
       // 발사 연출이 매 판 같아 길게 느껴지지 않게: 2·3단계는 날아가는·내려가는 기다림을 25% 줄임
       const sp = lv >= 2 ? 0.75 : 1;
       ctx.hint(null);
@@ -8588,7 +10038,7 @@ KP.game({
       // 달 착륙
       scene.classList.remove("fly");
       scene.classList.add("land");
-      KP.voice.say("달이 보여요! 살살 내려가요~");
+      KP.voice.say(P.say);
       A.tone(700, { to: 300, dur: 1.8, vol: 0.06 });
       await ctx.wait(sp * 2300);
       scene.classList.add("landed");
@@ -8598,15 +10048,17 @@ KP.game({
       await ctx.wait(500);
       scene.classList.add("hello");
       A.sfx("levelup");
-      KP.voice.say("달에 도착! 곰돌이 우주인이 안녕~ 하고 손을 흔들어요!");
-      await ctx.wait(2200);
+      // 도착 인사가 축하 말에 잘리지 않게 끝까지 기다림 (예전엔 2.2초만 기다려 "…손을 흔들어요"가 잘렸음)
+      await Promise.all([ctx.wait(2200), KP.voice.say(P.hi)]);
       if (!ctx._active) return;
       ctx.score.add();
       ctx.round++;
       const big = ctx.round % 4 === 0;
       if (lv === 1) ctx.noStar(); // 1단계: 다음 숫자가 늘 테두리로 보임(정답 안내) → 열쇠 별 없음
-      const ok = await ctx.win({ big, msg: big ? "{부름} 우주 비행사!" : "달 착륙 성공!" });
-      if (ok) this.next(ctx);
+      const ok = await ctx.win({ big, msg: big ? "{부름} 우주 비행사!" : P.msg });
+      if (!ok) return;
+      ctx.setPlace(ctx.placeI + 1);
+      this.next(ctx);
     };
   },
 });
@@ -8619,12 +10071,23 @@ KP.game({
    - 칸 경계를 지날 때마다 딱딱 소리 + 화살표가 톡톡 튐, 점점 느려지다 멈춤
    - 멈춘 그림이 크게 튀어나와 춤추고 이름·소리를 말해 줌("짠! 사자! 어흥!") → 아래 앨범으로 쏙
    - 앨범: 판마다 8칸(아직 안 나온 건 그림자), 다 모으면 큰 축하 → 다음 판으로
-   - 판 4개(동물·간식·탈것·바다)는 언제든 골라 돌릴 수 있음, 다 모은 판은 👑
+   - 판 8개(동물·간식·탈것·바다·농장·음악·채소·하늘)는 언제든 골라 돌릴 수 있음, 다 모은 판은 👑
+   - 다 모은 판을 또 돌리면 '반짝이 모으기': 같은 그림이 금색으로 나와 앨범 칸이 금색으로 바뀜 → 8칸 다 금색이면 🏆
+   - 깜짝 선물: 4~6번에 한 번은 돌림판에 🎁 칸이 생겨 거기 멈춤 → 상자를 톡톡톡 열면 꼭 새 그림 (가만히 있어도 저절로 열림)
+   - 튀어나온 그림을 누르면 폴짝 뛰고 소리를 냄. 음악 판은 진짜 악기 소리(KP.sampler, 없으면 합성음)
+   - 저장: { b, got:[판별 모은 칸], gold:[판별 금색 칸], spins } — 판이 늘어도 예전 기록(got 4개)은 그대로 두고 뒤에 빈 판만 붙임
+     → 새 판은 꼭 BOARDS 맨 뒤에 추가할 것 (중간에 넣으면 모은 기록이 엉킴)
    - 안 나온 그림이 더 잘 나옴(가중치 3:1, 바로 앞 그림은 덜 나옴) → 3번 연달아 있던 것이면 다음엔 꼭 새 것 → 한 판 평균 약 11번, 최대 약 20번(tools/out/roulette/sim.js)
    - 운 놀이라 열쇠 별 없음: 판 완성 축하는 win({noLevel}) */
 "use strict";
 (function () {
-  // [이모지, 이름, 소리] — 소리 문장은 모두 이미 있는 자연 음성 조각으로 맞춤
+  // 음악 판 소리: 진짜 악기 녹음이 불러와졌으면 그걸로, 아니면 합성음
+  const A = KP.audio;
+  const SM = () => KP.sampler;
+  const ok = (k) => SM() && SM().ok(k);
+  const seq = (list, gap, fn) => list.forEach((n, i) => fn(n, i * gap));
+  const long = (list, inst, vol) => list.reduce((t, [n, d]) => (A.note(n, { inst, dur: d, vol, when: t }), t + d), 0);
+  // [이모지, 이름, 소리, (음악 판) 악기 소리 함수] — 소리 문장은 모두 이미 있는 자연 음성 조각으로 맞춤
   const BOARDS = [
     {
       k: "animal", icon: "🦁", name: "동물", done: "동물 친구 다 모았어요!",
@@ -8650,6 +10113,38 @@ KP.game({
       items: [["🐟", "물고기", "뻐끔뻐끔!"], ["🐙", "문어", "우와!"], ["🐳", "고래", "푸우!"], ["🐢", "거북이", "엉금엉금!"],
         ["🦀", "꽃게", "와아!"], ["🐬", "돌고래", "끼익끼익!"], ["🦈", "상어", "우와아!"], ["🐡", "복어", "푸우!"]],
     },
+    {
+      k: "farm", icon: "🐮", name: "농장", done: "농장 친구 다 모았어요!",
+      col: ["#bfe88a", "#ffe08a", "#9fdcb0", "#ffc89a", "#d6f0a0", "#a8dcff", "#ffd1e0", "#f7e6b0"],
+      items: [["🐮", "소", "음메!"], ["🐷", "돼지", "꿀꿀!"], ["🐴", "말", "히히힝!"], ["🐔", "닭", "꼬끼오!"],
+        ["🐑", "양", "메에에!"], ["🦆", "오리", "꽥꽥!"], ["🐥", "병아리", "삐약삐약!"], ["🐸", "개구리", "개굴개굴!"]],
+    },
+    {
+      k: "music", icon: "🎸", name: "음악", done: "신나는 악기 다 모았어요!",
+      col: ["#c7b0ff", "#ffb8d9", "#a8d8ff", "#ffe38a", "#b9f0c8", "#ffc4a0", "#d9c8ff", "#a0ebe6"],
+      items: [
+        ["🎹", "피아노", "", () => seq(["C4", "E4", "G4", "C5"], 0.2, (n, w) => (ok("piano") ? SM().note("piano", n, { when: w, vol: 0.3, dur: 0.9 }) : A.note(n, { inst: "marimba", dur: 0.6, vol: 0.25, when: w })))],
+        ["🥁", "북", "", () => seq([0, 1, 2, 3], 0.28, (n, w) => (ok("drums") ? SM().hit("drums", n % 2 ? "snare" : "kick", { when: w, vol: n % 2 ? 0.4 : 0.8 }) : A.kick({ vol: 0.6, when: w })))],
+        ["🎺", "나팔", "", () => long([["G4", 0.2], ["G4", 0.2], ["G4", 0.2], ["C5", 0.8]], "pad", 0.24)],
+        ["🎸", "기타", "", () => seq(["C3", "E3", "G3", "C4", "E4"], 0.05, (n, w) => (ok("guitar") ? SM().note("guitar", n, { when: w, vol: 0.32, dur: 1.4 }) : A.note(n, { inst: "pluck", dur: 1.4, vol: 0.22, when: w })))],
+        ["🎻", "바이올린", "", () => long([["E4", 0.45], ["G4", 0.45], ["C5", 0.9]], "pad", 0.22)],
+        ["🔔", "종", "", () => seq(["G4", "E4", "C4"], 0.4, (n, w) => A.note(n, { inst: "bell", dur: 1.3, vol: 0.3, when: w }))],
+        ["🪇", "마라카스", "", () => seq([0, 1, 2, 3, 4, 5], 0.17, (n, w) => (ok("shaker") ? SM().hit("shaker", n % 2 ? "up" : "down", { when: w, vol: 0.5 }) : A.noise({ dur: 0.1, vol: 0.13, hp: 4500, attack: 0.02, when: w })))],
+        ["🪈", "피리", "", () => long([["G5", 0.25], ["E5", 0.25], ["C5", 0.5], ["E5", 0.5]], "soft", 0.24)],
+      ],
+    },
+    {
+      k: "veg", icon: "🥕", name: "채소", done: "아삭아삭 채소 다 모았어요!",
+      col: ["#c9f0a8", "#fff0a0", "#ffc0a8", "#dcc8f7", "#a8e6c0", "#e2f5a8", "#ffd7a0", "#f2cfe0"],
+      items: [["🥕", "당근", "아삭아삭!"], ["🌽", "옥수수", "냠냠냠!"], ["🍅", "토마토", "맛있다!"], ["🍆", "가지", "냠냠!"],
+        ["🥒", "오이", "아삭아삭!"], ["🥦", "브로콜리", "냠냠!"], ["🎃", "호박", "우와!"], ["🍠", "고구마", "우와, 맛있다!"]],
+    },
+    {
+      k: "sky", icon: "🌈", name: "하늘", done: "하늘 친구 다 모았어요!",
+      col: ["#a8dcff", "#c8c0ff", "#ffe9a0", "#b8f0ea", "#ffcfe4", "#cfe6ff", "#ffdcb0", "#b0c8ff"],
+      items: [["☀️", "해님", "해님이 반짝!"], ["🌙", "달님", "반짝!"], ["⭐", "별", "반짝반짝!"], ["🌈", "무지개", "우와!"],
+        ["☁️", "구름", "둥실둥실!"], ["🌧️", "비", "주룩주룩!"], ["⛄", "눈사람", "와아!"], ["🎈", "풍선", "둥실둥실!"]],
+    },
   ];
   const N = 8,
     STEP = 360 / N;
@@ -8665,14 +10160,13 @@ KP.game({
       KP.css("roulette", `
         .rl{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:6px;padding:4px 12px 10px;position:relative}
         .rl.wide{flex-direction:row;justify-content:center;gap:clamp(10px,2vw,28px);padding:6px 12px}
-        .rl-tabs{flex:0 0 auto;display:flex;gap:8px;justify-content:center}
-        .rl.wide .rl-tabs{flex-direction:column}
+        .rl-tabs{flex:0 0 auto;display:grid;grid-template-columns:repeat(var(--tc,4),var(--ts));gap:8px 10px;justify-content:center}
         .rl-tab{position:relative;width:var(--ts);height:var(--ts);border-radius:30%;background:linear-gradient(#fff,#f3ece2);border:2.5px solid #fff;
           box-shadow:0 4px 0 #c9b49a;display:flex;align-items:center;justify-content:center;padding:0}
         .rl-tab .e{width:72%;height:72%}
         .rl-tab:active{transform:translateY(3px);box-shadow:0 1px 0 #c9b49a}
         .rl-tab.sel{background:linear-gradient(#fff8db,#fcd34d);box-shadow:0 5px 0 #b45309,0 0 0 3px #fde047}
-        .rl-tab .rl-crown{position:absolute;top:-30%;right:-18%;width:58%;height:58%;pointer-events:none}
+        .rl-tab .rl-crown{position:absolute;top:-22%;right:-14%;width:58%;height:58%;pointer-events:none}
         .rl-tab .rl-crown .e{width:100%;height:100%}
         .rl-main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
         .rl.wide .rl-main{flex:0 0 auto;width:auto}
@@ -8723,6 +10217,22 @@ KP.game({
         .rl-slot .e{width:76%;height:76%;display:block}
         .rl-slot:not(.got) .e{filter:brightness(0) opacity(.14)}
         .rl-slot.got{border:2.5px solid #fff;background:linear-gradient(#fffdf5,#ffeec2);box-shadow:0 3px 0 #e0c590}
+        /* 두 바퀴째 '반짝이 모으기': 금색 칸 */
+        .rl-slot.gold{border-color:#ffd23f;background:linear-gradient(#fff6c9,#ffc93a);box-shadow:0 3px 0 #c98a00,0 0 0 2px #fff2a8}
+        .rl-slot.gold::after{content:"";position:absolute;right:4%;top:4%;width:30%;height:30%;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+        .rl-pop.gold .rl-big .e{filter:drop-shadow(0 0 10px #ffd23f) drop-shadow(0 0 4px #fff) drop-shadow(0 6px 4px rgba(0,0,0,.2))}
+        .rl-pop.gold .rl-rays{background:radial-gradient(circle,#fffbe0 0 30%,rgba(255,251,224,0) 46%),repeating-conic-gradient(#ffe25a 0 12deg,#ffb300 12deg 24deg)}
+        .rl-pop.gold .rl-name{-webkit-text-stroke-color:#d08300;text-shadow:0 4px 0 #a86200}
+        /* 튀어나온 그림은 눌러서 놀 수 있음 (폴짝) */
+        .rl-pop.show .rl-big{pointer-events:auto;cursor:pointer;touch-action:none}
+        .rl-pop.show .rl-big.hop{animation:rl-hop .45s ease-out}
+        @keyframes rl-hop{30%{transform:translateY(-16%) scale(1.12) rotate(-8deg)}60%{transform:translateY(0) scale(1.08,.9)}}
+        /* 깜짝 선물 상자 */
+        .rl-pop.gift .rl-big{animation:popBig .45s cubic-bezier(.2,1.6,.4,1),rl-gift .9s .45s ease-in-out infinite}
+        .rl-pop.gift .rl-big.hop{animation:rl-tap .28s ease-out,rl-gift .9s .28s ease-in-out infinite}
+        @keyframes rl-gift{0%,55%,100%{transform:none}65%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}85%{transform:rotate(-4deg)}}
+        @keyframes rl-tap{40%{transform:scale(1.18,.82)}}
+        .rl-it.gift .e{animation:rl-glad .6s ease-in-out infinite}
         .rl-slot.in{animation:popBig .45s cubic-bezier(.2,1.6,.4,1)}
         .rl-fly{position:fixed;z-index:80;pointer-events:none;left:0;top:0}
         .rl-fly .e{width:100%;height:100%;display:block}
@@ -8762,13 +10272,16 @@ KP.game({
         root.classList.toggle("wide", wide);
         let ts, ss, ws;
         if (wide) {
-          ts = U.clamp(Math.round(H / 4 - 14), 40, 76);
+          ts = U.clamp(Math.round(H / 4 - 14), 40, 84);
           ss = U.clamp(Math.round((H - 40) / 4 - 8), 36, 104);
-          ws = Math.min(H - 24, W - ts - 2 * ss - 110);
+          root.style.setProperty("--tc", 2);
+          ws = Math.min(H - 24, W - 2 * ts - 2 * ss - 120);
         } else {
           ts = U.clamp(Math.round(Math.min(W / 6, H / 11)), 44, 76);
           ss = U.clamp(Math.round(Math.min((W - 64) / 4 - 8, H * 0.11)), 40, 96);
-          ws = Math.min(W - 24, H - ts - 2 * ss - 60);
+          const one = W >= 8 * ts + 110; // 태블릿 세로: 한 줄, 폰 세로: 4개씩 두 줄
+          root.style.setProperty("--tc", one ? 8 : 4);
+          ws = Math.min(W - 24, H - (one ? ts + 30 : 2 * ts + 8) - 2 * ss - 60);
         }
         ws = Math.max(150, Math.round(ws));
         root.style.setProperty("--ts", ts + "px");
@@ -8822,11 +10335,26 @@ KP.game({
       wheel.addEventListener("pointerup", up);
       wheel.addEventListener("pointercancel", (e) => drag && e.pointerId === drag.id && (drag = null));
       ctx.fast(hub, () => !ctx.rlBusy && this.spin(ctx, 1, 0.75));
+      // 튀어나온 그림·선물 상자 누르기
+      ctx.fast(U.$(".rl-big", pop), () => ctx.rlPopTap && ctx.rlPopTap());
+      SM() && SM().load && SM().load(["drums", "piano", "guitar", "shaker"]).catch(() => {});
     },
 
     start(ctx) {
       const st = KP.store.get("roulette", null);
-      ctx.rlSt = st && Array.isArray(st.got) && st.got.length === BOARDS.length ? st : { b: 0, got: BOARDS.map(() => []), spins: 0 };
+      // 예전 기록(판 4개, gold 없음)도 그대로 이어 씀: 모자란 판만 빈 칸으로 채움
+      const okSt = st && typeof st === "object" && Array.isArray(st.got) ? st : { b: 0, got: [], spins: 0 };
+      const fill = (a) => BOARDS.map((_, i) => (Array.isArray(a) && Array.isArray(a[i]) ? [...new Set(a[i].filter((x) => x >= 0 && x < N))] : []));
+      const grew = okSt.got.length > 0 && okSt.got.length < BOARDS.length; // 판이 늘어난 뒤 처음 엶
+      okSt.got = fill(okSt.got);
+      okSt.gold = fill(okSt.gold);
+      if (!BOARDS[okSt.b]) okSt.b = 0;
+      // 보던 판을 이미 다 모았으면 금색 모으기보다 새로 생긴(덜 모은) 판을 먼저 보여 줌
+      if (grew && okSt.got[okSt.b].length >= N) okSt.b = okSt.got.findIndex((g) => g.length < N);
+      ctx.rlSt = okSt;
+      ctx.rlPopTap = null;
+      ctx.rlDry = 0;
+      ctx.rlGiftIn = 3; // 이번에 열고 네 번째 돌릴 때 첫 선물
       ctx.rlBusy = false;
       ctx.rlRot = 0;
       ctx.rlLast = -1;
@@ -8854,13 +10382,19 @@ KP.game({
       ctx.hint(() => ctx.rlHub, "가운데를 콕 눌러도 돌아가요!");
     },
 
-    /* 위쪽 판 단추 4개 (다 모은 판은 👑) */
+    /* 이 판에서 지금 모으는 목록: 첫 바퀴는 got, 다 모았으면 금색(gold) */
+    lap(ctx) {
+      const b = ctx.rlSt.b;
+      return ctx.rlSt.got[b].length < N ? ctx.rlSt.got[b] : ctx.rlSt.gold[b];
+    },
+
+    /* 판 단추 8개 (다 모은 판은 👑, 금색까지 다 모으면 🏆) */
     tabs(ctx) {
       const U = KP.u;
       ctx.rlTabs.innerHTML = "";
       ctx.rlTabBtns = BOARDS.map((B, i) => {
         const b = U.el("button", "rl-tab", KP.E(B.icon));
-        if (ctx.rlSt.got[i].length >= N) b.insertAdjacentHTML("beforeend", '<span class="rl-crown">' + KP.E("👑") + "</span>");
+        if (ctx.rlSt.got[i].length >= N) b.insertAdjacentHTML("beforeend", '<span class="rl-crown">' + KP.E(ctx.rlSt.gold[i].length >= N ? "🏆" : "👑") + "</span>");
         ctx.tap(b, () => {
           if (ctx.rlBusy || i === ctx.rlSt.b) return;
           KP.audio.sfx("select");
@@ -8928,8 +10462,12 @@ KP.game({
     },
 
     paintAlbum(ctx) {
-      const got = ctx.rlSt.got[ctx.rlSt.b];
-      ctx.rlSlots.forEach((sl, i) => sl.classList.toggle("got", got.includes(i)));
+      const got = ctx.rlSt.got[ctx.rlSt.b],
+        gold = ctx.rlSt.gold[ctx.rlSt.b];
+      ctx.rlSlots.forEach((sl, i) => {
+        sl.classList.toggle("got", got.includes(i));
+        sl.classList.toggle("gold", gold.includes(i));
+      });
     },
 
     slotTap(ctx, i) {
@@ -8939,12 +10477,19 @@ KP.game({
       if (ctx.rlSt.got[ctx.rlSt.b].includes(i)) {
         U.replay(sl, "jump");
         KP.audio.sfx("pop");
-        if (!ctx.rlBusy) KP.voice.say(it[1] + "! " + it[2]);
+        if (!ctx.rlBusy) this.sound(ctx, it, it[1] + "! " + it[2]);
       } else {
         U.replay(sl, "wig");
         KP.audio.sfx("boing");
         if (!ctx.rlBusy) KP.voice.say("뭐가 나올까? 휙 돌려 봐요!");
       }
+    },
+
+    /* 이름을 말하고, 음악 판이면 이어서 악기 소리 */
+    sound(ctx, it, text) {
+      const tok = (ctx.rlSnd = {});
+      const p = KP.voice.say(text.trim());
+      return it[3] ? p.then(() => ctx._active && ctx.rlSnd === tok && it[3]()) : p;
     },
 
     setRot(ctx, r) {
@@ -8964,10 +10509,10 @@ KP.game({
     },
 
     /* 무엇이 나올지 먼저 고르고(안 나온 것 3배), 거기서 멈추게 돌림 */
-    pick(ctx) {
-      const got = ctx.rlSt.got[ctx.rlSt.b];
-      // 이미 있는 것만 3번 연달아 나왔으면 이번엔 꼭 새 그림 (마지막 한 칸이 안 나와 30번 넘게 돌리는 일 방지)
-      const dry = (ctx.rlDry || 0) >= 3 && got.length < N;
+    pick(ctx, sure) {
+      const got = this.lap(ctx);
+      // 이미 있는 것만 3번 연달아 나왔으면 이번엔 꼭 새 그림 (마지막 한 칸이 안 나와 30번 넘게 돌리는 일 방지). 선물 칸도 꼭 새 그림
+      const dry = (sure || (ctx.rlDry || 0) >= 3) && got.length < N;
       const w = [];
       for (let i = 0; i < N; i++) w.push(dry && got.includes(i) ? 0 : (got.includes(i) ? 1 : 3) * (i === ctx.rlLast ? 0.25 : 1));
       let r = Math.random() * w.reduce((a, b) => a + b, 0);
@@ -8976,8 +10521,7 @@ KP.game({
     },
 
     spin(ctx, dir, power) {
-      const U = KP.u,
-        A = KP.audio;
+      const U = KP.u;
       if (ctx.rlBusy || !ctx._active) return;
       ctx.rlBusy = true;
       ctx.hint(null);
@@ -8985,7 +10529,15 @@ KP.game({
       ctx.rlItems.forEach((d) => d.classList.remove("win"));
       ctx.rlWrap.classList.add("spin");
       A.sfx("whoosh");
-      const target = this.pick(ctx);
+      // 깜짝 선물 차례면 멈출 칸을 🎁 로 바꿔 두고 돌림 (다 모은 금색 판에는 없음 — 새 그림을 줄 수 없어서)
+      const gift = ctx.rlGiftIn <= 0 && this.lap(ctx).length < N;
+      if (!gift) ctx.rlGiftIn--;
+      const target = this.pick(ctx, gift);
+      if (gift) {
+        ctx.rlGiftIn = 3 + U.rand(3);
+        ctx.rlItems[target].innerHTML = KP.E("🎁");
+        ctx.rlItems[target].classList.add("gift");
+      }
       // 화살표(위, 0도)에 칸 target 이 오려면 회전 ≡ -target*45 (칸 안에서 살짝 어긋나게 ±14도)
       const want = -target * STEP + U.randf(-14, 14);
       const turns = Math.round(2 + power * 3); // 3~5바퀴
@@ -9002,19 +10554,53 @@ KP.game({
           ctx.rlRot = mod(ctx.rlRot, 360);
           ctx.rlTick = Math.floor((ctx.rlRot + STEP / 2) / STEP);
           ctx.rlWheel.style.transform = "rotate(" + ctx.rlRot + "deg)";
-          this.reveal(ctx, target);
+          this.reveal(ctx, target, gift);
           return false;
         }
       });
     },
 
-    async reveal(ctx, i) {
-      const U = KP.u,
-        A = KP.audio;
+    /* 🎁 상자: 톡톡톡 세 번이면 열림. 4초쯤 안 누르면 저절로 한 번씩 톡 → 아이가 몰라도 막히지 않음 */
+    openGift(ctx) {
+      const U = KP.u;
+      const pop = ctx.rlPop,
+        big = U.$(".rl-big", pop);
+      big.innerHTML = KP.E("🎁");
+      big.classList.remove("hop");
+      U.$(".rl-name", pop).textContent = "톡톡톡!";
+      pop.className = "rl-pop show gift";
+      A.sfx("sparkle");
+      ctx.say("🎁 깜짝 선물! 톡톡톡 열어 봐요!");
+      return new Promise((res) => {
+        let k = 0,
+          last = performance.now();
+        const tap = () => {
+          if (k >= 3) return;
+          k++;
+          last = performance.now();
+          U.replay(big, "hop");
+          A.note(["C5", "E5", "G5"][k - 1], { inst: "marimba", dur: 0.25, vol: 0.3 });
+          A.sfx("pop");
+          if (k === 3) {
+            ctx.rlPopTap = null;
+            ctx.after(260, res);
+          }
+        };
+        ctx.rlPopTap = tap;
+        const auto = ctx.every(500, () => {
+          if (k >= 3) return ctx.cancel(auto);
+          if (performance.now() - last > (k ? 2200 : 4500)) tap();
+        });
+      });
+    },
+
+    async reveal(ctx, i, gift) {
+      const U = KP.u;
       const bi = ctx.rlSt.b,
         B = BOARDS[bi],
         it = B.items[i];
-      const got = ctx.rlSt.got[bi];
+      const got = this.lap(ctx);
+      const gold = got === ctx.rlSt.gold[bi]; // 두 바퀴째: 반짝이 모으기
       const isNew = !got.includes(i);
       ctx.rlLast = i;
       ctx.rlWrap.classList.remove("spin");
@@ -9023,10 +10609,29 @@ KP.game({
       await ctx.wait(380);
       if (!ctx._active) return;
       // 짠! 크게 튀어나와 춤
-      const pop = ctx.rlPop;
-      U.$(".rl-big", pop).innerHTML = KP.E(it[0]);
+      const pop = ctx.rlPop,
+        big = U.$(".rl-big", pop);
+      if (gift) {
+        await this.openGift(ctx);
+        if (!ctx._active) return;
+        ctx.rlItems[i].innerHTML = KP.E(it[0]);
+        ctx.rlItems[i].classList.remove("gift");
+        pop.className = "rl-pop";
+        void pop.offsetWidth; // 튀어나오는 움직임을 처음부터
+      }
+      big.innerHTML = KP.E(it[0]);
+      big.classList.remove("hop");
       U.$(".rl-name", pop).textContent = it[1] + "!";
-      pop.className = "rl-pop show" + (isNew ? " isnew" : "");
+      pop.className = "rl-pop show" + (isNew ? " isnew" : "") + (gold && isNew ? " gold" : "");
+      // 눌러서 놀기: 폴짝 + 뽁 (말은 끊지 않음)
+      let hops = 0;
+      ctx.rlPopTap = () => {
+        U.replay(big, "hop");
+        A.sfx("boing");
+        A.note(A.SCALE[Math.min(7 + hops++, 11)], { inst: "bell", dur: 0.25, vol: 0.18 });
+        const q = big.getBoundingClientRect();
+        if (hops <= 6) KP.confetti(14, q.left + q.width / 2, q.top + q.height * 0.3);
+      };
       A.sfx("sparkle");
       if (isNew) A.melody([["C5", 1], ["E5", 1], ["G5", 1], ["C6", 2]], { beat: 0.09, inst: "bell", vol: 0.22 });
       const r = ctx.rlWrap.getBoundingClientRect();
@@ -9035,16 +10640,21 @@ KP.game({
       if (isNew) got.push(i);
       ctx.rlDry = isNew ? 0 : (ctx.rlDry || 0) + 1;
       this.save(ctx);
-      const said = ctx.say("짠! " + it[0] + " " + it[1] + "! " + it[2]);
+      const hi = gold && isNew ? "반짝반짝! " : "짠! ";
+      ctx.say(hi + it[0] + " " + it[1] + "! " + it[2], false);
+      ctx.instr = (hi + it[1] + "! " + it[2]).trim();
+      const said = this.sound(ctx, it, ctx.instr);
       await Promise.all([ctx.wait(2300), said]);
+      if (it[3]) await ctx.wait(1300); // 악기 소리를 듣는 시간
       if (!ctx._active) return;
+      ctx.rlPopTap = null;
       // 앨범으로 쏙 (새 그림은 날아가 붙고, 있던 그림은 앨범 칸이 콩)
       await this.toAlbum(ctx, i, isNew);
       if (!ctx._active) return;
       ctx.rlItems[i].classList.remove("win");
       // 시간이 끝나 '마지막 판'을 기다리면 한 번 돌린 것으로 마무리
       if (KP.lastRoundWaiting && KP.lastRoundWaiting()) return KP.lastRoundNow();
-      if (isNew && got.length >= N) return this.complete(ctx, bi);
+      if (isNew && got.length >= N) return this.complete(ctx, bi, gold);
       ctx.rlBusy = false;
       ctx.say(U.pick(["🎡 또 돌려 볼까?", "🎡 휙 돌려 봐요!", "🎡 한 번 더!"]), false);
       this.idleHint(ctx);
@@ -9091,27 +10701,27 @@ KP.game({
     },
 
     /* 한 판 다 모음 → 큰 축하 → 다음 안 모은 판으로 */
-    async complete(ctx, bi) {
+    async complete(ctx, bi, gold) {
       const B = BOARDS[bi];
       this.tabs(ctx);
       ctx.rlTabBtns.forEach((b, i) => b.classList.toggle("sel", i === bi));
       ctx.rlSlots.forEach((s, k) => ctx.after(k * 90, () => KP.u.replay(s, "jump")));
       await ctx.wait(900);
       if (!ctx._active) return;
-      const ok = await ctx.win({ big: true, noLevel: true, msg: B.done, say: B.done });
+      const ok = await ctx.win({ big: true, noLevel: true, msg: (gold ? "🏆 " : "") + B.done, say: B.done });
       if (!ok || !ctx._active) return;
-      let next = -1;
-      for (let k = 1; k <= BOARDS.length; k++) {
-        const j = (bi + k) % BOARDS.length;
-        if (ctx.rlSt.got[j].length < N) {
-          next = j;
-          break;
-        }
-      }
+      // 다음 판: 아직 다 못 모은 판 → 없으면 금색을 덜 모은 판
+      const order = BOARDS.map((_, k) => (bi + 1 + k) % BOARDS.length);
+      let next = order.find((j) => ctx.rlSt.got[j].length < N);
+      const lap2 = next === undefined;
+      if (lap2) next = order.find((j) => ctx.rlSt.gold[j].length < N);
       ctx.rlBusy = false;
-      if (next < 0) {
-        // 4판 다 모음: 그대로 계속 돌릴 수 있음
-        ctx.say("👑 다 모았어요! 또 돌려 볼까?");
+      if (next === undefined) {
+        // 금색까지 전부 모음: 그대로 계속 돌릴 수 있음
+        ctx.say("🏆 다 모았어요! 또 돌려 볼까?");
+      } else if (lap2) {
+        this.board(ctx, next, true);
+        ctx.say("✨ 이번엔 반짝이를 모아요! " + BOARDS[next].icon + " " + BOARDS[next].name + "!");
       } else {
         this.board(ctx, next, true);
         ctx.say("🎡 다음 돌림판! " + BOARDS[next].icon + " " + BOARDS[next].name + "!");
@@ -9130,6 +10740,7 @@ KP.game({
    - 비기거나 져도 즐겁게!
    1단계: 진짜 가위바위보(운) — 아이가 더 자주 이기게, 2번 이길 때마다 축하(운이라 열쇠 별 없음)
    2단계: '곰돌이를 이겨라' — 곰돌이가 먼저 손을 보여 주면 이기는 손을 골라요(정답 있음 → 틀리면 miss, 이유 문장으로 알려 줌)
+     손 단추 귀퉁이에 '이 손이 이기는 손'이 어질어질 넘어져 있음 → 규칙을 몰라도 그림을 보고 고를 수 있음 (3단계는 한 번 틀린 뒤에만 보임)
    3단계: 같은 문제인데 곰돌이 손을 잠깐(2초)만 보여 주고 ❓로 가림 — 기억해서 이기는 손 고르기 */
 "use strict";
 KP.game({
@@ -9186,6 +10797,18 @@ KP.game({
       .rp-b:active{transform:translateY(5px)}
       .rp-b.sel{background:#fff5c9;box-shadow:0 0 0 5px #ffc531,0 8px 0 rgba(47,58,102,.14)}
       .rp-btns.off .rp-b:not(.sel){opacity:.4}
+      /* 이 손이 이기는 손 (넘어진 작은 그림) */
+      .rp-b{position:relative}
+      .rp-beat{position:absolute;right:-12px;top:-10px;width:50%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffc531,0 3px 0 rgba(47,58,102,.14);display:none;align-items:center;justify-content:center;pointer-events:none}
+      .rp-btns.beats .rp-beat{display:flex;animation:popBig .35s cubic-bezier(.2,1.6,.4,1)}
+      .rp-b .rp-beat .e{width:74%;height:74%}
+      .rp-beat .e:first-child{transform:rotate(100deg);opacity:.85}
+      .rp-b .rp-beat .e:last-child{position:absolute;right:-4px;top:-8px;width:36%;height:36%}
+      .rp-btns.beats{padding-top:14px;gap:clamp(18px,3vw,34px)}
+      .rp-btns.beats .rp-b>.e{transform:translateX(-22%)}
+      .rp-hand.lose .e{transform:rotate(100deg) scale(.8);opacity:.55;transition:transform .45s,opacity .45s}
+      .rp-hand.beat .e{animation:rp-beat .5s 2}
+      @keyframes rp-beat{50%{transform:scale(1.22)}}
       .rp-face.jump{animation:jumpA .5s 2}
       .rp-face.sad svg{animation:rp-sad 1.2s ease-in-out}
       @keyframes rp-sad{30%{transform:rotate(-8deg)}60%{transform:rotate(6deg)}}
@@ -9258,7 +10881,7 @@ KP.game({
     // 고르기 버튼
     ctx.btnsEl.innerHTML = "";
     ctx.choiceBtns = ctx.HANDS.map((h, i) => {
-      const b = U.el("button", "rp-b", KP.E(h.em) + "<span>" + h.name + "</span>");
+      const b = U.el("button", "rp-b", KP.E(h.em) + "<span>" + h.name + '</span><div class="rp-beat">' + KP.E(ctx.HANDS.find((x) => x.k === h.beats).em) + KP.E("💫") + "</div>");
       b.style.setProperty("--i", i);
       ctx.tap(b, () => this.play(ctx, h, b));
       ctx.btnsEl.appendChild(b);
@@ -9281,6 +10904,7 @@ KP.game({
     ctx.res.textContent = "";
     ctx.btnsEl.classList.remove("off");
     ctx.choiceBtns.forEach((b) => b.classList.remove("sel"));
+    ctx.btnsEl.classList.toggle("beats", ctx.level === 2);
     if (ctx.level >= 2) return this.quizSet(ctx, first);
     ctx.say(first ? "곰돌이랑 가위바위보! 내 손을 골라요 ✊✌️✋" : "또 해 볼까? 골라 봐요! ✊✌️✋", true);
     ctx.hint(() => KP.u.pick(ctx.choiceBtns), "가위, 바위, 보 중에 하나를 콕!");
@@ -9340,6 +10964,8 @@ KP.game({
     await ctx.wait(450);
     if (!ctx._active) return;
     if (mine === right) {
+      ctx.mh.classList.add("beat");
+      ctx.bh.classList.add("lose");
       ctx.bearFace.innerHTML = ctx.bearSVG("wow");
       ctx.word.textContent = "이겼다!";
       U.replay(ctx.word, "show");
@@ -9365,6 +10991,7 @@ KP.game({
     }
     // 틀림: 곰돌이가 깔깔 + 이기는 까닭을 말해 줌 (곰돌이 손은 그대로, 다시 고르기)
     ctx.wrongN++;
+    ctx.btnsEl.classList.add("beats"); // 3단계도 한 번 틀리면 '이기는 손' 그림을 보여 줌
     ctx.bearFace.innerHTML = ctx.bearSVG("happy");
     U.replay(ctx.bearFace, "laugh");
     ctx.word.textContent = mine === bear ? "비겼다!" : "곰돌이 승!";
@@ -9437,6 +11064,10 @@ KP.game({
     if (!ctx._active) return;
     const result = mine.k === bear.k ? "draw" : mine.beats === bear.k ? "win" : "lose";
     const why = (a, b) => U.josa(a.name, "이/가") + " " + U.josa(b.name, "을/를") + " 이겨요!";
+    if (result !== "draw") {
+      (result === "win" ? ctx.mh : ctx.bh).classList.add("beat");
+      (result === "win" ? ctx.bh : ctx.mh).classList.add("lose");
+    }
     if (result === "win") {
       ctx.bearFace.innerHTML = ctx.bearSVG("wow");
       ctx.word.textContent = "이겼다!";

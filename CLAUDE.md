@@ -17,7 +17,7 @@ npm install                      # 최초 1회
 npx playwright install chromium  # 최초 1회 (로컬 PC)
 node tools/build.js              # 필수: js/css 바꾼 뒤 항상 실행
 node tools/serve.js              # 로컬 서버 (기기에서 같은 와이파이로 접속 가능)
-node tools/test.js               # 전체 70개 놀이 자동 점검 (태블릿+폰)
+node tools/test.js               # 전체 84개 놀이 자동 점검 (태블릿+폰)
 node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 예외)
 ```
 - `build.js`가 생성: `index.html`, `sw.js`, `js/gen/{clips,version,emoji-map}.js`, `js/gen/*.bundle.js`, `assets/e/`, `fonts/`, `css/fonts.css`.
@@ -57,7 +57,7 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
   - 🧸 3D 인형 친구 8종(`doll-bake.js` 종 설정·도안 굽기, `doll.js` 불러오기·칠하기): 저장 `{kind:"zoo", tid:"doll", species, img(3D 텍스처 JPEG 768), thumb(정면 그림 PNG)}`.
     도안은 미리 구워 둠(`assets/doll/<종>.bin·-map.png·-lines.png`) — 모델·종 설정을 바꾸면 `node tools/doll-bake.js` 다시 실행.
   - 도안 동물은 Clay 2.0(`zoo-clay.js`: 저장 SVG → 점토 조각, 11종 관절 RIG). 시험판은 `lab/doll`, `lab/zoo`.
-- `js/games/make/robot.js` — 변신 로봇(2026-11-14, 하늘이와 만듦). 친구 일곱(하송 h·삐뽀 p·소방이 f·두두 c·쿵쿵이 d·어흥이 l·깡총이 r), 도구 9가지, 시키기(집)·출동 임무.
+- `js/games/make/robot.js` — 변신 로봇(2026-11-14, 아이와 만듦). 친구 일곱(하송 h·삐뽀 p·소방이 f·두두 c·쿵쿵이 d·어흥이 l·깡총이 r), 도구 9가지, 시키기(집)·출동 임무.
   그림은 힉스필드(gpt_image_2_6, 투명 배경)로 뽑아 `assets/robot/*.webp`(약 12MB) — `<친구>-robot/-veh/-eat/-brush/-hello/-t-<도구>` 낱장, `<친구>-tf-veh`·`<친구>-dance` 는 3×2 시트(칸을 넘겨 움직임), `bg-*` 배경.
   원본 PNG·주문서·굽기 스크립트는 `tools/out/robot/hf/`(gitignore: `raw/`, `GEN-BRIEF*.md`, `bake.js`). 새 친구를 넣으려면 같은 이름 규칙으로 그림을 만들고 `ctx.CH`·`ctx.SITS` 에 추가 — 그림이 없는 친구·임무는 자동으로 빠짐.
   하송은 사용자가 전에 만든 캐릭터(슈퍼윙스풍)에서 로고·W 표식을 뺀 것 — 판매 전 유명 캐릭터와 닮음 여부 재확인 필요. 말은 '!' 조각으로 나눠 자연 음성을 붙임(이름·탈것 조각 재사용).
@@ -85,6 +85,7 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
   소품(공 등)은 모든 장에 생김새를 못박을 것 — "orange ball" 만 쓰면 축구공·농구공으로 바뀜(road). 녹음 글자 사고는 된소리 받침에서도 남(road: 번쩍→번착, shy: 찡긋→챡긋 — 책마다 1~2건 꼭 나옴). 받침 ㅎ 도 잘 틀림(sea 파랗고→파랑고, season 노랗게→노랑게·춥지→쵥지).
   공통 문구 "그 밖의 생물 없음"이 있으면 장면에만 나오는 작은 생물(매미·잠자리)은 "The one exception: ONE small …" 으로 따로 허용(season). 실내 장면(기차 안)에서 mk.js 가 "train NOT in this scene" 을 붙이면 "INSIDE the train car" 로 바꿀 것(train).
   다음 장(▶·왼쪽으로 밀기)은 그 장을 끝까지 읽어 준 뒤에만 됨(`ctx.sbHeard`, 버튼 흐림 `.wait`) — 아이가 연타로 건너뛰어서(2026-12-13 차장 요청). 이전 장·읽은 장은 자유. 점검 `tools/out/sb-nextlock.js`.
+  새 책을 넣을 때(2026-12-24 부터): `storybook.js` 의 `SHELVES`(책장 그림 칸)·`QUIZ`(읽은 뒤 퀴즈)에도 등록하고, 작은 표지 `assets/books/<책>/t.webp`(가로 400px)를 만들 것.
   책장(.sb-shelf, 스크롤 grid)은 `grid-auto-rows:max-content` 필수 — 없으면 책이 화면보다 많아질 때 표지 카드가 납작한 띠로 눌림(37권 때 실기기에서 발견). 책을 넣은 뒤 책장 화면도 확인(`tools/out/shelf-shot.js`, 카드 높이 출력).
   보정 문구를 모든 장에 똑같이 붙이면 원고 동작·표정과 부딪힘(sea: '두 손으로 등딱지 잡기' vs '가리키기') → 장마다 덧붙인 글을 출력해 확인.
   보정 스크립트가 원고 낱말로 소품 설명을 덧붙일 때 "No finish line" 같은 부정문에도 걸림(lose) → 보내기 전 장마다 덧붙인 글을 눈으로 확인.
@@ -96,6 +97,12 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
 - `js/games/smart/myname.js` — 내 이름 쓰기(2026-12-13, 공부 탭 한글 칸): 이름 퍼즐(글자 카드 차례대로 콕) → 쓰기 공책 엔진으로 모든 글자 따라 쓰기·흐린 글씨·혼자 쓰기(`it.modes`) → 혼자 쓴 획으로 이름표(`KP.db` "art", kind "myname", `nk`=이름 FNV — 내 작품에도 보임).
   이름이 없거나 한글 1~4글자가 아니면 '이름을 넣어 주세요'(어른 단추 → 설정 이름 칸). 글자 획은 hwrite.js 의 `KP.hangulWrite`. 엔진 훅(`setup/start/showBook/onCell/onDone/bookBtn`)은 notebook.js 머리말. 점검 `tools/out/myname-check.js`(MN_NAME=시험 이름).
 - `js/games/bigkid/maze.js` — 미로 + 술래 도전(BFS 추적, 속도 자동 조절 `maze:chaseK`).
+- 틀림·도움 규칙(2026-12-24, 자세한 것은 `docs/GAME_API.md`): 놀이마다 `hardMiss`(기본 2) — 한 판에 그만큼 틀리면 힘든 판. 두 번 틀리면 정답이 반짝이고, 힘든 판이 이어지면 단계가 내려감. `ctx.miss(el,msg,{quiet,noLevel})`·`ctx.hint(fn,msg,{dest})`.
+- 내 작품은 `KP.db.all("art")` 로 통째로 읽지 말고 `KP.works.ofKind/metas/thumb` 를 쓸 것(300장일 때 13초 걸렸음).
+- 판 순서 기억: 돌봄 놀이 `care:<id>:n`, `floatsink:n`. 변신 로봇은 시키기→도구→시키기→출동(절반은 아이가 시키는 판).
+- 쓰기 공책(notebook.js)은 획마다 절반 이상을 직접 그어야 완성([다 썼어요]는 25%) — 겹치는 획(a·u)이 첫 획만으로 끝나던 문제. 점검 `tools/out/round3/study-first.js`.
+- 로봇 임무 그림 `assets/robot/x-*.webp` 는 `tools/out/round3/art-bake.js` 로 구움. `tools/out/robot/hf/bake.js` 는 assets/robot 을 비우므로 그 뒤 다시 구울 것.
+- 악기 소리: `tools/make-sounds.js`(CC0 녹음, `assets/sounds/LICENSES.md`). 시험할 때는 출력 폴더를 인자로 줄 것. 이모지 CSS 에서 변수 이름 `--r` 은 겹치니 쓰지 말 것.
 - `css/app.css`, `css/games/*.css`.
 - 홈 메뉴: 탭 6개(`KP.CATS`, id 는 잠금 설정과 묶여 있어 바꾸지 말 것). `name` 은 화면·음성용, `short` 는 폰(세로·가로)에서 보이는 짧은 이름.
   탭 안 순서는 `catalog.js` 의 `ORDER_HINT`(쉬운 것 → 어려운 것), 탭 소속은 각 놀이 파일의 `cat`. 놀이 아이콘은 서로 겹치지 않게.
@@ -133,6 +140,8 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
 - 놀이 코드는 손대지 않음 — `KP.open`/`KP.home`/`KP.level.save`/`KP.gate.unlockFor`/`KP.settings.set` 을 감싸서 알아냄. 이 함수들 이름·역할을 바꾸면 stats.js 도 확인.
 
 ## 테스트 습관
+- 모든 놀이 화면 한눈에 보기: `tools/out/round3/shots-all.js W N` 을 나눠 돌린 뒤 `sheets.py`. 화면을 찍는 스크립트는 `KP.gate.unlock()` 을 불러야 잠금 화면이 안 찍힘.
+- 전체 점검은 놀이 id 를 5묶음으로 나눠 `test.js` 를 동시에 돌리면 빠름. 빈 화면·밤 배경에서 글자가 읽히는지도 볼 것.
 - 기능 변경 후: build → test.js → 필요 시 Playwright 스크린샷(태블릿 1180×820, 폰 390×844)으로 눈 확인.
 - 임시 점검 스크립트는 `tools/out/`(gitignore)에 두기.
 

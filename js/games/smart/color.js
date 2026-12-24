@@ -1,6 +1,7 @@
 /* 색깔 찾기 — 말한 색을 찾아 눌러요. 맞히면 그 색 물감이 화면에 퍼져요.
    1단계: 웃는 색 동그라미 3개(빨강·노랑·파랑·초록 중) / 2단계: 6개(10색 중)
    3단계: "파란 하트" 처럼 색+사물 (같은 사물 다른 색, 같은 색 다른 사물이 섞여 나옴)
+   2·3단계 판 넷 중 하나(셋째 판부터)는 '모두 찾기': 6개 중 말한 색 3개를 다 눌러요
    아래 '물감 칸' 7개: 맞힌 색이 한 칸씩 채워지고, 7칸이 다 차면 큰 축하(무지개 완성) 후 다시 빈 칸 — 반복 판의 작은 목표 */
 "use strict";
 KP.game({
@@ -65,9 +66,9 @@ KP.game({
       { k: "white", n: "하얀색", a: "하얀", c: "#ffffff", light: 1 },
     ];
     ctx.C = Object.fromEntries(ctx.COLORS.map((c) => [c.k, c]));
-    // 3단계: [그림, 색, 이름, 종류]
+    // 3단계: [그림, 색, 이름, 종류] (💛 는 지금 그림이 주황으로, 🌷 는 빨강으로 보여 뺌)
     ctx.OBJ = [
-      ["❤️", "red", "하트", "heart"], ["🧡", "orange", "하트", "heart"], ["💛", "yellow", "하트", "heart"], ["💚", "green", "하트", "heart"],
+      ["❤️", "red", "하트", "heart"], ["🧡", "orange", "하트", "heart"], ["💚", "green", "하트", "heart"],
       ["💙", "blue", "하트", "heart"], ["💜", "purple", "하트", "heart"], ["🩷", "pink", "하트", "heart"], ["🤎", "brown", "하트", "heart"],
       ["🖤", "black", "하트", "heart"], ["🤍", "white", "하트", "heart"],
       ["📕", "red", "책", "book"], ["📗", "green", "책", "book"], ["📘", "blue", "책", "book"], ["📙", "orange", "책", "book"],
@@ -78,7 +79,7 @@ KP.game({
       ["🍋", "yellow", "레몬", "x5"], ["🐥", "yellow", "병아리", "x6"], ["🌻", "yellow", "해바라기", "x7"], ["🍊", "orange", "귤", "x8"],
       ["🥕", "orange", "당근", "x9"], ["🍇", "purple", "포도", "x10"], ["🍆", "purple", "가지", "x11"], ["🐸", "green", "개구리", "x12"],
       ["🥦", "green", "브로콜리", "x13"], ["🐟", "blue", "물고기", "x14"], ["🐷", "pink", "돼지", "x15"], ["🦩", "pink", "홍학", "x16"],
-      ["🌷", "pink", "튤립", "x17"], ["🧸", "brown", "곰 인형", "x18"], ["⛄", "white", "눈사람", "x19"],
+      ["🧸", "brown", "곰 인형", "x18"], ["⛄", "white", "눈사람", "x19"],
     ];
     ctx.round = 0;
   },
@@ -129,6 +130,7 @@ KP.game({
     const U = KP.u;
     const lv = ctx.level;
     const self = this;
+    if (lv > 1 && ctx.round % 4 === 2) return this.all(ctx);
     let list, target, render, nameOf, ask, colorOf, sayRight;
     if (lv < 3) {
       const pool = lv === 1 ? ctx.COLORS.slice(0, 4) : ctx.COLORS;
@@ -153,8 +155,10 @@ KP.game({
       const kind = U.pick(kinds);
       const same = ctx.OBJ.filter((o) => o[3] === kind);
       const t = U.pick(same);
-      const others = U.sample(same.filter((o) => o !== t), kind === "apple" ? 1 : 2);
-      const sameColor = U.sample(ctx.OBJ.filter((o) => o[1] === t[1] && o[3] !== kind), 4 - 1 - others.length);
+      // 빨강·주황 네모처럼 나란히 두면 헷갈리는 색은 같이 안 나옴
+      const clash = (a, b) => [a, b].sort().join() === "orange,red" || [a, b].sort().join() === "orange,yellow";
+      const others = U.sample(same.filter((o) => o !== t && !clash(o[1], t[1])), kind === "apple" ? 1 : 2);
+      const sameColor = U.sample(ctx.OBJ.filter((o) => o[1] === t[1] && o[3] !== kind && !(kind === "apple" && o[2] === "토마토")), 4 - 1 - others.length);
       list = U.shuffle([t, ...others, ...sameColor]);
       target = t;
       ctx.grid.style.setProperty("--cl", list.length);
@@ -181,21 +185,78 @@ KP.game({
         self.splash(ctx, b, colorOf(v));
         b.classList.add("clrHappy");
         KP.voice.say(sayRight);
-        ctx.score.add();
-        ctx.round++;
-        self.fill(ctx, ctx.filled + 1, colorOf(v));
-        await ctx.wait(900);
-        // 물감 칸 7개가 다 차면 큰 축하 → 다음 판은 빈 칸부터
-        const big = ctx.filled >= 7;
-        if (big) {
-          ctx.strip.classList.add("full");
-          KP.audio.melody([["C5", 1], ["D5", 1], ["E5", 1], ["G5", 1], ["A5", 1], ["C6", 2]], { beat: 0.1, inst: "marimba", vol: 0.2 });
-        }
-        const ok = await ctx.win({ big, msg: big ? "{부름} 색깔 박사!" : nameOf(v) + "!", quiet: !big });
-        if (big) self.fill(ctx, 0);
-        if (ok) self.next(ctx);
+        await self.finish(ctx, colorOf(v), nameOf(v) + "!");
       },
     });
     ctx.hint(() => btns.find((b) => b.dataset.right), askV);
+  },
+  /** 맞힌 판 마무리: 물감 칸 채우기 → 축하 → 다음 판 */
+  async finish(ctx, color, msg) {
+    ctx.score.add();
+    ctx.round++;
+    this.fill(ctx, ctx.filled + 1, color);
+    await ctx.wait(900);
+    // 물감 칸 7개가 다 차면 큰 축하 → 다음 판은 빈 칸부터
+    const big = ctx.filled >= 7;
+    if (big) {
+      ctx.strip.classList.add("full");
+      KP.audio.melody([["C5", 1], ["D5", 1], ["E5", 1], ["G5", 1], ["A5", 1], ["C6", 2]], { beat: 0.1, inst: "marimba", vol: 0.2 });
+    }
+    const ok = await ctx.win({ big, msg: big ? "{부름} 색깔 박사!" : msg, quiet: !big });
+    if (big) this.fill(ctx, 0);
+    if (ok) this.next(ctx);
+  },
+  /** 모두 찾기: 물건 6개 중 말한 색 3개 */
+  all(ctx) {
+    const U = KP.u;
+    const self = this;
+    const keys = ["red", "yellow", "blue", "green", "orange", "purple"];
+    const k = U.pick(keys.filter((x) => x !== ctx.lastAll));
+    ctx.lastAll = k;
+    const col = ctx.C[k];
+    // 헷갈리는 색(빨강·주황·분홍 / 보라·분홍)은 같이 안 나옴
+    const near = { red: ["orange", "pink"], orange: ["red", "pink", "yellow", "brown"], yellow: ["orange"], purple: ["pink", "blue"], blue: ["purple"], green: [] }[k];
+    const uniq = (pool, n) => {
+      const out = [];
+      for (const o of U.shuffle(pool)) if (out.length < n && !out.some((x) => x[0] === o[0])) out.push(o);
+      return out;
+    };
+    const good = uniq(ctx.OBJ.filter((o) => o[1] === k), 3);
+    const rest = uniq(ctx.OBJ.filter((o) => o[1] !== k && !near.includes(o[1])), 6 - good.length);
+    const list = U.shuffle([...good, ...rest]);
+    ctx.grid.style.setProperty("--cl", 3);
+    ctx.grid.style.setProperty("--cp", 2);
+    ctx.grid.style.setProperty("--szl", "clamp(64px,min(13vw,19vh),140px)");
+    ctx.grid.style.setProperty("--szp", "clamp(64px,min(28vw,14vh),130px)");
+    const ask = U.josa(col.n, "을/를") + " 모두 찾아요!";
+    ctx.say("🎨 " + ask);
+    ctx.grid.innerHTML = "";
+    let got = 0;
+    const btns = list.map((o, i) => {
+      const b = U.el("button", "choice clrObj", KP.E(o[0]));
+      b.style.setProperty("--i", i);
+      if (o[1] === k) b.dataset.right = "1";
+      ctx.tap(b, () => {
+        if (got >= good.length || b.dataset.done) return;
+        if (o[1] !== k) {
+          b.classList.add("tried");
+          return ctx.miss(b, "이건 " + ctx.C[o[1]].n + "! " + ask);
+        }
+        b.dataset.done = "1";
+        b.classList.add("right", "clrHappy");
+        self.splash(ctx, b, col.c);
+        got++;
+        KP.audio.note(KP.audio.SCALE[got * 2], { inst: "marimba", dur: 0.4, vol: 0.28 });
+        KP.voice.say(U.NAT[got] + "!");
+        if (got < good.length) return hint();
+        ctx.hint(null);
+        ctx.after(700, () => KP.voice.say(col.n + "! 딩동댕!"));
+        ctx.after(700, () => self.finish(ctx, col.c, col.n + "!"));
+      });
+      ctx.grid.appendChild(b);
+      return b;
+    });
+    const hint = () => ctx.hint(() => btns.find((b) => b.dataset.right && !b.dataset.done), ask);
+    hint();
   },
 });

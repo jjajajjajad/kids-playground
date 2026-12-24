@@ -11,12 +11,27 @@
        o.pass: 문지르기가 꺼져 있을 때 판 캔버스가 터치를 막지 않음 (장면 속 물건을 직접 누르는 놀이)
    - routine(ctx, o) : 도구 줄(큰 버튼)로 순서대로 하기. mode 1 안내(정답 반짝) / 2 다음 할 일 고르기 / 3 혼자서.
        도구에 el 을 주면 버튼을 만들지 않고 그 요소(장면 속 수도꼭지·비누 펌프 …)를 누르게 함
+       steps 의 also:[도구id] = 이것을 눌러도 맞음(예: 물 내리기 — 변기를 눌러도) · easy:{도구id: fn} / 도구의 easy: fn = 틀림으로 세지 않고 반응만
+       틀림은 한 순서에 한 번만 셈(연타로 단계가 내려가지 않게). 두 번째부터는 할 일을 말해 주고 그 물건이 반짝
+   - strip(ctx, host, 그림들, o) : 실제 화장실·세면대에 붙이는 '순서 그림 줄'. 끝난 것은 체크, 지금 할 것은 크게. 누르면 지금 할 일을 알려 줌
+   - turn(id) / turnSeen(id, n) : 판마다 바뀌는 차례를 기억 (다음에 열면 이어서)
    - pop(host, x, y, 글자) : 둥실 떠오르는 짧은 글자 ("치카", "끙!", "퉤!")
    이 파일은 놀이를 등록하지 않음. 각 놀이의 setup 안에서만 쓰므로 파일 순서와 상관없음. */
 "use strict";
 (function (KP) {
   const U = KP.u;
   const care = (KP.care = {});
+
+  /** 판마다 바뀌는 것(얼룩·간식·하마 색 …)의 차례를 기억 — 한 판만 하고 나가도 다음에 열면 이어지는 차례.
+      저장은 숫자 하나(care:<놀이>:n = 다음에 할 차례). 없거나 깨진 값이면 처음부터 */
+  care.turn = function (id) {
+    const n = KP.store.get("care:" + id + ":n", 0);
+    return Number.isInteger(n) && n >= 0 && n < 1e6 ? n : 0;
+  };
+  /** 이 차례를 시작함 → 다음에 열면 그다음 차례 (판 도중에 나가도 같은 것만 보지 않게) */
+  care.turnSeen = function (id, n) {
+    KP.store.set("care:" + id + ":n", n + 1);
+  };
 
   care.css = function () {
     KP.css("care", `
@@ -60,6 +75,18 @@
       .kc-zone.on::after{animation:kc-zone 1.3s ease-in-out infinite alternate}
       @keyframes kc-zoneA{from{opacity:1}to{opacity:0}}
       @keyframes kc-zone{from{opacity:0}to{opacity:1}}
+      /* 순서 그림 줄 */
+      .kc-seq{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:clamp(3px,.8vmin,8px);padding:5px clamp(6px,1.2vmin,12px);min-height:64px;border-radius:24px;
+        background:rgba(255,252,244,.86);box-shadow:0 3px 0 rgba(90,70,40,.16);cursor:pointer;touch-action:manipulation;transition:opacity .3s;box-sizing:border-box}
+      @media (orientation: landscape) and (max-height: 500px){.kc-seq{pointer-events:none}} /* 납작한 폰: 수도꼭지 위에 겹쳐서 누름은 아래 물건으로 */
+      .kc-seq span{position:relative;width:clamp(42px,7.4vmin,60px);height:clamp(42px,7.4vmin,60px);border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;opacity:.62;transition:transform .3s,opacity .3s}
+      .kc-seq span .e,.kc-seq span img{width:74%;height:74%;object-fit:contain;display:block;pointer-events:none}
+      .kc-seq span.now{opacity:1;transform:scale(1.1);box-shadow:0 0 0 4px #ffc93c}
+      .kc-seq span.done{opacity:1;background:#e2f8de}
+      .kc-seq span.done::after{content:"";position:absolute;right:-3px;bottom:-3px;width:38%;height:38%;border-radius:50%;background:#35b56a;box-shadow:0 0 0 2px #fff}
+      .kc-seq span.done::before{content:"";position:absolute;right:calc(-3px + 13%);bottom:calc(-3px + 13%);width:7%;height:15%;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg);z-index:1}
+      .kc-seq span.q>*{visibility:hidden}
+      .kc-seq span.q{background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 3px rgba(150,130,100,.28)}
       .kc-ask{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.35)}
       .kc-ask .qAns{gap:clamp(10px,2vw,22px)}
       .kc-ask .choice{width:clamp(92px,17vmin,150px);height:clamp(92px,17vmin,150px)}
@@ -77,6 +104,27 @@
     host.appendChild(e);
     ctx.after(1200, () => e.remove());
     return e;
+  };
+
+  /** 순서 그림 줄: pics = 그림 html 들. o.hidden: 아직 안 한 것은 빈칸(3단계 — 해낸 것만 채워짐) · o.onTap: 누르면(false 를 돌려주면 지금 안내를 다시 읽음)
+      돌려줌 {el, at(i)} — at(i): i 앞은 끝남, i 는 지금 */
+  care.strip = function (ctx, host, pics, o = {}) {
+    host.querySelectorAll(".kc-seq").forEach((e) => e.remove());
+    const el = U.el("div", "kc-seq", pics.map((h) => "<span>" + h + "</span>").join(""));
+    el.setAttribute("aria-label", "순서 그림");
+    host.appendChild(el);
+    el.addEventListener("click", () => (KP.audio.unlock(), U.replay(el, "bump"), o.onTap && o.onTap() === false && ctx.instr && KP.voice.say(ctx.instr.replace(/\p{Extended_Pictographic}|️/gu, ""))));
+    const T = { el, i: -1 };
+    T.at = (i) => {
+      T.i = i;
+      [...el.children].forEach((c, k) => {
+        c.classList.toggle("done", k < i);
+        c.classList.toggle("now", k === i);
+        c.classList.toggle("q", !!o.hidden && k >= i);
+      });
+    };
+    T.at(0);
+    return T;
   };
 
   /** 그림(이모지)의 실제 모양 안쪽 격자점 → 틀 기준 0~1 좌표 [{x,y}] (그림이 아직 안 불렸으면 둥근 모양으로) */
@@ -139,6 +187,13 @@
     }
     g.putImageData(id, 0, 0);
     return c;
+  };
+  /** 격자점 가운데 서로 겹치지 않게 n 개 (a: 틀 가로÷세로) — 진흙·세균이 한곳에 뭉치지 않게 */
+  care.spread = function (pts, n, a = 1, gap0 = 0.24) {
+    const all = U.shuffle(pts.slice()), got = [];
+    for (let gap = gap0; got.length < n && gap > 0.02; gap -= 0.04)
+      for (const p of all) if (got.length < n && !got.includes(p) && got.every((q) => Math.hypot(p.x - q.x, (p.y - q.y) / a) > gap)) got.push(p);
+    return got;
   };
   /** 모양 안 격자점 (틀 0~1) — erode: 가장자리에서 이만큼(틀 너비 비율) 안쪽만 */
   care.ptsIn = function (shape, n = 10, erode = 0) {
@@ -480,7 +535,7 @@
       for (const s of list) {
         const x = s.x * sk.w, y = s.y * sk.h, r = s.r * sk.w * 0.5;
         // s.paint(g, x, y, r, 표면): 진흙 대신 직접 그리기 (양치: 이 모양의 누런 막·치석) — 없으면 진흙 철퍽
-        clipStamp("dirt", x, y, r * 2.2, (gg) => (s.paint ? s.paint(gg, x, y, r, sk) : care.drawSplat(gg, x, y, r, s.seed, s.col)));
+        clipStamp("dirt", x, y, r * 2.2, (gg) => (s.paint ? s.paint(gg, x, y, r, sk) : care.drawSplat(gg, x, y, r, s.seed, s.col, s.core)));
       }
     };
     /** 점검용: 층의 그 자리(틀 0~1) 진하기 0~255 */
@@ -764,13 +819,13 @@
     g.fill();
   };
   /** 진흙 철퍽 (표면 마스크용): 울퉁불퉁 덩이 + 튄 방울 + 흘러내린 줄기 + 젖은 반짝임 */
-  care.drawSplat = (g, x, y, r, seed = 0.5, col = "#8a5a2b") => {
+  care.drawSplat = (g, x, y, r, seed = 0.5, col = "#8a5a2b", core) => { // core: 진흙이 아닌 것(물감·잼)의 가운데 진한 색
     let a = Math.floor(seed * 233280) || 1;
     const rnd = () => ((a = (a * 9301 + 49297) % 233280) / 233280);
     const gr = g.createRadialGradient(x - r * 0.2, y - r * 0.2, r * 0.1, x, y, r * 1.1);
-    gr.addColorStop(0, "#5e3b1c");
+    gr.addColorStop(0, core || "#5e3b1c");
     gr.addColorStop(0.6, col);
-    gr.addColorStop(1, "rgba(150,105,60,.85)");
+    gr.addColorStop(1, core ? col : "rgba(150,105,60,.85)");
     g.fillStyle = gr;
     g.beginPath();
     const n = 9, rot = rnd() * 6.28;
@@ -796,7 +851,7 @@
       g.fill();
     }
     // 젖은 흙 반짝임
-    g.fillStyle = "rgba(255,240,220,.28)";
+    g.fillStyle = core ? "rgba(255,255,255,.5)" : "rgba(255,240,220,.28)";
     g.beginPath();
     g.ellipse(x - r * 0.3, y - r * 0.35, r * 0.28, r * 0.14, -0.5, 0, 6.283);
     g.fill();
@@ -818,6 +873,7 @@
   };
 
   /* ---------------- 순서대로 하기 (도구 줄) ----------------
+     o.strip: care.strip 이 준 것 — steps 의 pic(그림 번호)에 맞춰 넘김
      o = { bar, tools:[{id, html, label}], steps:[{tool, say, act:async(btn)=>{}, auto?:true, wrong?}], mode:1|2|3, ask?:첫 질문 }
      돌려줌: Promise<boolean> — 다 끝나면 true, 화면을 나가면 끝나지 않음 */
   care.routine = function (ctx, o) {
@@ -830,7 +886,8 @@
     let want = null,
       waiting = null,
       busy = true,
-      wrongN = 0;
+      wrongN = 0,
+      saidAt = 0;
     // 장면 속 물건(el)은 판마다 같은 요소 → 지난 판에 단 듣기를 떼고 새로 닮
     if (bar._kcAc) bar._kcAc.abort();
     const ac = (bar._kcAc = window.AbortController ? new AbortController() : null);
@@ -842,7 +899,7 @@
       const onTap = (fn) =>
         tl.el
           ? b.addEventListener(
-              "click",
+              tl.fast ? "pointerdown" : "click", // fast: 문지르듯 끌어도 반응 (손)
               (e) => {
                 KP.audio.unlock();
                 fn(e);
@@ -852,26 +909,41 @@
           : ctx.tap(b, fn);
       onTap(() => {
         if (busy || !alive()) return;
-        if (b.dataset.tool === want) {
+        const id = b.dataset.tool;
+        if (id === want || (cur.also && cur.also.includes(id))) {
           const r = waiting;
           waiting = null;
           r && r(b);
         } else {
+          // 틀렸다고 할 수 없는 누름(친구를 콕, 방금 하던 일을 한 번 더 …) → 반응만
+          const easy = (cur.easy && cur.easy[id]) || tl.easy;
+          if (easy) return void easy(b, cur);
           wrongN++;
           // 이 물건을 쓸 차례가 뒤에 있으면 "나중 일", 아니면 "다른 걸 골라 볼까?" (둘 다 자연 음성 있는 문장)
           const ci = cur ? o.steps.indexOf(cur) : -1;
           const later = o.steps.some((s, k) => k > ci && !s.auto && s.tool === b.dataset.tool);
           const msg = later ? "음, 이건 조금 나중 일이에요." : "다른 걸 골라 볼까?";
-          if (o.mode === 1) ctx.miss(b, msg, { soft: true });
+          if (o.mode === 1) ctx.miss(b, cur.say, { soft: true }); // 안내 단계: 지금 할 일을 다시 말해 줌
+          else if (wrongN === 1) ctx.miss(b, cur.wrong || msg);
           else {
-            ctx.miss(b, cur && cur.wrong ? cur.wrong : msg);
-            if (wrongN >= 2 && btns[want]) btns[want].classList.add("glow"); // 두 번 헷갈리면 살짝 알려 주기
+            // 두 번 헷갈리면 할 일을 말해 주고 그 물건이 반짝 (틀림은 더 세지 않음)
+            // (연타하면 말은 처음부터 다시 하지 않고 그대로 이어서)
+            ctx.miss(b, Date.now() - saidAt > 2600 ? ((saidAt = Date.now()), cur.say) : "", { soft: true });
+            nudge();
           }
         }
       });
     }
     for (const tl of o.tools) if (tl.el) tl.el.classList.remove("glow");
     let cur = null;
+    const nudge = (say) => {
+      if (busy || !cur || !btns[want]) return false;
+      btns[want].classList.add("glow");
+      ctx._hinted = true;
+      if (say) KP.voice.say(cur.say);
+      return true;
+    };
+    care.nudge = nudge; // 순서 그림 줄·놀이가 '지금 할 일'을 알려 달라고 할 때
     const setRight = (id) => {
       for (const k in btns) {
         btns[k].classList.remove("glow");
@@ -884,6 +956,7 @@
       for (const st of o.steps) {
         if (!alive()) return false;
         cur = st;
+        if (o.strip && st.pic != null) o.strip.at(st.pic);
         if (st.auto) {
           busy = true;
           bar.classList.add("off");
@@ -898,7 +971,7 @@
         if (o.mode === 1) {
           ctx._hinted = true; // 정답이 반짝이는 안내 단계 — 열쇠 별 '깨끗한 판'은 아님
           btns[st.tool].classList.add("glow");
-          ctx.say(st.say);
+          ctx.say((first && o.ask ? o.ask + " " : "") + st.say); // 첫 안내는 이야기 + 할 일을 한 번에
           ctx.hint(() => btns[st.tool], st.say);
         } else if (o.mode === 2) {
           if (first && o.ask) ctx.say(o.ask);
@@ -906,12 +979,14 @@
           ctx.hint(() => btns[st.tool], st.say, { answer: true }); // 다음 도구(정답)를 가리킴 → 가리킨 판은 열쇠 별 없음
         } else {
           if (first && o.ask) ctx.say(o.ask);
+          else ctx.say("다음엔 뭘 할까요?", false); // 말풍선 글자만 — 지난 순서의 안내("친구를 콕콕…", "물을 잠가요!")가 남아 헷갈리지 않게
           ctx.hint(() => btns[st.tool], st.say, { answer: true });
         }
         first = false;
         busy = false;
         const b = await new Promise((r) => (waiting = r));
         if (!alive()) return false;
+        ctx._stuck = 0; // 이 순서는 해냄 → 앞에서 틀린 것 때문에 다음 순서의 힌트가 서두르지 않게
         if (btns[st.tool].classList.contains("glow") && o.mode !== 1) ctx._hinted = true;
         busy = true;
         bar.classList.add("off");
@@ -922,6 +997,7 @@
         await st.act(b);
       }
       cur = null;
+      if (o.strip) o.strip.at(99);
       return alive();
     })();
   };

@@ -7,7 +7,9 @@
    - 단계: 1 진흙 4곳(첫 친구는 강아지): 진흙만 비누칠 → 진흙 자리만 샤워 → 수건 없이 부르르 털기
            2 진흙 6곳: 진흙만 비누칠 → 온몸 샤워 → 판마다 수건 / 부르르 털기 번갈아
            3 진흙 8곳: 진흙만 비누칠 → 온몸 샤워 → 수건 + 오리 물장난(오리를 누르면 친구에게 첨벙! 친구가 깔깔)
-     비누는 늘 '진흙 묻은 곳 찾기'(온몸을 다 문지르지 않음) — 예전 매 판 비누·샤워·수건 온몸 3번(스크립트로도 42~89초)을 줄임
+     비누는 늘 '묻은 곳 찾기', 샤워·수건도 몇 군데만(나머지는 스르륵) — 온몸을 다 문지르지 않음
+   - 판마다 다르게(2026-12: 매 판 같은 순서라 지루함): 묻은 것 = 진흙 / 물감 / 초콜릿, 비누와 샤워 사이에 놀이 하나 =
+     비눗방울 콕콕(6개) / 거품 모자(머리를 콕콕 3번) / 거품 속 장난감 찾기(3개). 순서대로 돌아가고 틀림 없음
      (모두 안내 있음, 시간 제한 없음)
    공용: _shared/clay-stage.js · doll-actor.js · play-feedback.js · play/_care.js(문지르기 판·표면 마스크) */
 "use strict";
@@ -42,6 +44,20 @@ KP.game({
       .ba-spray::before{content:"";position:absolute;left:0;right:0;top:-26px;bottom:0;
         background:repeating-linear-gradient(97deg,rgba(170,220,255,0) 0 5px,rgba(170,220,255,.95) 5px 8px,rgba(255,255,255,0) 8px 13px);animation:ba-spray .22s linear infinite}
       @keyframes ba-spray{from{transform:translateY(0)}to{transform:translateY(26px)}}
+      .ba-toy{position:absolute;left:0;top:0;z-index:7;width:var(--s);height:var(--s);margin:calc(var(--s)*-.5) 0 0 calc(var(--s)*-.5);touch-action:none;cursor:pointer;animation:popIn .4s cubic-bezier(.2,1.5,.4,1) backwards}
+      .ba-toy i{position:absolute;inset:0;display:block;border-radius:50%}
+      .ba-bub i{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.98) 0 9%,rgba(255,255,255,0) 17%),radial-gradient(circle at 68% 74%,rgba(255,255,255,.65) 0 6%,rgba(255,255,255,0) 13%),radial-gradient(circle,rgba(255,255,255,.12) 52%,rgba(190,225,255,.6) 82%,rgba(255,185,230,.75) 95%,rgba(255,255,255,.4));
+        box-shadow:0 0 0 2px rgba(255,255,255,.7);animation:ba-float 2.2s ease-in-out infinite alternate}
+      @keyframes ba-float{from{transform:translate(-4%,5%)}to{transform:translate(5%,-9%)}}
+      .ba-puff{background:radial-gradient(circle at 35% 30%,#fff 0 20%,rgba(255,255,255,0) 21%),radial-gradient(circle at 26% 62%,#f2f8ff 0 25%,rgba(200,222,245,.9) 27%,rgba(255,255,255,0) 28%),radial-gradient(circle at 72% 60%,#f6faff 0 26%,rgba(200,222,245,.9) 28%,rgba(255,255,255,0) 29%),radial-gradient(circle at 52% 36%,#fbfdff 0 32%,rgba(200,222,245,.9) 34%,rgba(255,255,255,0) 35%),radial-gradient(circle at 50% 70%,#eef6ff 0 29%,rgba(255,255,255,0) 30%);
+        filter:drop-shadow(0 3px 3px rgba(110,150,190,.4));transition:transform .35s ease-in,opacity .35s}
+      .ba-toy .e{position:absolute;left:14%;top:14%;width:72%;height:72%;display:block;filter:drop-shadow(0 4px 3px rgba(40,80,110,.3))}
+      .ba-toy.found{pointer-events:none} /* 찾은 장난감이 샤워·수건 문지르기를 막지 않게 */
+      .ba-toy.found .ba-puff{transform:scale(1.5);opacity:0}
+      .ba-toy.found .e{animation:ba-quack .5s ease-out 2}
+      .ba-hat{position:absolute;left:0;top:0;z-index:4;width:0;height:0;pointer-events:none;transition:opacity .5s}
+      .ba-hat.off{opacity:0}
+      .ba-hat i{position:absolute;display:block;border-radius:50%;animation:popIn .35s cubic-bezier(.2,1.5,.4,1)}
       .ba-load{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:9;background:rgba(255,250,240,.9);border-radius:999px;padding:.4em 1em;font-size:22px}
     `);
     const scene = (ctx.scene = U.el("div", "kc-scene ba-scene"));
@@ -95,6 +111,13 @@ KP.game({
       shower: '<div class="ba-shw"><i class="ba-spray"></i><img alt="" src="' + IMG + 'shower.png"></div>',
       towel: '<img alt="" src="' + IMG + 'towel.png">',
     };
+    // 묻은 것 (판마다): line = 자연 음성 문장, cols/core = 색
+    ctx.DIRT = [
+      { line: null, cols: ["#8a5a2b", "#7a4e24", "#9b6a3a"] }, // 진흙 (친구 이름을 넣은 문장)
+      { line: "물감투성이 친구! 깨끗이 씻겨 줘요!", cols: ["#ff5b6e", "#3aa0ff", "#ffc531", "#3fd17a", "#8a63ee"], core: true },
+      { line: "초콜릿투성이 친구! 깨끗이 씻겨 줘요!", cols: ["#5a3018", "#6b3a1e"], core: "#43210f" },
+    ];
+    ctx.PLAYS = ["bubbles", "hat", "toys"];
     ctx.token = 0;
   },
 
@@ -154,12 +177,15 @@ KP.game({
       ctx.lastDoll = it.id;
       return { item: it };
     }
-    const sp = ctx.level === 1 && !ctx.round ? "dog" : U.pick(D.ORDER.filter((s) => s !== ctx.lastDoll));
+    const sp = ctx.level === 1 && !ctx.turn ? "dog" : U.pick(D.ORDER.filter((s) => s !== ctx.lastDoll));
     ctx.lastDoll = sp;
     return { species: sp };
   },
   async start(ctx, again) {
-    if (!again) ctx.round = 0;
+    if (!again) {
+      ctx.round = 0;
+      ctx.turn = KP.care.turn("bath"); // 지난번에 이어지는 차례 (얼룩·거품 놀이)
+    }
     const tok = ++ctx.token;
     ctx.scene.querySelectorAll(".ba-load").forEach((e) => e.remove());
     const wait = KP.u.el("div", "ba-load", KP.E("🛁") + " 준비 중");
@@ -260,6 +286,12 @@ KP.game({
     ctx.track = null;
     ctx.say("누가 나올까? 🛁"); // 지난 판 안내("수건으로…")가 말풍선에 남지 않게
     ctx.rest.classList.add("hide");
+    ctx.scene.querySelectorAll(".ba-toy,.ba-hat").forEach((e) => e.remove());
+    let hat = null; // 거품 모자 (머리를 따라감)
+    let relay = null, // 거품 놀이 물건 다시 놓기 (화면을 돌리면 비눗방울이 화면 밖에 남아 끝낼 수 없었음)
+      relayT = null;
+    KP.care.turnSeen("bath", ctx.turn);
+    const dirt = ctx.DIRT[ctx.turn % ctx.DIRT.length];
     ctx.stage = "enter";
     ctx.baState = null;
 
@@ -293,6 +325,10 @@ KP.game({
       seat = layout();
       if (!entering && !act._jump) act.place(seat[0], seat[1]);
       // 화면 크기가 바뀌면 모양만 다시 뜸 (진흙·거품 층은 틀 비율이라 그대로)
+      if (relay) {
+        ctx.cancel(relayT);
+        relayT = ctx.after(120, () => live() && relay && relay());
+      }
       if (S.skin) {
         ctx.cancel(shapeT);
         shapeT = ctx.after(300, () => {
@@ -330,6 +366,10 @@ KP.game({
         ctx.rest.style.cssText = `--s:${rs}px;left:${lx}px;top:${ry}px`;
         ctx.rest.classList.toggle("hide", S.toolEl.classList.contains("on"));
       }
+      if (hat) {
+        const h = act.anchor("headTop");
+        hat.style.transform = `translate(${h.x}px,${h.y}px) scale(${b.w / hat._bw})`;
+      }
       // 비누로 문지르는 동안 간지러워 웃음
       if (ctx.stage === "soap") act.mood(S.toolEl.classList.contains("on") ? "happy" : "normal");
     };
@@ -340,7 +380,8 @@ KP.game({
 
     /* ---------- 들어오기: 폴짝 → 첨벙 ---------- */
     let line = "진흙투성이 " + name + "! 깨끗이 씻겨 줘요!";
-    if (!(KP.voice._natUrls && KP.voice._natUrls(line))) line = "진흙투성이 친구! 깨끗이 씻겨 줘요!";
+    if (dirt.line) line = dirt.line;
+    else if (!(KP.voice._natUrls && KP.voice._natUrls(line))) line = "진흙투성이 친구! 깨끗이 씻겨 줘요!";
     await Promise.race([act.jumpTo(seat[0], seat[1], 0.85, 0.55), ctx.wait(1300)]);
     if (!live()) return;
     entering = false;
@@ -361,15 +402,23 @@ KP.game({
     ctx.track();
     const shape = this.captureShape(ctx, ctx.F);
     S.setSkin(shape, { el: ctx.skinCv });
-    const body = C.ptsIn(shape, 10, 0.025);
-    const mudN = [4, 6, 8][lv - 1];
-    const COLS = ["#8a5a2b", "#7a4e24", "#9b6a3a"];
-    const cand = C.ptsIn(shape, 12, 0.06);
+    // 오리가 가린 곳은 뺌 (거기를 누르면 문지르기 대신 오리가 꽥 → 좁은 화면에서 못 끝냄)
+    const dr = ctx.duck.getBoundingClientRect(), sr = ctx.scene.getBoundingClientRect();
+    const free = (p) => {
+      const x = sr.left + ctx.F.x + p.x * ctx.F.w, y = sr.top + ctx.F.y + p.y * ctx.F.h;
+      return x < dr.left - 24 || x > dr.right + 24 || y < dr.top - 12 || y > dr.bottom + 12;
+    };
+    const body = C.ptsIn(shape, 10, 0.025).filter(free);
+    const mudN = [5, 6, 8][lv - 1];
+    const cand = C.ptsIn(shape, 12, 0.06).filter(free);
     // 진흙 점 = 비누 구간의 문지를 곳 (zone soap) → 진흙을 다 찾아 문지르면 비누 끝
-    const mud = U.sample(cand.length >= mudN ? cand : body, mudN).map((p) => ({ zone: "soap", x: p.x, y: p.y, r: U.randf(0.13, 0.18), need: 1.6, col: U.pick(COLS), seed: Math.random() }));
+    const mud = C.spread(cand.length >= mudN ? cand : body, mudN, ctx.F.w / ctx.F.h).map((p, i) => {
+      const col = dirt.cols[i % dirt.cols.length];
+      return { zone: "soap", x: p.x, y: p.y, r: U.randf(0.13, 0.18), need: 1.6, col, core: dirt.core === true ? col : dirt.core, seed: Math.random() };
+    });
     const mudXY = mud.map((m) => ({ x: m.x, y: m.y }));
     // 이번 판 순서: 1단계는 수건 없이 털기, 2단계는 판마다 수건/털기 번갈아, 3단계는 수건
-    const useTowel = lv === 3 || (lv === 2 && (ctx.round || 0) % 2 === 0);
+    const useTowel = lv === 3 || (lv === 2 && ctx.turn % 2 === 0);
     S.skinMud(mud);
     ctx.mud = mud;
     // 점검용
@@ -418,7 +467,8 @@ KP.game({
             if (part) act.poke(part, -0.012, 0.12); // 만진 자리가 살짝 쏙
           }
         };
-        ctx.say(say);
+        if (tool === "soap") ctx.say(say, false), KP.voice.say(say.replace(/\p{Extended_Pictographic}|️/gu, ""), { queue: true }); // 앞의 "…투성이 친구! 깨끗이 씻겨 줘요!"를 자르지 않게 이어서
+        else ctx.say(say);
         // 진흙 찾기 판은 아직 남은 진흙(문지를 곳)을 가리킴
         const spotPt = () => {
           const q = S.spots.find((z) => z.zone === tool && z.life > 0 && !z.fade);
@@ -448,9 +498,121 @@ KP.game({
     if (!live()) return;
     act.mood("normal");
 
-    // 1단계: 거품 묻은 곳(진흙 자리)만 헹굼 / 2·3단계: 온몸
-    await stage("shower", { unfoam: true, drops: true }, "샤워기로 거품을 씻어요! 🚿", 1.2, lv === 1 ? mudXY.map((p) => ({ zone: "shower", x: p.x, y: p.y, r: 0.2, need: 1 })) : null);
+    /* ---------- 비누와 샤워 사이: 거품 놀이 하나 (판마다 다름, 틀림 없음) ---------- */
+    S.reset(true);
+    ctx.stage = "play";
+    restTool = null;
+    ctx.rest.classList.add("hide");
+    const doneToy = (e) => {
+      delete e.dataset.next;
+      ctx.after(1, () => ctx.hint(() => ctx.scene.querySelector('.ba-toy[data-next="1"]'), ctx.instr));
+    };
+    const toys = (n, at, make, onTap) =>
+      new Promise((res) => {
+        let left = n;
+        const els = [];
+        const put = (e, i) => {
+          const [x, y, s] = at(i);
+          e.style.cssText = `--s:${s}px;left:${U.clamp(x, s * 0.55, st.w - s * 0.55)}px;top:${U.clamp(y, s * 0.6, st.h - s * 0.6)}px;animation-delay:${i * 70}ms`;
+        };
+        relay = () => els.forEach(put);
+        for (let i = 0; i < n; i++) {
+          const e = make(i);
+          els.push(e);
+          put(e, i);
+          e.dataset.next = "1";
+          ctx.scene.appendChild(e);
+          ctx.fast(e, () => {
+            if (!live() || !e.dataset.next) return;
+            doneToy(e);
+            onTap(e, n - left);
+            if (--left === 0) res();
+          });
+        }
+        ctx.hint(() => ctx.scene.querySelector('.ba-toy[data-next="1"]'), ctx.instr);
+      });
+    const play = ctx.PLAYS[(ctx.turn + Math.floor(ctx.turn / ctx.DIRT.length)) % ctx.PLAYS.length]; // 한 바퀴 돌면 얼룩과 놀이의 짝이 바뀜
+    let box, sz;
+    const measure = () => ((box = act.box()), (sz = U.clamp(st.bc.view.fh * 0.17, 76, 130)));
+    measure();
+    if (play === "bubbles") {
+      ctx.say("비눗방울을 콕 눌러 봐요! 🫧");
+      const SPOT = [[-0.95, 0.12], [0.95, 0.1], [-0.62, 0.52], [0.68, 0.5], [-0.3, 0.02], [0.36, 0.72]];
+      await toys(6, (i) => measure() && [box.cx + SPOT[i][0] * Math.min(box.w * 0.95, st.w * 0.42), box.t + SPOT[i][1] * box.h * 0.8, sz * (i % 2 ? 1 : 0.86)], () => U.el("div", "ba-toy ba-bub", "<i></i>"), (e, k) => {
+        A.sfx("pop");
+        A.note(["C5", "D5", "E5", "G5", "A5", "C6"][k % 6], { inst: "bell", dur: 0.3, vol: 0.18 });
+        const x = parseFloat(e.style.left), y = parseFloat(e.style.top);
+        S.burst(x, y, 9, "drop", 0.7);
+        C.pop(ctx, ctx.scene, x, y, "퐁!");
+        e.remove();
+        act.mood("happy");
+      });
+    } else if (play === "toys") {
+      ctx.say("거품 속에 누가 숨었을까?");
+      const PET = U.sample(["🐠", "🐢", "🐙", "🦀", "🐳", "⛵"], 3), W = [[0.4, 0.45], [0.5, 0.475], [0.605, 0.45]]; // 물 위
+      const gap = () => measure() && Math.max(sz * 1.12, 0.12 * st.bc.view.fw);
+      await toys(3, (i) => [st.uvToPx(0.5, 0.5).x + (i - 1) * gap(), st.uvToPx(W[i][0], W[i][1]).y, sz * 1.1], (i) => U.el("div", "ba-toy", KP.E(PET[i]) + '<i class="ba-puff"></i>'), (e, k) => {
+        e.classList.add("found");
+        A.sfx("bubble");
+        A.note(["C5", "E5", "G5"][k % 3], { inst: "marimba", dur: 0.3, vol: 0.2 });
+        KP.voice.say(k === 2 ? "모두 찾았다!" : "찾았다!");
+        S.burst(parseFloat(e.style.left), parseFloat(e.style.top), 8, "drop", 0.7);
+        act.happy();
+      });
+    } else {
+      // 거품 모자: 머리(누르는 곳)를 콕콕 → 거품이 점점 높이
+      ctx.say("머리를 콕콕! 거품 모자를 만들어요!");
+      hat = U.el("div", "ba-hat");
+      hat._bw = box.w; // 이 크기에 맞춰 만듦 (화면을 돌리면 인형 크기에 맞춰 늘이고 줄임)
+      ctx.scene.appendChild(hat);
+      const hw = box.w * 0.62, LAY = [[-0.42, 0.02, 0.62], [0.42, 0.02, 0.62], [0, -0.06, 0.8], [-0.2, -0.34, 0.6], [0.22, -0.34, 0.6], [0, -0.6, 0.55], [0.06, -0.86, 0.36]];
+      const PUT = [[0, 1, 2], [3, 4], [5, 6]];
+      const zone = U.el("div", "ba-toy");
+      (relay = () => {
+        const b = measure() && act.box(), h = act.anchor("headTop"), hs = Math.max(sz * 1.2, b.w * 0.7);
+        zone.style.cssText = `--s:${hs}px;left:${h.x}px;top:${Math.max(hs * 0.52, h.y + hs * 0.15)}px`;
+      })();
+      zone.dataset.next = "1";
+      ctx.scene.appendChild(zone);
+      ctx.hint(() => zone, ctx.instr);
+      await new Promise((res) => {
+        let k = 0;
+        ctx.fast(zone, () => {
+          if (!live() || k > 2) return;
+          for (const j of PUT[k]) {
+            const [ux, uy, us] = LAY[j], p = U.el("i", "ba-puff"), s = hw * us * 0.8;
+            p.style.cssText = `width:${s}px;height:${s}px;left:${ux * hw * 0.8 - s / 2}px;top:${uy * hw * 0.8 - s / 2 + hw * 0.1}px`;
+            hat.appendChild(p);
+          }
+          A.sfx("bubble");
+          A.note(["C5", "E5", "G5"][k], { inst: "marimba", dur: 0.3, vol: 0.2 });
+          act.react("forehead", -0.02);
+          const h = act.anchor("headTop");
+          C.pop(ctx, ctx.scene, h.x + box.w * 0.4, Math.max(56, h.y), ["뽀글", "뽀글뽀글", "짠!"][k]);
+          if (++k === 3) res();
+        });
+      });
+      zone.remove();
+    }
     if (!live()) return;
+    if (play !== "toys") relay = null; // 찾은 장난감은 샤워 동안 더 떠 있음
+    ctx.hint(null);
+    act.happy();
+    A.sfx("sparkle");
+    await Promise.all([ctx.wait(play === "toys" ? 1100 : 800), Promise.race([play === "hat" ? KP.voice.say("거품 모자 완성!") : ctx.wait(1), ctx.wait(2300)])]);
+    if (!live()) return;
+    for (const e of ctx.scene.querySelectorAll(".ba-toy")) ctx.after(2600, () => e.remove()); // 찾은 장난감은 샤워 동안 잠깐 더 둥실
+    act.mood("normal");
+
+    // 1단계: 거품 묻은 곳(진흙 자리)만 / 2·3단계: 진흙 자리 + 몇 군데 더 — 나머지 거품은 스르륵
+    const rinseAt = lv === 1 ? mudXY : mudXY.slice(0, 5).concat(U.sample(body, lv === 2 ? 3 : 5));
+    if (hat) rinseAt.push(body.reduce((a, p) => (p.y < a.y ? p : a), body[0])); // 거품 모자도 씻겨 내려가게
+    await stage("shower", { unfoam: true, drops: true }, "샤워기로 거품을 씻어요! 🚿", 1.2, rinseAt.map((p) => ({ zone: "shower", x: p.x, y: p.y, r: 0.2, need: 1 })));
+    if (!live()) return;
+    if (hat) {
+      hat.classList.add("off");
+      A.sfx("bubble");
+    }
     S.skinFade("foam");
     A.sfx("water");
     C.pop(ctx, ctx.scene, cx(), topY(), "쏴아");
@@ -460,11 +622,12 @@ KP.game({
     if (useTowel) {
       // 물기가 아직 없는 곳도 촉촉하게 (수건으로 닦을 게 보이게)
       S.skinFill("wet", 0.8);
-      await stage("towel", { dry: true, sparkle: true }, "수건으로 보송보송 닦아요!", 1.0);
+      await stage("towel", { dry: true, sparkle: true }, "수건으로 보송보송 닦아요!", 1.0, U.sample(body, 7).map((p) => ({ zone: "towel", x: p.x, y: p.y, r: 0.12, need: 1.1 })));
       if (!live()) return;
       S.skinFade("wet");
     } else ctx.after(900, () => live() && S.skinFade("wet")); // 수건 없는 판: 부르르 털어서 마름
     ctx.stage = "shake";
+    if (hat) hat.remove(), (hat = null);
     restTool = null;
     ctx.rest.classList.add("hide");
 
@@ -503,6 +666,7 @@ KP.game({
     if (!live()) return;
     ctx.score.add();
     ctx.round++;
+    ctx.turn++;
     const big = ctx.round % 4 === 0;
     const msg = big ? "{부름} 목욕 최고!" : U.pick(["뽀송뽀송 깨끗해!", "깨끗해졌어요!", "{부름} 고마워요!"]);
     // 말은 자연 음성이 있는 문장으로 ("목욕 최고!"·"뽀송뽀송 깨끗해!"는 녹음 전)

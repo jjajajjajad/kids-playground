@@ -4,6 +4,7 @@
    - 비기거나 져도 즐겁게!
    1단계: 진짜 가위바위보(운) — 아이가 더 자주 이기게, 2번 이길 때마다 축하(운이라 열쇠 별 없음)
    2단계: '곰돌이를 이겨라' — 곰돌이가 먼저 손을 보여 주면 이기는 손을 골라요(정답 있음 → 틀리면 miss, 이유 문장으로 알려 줌)
+     손 단추 귀퉁이에 '이 손이 이기는 손'이 어질어질 넘어져 있음 → 규칙을 몰라도 그림을 보고 고를 수 있음 (3단계는 한 번 틀린 뒤에만 보임)
    3단계: 같은 문제인데 곰돌이 손을 잠깐(2초)만 보여 주고 ❓로 가림 — 기억해서 이기는 손 고르기 */
 "use strict";
 KP.game({
@@ -60,6 +61,18 @@ KP.game({
       .rp-b:active{transform:translateY(5px)}
       .rp-b.sel{background:#fff5c9;box-shadow:0 0 0 5px #ffc531,0 8px 0 rgba(47,58,102,.14)}
       .rp-btns.off .rp-b:not(.sel){opacity:.4}
+      /* 이 손이 이기는 손 (넘어진 작은 그림) */
+      .rp-b{position:relative}
+      .rp-beat{position:absolute;right:-12px;top:-10px;width:50%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffc531,0 3px 0 rgba(47,58,102,.14);display:none;align-items:center;justify-content:center;pointer-events:none}
+      .rp-btns.beats .rp-beat{display:flex;animation:popBig .35s cubic-bezier(.2,1.6,.4,1)}
+      .rp-b .rp-beat .e{width:74%;height:74%}
+      .rp-beat .e:first-child{transform:rotate(100deg);opacity:.85}
+      .rp-b .rp-beat .e:last-child{position:absolute;right:-4px;top:-8px;width:36%;height:36%}
+      .rp-btns.beats{padding-top:14px;gap:clamp(18px,3vw,34px)}
+      .rp-btns.beats .rp-b>.e{transform:translateX(-22%)}
+      .rp-hand.lose .e{transform:rotate(100deg) scale(.8);opacity:.55;transition:transform .45s,opacity .45s}
+      .rp-hand.beat .e{animation:rp-beat .5s 2}
+      @keyframes rp-beat{50%{transform:scale(1.22)}}
       .rp-face.jump{animation:jumpA .5s 2}
       .rp-face.sad svg{animation:rp-sad 1.2s ease-in-out}
       @keyframes rp-sad{30%{transform:rotate(-8deg)}60%{transform:rotate(6deg)}}
@@ -132,7 +145,7 @@ KP.game({
     // 고르기 버튼
     ctx.btnsEl.innerHTML = "";
     ctx.choiceBtns = ctx.HANDS.map((h, i) => {
-      const b = U.el("button", "rp-b", KP.E(h.em) + "<span>" + h.name + "</span>");
+      const b = U.el("button", "rp-b", KP.E(h.em) + "<span>" + h.name + '</span><div class="rp-beat">' + KP.E(ctx.HANDS.find((x) => x.k === h.beats).em) + KP.E("💫") + "</div>");
       b.style.setProperty("--i", i);
       ctx.tap(b, () => this.play(ctx, h, b));
       ctx.btnsEl.appendChild(b);
@@ -155,6 +168,7 @@ KP.game({
     ctx.res.textContent = "";
     ctx.btnsEl.classList.remove("off");
     ctx.choiceBtns.forEach((b) => b.classList.remove("sel"));
+    ctx.btnsEl.classList.toggle("beats", ctx.level === 2);
     if (ctx.level >= 2) return this.quizSet(ctx, first);
     ctx.say(first ? "곰돌이랑 가위바위보! 내 손을 골라요 ✊✌️✋" : "또 해 볼까? 골라 봐요! ✊✌️✋", true);
     ctx.hint(() => KP.u.pick(ctx.choiceBtns), "가위, 바위, 보 중에 하나를 콕!");
@@ -214,6 +228,8 @@ KP.game({
     await ctx.wait(450);
     if (!ctx._active) return;
     if (mine === right) {
+      ctx.mh.classList.add("beat");
+      ctx.bh.classList.add("lose");
       ctx.bearFace.innerHTML = ctx.bearSVG("wow");
       ctx.word.textContent = "이겼다!";
       U.replay(ctx.word, "show");
@@ -239,6 +255,7 @@ KP.game({
     }
     // 틀림: 곰돌이가 깔깔 + 이기는 까닭을 말해 줌 (곰돌이 손은 그대로, 다시 고르기)
     ctx.wrongN++;
+    ctx.btnsEl.classList.add("beats"); // 3단계도 한 번 틀리면 '이기는 손' 그림을 보여 줌
     ctx.bearFace.innerHTML = ctx.bearSVG("happy");
     U.replay(ctx.bearFace, "laugh");
     ctx.word.textContent = mine === bear ? "비겼다!" : "곰돌이 승!";
@@ -311,6 +328,10 @@ KP.game({
     if (!ctx._active) return;
     const result = mine.k === bear.k ? "draw" : mine.beats === bear.k ? "win" : "lose";
     const why = (a, b) => U.josa(a.name, "이/가") + " " + U.josa(b.name, "을/를") + " 이겨요!";
+    if (result !== "draw") {
+      (result === "win" ? ctx.mh : ctx.bh).classList.add("beat");
+      (result === "win" ? ctx.bh : ctx.mh).classList.add("lose");
+    }
     if (result === "win") {
       ctx.bearFace.innerHTML = ctx.bearSVG("wow");
       ctx.word.textContent = "이겼다!";

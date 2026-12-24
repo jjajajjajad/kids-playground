@@ -70,6 +70,8 @@ KP.game({
       }
     `);
     const K = "#4a3a50";
+    /** 진짜 악기 녹음 (못 불러왔으면 false → 합성음) — 큰북·작은북·심벌즈·탬버린·트라이앵글·마라카스 */
+    const real = (kit, name, o) => !!KP.sampler && KP.sampler.hit(kit, name, o);
     const PADS = [
       {
         id: "kick", name: "큰북", bg: "#ffd4d9",
@@ -77,6 +79,7 @@ KP.game({
           [0, 45, 90, 135, 180, 225, 270, 315].map((a) => '<circle cx="' + (50 + Math.cos((a * Math.PI) / 180) * 39) + '" cy="' + (50 + Math.sin((a * Math.PI) / 180) * 39) + '" r="3" fill="#f4f4f4"/>').join("") +
           '<path d="M50 36 L54 46 L65 46 L56 53 L60 64 L50 57 L40 64 L44 53 L35 46 L46 46Z" fill="#ffc531" stroke="' + K + '" stroke-width="2.5" stroke-linejoin="round"/></svg>',
         snd: () => {
+          if (real("drums", "kick", { vol: 0.9 }) && real("drums", "kick2", { vol: 0.5 })) return;
           A.kick({ vol: 0.85 });
           A.noise({ dur: 0.1, vol: 0.07, lp: 500 });
         },
@@ -86,6 +89,7 @@ KP.game({
         svg: '<svg viewBox="0 0 100 100"><path d="M14 40 V70 Q50 84 86 70 V40" fill="#3f7de0" stroke="' + K + '" stroke-width="4"/><path d="M14 46 L26 66 L38 48 L50 70 L62 48 L74 66 L86 46" fill="none" stroke="#e6eefc" stroke-width="3"/><ellipse cx="50" cy="40" rx="36" ry="12" fill="#fff8ea" stroke="' + K + '" stroke-width="4"/>' +
           '<path d="M30 6 L56 36 M74 8 L46 36" stroke="#c98a4a" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="6" r="4" fill="#e6b47a"/><circle cx="74" cy="8" r="4" fill="#e6b47a"/></svg>',
         snd: () => {
+          if (real("drums", "snare", { vol: 0.7 })) return;
           A.noise({ dur: 0.2, vol: 0.24, bp: 1900, q: 0.7 });
           A.tone(200, { to: 150, dur: 0.11, vol: 0.2, type: "triangle" });
         },
@@ -94,6 +98,7 @@ KP.game({
         id: "cymbal", name: "심벌즈", bg: "#fff1c2",
         svg: '<svg viewBox="0 0 100 100"><path d="M50 40 V96 M50 96 L32 100 M50 96 L68 100" stroke="' + K + '" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="38" rx="46" ry="13" fill="#f7c843" stroke="' + K + '" stroke-width="4"/><ellipse cx="50" cy="38" rx="30" ry="8" fill="none" stroke="#e0a91c" stroke-width="3"/><ellipse cx="50" cy="38" rx="14" ry="4" fill="none" stroke="#e0a91c" stroke-width="3"/><ellipse cx="50" cy="35" rx="6" ry="3" fill="#fff4c4"/></svg>',
         snd: () => {
+          if (real("drums", "crash", { vol: 0.55 })) return;
           A.noise({ dur: 1.5, vol: 0.12, hp: 5500 });
           A.noise({ dur: 0.5, vol: 0.06, bp: 3400, q: 2 });
         },
@@ -104,6 +109,7 @@ KP.game({
           [20, 80, 140, 200, 260, 320].map((a) => '<ellipse cx="' + (50 + Math.cos((a * Math.PI) / 180) * 38) + '" cy="' + (50 + Math.sin((a * Math.PI) / 180) * 38) + '" rx="7" ry="5" fill="#ffd23f" stroke="' + K + '" stroke-width="2.5"/>').join("") +
           '<path d="M40 44 Q50 34 60 44 Q50 62 40 44Z" fill="#ff7aa8"/></svg>',
         snd: () => {
+          if (real("tamb", "hit", { vol: 0.6 })) return;
           for (let k = 0; k < 4; k++) A.noise({ dur: 0.1, vol: 0.09, hp: 6500, when: k * 0.028 });
           A.tone(5600, { dur: 0.15, vol: 0.018 });
           A.noise({ dur: 0.05, vol: 0.06, bp: 900, q: 1 });
@@ -113,6 +119,7 @@ KP.game({
         id: "tri", name: "트라이앵글", bg: "#e4f7ff",
         svg: '<svg viewBox="0 0 100 100"><path d="M50 4 V16" stroke="' + K + '" stroke-width="3"/><path d="M42 18 L12 84 H88 L56 18" fill="none" stroke="#9fb0c8" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M42 18 L12 84 H88 L56 18" fill="none" stroke="#e6edf7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 40 L96 22" stroke="#9fb0c8" stroke-width="5" stroke-linecap="round"/></svg>',
         snd: () => {
+          if (real("tri", "hit", { vol: 0.6 })) return;
           const f = A.hz("E6");
           A.note(f, { inst: "bell", dur: 1.8, vol: 0.12 });
           A.tone(f * 2.76, { dur: 1.3, vol: 0.03 });
@@ -142,6 +149,7 @@ KP.game({
         svg: '<svg viewBox="0 0 100 100"><path d="M40 60 L22 96 M60 60 L78 96" stroke="#a46a35" stroke-width="7" stroke-linecap="round"/><ellipse cx="38" cy="38" rx="20" ry="26" fill="#ff8a3d" stroke="' + K + '" stroke-width="4" transform="rotate(20 38 38)"/><ellipse cx="64" cy="36" rx="20" ry="26" fill="#3cc45a" stroke="' + K + '" stroke-width="4" transform="rotate(-20 64 36)"/>' +
           '<circle cx="34" cy="30" r="4" fill="#ffe14d"/><circle cx="42" cy="44" r="4" fill="#ffe14d"/><circle cx="66" cy="28" r="4" fill="#fff"/><circle cx="60" cy="44" r="4" fill="#fff"/></svg>',
         snd: () => {
+          if (real("shaker", "down", { vol: 0.6 }) && real("shaker", "up", { vol: 0.5, when: 0.12 })) return;
           A.noise({ dur: 0.12, vol: 0.13, hp: 4500, attack: 0.02 });
           A.noise({ dur: 0.08, vol: 0.08, hp: 5000, when: 0.09 });
         },
@@ -401,6 +409,7 @@ KP.game({
     ctx.stopAcc = stopAcc;
   },
   start(ctx) {
+    if (KP.sampler) KP.sampler.load(["drums", "tamb", "shaker", "tri"]); // 기다리지 않음 — 그사이엔 합성음
     ctx.stopAcc();
     ctx.bgmWas = KP.audio.bgm.on;
     if (ctx.bgmWas) KP.audio.bgm.stop();

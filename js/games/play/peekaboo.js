@@ -3,7 +3,8 @@
    2단계: 처음에 모두 잠깐 보여 준 뒤 닫고 "강아지는 어디 있을까?" 찾기 (2마리)
    3단계: 문 4개, 3마리 찾기 + 문을 닫은 뒤 "잘 보세요!" 두 집이 슝 자리를 바꿈(한 번) — 집을 눈으로 따라가야 함
    - 2·3단계 처음 보여 줄 때 이름을 말로도 ("곰!") — 글 못 읽는 아이도 이름을 들음
-   - 틀리면 문 속 친구가 "나 아니야~" 하고 다시 닫힘 */
+   - 틀리면 문 속 친구가 "나 아니야~" 하고, 찾을 때까지 문이 열려 있음 → 남은 집이 줄어 다시 찾기 쉬움
+     (2026-12: 틀림 11 : 이김 10 — 바로 닫혀서 같은 집을 또 여는 일이 많을 수 있었음). 두 번 틀리면 찾는 친구 집에서 똑똑! 울음소리 */
 "use strict";
 KP.game({
   id: "peekaboo",
@@ -11,6 +12,7 @@ KP.game({
   name: "까꿍 놀이",
   cat: "play",
   levels: 3,
+  hardMiss: 3, // 한 판에 2~3마리 찾음
   score: "⭐",
   setup(ctx) {
     const U = KP.u;
@@ -120,6 +122,7 @@ KP.game({
     };
     const close = (h) => {
       h.classList.remove("open", "pk-no", "pk-yes");
+      h.querySelectorAll(".pk-say").forEach((s) => s.remove()); // 문을 닫으면 이름표도 (남아 있으면 답이 보임)
       ctx.after(250, ctx.shut);
     };
 
@@ -148,7 +151,7 @@ KP.game({
         opened++;
         if (opened === n) {
           busy = true;
-          ctx.after(2200, async () => {
+          ctx.after(2600, async () => {
             ctx.score.add();
             ctx.round++;
             const big = ctx.round % 4 === 0;
@@ -165,10 +168,12 @@ KP.game({
 
     /* ---------- 기억해서 찾기 ---------- */
     const asks = U.sample(animals, lv === 3 ? 3 : 2);
-    let ai = 0;
-    ctx.say("누가 어디에 사는지 잘 보세요! 👀");
+    let ai = 0,
+      wrongN = 0; // 이번 친구를 찾는 동안 틀린 횟수
+    const intro = ctx.say("누가 어디에 사는지 잘 보세요! 👀");
     tapHouse = (h) => {
-      if (busy || h.classList.contains("open")) return;
+      if (busy) return;
+      if (h.classList.contains("open")) return void U.replay(h, "knock");
       const target = asks[ai];
       U.replay(h, "knock");
       open(h);
@@ -177,12 +182,16 @@ KP.game({
         h.classList.add("found", "pk-yes");
         A.sfx("good");
         bubble(h, "까꿍!");
-        KP.voice.say("까꿍! 찾았다! " + h.a[1] + "! " + h.a[2] + "!");
+        const said = KP.voice.say("까꿍! 찾았다! " + h.a[1] + "! " + h.a[2] + "!");
         ctx.score.add();
         ai++;
+        wrongN = 0;
+        ctx._stuck = 0;
         ctx.after(1800, async () => {
+          await Promise.race([said, ctx.wait(1700)]); // 울음소리가 다음 질문·축하에 잘리지 않게 (이 말은 3.2초쯤)
+          if (!live()) return;
           if (ai < asks.length) {
-            close(h);
+            houses.forEach((x) => x.classList.contains("open") && close(x));
             h.classList.remove("found");
             ctx.after(450, askNext);
           } else {
@@ -197,10 +206,22 @@ KP.game({
         bubble(h, "나 아니야~");
         ctx.miss(null, "나는 " + h.a[1] + "! 나 아니야~");
         busy = true;
-        ctx.after(1500, () => {
-          close(h);
+        // 이 문은 열어 둔 채로 다시 고르기 (여긴 아니라는 게 보이게)
+        ctx.after(1100, () => {
+          h.classList.remove("pk-no");
           busy = false;
         });
+        if (++wrongN >= 2)
+          ctx.after(1700, () => {
+            const r = houses.find((x) => x.a === target);
+            if (asks[ai] !== target || r.classList.contains("open")) return;
+            ctx._hinted = true; // 정답을 알려 줌 → 열쇠 별 없음
+            U.replay(r, "knock");
+            A.noise({ bp: 500, q: 2, dur: 0.07, vol: 0.3 });
+            A.noise({ bp: 500, q: 2, dur: 0.07, vol: 0.3, when: 0.2 });
+            bubble(r, target[2] + "!", 2000);
+            KP.voice.say(target[2] + "!", { queue: true });
+          });
       }
     };
     const askNext = () => {
@@ -236,22 +257,25 @@ KP.game({
       ctx.after(800, () => [a, b].forEach((h) => (h.classList.remove("swap"), (h.style.translate = ""))));
     };
     // 처음에 모두 보여 주기 (이름은 말로도)
-    const showMs = lv === 3 ? 3000 : 2500;
-    ctx.after(500, () => {
-      houses.forEach((h, i) =>
-        ctx.after(i * 650, () => {
-          open(h);
-          bubble(h, h.a[1], showMs);
-          KP.voice.say(h.a[1] + "!");
-        })
-      );
-      ctx.after((n - 1) * 650 + showMs, () => {
+    const round = ctx._pkTok = (ctx._pkTok || 0) + 1;
+    const live = () => ctx._active && round === ctx._pkTok;
+    ctx.after(500, async () => {
+      await Promise.race([intro, ctx.wait(2400)]); // 첫 안내가 첫 이름에 잘리지 않게
+      if (!live()) return;
+      // 한 집씩: 이름을 다 말한 뒤 다음 집 (예전엔 0.65초마다 열려 앞 이름이 잘림)
+      for (const h of houses) {
+        open(h);
+        bubble(h, h.a[1], 5200);
+        await Promise.all([ctx.wait(700), Promise.race([KP.voice.say(h.a[1] + "!"), ctx.wait(1500)])]);
+        if (!live()) return;
+      }
+      ctx.after(1500, () => {
         houses.forEach(close);
         KP.voice.say("문을 닫았어요!");
         if (lv < 3) return ctx.after(1100, askNext);
         // 3단계: 잘 보세요! → 두 집이 자리를 바꿈
         ctx.after(1200, () => {
-          KP.voice.say("잘 보세요!");
+          KP.voice.say("잘 보세요!", { queue: true });
           ctx.after(700, () => {
             swap();
             ctx.after(1300, askNext);

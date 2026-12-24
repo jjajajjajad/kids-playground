@@ -27,7 +27,11 @@
       { id: "eng", name: "영어", txt: "ABC", color: "#a9d8ff", games: ["abc", "awrite"] },
     ],
   };
+  /* 단계 내리기 기준: 한 판에 이만큼 틀리면 '힘들었던 판' (기본 2, ui.js win). 한 판에 여러 번 답하는 놀이는 조금 넉넉하게.
+     놀이 파일에 hardMiss 를 적으면 그쪽이 우선 */
+  const HARD_MISS = { dots: 4, rocket: 4, light: 4, connect: 3, sequence: 3, sort: 3, sorter: 3, train: 3, icecream: 3, candy: 3, feed: 3, seasons: 3, dress: 3, hospital: 3, bath: 3, brush: 3, handwash: 3 };
   KP.sortGames = function () {
+    for (const id in HARD_MISS) if (KP.GAMES[id] && KP.GAMES[id].hardMiss == null) KP.GAMES[id].hardMiss = HARD_MISS[id];
     const idx = (id) => {
       const i = KP.ORDER_HINT.indexOf(id);
       return i < 0 ? 9999 : i;

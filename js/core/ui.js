@@ -42,7 +42,7 @@
   /* ---------------- 자동 난이도 ---------------- */
   KP.level = {
     get(id) {
-      const d = { lvl: 1, streak: 0, miss: 0, wins: 0, best: 0, plays: 0 };
+      const d = { lvl: 1, streak: 0, miss: 0, rough: 0, wins: 0, best: 0, plays: 0 }; // rough: 힘들었던 판이 쌓인 정도 (win 에서 계산)
       const v = KP.store.get("lv:" + id, d);
       if (!v || typeof v !== "object") return d;
       const o = Object.assign({}, d, v);
@@ -84,8 +84,11 @@
     ctx._idleAt = Date.now();
     ctx._missed = false;
     ctx._softMiss = 0;
+    ctx._roundMiss = 0;
+    ctx._stuck = 0;
     ctx._hinted = false;
     ctx._resetFew();
+    KP._onEnter && KP._onEnter(id); // 사용 통계(stats.js): 진짜로 열렸을 때만
     if (setupErr) return failed(ctx, setupErr); // 준비가 깨졌으면 놀이 횟수·단계 처리 전에 멈춤
     KP.earn && setTimeout(() => KP.earn.render(), 0);
     const lv = KP.level.get(id);
@@ -135,6 +138,7 @@
     const ctx = current;
     if (!ctx) return;
     ctx._active = false;
+    KP._onLeave && KP._onLeave(ctx.id);
     ctx._clearTimers();
     KP.cancelCelebrate && KP.cancelCelebrate();
     KP.audio.newScene();
@@ -329,8 +333,11 @@
         // 가벼운 실수(soft)는 1번까지 봐줌 — 글자 타일을 아무거나 눌러 채우는 것 방지
         // 손가락 힌트가 정답을 가리킨 판, 보기가 2개뿐인 판(찍어도 반)도 별 없음
         const clean = !ctx._missed && (ctx._softMiss || 0) <= 1 && !ctx._hinted && !ctx._isFew();
+        const bad = ctx._roundMiss || 0; // 이번 판에 틀린 횟수
         ctx._missed = false;
         ctx._softMiss = 0;
+        ctx._roundMiss = 0;
+        ctx._stuck = 0;
         ctx._hinted = false;
         ctx._resetFew();
         let up = false;
@@ -338,11 +345,21 @@
           KP.earn && KP.earn.onWin(ctx, clean);
           const lv = KP.level.get(def.id);
           lv.wins = (lv.wins || 0) + 1;
-          lv.streak = (lv.streak || 0) + 1;
+          // 힘들었던 판(hardMiss 번 이상 틀림)이 이어지면 단계를 내림.
+          // 보기 고르기는 틀려도 결국 맞혀서 끝나 '5번 연속 틀림'에 닿지 않아, 3단계에서 계속 틀려도 안 내려가던 문제 (2026-12-24 기록)
+          const hard = def.hardMiss || 2;
+          if (bad < hard) lv.streak = (lv.streak || 0) + 1; // 여러 번 틀리고 맞힌 판은 '연속 성공'에 넣지 않음
           lv.miss = 0;
+          lv.rough = Math.max(0, (lv.rough || 0) + (bad >= hard ? 1 : bad >= hard / 2 ? 0.5 : bad ? 0 : -0.5));
+          if (lv.rough >= 3) {
+            if (lv.lvl > 1) lv.lvl = Math.min(lv.lvl, def.levels || 1) - 1 || 1;
+            lv.rough = 0;
+            lv.streak = 0;
+          }
           if (def.levels > 1 && lv.streak >= 3 && lv.lvl < def.levels) {
             lv.lvl++;
             lv.streak = 0;
+            lv.rough = 0;
             up = true;
           }
           KP.level.save(def.id, lv);
@@ -369,28 +386,39 @@
           // win 전에 ctx.hint(null) 로 지운 놀이는 되살릴 것이 없음. 대상이 사라졌거나 숨겨졌거나
           // 오답 보기면 showHint 가 가리키지 않음(restored 검사).
           if (ok && keep && !ctx._hint && ctx._hintSeq === hseq) {
-            ctx._hint = { getTarget: keep.getTarget, text: keep.text, shown: 0, restored: true, answer: keep.answer };
+            ctx._hint = { getTarget: keep.getTarget, text: keep.text, shown: 0, restored: true, answer: keep.answer, dest: keep.dest };
             ctx._idleAt = Date.now();
           }
           return ok;
         });
       },
-      /** 틀렸을 때: 흔들기 + 부드러운 소리 + (선택) 안내 */
+      /**
+       * 틀렸을 때: 흔들기 + 부드러운 소리 + (선택) 안내
+       * @param {{soft?:boolean, quiet?:boolean, noLevel?:boolean}} o
+       *   soft: 가벼운 실수 — 단계 계산에 안 넣고, 열쇠 별은 한 판에 1번까지 봐줌
+       *   quiet: '틀림' 소리를 내지 않음 (놀이가 제 소리를 낼 때)
+       *   noLevel: 열쇠 별만 없애고 단계 계산에는 안 넣음 (운으로 진 판 등)
+       */
       miss(el, msg, o = {}) {
         if (el) U.replay(el, "wrong");
-        KP.audio.sfx("bad");
+        if (!o.quiet) KP.audio.sfx("bad");
         if (msg) KP.voice.say(msg);
         if (o.soft) {
           ctx._softMiss = (ctx._softMiss || 0) + 1;
           return; // 단계 계산에 넣지 않는 가벼운 실수
         }
         ctx._missed = true;
+        ctx._stuck = (ctx._stuck || 0) + 1; // 2번 쌓이면 힌트를 빨리 (아래 힌트 타이머)
+        if (o.noLevel) return;
+        ctx._roundMiss = (ctx._roundMiss || 0) + 1;
         const lv = KP.level.get(def.id);
         lv.miss = (lv.miss || 0) + 1;
         lv.streak = 0;
         if (lv.miss >= 5 && lv.lvl > 1) {
           lv.lvl--;
           lv.miss = 0;
+          lv.rough = 0;
+          ctx._roundMiss = 0; // 방금 내렸으니 이 판이 끝날 때 또 내리지 않게
         }
         KP.level.save(def.id, lv);
         ctx._updateLevel();
@@ -406,7 +434,18 @@
       choices(box, list, o) {
         box.innerHTML = "";
         if (list.length < 3) ctx.fewChoice(true);
-        let busy = false;
+        let busy = false,
+          wrong = 0;
+        // 틀린 보기 도움: 누른 오답은 흐려지고(다시 누를 수는 있음), 두 번째 틀리면 정답이 은은하게 빛남
+        const help = (b) => {
+          b.classList.add("tried");
+          if (++wrong < 2 || !KP.settings.get().hints) return;
+          ctx._stuck = 0; // 빛이 알려 주니 손가락까지 겹치지 않게
+          const r = box.querySelector('.choice[data-right="1"]');
+          if (!r) return;
+          r.classList.add("helpGlow");
+          ctx._hinted = true;
+        };
         return list.map((v, i) => {
           const b = U.el("button", "choice " + (o.cls || ""), o.render ? o.render(v) : KP.E(String(v)));
           b.style.setProperty("--i", i);
@@ -416,9 +455,13 @@
             KP.audio.unlock();
             if (o.right(v)) {
               busy = true;
+              b.classList.remove("helpGlow");
               b.classList.add("right");
               await (o.onRight && o.onRight(v, b));
-            } else ctx.miss(b, o.wrongMsg ? o.wrongMsg(v) : "다시 해 볼까요?");
+            } else {
+              ctx.miss(b, o.wrongMsg ? o.wrongMsg(v) : "다시 해 볼까요?");
+              help(b);
+            }
           });
           box.appendChild(b);
           return b;
@@ -477,12 +520,14 @@
        * 아이가 한동안 멈춰 있으면 손가락으로 가리키며 다시 안내
        * @param {Function|null} getTarget  () => 가리킬 요소
        * @param {string} text  다시 읽어줄 말 (없으면 현재 안내)
-       * @param {{answer?:boolean}} o  answer: 가리키는 것이 이번 판 정답(보기 버튼이 아닌 이빨·집·도구 등)
+       * @param {{answer?:boolean, dest?:Function}} o  dest: () => 놓을 곳 요소 또는 {x, y} — 두 번째 손가락부터 거기까지 움직여 보여 줌
+       *        (KP.drag 를 안 쓰는 캔버스·직접 만든 끌기용. KP.drag 는 저절로 됨)
+       *        answer: 가리키는 것이 이번 판 정답(보기 버튼이 아닌 이빨·집·도구 등)
        *        → 손가락이 실제로 가리키는 순간 이번 판은 열쇠 별 없음(_hinted)
        */
       hint(getTarget, text, o) {
         ctx._hintSeq++;
-        ctx._hint = getTarget ? { getTarget, text, shown: 0, answer: !!(o && o.answer) } : null;
+        ctx._hint = getTarget ? { getTarget, text, shown: 0, answer: !!(o && o.answer), dest: (o && o.dest) || null } : null;
         ctx._idleAt = Date.now();
         KP.hideHint();
       },
@@ -582,15 +627,23 @@
       x = r.left + r.width / 2;
       y = r.top + r.height * 0.6;
       t.classList.add("hintGlow");
-      // 끌기 힌트: 두 번째부터는 손가락이 '놓을 곳'까지 움직여 보여 줌 (accept 로 맞는 자리가 정해진 KP.drag 만)
-      if (h.shown >= 1 && t._kpDragDest) {
-        try {
-          dest = t._kpDragDest();
-        } catch (e) {
-          dest = null;
-        }
-        if (dest && !visible(dest)) dest = null;
+    }
+    // 끌기 힌트: 두 번째부터는 손가락이 '놓을 곳'까지 움직여 보여 줌 (놀이가 준 dest, 또는 accept 로 맞는 자리가 정해진 KP.drag)
+    const destOf = h.dest || t._kpDragDest;
+    let to = null; // 놓을 곳 화면 좌표
+    if (h.shown >= 1 && destOf) {
+      try {
+        dest = destOf();
+      } catch (e) {
+        dest = null;
       }
+      if (dest instanceof Element) {
+        if (visible(dest)) {
+          const dr = dest.getBoundingClientRect();
+          to = { x: dr.left + dr.width / 2, y: dr.top + dr.height * 0.6 };
+          dest.classList.add("hintGlow");
+        }
+      } else if (dest && Number.isFinite(dest.x) && Number.isFinite(dest.y)) to = { x: dest.x, y: dest.y };
     }
     if (!hand) {
       hand = U.el("div", "hintHand", KP.E("👆"));
@@ -603,11 +656,9 @@
       handMove.cancel();
       handMove = null;
     }
-    if (dest && hand.animate) {
-      const dr = dest.getBoundingClientRect();
-      const tx = dr.left + dr.width / 2,
-        ty = dr.top + dr.height * 0.6;
-      dest.classList.add("hintGlow");
+    if (to && hand.animate) {
+      const tx = to.x,
+        ty = to.y;
       ctx._hinted = true; // 놓을 곳까지 알려 줬으니 이번 판은 열쇠 별 없음
       // 집을 것에서 잠깐 멈춤 → 놓을 곳으로 미끄러짐 → 잠깐 멈춤 (2번 되풀이, 손가락 3.2초 안에 끝)
       handMove = hand.animate(
@@ -630,14 +681,63 @@
     if (!ctx || !ctx._hint || !KP.settings.get().hints || KP.celebrating) return;
     const idle = Date.now() - ctx._idleAt;
     const wait = ctx._hint.shown === 0 ? 8000 : 14000;
-    if (idle > wait && ctx._hint.shown < 3) {
+    // 같은 판에서 두 번 틀렸으면 오래 기다리지 않고 도움 (안내 말이 끝난 뒤). 두 번 더 틀리면 또 도움
+    const quick = ctx._stuck >= 2 && idle > 2500 && ctx._hint.shown < 6 && !KP.voice.busy();
+    if (quick || (idle > wait && ctx._hint.shown < 3)) {
+      ctx._stuck = 0;
       ctx._idleAt = Date.now();
       showHint(ctx);
     }
   }, 1000);
 
-  /* ---------------- 오류 기록 (자동 점검용) ---------------- */
+  /* ---------------- 오류 기록 ----------------
+     KP.errors: 이번에 켠 동안(자동 점검용) · KP.errLog: 최근 20가지를 기기에 남김(부모 설정 → 오류 기록) + 사용 통계로 보냄 */
   KP.errors = [];
-  KP.reportError = (where, e) => KP.errors.push(where + ": " + (e && e.message));
-  window.addEventListener("error", (e) => KP.errors.push("window: " + e.message));
+  let logN = 0;
+  /** 오류 말을 짧게: "undef.x robot:123" (통계 서버가 40자까지만 받아서 어디서 났는지가 잘리던 문제) */
+  const shortErr = (e) => {
+    const nm = String(KP.settings.get().kidName || "").trim();
+    let s = String((e && e.message) || e || "");
+    if (nm) s = s.split(nm).join("○"); // 아이 이름은 남기지도 보내지도 않음
+    const m = s
+      .replace(/[가-힣ㄱ-ㅎㅏ-ㅣ]+/g, "○") // 오류 말에 딸려 온 한글(이름·문장)도 지움
+      .replace(/^Uncaught\s+(\w+Error:\s*)?/i, "")
+      .replace(/^Cannot (read|set) properties of (undefined|null) \((?:reading|setting) '(.+)'\)/, (_, k, u, p) => (u === "null" ? "null." : "undef.") + p + (k === "set" ? "=" : ""))
+      .replace(/^(undefined|null) is not an object \(evaluating '(.+)'\)/, (_, u, p) => (u === "null" ? "null: " : "undef: ") + p);
+    const at = /([\w-]+?)(?:\.bundle)?\.js[^:\s]*:(\d+)/.exec((e && e.stack) || "");
+    const loc = at ? " " + at[1].replace(/^games-/, "") + ":" + at[2] : "";
+    return m.slice(0, 40 - loc.length) + loc;
+  };
+  const logErr = (e) => {
+    if (logN++ > 30) return; // 같은 오류가 쏟아질 때 저장만 하다 멈추지 않게
+    const game = current ? current.id : "",
+      msg = shortErr(e);
+    try {
+      const list = KP.errLog.all();
+      const same = list.find((x) => x.game === game && x.msg === msg);
+      if (same) {
+        same.n = (same.n || 1) + 1;
+        same.t = Date.now();
+      } else list.push({ t: Date.now(), game, msg, n: 1, v: (KP.VERSION || "").split(" ")[0] });
+      KP.store.set("errlog", list.sort((a, b) => a.t - b.t).slice(-20));
+    } catch (x) {}
+    KP.stats && KP.stats.err && KP.stats.err(game, msg);
+  };
+  KP.errLog = {
+    all() {
+      const l = KP.store.get("errlog", []);
+      return Array.isArray(l) ? l.filter((x) => x && typeof x === "object") : [];
+    },
+    clear: () => KP.store.del("errlog"),
+  };
+  KP.reportError = (where, e) => {
+    KP.errors.push(where + ": " + (e && e.message));
+    logErr(e);
+  };
+  window.addEventListener("error", (e) => {
+    if (!e.message) return; // 그림·소리 파일을 못 받은 것은 여기 해당 없음
+    KP.errors.push("window: " + e.message);
+    logErr(e.error || e.message);
+  });
+  window.addEventListener("unhandledrejection", (e) => logErr(e.reason));
 })(window.KP);

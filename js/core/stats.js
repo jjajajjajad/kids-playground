@@ -26,7 +26,10 @@
     sending = false,
     errN = 0,
     cur = "", // 지금 열린 놀이
-    openAt = 0;
+    secs = 0, // 이번에 머문 시간(ms) — 화면이 켜져 있고 손댄 뒤 IDLE 안쪽만
+    markAt = 0, // 마지막으로 시간을 더한 시각
+    touched = false; // 연 뒤(또는 화면을 다시 켠 뒤) 손댄 적 있나
+  const IDLE = 120000; // 2분 넘게 손대지 않으면 자리를 비운 것으로 봄 (하루 사용 시간과 같은 기준)
   const save = () => {
     if (saveT) return;
     saveT = setTimeout(() => {
@@ -76,28 +79,48 @@
     },
   };
 
-  /* ---- 걸어 두기: 놀이 열기·나감 ---- */
+  /* ---- 걸어 두기: 놀이 열기·나감 ----
+     머문 시간: 예전엔 '연 시각~나간 시각'이라 화면을 끄고 하룻밤 둔 시간까지 들어갔음(스티커북 평균 44273초, 2026-12-24 확인).
+     이제 손댈 때마다 지난 시간을 더하되, 화면이 꺼진 동안과 마지막으로 손댄 뒤 2분이 넘은 시간은 뺌.
+     타이머로 세지 않아 저가 태블릿에서도 부담이 없고, 기기가 앱을 재워도 틀리지 않음 */
+  const mark = () => {
+    const now = Date.now();
+    if (cur && !document.hidden) secs += Math.max(0, Math.min(now - markAt, IDLE));
+    markAt = now;
+  };
+  const start = (id, t) => {
+    cur = id;
+    secs = 0;
+    markAt = Date.now();
+    touched = t;
+  };
   const leaveNow = () => {
     if (!cur) return;
-    push("leave", cur, Math.round((Date.now() - openAt) / 1000));
+    mark();
+    // 화면을 다시 켰지만 손대지 않고 나간 조각은 '30초 안에 나감'으로 잘못 세지 않게 뺌
+    if (touched) push("leave", cur, Math.round(secs / 1000));
     cur = "";
   };
-  const open0 = KP.open;
-  KP.open = function (id) {
-    if (KP.GAMES && KP.GAMES[id]) {
-      leaveNow();
-      const lv = KP.level.get(id);
-      push("open", id, null, lv.lvl);
-      cur = id;
-      openAt = Date.now();
-    }
-    return open0.apply(this, arguments);
-  };
-  const home0 = KP.home;
-  KP.home = function () {
+  // 문이 잠겨 어른 확인만 보고 닫은 것은 '연 것'이 아님 → ui.js 가 진짜로 열고 나갈 때 불러 줌
+  KP._onEnter = (id) => {
     leaveNow();
-    return home0.apply(this, arguments);
+    push("open", id, null, KP.level.get(id).lvl);
+    start(id, true);
   };
+  KP._onLeave = leaveNow;
+  ["pointerdown", "keydown"].forEach((ev) =>
+    document.addEventListener(
+      ev,
+      () => {
+        if (!cur) return;
+        mark();
+        touched = true;
+      },
+      true
+    )
+  );
+  // 끌기·그리기처럼 손을 오래 대고 있는 동안도 노는 시간
+  document.addEventListener("pointerup", () => cur && mark(), true);
   /* ---- 이김·틀림·단계: 난이도 저장을 보고 알아냄 (놀이 코드는 손대지 않음) ---- */
   const save0 = KP.level.save;
   KP.level.save = function (id, v) {
@@ -105,12 +128,25 @@
       const p = KP.level.get(id);
       if (v && typeof v === "object") {
         if ((v.wins || 0) > (p.wins || 0)) push("win", id, null, p.lvl);
-        if ((v.miss || 0) > (p.miss || 0)) push("miss", id, null, p.lvl);
+        // 다섯 번째 틀림은 단계를 내리며 miss 를 0 으로 되돌리므로 그것도 셈
+        if ((v.miss || 0) > (p.miss || 0) || ((v.wins || 0) === (p.wins || 0) && p.miss >= 4 && v.lvl < p.lvl)) push("miss", id, null, p.lvl);
         if (Number.isFinite(v.lvl) && v.lvl !== p.lvl) push("lvl", id, v.lvl > p.lvl ? 1 : -1, v.lvl);
       }
     } catch (e) {}
     return save0.apply(this, arguments);
   };
+  /* ---- 쓰기 공책 완성 ----
+     공책 놀이(hwrite·nwrite·awrite·myname)는 단계가 없어 위에서 안 잡힘 → 하나를 다 쓸 때마다 부르는 열쇠 별 함수에 걸어 '이김' 하나로 남김.
+     놀이 이름만 담음 — 무엇을 썼는지, 아이 이름, 별 수는 안 보냄 */
+  if (KP.earn && typeof KP.earn.onNotebook === "function") {
+    const n0 = KP.earn.onNotebook;
+    KP.earn.onNotebook = function (ctx) {
+      try {
+        if (ctx && ctx.id) push("win", ctx.id);
+      } catch (e) {}
+      return n0.apply(this, arguments);
+    };
+  }
   /* ---- 문 열기 ---- */
   if (KP.gate && typeof KP.gate.unlockFor === "function") {
     const u0 = KP.gate.unlockFor;
@@ -131,11 +167,10 @@
     return r;
   };
   /* ---- 오류 ---- */
-  const onErr = (msg) => {
-    if (errN++ < 20) push("err", cur, null, null, String(msg || "").replace(/^Uncaught\s+/i, "").slice(0, 40));
+  // ui.js 가 짧게 줄인 말과 위치("undef.x make:123")로 불러 줌 — 놀이 여는 중 잡힌 오류도 들어옴
+  KP.stats.err = (game, msg) => {
+    if (errN++ < 20) push("err", game, null, null, msg);
   };
-  addEventListener("error", (e) => onErr(e.message));
-  addEventListener("unhandledrejection", (e) => onErr(e.reason && (e.reason.message || e.reason)));
 
   /* ---- 보내기 시점: 켠 뒤 8초, 그 뒤 5분마다, 화면이 가려질 때(앱 닫힘), 인터넷이 돌아올 때 ---- */
   push("app", "", null, null, info().os);
@@ -144,12 +179,13 @@
   addEventListener("online", () => setTimeout(() => flush(false), 3000));
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      leaveNow(); // 앱을 닫는 중이면 머문 시간을 남김
-      if (cur === "" && KP.current && KP.current()) {
-        cur = KP.current().id; // 돌아오면 이어서 잼
-        openAt = Date.now();
-      }
+      // 앱을 닫는 중일 수 있으니 여기까지를 남김 (화면이 꺼지는 순간이라 mark 의 '꺼짐' 검사 전에 더함)
+      if (cur) secs += Math.max(0, Math.min(Date.now() - markAt, IDLE));
+      markAt = Date.now();
+      const id = cur;
+      leaveNow();
+      if (id) start(id, false); // 돌아와 손대면 이어서 잼
       flush(true);
-    }
+    } else markAt = Date.now(); // 꺼져 있던 시간은 세지 않음
   });
 })(window.KP);

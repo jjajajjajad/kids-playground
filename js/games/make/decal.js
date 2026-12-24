@@ -5,6 +5,7 @@
    - 팔레트: 내 물감(물감 실험실에서 담은 색)을 맨 앞에 크게 + 기본 물감
    - 📄 접기 → 종이가 반으로 접히는 3D 연출 → 꾹꾹 누르기 → 펼치면 오른쪽에 좌우 반전 무늬가 찍혀 있음
      (찍힌 쪽은 1~2px 어긋나게 낮은 투명도로 여러 번 겹쳐 그려 번진 느낌, ctx.filter 안 씀)
+   - (2026-12-24) 만들던 그림 임시저장(photos "decal-draft") → 앱이 꺼졌다 켜져도 그대로 이어서 (예전엔 저장 전 그림이 사라졌음)
    - 🐛 나비 만들기(몸통·더듬이 자동), 💾 저장(내 작품 kind "decal"), 🧽 새 종이(꾹)
 ===================================================================== */
 "use strict";
@@ -140,15 +141,16 @@ KP.game({
     acts.append(bFold, bFly, bSave, bNew);
 
     /* ---------- 상태 ---------- */
-    const st = { color: KP.store.get("decal:color", null), name: "", blobs: 0, folds: 0, busy: false, unsaved: false, fly: false };
+    const st = { color: KP.store.get("decal:color", null), name: "", blobs: 0, folds: 0, busy: false, unsaved: false, fly: false, rev: 0 };
     Object.assign(ctx, { st, pal, bFold, bFly, bSave, paper });
 
     /* ---------- 크기 ---------- */
     let W = 0,
       H = 0,
-      D = 1;
+      D = 1,
+      keep = null;
     function fit() {
-      const r = boardCell.getBoundingClientRect();
+      const r = { width: boardCell.offsetWidth, height: boardCell.offsetHeight }; // 열리는 움직임(0.96배) 중에 재도 진짜 크기로
       if (r.width < 40 || r.height < 40) return false;
       let w = r.width - 8,
         h = r.height - 8;
@@ -158,7 +160,9 @@ KP.game({
       h = Math.floor(h);
       Object.assign(paper.style, { width: w + "px", height: h + "px", left: (r.width - w) / 2 + "px", top: (r.height - h) / 2 + "px" });
       if (w === W && h === H) return true;
-      const old = W ? [snap(inkCv), snap(glossCv)] : null;
+      // 돌릴 때마다 다시 늘이고 줄이면 점점 흐려짐 → 그 뒤로 더 칠하지 않았으면 처음 크기 그림에서 옮김
+      if (W && !(keep && keep.rev === st.rev)) keep = { rev: st.rev, cv: [snap(inkCv), snap(glossCv)] };
+      const old = W ? keep.cv : null;
       W = w;
       H = h;
       D = Math.min(2, window.devicePixelRatio || 1);
@@ -380,6 +384,7 @@ KP.game({
       else gloss(down.x, down.y, baseR() * 0.72, 0.6);
       down = null;
       st.blobs++;
+      touch();
       if (st.blobs === 3 && !st.folds) {
         ctx.hint(() => bFold, "다 했으면 접기를 눌러 봐요!");
       }
@@ -398,7 +403,80 @@ KP.game({
 
     function changed() {
       st.unsaved = true;
+      touch();
     }
+    /* ---------- 임시저장 ---------- */
+    let draftDirty = false,
+      draftT = 0;
+    /** 그림이 바뀜 → 잠시 뒤 임시저장 */
+    function touch() {
+      st.rev++;
+      draftDirty = true;
+      ctx.cancel(draftT);
+      draftT = ctx.after(1500, saveDraft);
+    }
+    function saveDraft() {
+      if (!draftDirty || !W || down || st.busy) return; // 접는 중이면 다 펼친 뒤에
+      draftDirty = false;
+      if (leftEmpty() && !st.folds) {
+        KP.db.del("photos", "decal-draft");
+        return;
+      }
+      const png = (cv) => {
+        const s = Math.min(1, 1200 / Math.max(cv.width, cv.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(cv.width * s);
+        c.height = Math.round(cv.height * s);
+        c.getContext("2d").drawImage(cv, 0, 0, c.width, c.height);
+        return c.toDataURL("image/png");
+      };
+      KP.db
+        .put("photos", { id: "decal-draft", kind: "draft", img: jpeg(), ink: png(inkCv), gloss: png(glossCv), st: { blobs: st.blobs, winBlobs: st.winBlobs || 0, folds: st.folds, unsaved: st.unsaved, fly: st.fly }, t: Date.now() })
+        .then((ok) => {
+          if (ok === false) draftDirty = true;
+        });
+    }
+    ctx.saveDraft = () => {
+      down = null;
+      st.busy = false;
+      saveDraft();
+    };
+    /** 앱을 다시 켰을 때 만들던 그림 되살리기 (그사이 벌써 물감을 올렸으면 그 밑에 깔아 둘 다 지킴) */
+    ctx.restore = async () => {
+      const d = await KP.db.get("photos", "decal-draft");
+      if (!d || !d.ink || !d.st) return;
+      const ims = await Promise.all(
+        [d.ink, d.gloss].map(
+          (u) =>
+            new Promise((res) => {
+              const im = new Image();
+              im.onload = () => res(im);
+              im.onerror = () => res(null);
+              im.src = u;
+            })
+        )
+      );
+      if (!ims[0] || !W || st.busy || st.folds || st.fresh) return;
+      const n = st.blobs,
+        drew = st.rev > 0;
+      [ig, gg].forEach((g, i) => {
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        if (drew) g.globalCompositeOperation = "destination-over";
+        if (ims[i]) g.drawImage(ims[i], 0, 0, g.canvas.width, g.canvas.height);
+        g.globalCompositeOperation = "source-over";
+      });
+      st.rev++;
+      Object.assign(st, d.st);
+      if (drew) {
+        st.blobs += n;
+        st.unsaved = true;
+        touch();
+      }
+      here.classList.toggle("off", !!st.folds);
+      bFly.classList.toggle("hide", !(st.folds && !st.fly));
+    };
+    document.addEventListener("visibilitychange", () => document.hidden && ctx._active && saveDraft());
+    addEventListener("pagehide", () => ctx._active && saveDraft());
 
     /* ---------- 접기 ---------- */
     function leftEmpty() {
@@ -513,6 +591,7 @@ KP.game({
       cleanupFlap(flap);
       if (!ctx._active || ctx._session !== sess) return;
       st.busy = false;
+      touch();
       A.sfx("sparkle");
       bFly.classList.toggle("hide", st.fly);
       const msg = U.pick(["우와, 나비가 됐어요!", "와, 양쪽이 똑같아요!", "우와, 멋진 무늬가 찍혔어요!"]);
@@ -538,6 +617,7 @@ KP.game({
     function print() {
       here.classList.add("off");
       st.folds++;
+      st.rev++; // 접힌 채 화면을 돌려도 찍힌 무늬가 옛 그림(keep)으로 덮이지 않게
       st.unsaved = true;
       const cw = inkCv.width,
         ch = inkCv.height,
@@ -667,7 +747,7 @@ KP.game({
       g.ellipse(cx - s * 0.18, top + s * 2.6, s * 0.12, s * 0.9, 0, 0, 6.29);
       g.fill();
       g.restore();
-      st.unsaved = true;
+      changed();
       bFly.classList.add("hide");
       U.replay(paper, "flutter");
       A.sfx("sparkle");
@@ -695,6 +775,7 @@ KP.game({
       }
       bSave.dataset.busy = "1";
       const img = jpeg();
+      const at = st.rev; // 저장하는 사이 물감을 더 올렸으면 '저장됨'으로 표시하지 않음
       const ok = await KP.db.put("art", { id: KP.newId(), kind: "decal", img, t: Date.now(), date: KP.gate.monthDay() });
       delete bSave.dataset.busy;
       if (ok === false) {
@@ -702,7 +783,10 @@ KP.game({
         ctx.miss(bSave, "앗, 저장이 안 됐어요. 다시 눌러 볼까요?", { soft: true });
         return;
       }
-      st.unsaved = false;
+      if (st.rev === at) {
+        st.unsaved = false;
+        touch();
+      }
       flyAway(img);
       KP.toast("🖼️ 내 작품에 저장했어요!");
       A.sfx("sticker");
@@ -737,7 +821,8 @@ KP.game({
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.clearRect(0, 0, g.canvas.width, g.canvas.height);
       });
-      Object.assign(st, { blobs: 0, winBlobs: 0, folds: 0, unsaved: false, fly: false });
+      Object.assign(st, { blobs: 0, winBlobs: 0, folds: 0, unsaved: false, fly: false, fresh: true });
+      touch();
       here.classList.remove("off");
       bFly.classList.add("hide");
       if (!quiet) {
@@ -819,7 +904,9 @@ KP.game({
   start(ctx) {
     const st = ctx.st;
     const nMine = ctx.renderPal();
-    if (st.flap) st.flap.remove(), (st.flap = null);
+    // 접는 움직임 중(st.flap 이 아직 없을 때) 나가도 날개가 남아 오른쪽을 가리지 않게 화면에서 직접 찾아 치움
+    ctx.paper.querySelectorAll(".dcFlap").forEach((f) => f.remove());
+    st.flap = null;
     ctx.paper.querySelector(".dcLayers").classList.remove("half");
     ctx.paper.classList.remove("folding");
     ctx.paper.querySelector(".dcShade").classList.remove("on");
@@ -828,6 +915,10 @@ KP.game({
     const go = () => {
       if (!ctx._active) return;
       if (!ctx.fit()) return requestAnimationFrame(go);
+      if (!ctx.restored) {
+        ctx.restored = true;
+        ctx.restore();
+      }
       ctx.growLoop();
     };
     requestAnimationFrame(go);
@@ -840,6 +931,6 @@ KP.game({
     }
   },
   stop(ctx) {
-    ctx.st.busy = false;
+    ctx.saveDraft();
   },
 });

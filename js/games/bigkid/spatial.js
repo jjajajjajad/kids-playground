@@ -4,6 +4,8 @@
    3단계: + 앞 · 뒤 (멀리 = 화면 위쪽, 가까이 = 화면 아래쪽) — 친구 3명
    놓은 친구는 장면에 그대로 남아 판 끝에는 '고양이는 위, 강아지는 안' 장면이 완성된다.
    말은 자연 음성 조각으로: "고양이를"+"상자"+"위에 올려 줘!", 맞으면 "고양이가 상자 위!", 틀리면 "거기는 상자 안!"
+   손가락이 아니라 '보이는 친구 그림의 가운데'로 판정하고, 경계(상자 윗변 등)에서는 부탁한 자리로 봐 줌
+   두 번 틀리면 맞는 자리에 친구가 흐리게 보임(보고 배우기)
    놓인 자리를 넉넉하게 판정하고, 틀리면 "거기는 옆이에요" 하고 알려 준다. */
 "use strict";
 KP.game({
@@ -12,6 +14,7 @@ KP.game({
   name: "위·아래·안·밖",
   cat: "bigkid",
   levels: 3,
+  hardMiss: 3, // 한 판에 여러 번 답하므로 3번 틀려야 "힘든 판"
   score: "⭐",
   setup(ctx) {
     const U = KP.u;
@@ -76,6 +79,8 @@ KP.game({
       .spPut.r-옆R{left:calc(100% + 4cqw);bottom:-.6cqw;--tx:0%}
       .spPut.r-앞{left:50%;bottom:-10cqw;z-index:6;font-size:21cqw}
       .spPut.r-뒤{left:64%;bottom:13cqw;z-index:0;font-size:18cqw}
+      .spPut.ghost{opacity:.45;animation:spGhost 1.2s ease-in-out infinite}
+      @keyframes spGhost{50%{opacity:.75}}
       .spGlow{position:absolute;inset:-2cqw;border-radius:3cqw;box-shadow:0 0 0 1cqw rgba(255,213,74,.9),0 0 5cqw 2cqw rgba(255,213,74,.7);animation:spGlow 1s ease-in-out 2;pointer-events:none;z-index:7;opacity:0}
       @keyframes spGlow{50%{opacity:1}}
       /* 폰 가로(높이 500 미만): 장면 | 친구 쟁반 을 옆으로 — 위아래로 쌓으면 장면이 작아짐 */
@@ -150,7 +155,7 @@ KP.game({
     sc.appendChild(prop);
 
     /* 놓은 자리 판정 (화면 좌표) — 소품 모양 기준, 넉넉하게 */
-    const classify = (x, y) => {
+    const classify = (x, y, want) => {
       const P = (flat ? prop : prop.querySelector(".front")).getBoundingClientRect();
       const S = sc.getBoundingClientRect();
       const c = S.width * 0.2; // 캐릭터 크기
@@ -165,10 +170,18 @@ KP.game({
         if (inX && y <= P.bottom - P.height * 0.08) res.push("뒤");
         if (inX && y > P.bottom - P.height * 0.08) res.push("앞");
       } else {
-        if (inX && y < P.top + P.height * 0.12) res.push("위");
-        if (x > P.left - c * 0.15 && x < P.right + c * 0.15 && y >= P.top + P.height * 0.12 && y < P.bottom + c * 0.3) res.push("안");
+        if (inX && y < P.top - P.height * 0.1) res.push("위");
+        if (x > P.left - c * 0.15 && x < P.right + c * 0.15 && y >= P.top - P.height * 0.1 && y < P.bottom + c * 0.3) res.push("안");
       }
       if (side && y > P.top - c * 0.6 && y < P.bottom + c * 0.8) res.push("옆");
+      // 경계에 걸친 것은 부탁한 자리로 봐 줌: 위↔안·아래, 앞↔뒤 는 소품 높이의 1/4 안쪽
+      const near = P.height * 0.25;
+      const edge = kind === "crateFB" ? P.bottom - P.height * 0.08 : P.top + P.height * (flat ? 0.2 : -0.1);
+      // 상자 "위"와 "뒤"는 아래쪽으로는 안 봐 줌 — 상자 안·앞에 제대로 놓은 것이 맞음이 됐었음
+      const down = (want === "위" && !flat) || want === "뒤" ? 0 : near;
+      if (inX && y > edge - near && y < edge + down && supports.includes(want) && want !== "옆") return { rel: want, side };
+      // 옆: 그림이 소품 밖으로 반 넘게 나와 있으면
+      if (want === "옆" && y > P.top - c * 0.6 && y < P.bottom + c * 0.8 && (x < P.left + c * 0.05 || x > P.right - c * 0.05)) return { rel: "옆", side: x < P.left + P.width / 2 ? "옆L" : "옆R" };
       return { rel: res[0] || null, side };
     };
 
@@ -183,24 +196,41 @@ KP.game({
       const ask = ctx.REL[rel].ask(cname, pName);
       ctx.spCur = { rel, kind, k, n: tasks.length }; // 점검용(지금 할 일)
       ctx.say(ask);
-      let last = null;
+      let last = null,
+        missN = 0;
+      // 집은 손가락에서 그림 가운데까지의 거리
+      const off = { x: 0, y: 0 };
+      ch.addEventListener(
+        "pointerdown",
+        (e) => {
+          const r = ch.getBoundingClientRect();
+          off.x = r.left + r.width / 2 - e.clientX;
+          off.y = r.top + r.height / 2 - e.clientY;
+        },
+        true
+      );
       const d = KP.drag(ch, {
         targets: () => [sc],
         pad: 0,
         snap: false,
-        onMove: (x, y) => (last = { x, y }),
+        // 손가락이 아니라 보이는 그림의 가운데
+        onMove: (x, y) => (last = { x: x + off.x, y: y + off.y }),
         onDrop: (t) => {
           if (tok !== ctx.token) return;
           if (!t) {
             KP.voice.say(ask);
             return;
           }
-          const r = last ? classify(last.x, last.y) : { rel: null };
+          const r = last ? classify(last.x, last.y, rel) : { rel: null };
           if (r.rel === rel) {
             d.lock();
             put(k, ch, rel === "옆" ? r.side || "옆R" : rel);
           } else {
             d.home();
+            if (r.rel && ++missN === 2) {
+              const gh = U.el("div", "spPut ghost r-" + (rel === "옆" ? "옆R" : rel), KP.E(cem));
+              prop.appendChild(gh);
+            }
             // "거기는 상자 안이에요!" 에 자연 음성이 없으면 "거기는 상자 안!" (조각마다 자연 음성) + 다시 질문
             if (r.rel && supports.includes(r.rel)) {
               // 오답 말은 짧게 "거기는 상자 안!" 한 마디 → 1.6초 뒤 물음을 다시 (조각 5~7개를 한 번에 이어 붙이면 끊겨 들림)
@@ -213,7 +243,16 @@ KP.game({
           }
         },
       });
-      ctx.hint(() => ch, ask);
+      // 두 번째 힌트부터는 맞는 자리까지 손가락이 움직임(보여 준 판은 열쇠 별 없음)
+      ctx.hint(() => ch, ask, {
+        dest: () => {
+          ctx._hinted = true;
+          const f = (flat ? prop : prop.querySelector(".front")).getBoundingClientRect();
+          const cx = f.left + f.width / 2,
+            q = (v) => f.top + f.height * v;
+          return { 위: { x: cx, y: q(-0.3) }, 안: { x: cx, y: q(0.55) }, 아래: { x: cx, y: q(0.65) }, 옆: { x: f.right + f.width * 0.25, y: q(0.5) }, 앞: { x: cx, y: q(1.15) }, 뒤: { x: cx, y: q(-0.05) } }[rel];
+        },
+      });
     };
 
     const put = async (k, ch, where) => {
@@ -225,7 +264,7 @@ KP.game({
       ch.style.visibility = "hidden";
       const p = U.el("div", "spPut r-" + where, KP.E(cem));
       prop.appendChild(p);
-      prop.querySelectorAll(".spGlow").forEach((g) => g.remove());
+      prop.querySelectorAll(".spGlow,.ghost").forEach((g) => g.remove());
       prop.appendChild(U.el("div", "spGlow"));
       A.sfx(rel === "안" ? "drop" : "snap");
       A.sfx("good");
@@ -234,8 +273,8 @@ KP.game({
       // 화면: "고양이가 상자 위에 있어요!" / 소리: 통째 음성이 없으면 "고양이가 상자 위!" (조각마다 자연 음성)
       const said = rel === "뒤" ? josa + " " + pName + " 뒤에 숨었어요! 까꿍!" : josa + " " + pName + " " + rel + "에 있어요!";
       const spoken = nat(said) || rel === "뒤" ? said : josa + " " + pName + " " + rel + "!";
-      ctx.say(said, spoken);
-      await ctx.wait(1900);
+      const talk = ctx.say(said, spoken);
+      await Promise.all([ctx.wait(1900), Promise.race([talk, ctx.wait(5000)])]); // 말이 끝난 뒤 다음 친구·축하
       if (tok !== ctx.token) return;
       if (k + 1 < tasks.length) return step(k + 1);
       ctx.score.add();

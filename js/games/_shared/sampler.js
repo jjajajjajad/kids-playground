@@ -16,15 +16,23 @@
 "use strict";
 (function () {
   const B = "assets/sounds/";
-  // notes: 녹음된 실제 음(미디 번호) → 파일 / hits: 이름 → 파일 / rel: 놓은 뒤 사라지는 시간(초)
+  // notes: 녹음에서 실제로 나는 음(미디 번호, 주파수로 잼 2026-12-24) → 파일 / hits: 이름 → 파일 / rel: 놓은 뒤 사라지는 시간(초)
+  // 주의: 피아노·실로폰 원본(VCSL)은 이름이 실제 음보다 한 옥타브 낮게 적혀 있음 (C4.mp3 = 실제 C5) — 파일 이름이 아니라 이 표를 믿을 것
+  // up: 부탁받은 음보다 몇 반음 위로 낼지 — 실로폰은 원래 악보보다 한 옥타브 위로 나는 악기라 12
   const KITS = {
     drums: { base: B + "drums/", hits: { kick: "kick.mp3", kick2: "kick2.mp3", snare: "snare.mp3", snareSoft: "snare-soft.mp3", hat: "hat.mp3", hatOpen: "hat-open.mp3", crash: "crash.mp3" } },
     tamb: { base: B + "tamb/", hits: { hit: "hit.mp3", shake: "shake.mp3" } },
     shaker: { base: B + "shaker/", hits: { down: "down.mp3", up: "up.mp3" } },
-    xylo: { base: B + "xylo/", notes: { 67: "G4.mp3", 72: "C5.mp3", 79: "G5.mp3", 84: "C6.mp3", 91: "G6.mp3" }, rel: 0.15 },
-    piano: { base: B + "piano/", notes: { 48: "C3.mp3", 54: "Fs3.mp3", 60: "C4.mp3", 66: "Fs4.mp3", 72: "C5.mp3", 78: "Fs5.mp3" }, rel: 0.25 },
+    xylo: { base: B + "xylo/", notes: { 79: "G4.mp3", 84: "C5.mp3", 91: "G5.mp3", 96: "C6.mp3", 103: "G6.mp3" }, up: 12, rel: 0.15 },
+    piano: { base: B + "piano/", notes: { 48: "low-C3.mp3", 54: "low-Fs3.mp3", 60: "C3.mp3", 66: "Fs3.mp3", 72: "C4.mp3", 78: "Fs4.mp3", 84: "C5.mp3", 90: "Fs5.mp3" }, rel: 0.25 },
     guitar: { base: B + "guitar/", notes: { 43: "G2.mp3", 48: "C3.mp3", 52: "E3.mp3", 56: "Ab3.mp3", 60: "C4.mp3", 64: "E4.mp3", 68: "Ab4.mp3" }, rel: 0.2 },
     choir: { base: B + "choir/", notes: { 60: "C4.mp3", 64: "E4.mp3", 68: "Ab4.mp3", 72: "C5.mp3" }, rel: 0.35 },
+    // 아래 5개는 '악기 소리 맞추기'용 진짜 녹음 (tools/make-sounds.js 로 만듦)
+    trumpet: { base: B + "trumpet/", notes: { 67: "G4.mp3", 74: "D5.mp3" }, rel: 0.12 },
+    violin: { base: B + "violin/", notes: { 64: "E4.mp3", 67: "G4.mp3", 72: "C5.mp3" }, rel: 0.25 },
+    recorder: { base: B + "recorder/", notes: { 72: "C5.mp3", 74: "D5.mp3", 76: "E5.mp3", 80: "Gs5.mp3" }, rel: 0.12 },
+    bell: { base: B + "bell/", notes: { 68: "Gs4.mp3", 72: "C5.mp3" }, rel: 0.4 },
+    tri: { base: B + "tri/", hits: { hit: "hit.mp3" } },
   };
   const bufs = {}; // url → {buf, off} (off: 앞 무음 건너뛸 초)
   const kitState = {}; // kit → "loading" | "ok" | "fail"
@@ -89,7 +97,7 @@
     note(k, n, o = {}) {
       const K = KITS[k];
       if (!K || !K.notes || kitState[k] !== "ok") return false;
-      const m = midiOf(n);
+      const m = midiOf(n) + (K.up || 0);
       let best = null, bd = 1e9;
       for (const s in K.notes) {
         const d = Math.abs(m - s);

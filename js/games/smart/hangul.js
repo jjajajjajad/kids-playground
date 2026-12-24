@@ -8,6 +8,7 @@
                    3단계 + 그림 보고 첫 글자(보기 4개)·낱말 읽기(첫 글자 강조, 읽을 거리가 많아 보기 3개) — '글자 만들기'는 글자 합체 2단계로 옮김
                    (2026-11-28) 2·3단계 + 소리 듣고 자음 찾기("그! 소리를 찾아요!" → ㄱ). '첫 소리' 문제(first·reverse·findS)에는 이응을 내지 않음
                    4단계(형님) 받침 낱말 읽기: 받침 그림 카드 25장(KP.hangul.CARDS), 보기는 첫 글자가 같은 낱말끼리 → 끝까지 읽어야 풂
+                   (2026-12-24) 다섯 판 중 세 번째는 '자음 모두 찾기'(KP.letterHunt)
    배우기 카드(자음): "기역! 그! 기차의 기!" — 이름 + 소리 + 낱말. 이응은 "이응은 소리가 없어요!"
    말: 오답·정답 설명은 이미 녹음된 조각("이건 기차!", "기역을 찾아 봐요!")을 이어 자연 음성으로 (natPick)
    KP.hangul: 자음·모음 표와 글자 합치기 도우미(이 파일이 내보내고 hmerge.js 가 setup 때 읽음) */
@@ -149,6 +150,7 @@ KP.game({
       @media (orientation:portrait) and (max-width:480px){.hgModes{flex-wrap:wrap;gap:6px;padding:6px 4px 4px}.hgMode{font-size:16px;padding:4px 10px;min-height:64px;border-width:3px;gap:3px;flex:1 1 auto;justify-content:center}}
       .hgMode.glow{animation:glow 1s ease-in-out 3}
       @media (max-width:520px){.hgModes{gap:5px;padding:8px 6px 4px;flex-wrap:nowrap}.hgMode{font-size:14px;padding:3px 7px;min-height:64px;border-width:3px;gap:3px;white-space:nowrap}.hgMode .e{display:none}}
+      @media (orientation:portrait) and (min-width:381px) and (max-width:520px){.hgModes{gap:4px}.hgMode{min-width:64px;padding:3px 4px}}
       .hgView{flex:1;min-height:0;display:none;flex-direction:column;position:relative}
       .hgView.on{display:flex}
       .hgGrid{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(96px,12.5vw,136px),1fr));gap:clamp(10px,1.6vw,16px);padding:6px clamp(10px,2vw,22px) 24px;align-content:start}
@@ -192,6 +194,7 @@ KP.game({
       .hgAns{--sz:var(--szl);display:grid;grid-template-columns:repeat(var(--cl),auto);gap:clamp(12px,2.4vw,26px)}
       @media (max-aspect-ratio:1/1){.hgAns{--sz:var(--szp);grid-template-columns:repeat(var(--cp),auto)}}
       .hgOpt{font-size:var(--sz);border-radius:28px}
+      .choice.hgOpt.hgOut{opacity:.38;pointer-events:none;transition:opacity .3s .5s}
       .hgOpt.letter{color:var(--ink);font-size:calc(var(--sz) * .9)}
       .hgOpt.word{font-size:calc(var(--sz) * .5);padding:10px 22px;color:var(--ink)}
       .hgOpt.word .hgFirst{font-weight:400;font-size:1.3em;color:var(--coral)}
@@ -211,6 +214,7 @@ KP.game({
     modes.append(ctx.bCons, ctx.bVow, ctx.bMerge, ctx.bWrite, ctx.bQuiz);
     ctx.tap(ctx.bWrite, () => {
       KP.audio.sfx("open");
+      KP.nbWant = { id: "hwrite", ch: null, from: { id: "hangul", mode: ctx.m, name: "한글 놀이" } };
       KP.open("hwrite");
     });
     ctx.tap(ctx.bCons, () => self.mode(ctx, "cons"));
@@ -269,6 +273,10 @@ KP.game({
     ctx.suggested = false;
     // 설정에서 '글자 합체' 놀이를 숨겼으면 바로 가는 버튼·권유도 숨김
     ctx.bMerge.style.display = this.mergeOn() ? "" : "none";
+    // 쓰기 공책에서 [↩ 한글 놀이]로 돌아옴 → 하던 화면으로
+    const back = KP.nbBack;
+    KP.nbBack = null;
+    if (back && back.id === "hangul" && Date.now() - back.at < 10000 && back.mode) return this.mode(ctx, back.mode, true);
     this.mode(ctx, ctx.level === 1 ? "cons" : "quiz", true);
   },
 
@@ -343,7 +351,7 @@ KP.game({
     ctx.tap(pic, () => KP.voice.say(w + "! " + w[0] + "!"));
     ctx.tap(bNext, () => this.learn(ctx, kind, i, card));
     ctx.tap(bWrite, () => {
-      KP.nbWant = { id: "hwrite", ch: c }; // 쓰기 공책에서 이 글자로 바로
+      KP.nbWant = { id: "hwrite", ch: c, from: { id: "hangul", mode: ctx.m, name: "한글 놀이" } }; // 쓰기 공책에서 이 글자로 바로 (돌아오는 단추도)
       KP.open("hwrite");
     });
     // "기역! 그! 기차의 기!" (자음은 이름 + 소리) / "이응! 이응은 소리가 없어요! 오리의 오!" / "아! 아기의 아!"
@@ -371,6 +379,8 @@ KP.game({
   quiz(ctx) {
     const U = KP.u;
     const lv = ctx.level;
+    // 다섯 판 중 세 번째: 자음 모두 찾기 (KP.letterHunt — abc.js 가 내보냄). 한 글자 고르기만 이어지지 않게
+    if (ctx.round % 5 === 2 && KP.letterHunt) return this.quizHunt(ctx);
     // 낱말 읽기(read)는 첫 글자 단서가 있어도 어려워 3단계에만
     // findS(소리 듣고 자음 찾기, 2026-11-28)는 2·3단계에 하나 더. 4단계(형님): 받침 낱말 읽기(read2) 위주 + 소리·글자
     const types =
@@ -385,6 +395,52 @@ KP.game({
     const n = lv === 1 ? 2 : lv === 2 ? 3 : 4;
     const cfg = this["q_" + t](ctx, n);
     this.ask(ctx, cfg);
+  },
+  /** 모두 찾기: "기역! 모두 찾아요!" — 1단계 8개 중 3개 · 2단계 10개 중 3개 · 3단계부터 12개 중 4개(닮은 자음 섞음) */
+  quizHunt(ctx) {
+    const U = KP.u;
+    const self = this;
+    const lv = ctx.level;
+    const tk = ctx.qToken;
+    ctx.lastType = "hunt";
+    ctx.q.innerHTML = "";
+    const ti = this.pickIdx(ctx);
+    const [c, nm, ws] = ctx.H[ti];
+    const nT = lv >= 3 ? 4 : 3,
+      nO = lv === 1 ? 5 : lv === 2 ? 7 : 8;
+    const like = [...ctx.LIKE.filter((g) => g.includes(c)).join("")].filter((x) => x !== c);
+    const far = U.shuffle(ctx.H.map((h) => h[0]).filter((x) => x !== c && !like.includes(x)));
+    const others = (lv >= 3 ? like.concat(far) : far).slice(0, nO);
+    this.prog(ctx, ctx.round % 5);
+    const ask = this.natPick([nm + "! 모두 찾아요!", U.josa(nm, "을/를") + " 찾아요!"]);
+    const speak = () => KP.voice.say(ask);
+    ctx.say("🔎 " + ask, false);
+    ctx.instr = ask;
+    speak();
+    const next = KP.letterHunt(ctx, ctx.q, {
+      targets: Array(nT).fill(c),
+      others,
+      color: ctx.CC[ti],
+      big: KP.E("🔊"),
+      onAsk: speak,
+      onHit: () => KP.voice.say(nm + "!"),
+      wrongMsg: (v) => this.natPick(["이건 " + ctx.nameOfC(v) + "! " + U.josa(nm, "을/를") + " 찾아 봐요!", "이건 " + U.josa(ctx.nameOfC(v), "이에요/예요") + ". " + U.josa(nm, "을/를") + " 찾아 봐요!"]),
+      onDone: async (big) => {
+        ctx.hint(null);
+        U.replay(big, "pop");
+        KP.audio.sfx("good");
+        big.firstElementChild.innerHTML = KP.E(ws[0][1]);
+        ctx.score.add();
+        ctx.round++;
+        self.prog(ctx, ((ctx.round - 1) % 5) + 1, true);
+        const said = KP.voice.say(nm + "! " + ws[0][0] + "의 " + ws[0][0][0] + "!");
+        await Promise.all([ctx.wait(1300), said]);
+        if (!ctx._active || tk !== ctx.qToken) return;
+        const ok = await ctx.win({ msg: "다 찾았어요!", quiet: true });
+        if (ok && ctx.m === "quiz" && tk === ctx.qToken) self.quiz(ctx);
+      },
+    });
+    ctx.hint(next, U.josa(nm, "을/를") + " 찾아요!");
   },
   /** 진행 표시: n 개 채움 (pop = 방금 찬 칸 통통) */
   prog(ctx, n, pop) {
@@ -440,6 +496,8 @@ KP.game({
         if (ok && ctx.m === "quiz" && tk === ctx.qToken) self.quiz(ctx);
       },
     });
+    // 틀린 보기는 흐려져 다시 못 누름 — 같은 것을 여러 번 눌러 단계가 내려가지 않게, 남은 것에서 찾게 (2026-12-24)
+    btns.forEach((b) => !b.dataset.right && b.addEventListener("click", () => b.classList.add("hgOut")));
     ctx.hint(() => btns.find((b) => b.dataset.right), cfg.speak || cfg.ask);
   },
   /** 자연 음성(녹음 조각)이 있는 첫 문장 — 모두 없으면 첫 문장(기기 목소리) */

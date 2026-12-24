@@ -3,6 +3,8 @@
    - 2·3단계는 세모·별·하트·달 구멍이 살짝 돌아가 있음(20~35도) → '모양은 같고 방향만 다름'. 넣으면 조각도 그 방향으로 쏙
    - 구멍은 조각보다 1개 많음(빈 구멍) → 마지막 조각도 생각해서 넣어야 함
    - 3단계에 같은 모양이 색만 달리 둘(🔴·🟣, 🟦·🟩) 나오면 구멍에 연한 본래 색을 보여 줌(실루엣만으로는 똑같아서) */
+/* 모양은 직접 그린 그림(shape): 이모지 그림은 반짝이 별이 붙어 그림자(구멍)에 십자 무늬가 생기고, 세모만 크기가 달라 구멍을 넘쳤음
+   조각을 집으면 모양 이름, 같은 조각을 두 번 틀리면 맞는 구멍이 반짝 */
 "use strict";
 KP.game({
   id: "sorter",
@@ -10,6 +12,7 @@ KP.game({
   name: "모양 끼우기",
   cat: "bigkid",
   levels: 3,
+  hardMiss: 3, // 한 판에 여러 번 답하므로 3번 틀려야 "힘든 판"
   score: "⭐",
   setup(ctx) {
     const U = KP.u;
@@ -22,8 +25,10 @@ KP.game({
       .srtBox.tint .srtHole::before{content:"";position:absolute;inset:9%;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:inset 0 3px 6px rgba(80,40,0,.18)}
       .srtBox.tint .srtHole .ghost{filter:opacity(.8);position:relative}
       .srtBox.tint .srtHole.filled::before{display:none}
-      /* 🔺 그림은 여백이 커서 다른 모양의 절반처럼 보임 → 그림만 키움(끄는 상자 크기는 그대로) */
-      [data-k="🔺"] .e{transform:scale(1.7)}
+      .srtS{width:1em;height:1em;display:block}
+      .srtHole.here{animation:srtHere .8s ease-in-out infinite}
+      .srtHole.here.filled{animation:none}
+      @keyframes srtHere{50%{transform:scale(1.08);box-shadow:inset 0 6px 10px rgba(80,40,0,.35),0 0 0 7px #fff}}
       .srtHole.filled .ghost{display:none}
       .srtTray{display:flex;gap:clamp(12px,2.6vw,30px);flex-wrap:wrap;justify-content:center;min-height:clamp(96px,14vw,150px);align-items:center}
       .srtPiece{font-size:clamp(60px,9.5vw,104px);line-height:1;padding:8px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.15))}
@@ -35,6 +40,21 @@ KP.game({
     ctx.SHAPES = [
       ["🔴", "동그라미"], ["🟦", "네모"], ["🔺", "세모"], ["⭐", "별"], ["❤️", "하트"], ["🌙", "달"], ["🔶", "마름모"], ["🟩", "초록 네모"], ["🟣", "보라 동그라미"],
     ];
+    // 모양 그림: [모양, 밝은 색, 진한 색, 테두리]
+    const P = {
+      circle: '<circle cx="50" cy="50" r="40"/>',
+      square: '<rect x="12" y="12" width="76" height="76" rx="12"/>',
+      tri: '<path d="M50 12 L90 84 H10 Z"/>',
+      star: '<path d="M50 8 L62 37 L93 39 L69 59 L77 90 L50 73 L23 90 L31 59 L7 39 L38 37 Z"/>',
+      heart: '<path d="M50 88 C10 62 6 40 12 28 C20 10 42 12 50 30 C58 12 80 10 88 28 C94 40 90 62 50 88Z"/>',
+      moon: '<path d="M64 10 A41 41 0 1 0 90 66 A34 34 0 0 1 64 10Z"/>',
+      dia: '<path d="M50 6 L90 50 L50 94 L10 50 Z"/>',
+    };
+    const DEF = { "🔴": ["circle", "#ff6b62", "#a31515"], "🟦": ["square", "#4d9bff", "#17479c"], "🔺": ["tri", "#ff8f3d", "#a34a08"], "⭐": ["star", "#ffd43b", "#a86b00"], "❤️": ["heart", "#ff5d8f", "#a01648"], "🌙": ["moon", "#ffe27a", "#a8790f"], "🔶": ["dia", "#35c9c0", "#0f6d68"], "🟩": ["square", "#4fc96a", "#1b6d31"], "🟣": ["circle", "#a56bff", "#4f229c"] };
+    ctx.shape = (em) => {
+      const [k, c, d] = DEF[em];
+      return '<svg class="srtS" viewBox="0 0 100 100"><g fill="' + c + '" stroke="' + d + '" stroke-width="5" stroke-linejoin="round">' + P[k] + "</g></svg>";
+    };
     // 같은 모양 계열 (색만 다름)
     ctx.FAMILY = { "🟣": "🔴", "🟩": "🟦" };
     ctx.boardEl = U.el("div", "srtBoard");
@@ -75,7 +95,7 @@ KP.game({
     ctx.tray.innerHTML = "";
     ctx.box.classList.toggle("tint", tint);
     const holes = U.shuffle(decoy ? [...pick, decoy] : [...pick]).map(([em]) => {
-      const h = U.el("div", "srtHole", '<span class="ghost">' + KP.E(em) + "</span>");
+      const h = U.el("div", "srtHole", '<span class="ghost">' + ctx.shape(em) + "</span>");
       h.dataset.k = em;
       // 방향 바꾼 구멍 (2·3단계, 판마다 0~2개)
       if (lv >= 2 && "🔺⭐❤️🌙".includes(em) && Math.random() < 0.6) {
@@ -86,16 +106,26 @@ KP.game({
       ctx.box.appendChild(h);
       return h;
     });
-    let left = n;
+    let left = n,
+      talk = null,
+      pickAt = 0; // 막 집으며 이름을 말했으면 넣을 때 또 말해 자르지 않게
     const pieces = U.shuffle([...pick]).map(([em, name], i) => {
-      const p = U.el("div", "srtPiece item", KP.E(em));
+      const p = U.el("div", "srtPiece item", ctx.shape(em));
       p.style.setProperty("--i", i);
       p.dataset.k = em;
       ctx.tray.appendChild(p);
       const d = KP.drag(p, {
         targets: () => holes.filter((h) => !h.classList.contains("filled")),
         accept: (t) => t.dataset.k === em,
-        onReject: (t) => ctx.miss(t, "이 모양이 아니에요. 다른 구멍을 찾아봐요!"),
+        onPick: () => {
+          pickAt = performance.now();
+          talk = KP.voice.say(name + "!");
+        },
+        onReject: (t) => {
+          ctx.miss(t, "이 모양이 아니에요. 다른 구멍을 찾아봐요!");
+          p._miss = (p._miss || 0) + 1;
+          if (p._miss >= 2) holes.find((h) => h.dataset.k === em).classList.add("here");
+        },
         onDrop: (t) => {
           if (!t) return;
           d.lock();
@@ -106,7 +136,7 @@ KP.game({
           // 하나 끼울 때마다 도-레-미 계단 소리
           A.note(A.SCALE[Math.min(A.SCALE.length - 1, n - left)], { inst: "marimba", dur: 0.3, vol: 0.24 });
           U.replay(t, "pop");
-          KP.voice.say(name + "!");
+          if (performance.now() - pickAt > 1800) talk = KP.voice.say(name + "!");
           left--;
           if (left === 0) {
             U.replay(ctx.box, "jump");
@@ -123,6 +153,10 @@ KP.game({
     };
     hint();
     const done = async () => {
+      const ses = ctx._session;
+      ctx.hint(null);
+      await Promise.race([talk, ctx.wait(2500)]);
+      if (!ctx._active || ses !== ctx._session) return;
       ctx.score.add();
       ctx.round++;
       const big = ctx.round % 4 === 0;

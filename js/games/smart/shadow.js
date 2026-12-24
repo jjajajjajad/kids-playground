@@ -26,7 +26,7 @@ KP.game({
       .shdBox .e{position:absolute;inset:0;width:100%;height:100%}
       .shdSil .e{filter:brightness(0) opacity(.75)}
       .shdCol{position:absolute;inset:0;clip-path:inset(100% 0 0 0);transition:clip-path 1s ease-in-out}
-      .shdFill .shdCol{clip-path:inset(0 0 0 0)}
+      .shdSeen .shdCol,.shdFill .shdCol{clip-path:inset(0 0 0 0)}
       .shdBtn.right{background:#d9ffe4}
       .shdFill{animation:shdHop .5s 1.1s 2}
       @keyframes shdHop{40%{transform:translateY(-16px) scale(1.06)}}
@@ -45,9 +45,11 @@ KP.game({
       bird: [["🦆", "오리"], ["🐔", "닭"], ["🐤", "병아리"], ["🦉", "부엉이"], ["🦜", "앵무새"], ["🐧", "펭귄"], ["🦅", "독수리"], ["🕊️", "비둘기"]],
       car: [["🚗", "자동차"], ["🚌", "버스"], ["🚒", "소방차"], ["🚜", "트랙터"], ["🚑", "구급차"], ["🚓", "경찰차"], ["🚂", "기차"], ["🚁", "헬리콥터"]],
       fruit: [["🍎", "사과"], ["🍌", "바나나"], ["🍇", "포도"], ["🍓", "딸기"], ["🍉", "수박"], ["🍐", "배"], ["🍒", "체리"], ["🍍", "파인애플"]],
-      // 얼굴: 곰·판다·코알라·호랑이·개구리는 그림자가 거의 같아서 뺌
-      face: [["🐻", "곰"], ["🐷", "돼지"], ["🐵", "원숭이"], ["🐭", "쥐"], ["🐰", "토끼"], ["🐱", "고양이"], ["🦊", "여우"], ["🐮", "소"], ["🐶", "강아지"], ["🦁", "사자"]],
+      // 얼굴: 판다·코알라·호랑이·개구리는 다른 그림자와 거의 같고, 사자는 그냥 동그라미라 뺌
+      face: [["🐻", "곰"], ["🐷", "돼지"], ["🐵", "원숭이"], ["🐭", "쥐"], ["🐰", "토끼"], ["🐱", "고양이"], ["🦊", "여우"], ["🐮", "소"], ["🐶", "강아지"]],
     };
+    // 지금 그림에서 그림자가 거의 똑같은 짝 (겹침을 재고 눈으로 확인) → 한 판에 같이 안 나옴
+    ctx.ALIKE = ["곰/돼지", "원숭이/강아지", "원숭이/소", "소/강아지", "여우/고양이", "펭귄/독수리", "자동차/경찰차", "소방차/구급차", "구급차/경찰차", "자동차/구급차"];
     ctx.round = 0;
   },
   start(ctx) {
@@ -58,10 +60,16 @@ KP.game({
     const U = KP.u;
     const lv = ctx.level;
     const self = this;
+    const alike = (a, b) => ctx.ALIKE.includes(a[1] + "/" + b[1]) || ctx.ALIKE.includes(b[1] + "/" + a[1]);
+    const take = (pool, n) => {
+      const out = [];
+      for (const x of U.shuffle(pool.slice())) if (out.length < n && !out.some((y) => alike(x, y))) out.push(x);
+      return out;
+    };
     let list;
     if (lv === 1) list = U.sample(ctx.EASY, 3);
-    else if (lv === 2) list = U.sample(ctx.GROUPS[U.pick(["sea", "bird", "car", "fruit"])], 3);
-    else list = U.sample(ctx.GROUPS[U.pick(["face", "face", "sea", "bird", "car"])], 4);
+    else if (lv === 2) list = take(ctx.GROUPS[U.pick(["sea", "bird", "car", "fruit"])], 3);
+    else list = take(ctx.GROUPS[U.pick(["face", "face", "sea", "bird", "car"])], 4);
     let target = U.pick(list);
     if (ctx.last && target[0] === ctx.last) target = list.find((x) => x !== target);
     ctx.last = target[0];
@@ -96,6 +104,8 @@ KP.game({
         if (ok) self.next(ctx);
       },
     });
+    // 틀린 그림자는 색이 차올라 정체를 보여 줌 (왜 아닌지 눈으로)
+    btns.forEach((b) => b.dataset.right || b.addEventListener("click", () => b.classList.add("shdSeen")));
     ctx.hint(() => btns.find((b) => b.dataset.right), target[1] + " 그림자를 찾아요!");
   },
 });

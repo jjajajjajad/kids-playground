@@ -95,14 +95,15 @@ KP.game({
     const ask = "누구 소리일까요? 잘 들어 봐요!";
     const nat = (...l) => (KP.voice._natUrls && l.find((t) => KP.voice._natUrls(t))) || l[0]; // 같은 뜻 중 자연 음성(이미 있는 조각)이 있는 문장
     ctx.say("👂 " + ask, false);
+    const short = ctx.round > 0; // 둘째 판부터는 짧게 묻고 바로 소리 (말이 길어 소리가 늦게 났음)
     let played = false;
     const go = () => {
       if (played || ctx.target !== target) return;
       played = true;
       self.play(ctx);
     };
-    KP.voice.say(ask, { onend: () => ctx.after(150, go) });
-    ctx.after(2600, go);
+    KP.voice.say(short ? "누구 소리일까요?" : ask, { onend: () => ctx.after(150, go) });
+    ctx.after(short ? 1700 : 2600, go);
 
     const btns = ctx.choices(ctx.grid, list, {
       cls: "lsCh",

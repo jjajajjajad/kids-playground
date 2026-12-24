@@ -8,7 +8,9 @@
    - 단계: 1) 두 물감 1:1 + 분홍·하늘색(빨강/파랑 1 + 하양 2) 2) 두 물감 2:1·1:2  3) 하양·검정이 들어간 색
    - 1단계는 쉽게: 통을 한 번 누르면 한 방울만(꾹 눌러 계속 붓기 없음 → 1:1 이 쉽게 안 틀어짐),
      조금만 저어도(고른 정도 0.5) 드릴 수 있음. 덜 저은 채 드리기를 누르면 곰돌이가 빙글빙글 저어 주고 바로 봄
-     (2·3단계는 '먼저 저어요' 안내를 한 번 받은 뒤 또 누르면 저어 줌) → 한 판이 1분 안쪽
+     → 한 판이 1분 안쪽
+   - 2026-12-24: 2단계도 한 번 누르면 한 방울(꾹 누르면 4~5방울이 쏟아져 2:1 을 맞출 수 없었음), 덜 저은 채 드리면 어느 단계나 바로 저어 줌,
+     틀리면 손님 말풍선에 물감 방울을 더 보여 줌(2단계: 몇 방울인지, 3단계: 무슨 물감 → 몇 방울인지), 1단계에 회색(하양+검정)
    - 손님 말풍선 안에 '넣기 → 젓기 → 드리기' 그림 진행표(✔) — 글 없이 다음 할 일이 보이게.
      말풍선을 누르면 주문을 다시 들려줌
 ===================================================================== */
@@ -44,7 +46,9 @@ KP.game({
       .coCard::after{content:"";position:absolute;left:12%;top:12%;width:34%;height:22%;border-radius:50%;background:rgba(255,255,255,.45);transform:rotate(-20deg)}
       .coCard.pop{animation:popBig .5s}
       .coRec{display:flex;align-items:center;gap:4px;font-size:22px;color:var(--ink2)}
-      .coDrop{width:24px;height:30px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);box-shadow:inset -3px -4px 0 rgba(0,0,0,.12),0 0 0 2px #fff,0 2px 0 2px rgba(47,58,102,.12)}
+      .coDrop{width:24px;height:30px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);box-shadow:inset -3px -4px 0 rgba(0,0,0,.12),0 0 0 2px rgba(47,58,102,.3)}
+      .coRec.many{gap:2px;font-size:16px}
+      .coRec.many .coDrop{width:17px;height:22px}
       .coRec .q{font-size:30px;color:#b5bdd3;padding:0 4px}
       .coSay{cursor:pointer;flex-wrap:wrap}
       .coSteps{display:flex;align-items:center;gap:4px;flex-basis:100%;justify-content:center}
@@ -159,8 +163,8 @@ KP.game({
     const studio = P.studio({
       ctx,
       capacity: 40,
-      // 1단계: 통을 한 번 누르면 한 방울만 (꾹 눌러도 계속 붓지 않음) — 누를 때마다 지금 단계를 물음
-      hold: () => ctx.level !== 1,
+      // 1·2단계: 통을 한 번 누르면 한 방울만 (꾹 눌러도 계속 붓지 않음) — 누를 때마다 지금 단계를 물음
+      hold: () => ctx.order ? ctx.order.lv > 2 : ctx.level > 2,
       onPour: () => {
         if (!ctx.poured) ctx.hint(() => studio.bowl.cv, "숟가락으로 빙글빙글 저어 봐요!");
         ctx.poured = true;
@@ -207,7 +211,7 @@ KP.game({
   /* ---------- 단계별 주문 ---------- */
   RECIPES: {
     // 1단계: 주황·초록·보라 + 분홍·하늘색(하양을 넣으면 밝아져요) — 하양 통은 그 판에만 나옴
-    1: [[1, 1, 0, 0, 0], [0, 1, 1, 0, 0], [1, 0, 1, 0, 0], [1, 0, 0, 2, 0], [0, 0, 1, 2, 0]],
+    1: [[1, 1, 0, 0, 0], [0, 1, 1, 0, 0], [1, 0, 1, 0, 0], [1, 0, 0, 2, 0], [0, 0, 1, 2, 0], [0, 0, 0, 1, 1]],
     2: [[1, 2, 0, 0, 0], [2, 1, 0, 0, 0], [0, 2, 1, 0, 0], [0, 1, 2, 0, 0], [2, 0, 1, 0, 0]],
     3: [[0, 0, 1, 2, 0], [1, 0, 1, 2, 0], [1, 1, 0, 3, 0], [0, 0, 0, 2, 1], [0, 0, 2, 0, 1], [0, 1, 0, 3, 0], [0, 1, 1, 0, 1], [3, 0, 1, 3, 0], [1, 1, 1, 0, 0]],
   },
@@ -289,7 +293,6 @@ KP.game({
     ctx.nearTold = false;
     ctx.dirty = true;
     ctx.busy = false;
-    ctx.stirAsk = 0;
     ctx.studio.setEnabled(true);
     ctx.studio.bowl.clear();
     // 하양·검정은 3단계에서만 (1단계 분홍·하늘색 판은 하양만)
@@ -302,20 +305,8 @@ KP.game({
     ctx.goalDot.style.background = ctx.order.hex;
     U.replay(ctx.card, "pop");
     // 레시피 힌트: 1단계 = 넣을 물감과 양, 2단계 = 넣을 물감만, 3단계 = 비밀
-    const R = ctx.rec;
-    R.innerHTML = "";
-    if (lv <= 2) {
-      v.forEach((x, i) => {
-        if (!x) return;
-        if (R.childNodes.length) R.appendChild(U.el("span", "", "+"));
-        // 1단계는 양도 보여 줌(분홍 = 빨강 방울 1 + 하양 방울 2)
-        for (let k = 0; k < (lv === 1 ? x : 1); k++) {
-          const d = U.el("span", "coDrop");
-          d.style.setProperty("--c", P.BASE[i].hex);
-          R.appendChild(d);
-        }
-      });
-    } else R.appendChild(U.el("span", "q", "?"));
+    ctx.order.show = lv === 1 ? 2 : lv === 2 ? 1 : 0;
+    this.drawRec(ctx);
     // 소리: "진초록이에요." 처럼 자연 음성이 없는 색 이름은 "진초록!" 으로 (조각마다 자연 음성)
     const nat = (t) => !KP.voice._natUrls || !!KP.voice._natUrls(t);
     // 인사도 같은 방식: "안녕! 나는 펭귄이에요." 통째 음성이 없으면 "안녕! 나는 펭귄!" (조각마다 자연 음성)
@@ -326,6 +317,31 @@ KP.game({
     ctx.order.ask = "이런 색 물감 주세요! " + nameSay;
     ctx.say(an[0] + " " + hello + "이런 색 물감 주세요! " + U.josa(name, "이에요/예요") + ".", helloSay + ctx.order.ask);
     this.hintFirst(ctx);
+  },
+  /** 말풍선 속 물감 방울: show 0 = ?, 1 = 무슨 물감인지, 2 = 몇 방울인지까지(분홍 = 빨강 방울 1 + 하양 방울 2) */
+  drawRec(ctx) {
+    const U = KP.u,
+      R = ctx.rec,
+      { v, show } = ctx.order;
+    R.innerHTML = "";
+    if (!show) return R.appendChild(U.el("span", "q", "?"));
+    R.classList.toggle("many", show === 2 && v.reduce((a, x) => a + x, 0) > 4);
+    v.forEach((x, i) => {
+      if (!x) return;
+      if (R.childNodes.length) R.appendChild(U.el("span", "", "+"));
+      for (let k = 0; k < (show === 2 ? x : 1); k++) {
+        const d = U.el("span", "coDrop");
+        d.style.setProperty("--c", KP.paint.BASE[i].hex);
+        R.appendChild(d);
+      }
+    });
+  },
+  /** 틀렸을 때 물감 방울을 한 단계 더 보여 줌 */
+  showMore(ctx) {
+    if (ctx.order.show >= 2) return;
+    ctx.order.show++;
+    this.drawRec(ctx);
+    KP.u.replay(ctx.rec, "pop");
   },
   hintFirst(ctx) {
     const o = ctx.order;
@@ -402,18 +418,15 @@ KP.game({
       return;
     }
     if (studio.state.even < this.evenNeed(ctx)) {
-      // 1단계(또는 한 번 안내받은 뒤): 대신 빙글빙글 저어 주고 바로 봄 — 한 판이 너무 길어지지 않게
-      if (ctx.level === 1 || ctx.stirAsk >= 1) return this.autoStir(ctx);
-      ctx.stirAsk++;
-      ctx.miss(ctx.bGive, "먼저 숟가락으로 빙글빙글 저어요!", { soft: true });
-      ctx.hint(() => bowl.cv, "그릇을 빙글빙글 저어요!");
-      return;
+      // 대신 빙글빙글 저어 주고 바로 봄 — 한 판이 너무 길어지지 않게
+      return this.autoStir(ctx);
     }
     const tot = bowl.total();
     const d = P.dist(P.mix(tot), o.target);
     if (d <= o.tol) return this.success(ctx);
     // 도움말
     U.replay(ctx.card, "pop");
+    this.showMore(ctx);
     const best = this.advice(ctx, tot);
     if (best) {
       const p = P.BASE[best.id];
@@ -441,7 +454,7 @@ KP.game({
     ctx.busy = true;
     ctx.autoStirs = (ctx.autoStirs || 0) + 1; // 점검용
     ctx.hint(null);
-    KP.voice.say("먼저 빙글빙글 섞어 볼까요?"); // 자연 음성 있는 문장
+    const talk = KP.voice.say("먼저 빙글빙글 섞어 볼까요?"); // 자연 음성 있는 문장
     const sess = ctx._session,
       need = this.evenNeed(ctx);
     let t = 0,
@@ -461,6 +474,7 @@ KP.game({
         if ((t > 1.2 && studio.state.even >= need) || t > 4) return res(), false;
       });
     });
+    await Promise.race([talk, ctx.wait(2500)]); // 앞말이 결과 말에 잘리지 않게
     if (ctx._session !== sess || !ctx._active) return;
     ctx.busy = false;
     if (studio.state.even < need) studio.state.even = need; // 4초 저었으면 고르게 된 걸로

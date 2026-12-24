@@ -2,9 +2,12 @@
    - 장면 속 물건을 직접 눌러요: 꽃 수도꼭지(물 틀기·잠그기, 손잡이가 돌아감) → 물비누 펌프(꾹 → 거품 덩이) → 손 문지르기 → 헹구기 → 수건
    - 손 그림 3자세(손바닥 → 손등 → 깍지)로 바뀌며, 문지른 자리만 거품이 생김 (표면 마스크 KP.care setSkin — 손 모양 안에서만)
      3단계는 놀다 온 흙 묻은 손: 문지른 곳만 깨끗해짐. 헹굴 때는 물줄기 아래에서 비빈 자리만 거품이 흘러내림
-   - 단계: 1 순서 안내(할 물건이 반짝)·손바닥과 깍지 두 자세만·덜 문질러도 됨 → 2 '다음엔 뭘 할까요?' 순서 고르기(두 자세, 판마다 손등/깍지 번갈아)
-     → 3 흙·물감 묻은 손을 혼자서: 묻은 곳만 찾아 문지르기(두 자세, 판마다 번갈아) + 물은 아이가 직접 잠그기 (시간 제한 없음)
-   - 한 판 1~2분 안: 1·2단계는 물이 저절로 잠기고(쏴아→뚝), 헹굼·수건은 조금만 문질러도 됨 (예전 2단계 세 자세·잠그기 2번 = 스크립트로도 95초)
+   - 첫 화면부터 할 일이 보이게(2026-12: 4번 중 4번 30초 안에 나감 — 깨끗한 손만 나오고, 손을 만지면 "나중 일이에요"만 되풀이했음):
+     모든 단계에서 손에 무언가 묻어 있음(판마다 세균 / 흙 / 딸기잼 / 물감) + 꼬물꼬물 세균. 손을 만지면 언제든 세균이 폴짝(틀림 아님), 두 번째부터는 할 일을 알려 줌
+   - 문지르기 = '묻은 곳·세균 찾기'. 다 씻으면 깨끗한 손으로 하이파이브 / 간식 냠냠(판마다 번갈아)
+   - 단계: 1 순서 안내(할 물건이 반짝)·손바닥과 깍지 → 2 '다음엔 뭘 할까요?' 순서 고르기(판마다 손등/깍지 번갈아)
+     → 3 묻은 것이 더 많고 혼자서 + 물은 아이가 직접 잠그기 (시간 제한 없음). 위쪽 '순서 그림 줄'은 3단계에서 해낸 것만 채워짐
+   - 한 판 1분 안쪽: 1·2단계는 물이 저절로 잠기고(쏴아→뚝), 헹굼·수건은 몇 군데만 문질러도 됨
    - 자세가 바뀔 때 "휙!" 소리·글자로 알려 줌(손이 왜 바뀌었는지 알게)
    - 아이가 칠한 인형 친구(정면 그림)가 시작·끝에 옆에서 작게 응원
    공용: play/_care.js(문지르기 판·표면 마스크·순서) · _shared/clay-stage.js(배경 자르기만, 3D 없음) */
@@ -15,6 +18,7 @@ KP.game({
   name: "뽀득뽀득 손 씻기",
   cat: "play",
   levels: 3,
+  hardMiss: 3, // 한 판에 순서를 다섯 번 고름
   score: "🫧",
   setup(ctx) {
     const U = KP.u;
@@ -61,6 +65,10 @@ KP.game({
         background:radial-gradient(circle at 35% 35%,#fff 0 18%,rgba(255,255,255,0) 19%),radial-gradient(circle at 30% 60%,#f6faff 0 26%,rgba(255,255,255,0) 27%),
           radial-gradient(circle at 68% 58%,#eef6ff 0 28%,rgba(255,255,255,0) 29%),radial-gradient(circle at 52% 40%,#fbfdff 0 34%,rgba(255,255,255,0) 35%);
         filter:drop-shadow(0 2px 2px rgba(120,160,200,.45));transition:transform .55s cubic-bezier(.5,0,.9,.6)}
+      .hw-hands.clap img{animation:hw-clap .4s ease-out}
+      @keyframes hw-clap{40%{transform:translateY(-9%) scale(1.07)}}
+      .hw-snack{position:absolute;left:0;top:0;z-index:7;pointer-events:none;width:var(--s);height:var(--s);margin:calc(var(--s)*-.5) 0 0 calc(var(--s)*-.5);transition:transform .45s cubic-bezier(.4,0,.4,1)}
+      .hw-snack .e{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 5px rgba(60,40,20,.3));transition:transform .2s;animation:popIn .4s cubic-bezier(.2,1.5,.4,1)}
       .hw-pal{position:absolute;left:0;top:0;z-index:6;pointer-events:none;width:var(--s);height:var(--s);transition:transform .45s cubic-bezier(.3,1.3,.5,1),opacity .3s;opacity:0}
       .hw-pal img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 6px 5px rgba(60,40,20,.3))}
       .hw-pal.on{opacity:1}
@@ -113,19 +121,29 @@ KP.game({
     ];
     ctx.F = { x: 0, y: 0, w: 1, h: 1 };
     ctx.pose = 0;
+    // 세균 친구 (양치 놀이의 점토 세균)
+    ctx.germ = new Image();
+    ctx.germ.src = "assets/play-clay/brush/germ.png";
+    // 손에 묻은 것: 판마다 다르게 (ask = 이야기, cols = 묻은 색, dots = 묻은 덩이 비율 — 나머지는 세균)
+    ctx.THEMES = {
+      germ: { ask: "앗, 손에 세균이 붙었어요!", cols: [], dots: 0 },
+      mud: { ask: "밖에서 놀고 왔어요! 손에 흙이 묻었네.", cols: ["#8a5a2b", "#7a4e24", "#9b6a3a"], dots: 0.65 },
+      jam: { ask: "딸기잼 빵을 먹었어요! 손이 끈적끈적해요!", cols: ["#d8304a", "#c4203e", "#e8506a"], core: "#a3132e", dots: 0.65 },
+      paint: { ask: "물감 놀이 하고 왔어요!", cols: ["#ff5b6e", "#3aa0ff", "#ffc531", "#3fd17a", "#8a63ee"], core: true, dots: 0.75 },
+    };
     ctx.token = 0;
   },
   /** 손 그림 3장 불러와 모양(표면 마스크) 만들기 — 한 번만 */
   loadHands(ctx) {
     if (ctx._handsP) return ctx._handsP;
-    const load = (p) =>
+    const load = (p, again) =>
       new Promise((res, rej) => {
         const im = new Image();
         im.onload = () => res(im);
-        im.onerror = () => rej(new Error("손 그림을 못 읽었어요: " + p.f));
+        im.onerror = () => (again === true ? rej(new Error("손 그림을 못 읽었어요: " + p.f)) : ctx.after(400, () => load(p, true).then(res, rej))); // 한 번 더
         im.src = ctx.IMG + p.f + ".png";
       });
-    ctx._handsP = Promise.all(ctx.POSES.map(load))
+    ctx._handsP = Promise.all(ctx.POSES.map((p) => load(p)))
       .then((ims) => {
         ctx.POSES.forEach((p, i) => {
           const im = ims[i];
@@ -141,6 +159,8 @@ KP.game({
   },
   async start(ctx) {
     ctx.round = 0;
+    ctx.turn = KP.care.turn("handwash"); // 지난번에 이어지는 차례
+    ctx.order = ["germ", "mud", "jam", "paint"]; // 맨 처음은 꼬물꼬물 세균
     const tok = ++ctx.token;
     if (ctx.st) ctx.st.dispose();
     ctx.st = KP.clayStage.create(ctx.scene, ctx.BG, { flat: true });
@@ -236,7 +256,7 @@ KP.game({
     const ps = Math.max(72, Math.min(H * 0.24, W * 0.26));
     ctx.pal.style.setProperty("--s", ps + "px");
     ctx.pal.style.left = Math.max(6, W * 0.02) + "px";
-    ctx.pal.style.top = (tall ? 6 : H - ps - 6) + "px"; // 세로 화면은 아래 구석에 펌프가 있어 위 구석으로
+    ctx.pal.style.top = (tall ? 78 : H - ps - 6) + "px"; // 세로 화면은 아래 구석에 펌프가 있어 위 구석으로
     if (ctx.towelTool) ctx.S.setTool(ctx.towelTool, Math.max(80, w * 0.34));
   },
   /** 손 자세 바꾸기 (뒤집히듯 짧게) */
@@ -264,7 +284,10 @@ KP.game({
     const tok = ++ctx.token;
     const alive = () => tok === ctx.token && ctx._active;
     const lv = ctx.level;
-    const muddy = lv === 3;
+    KP.care.turnSeen("handwash", ctx.turn);
+    const theme = ctx.THEMES[ctx.order[ctx.turn % ctx.order.length]];
+    const odd = (ctx.turn + Math.floor(ctx.turn / ctx.order.length)) % 2 === 1; // 한 바퀴 돌면 얼룩과 손 모양·간식의 짝이 바뀜
+    ctx.scene.querySelectorAll(".hw-snack,.kc-seq").forEach((e) => e.remove());
     S.reset();
     S.dropSkin();
     ctx._closeTap = null;
@@ -279,16 +302,43 @@ KP.game({
       const r = ctx.scene.getBoundingClientRect();
       return { x: r.left + F().x + F().w / 2, y: r.top + F().y + F().h * 0.4 };
     };
-    // 3단계 '묻은 것': 두 판마다 흙 / 물감 번갈아 (색만 다름) — 자세(판마다 번갈아)와 엇갈려 4판에 네 가지
-    const paint = muddy && Math.floor((ctx.round || 0) / 2) % 2 === 1;
-    const COLS = paint ? ["#ff5b6e", "#3aa0ff", "#ffc531", "#3fd17a", "#8a63ee"] : ["#8a5a2b", "#7a4e24", "#9b6a3a"];
+    // 꼬물꼬물 세균: 손을 만지면 폴짝, 문지르면 작아지다 뿅
+    let jumpAt = -9;
+    const drawGerm = (g, x, y, r, life, t, s) => {
+      const im = ctx.germ, j = Math.max(0, 1 - (performance.now() / 1000 - jumpAt) / 0.5), k = 0.45 + 0.55 * life;
+      const w = r * 2 * k;
+      g.globalAlpha = Math.min(1, life * 1.6);
+      g.translate(x + Math.sin(t * 1.7 + s.seed * 20) * r * 0.18, y - Math.sin(Math.PI * j) * r * 0.9);
+      g.rotate(Math.sin(t * 2.6 + s.seed * 9) * 0.2 + (1 - life) * Math.sin(t * 30) * 0.3);
+      if (im.naturalWidth) g.drawImage(im, -w / 2, (-w / 2) * (im.naturalHeight / im.naturalWidth), w, w * (im.naturalHeight / im.naturalWidth));
+      else KP.drawE(g, "🦠", 0, 0, w);
+    };
+    /** 화면 안에 보이는 곳만 (손목 쪽은 화면 아래로 잘림 — 거기 있으면 문지를 수가 없어 못 끝냄) */
+    const seen = (p) => F().y + p.y * F().h < ctx.st.h - Math.max(26, F().h * 0.07);
+    /** 이 자세의 손에 묻히기 — 문지를 곳(zone "rub")은 이것뿐: 손 전체가 아니라 '묻은 곳 찾기' */
     const addMud = () => {
-      if (!muddy) return [];
-      const shape = ctx.POSES[ctx.pose].shape;
-      // 3단계는 묻은 곳만 문지르면 그 자세 끝 (zone "rub") — 손 전체를 다 문지르지 않고 '묻은 곳 찾기'
-      const m = U.sample(C.ptsIn(shape, 10, 0.07), 5).map((p) => ({ zone: "rub", x: p.x, y: p.y, r: 0.12, need: 1.8, col: U.pick(COLS), seed: Math.random() }));
-      S.skinMud(m);
+      const shape = ctx.POSES[ctx.pose].shape, n = [4, 5, 7][lv - 1], nd = Math.round(n * theme.dots);
+      const ci = U.rand(5);
+      // 서로 겹치지 않게 고르기
+      const m = C.spread(C.ptsIn(shape, 11, 0.06).filter(seen), n, ctx.POSES[ctx.pose].a, 0.2).map((p, i) =>
+        i < nd
+          ? { zone: "rub", x: p.x, y: p.y, r: 0.12, need: 1.6, col: theme.cols[(i + ci) % theme.cols.length], seed: Math.random() }
+          : { zone: "rub", x: p.x, y: p.y, r: 0.062, need: 1.8, germ: true, draw: drawGerm, seed: Math.random() }
+      );
+      for (const s of m) if (theme.core && s.col) s.core = theme.core === true ? s.col : theme.core;
+      S.skinMud(m.filter((s) => !s.germ));
+      S.add(m); // 문지르기 전에도 보이게
       return m;
+    };
+    /** 아직 손을 문지를 차례가 아닐 때 손을 만지면: 세균이 폴짝 (틀림 아님). 두 번째부터는 할 일을 알려 줌 */
+    let touchN = 0;
+    const pokeHands = () => {
+      jumpAt = performance.now() / 1000;
+      touchN++;
+      A.sfx("boing");
+      const left = S.spots.some((s) => s.life > 0 && s.zone === "rub");
+      C.pop(ctx, ctx.scene, cx() + U.randf(-F().w * 0.2, F().w * 0.2), F().y + F().h * 0.15, left ? U.pick(["꼬물꼬물", "히히", "폴짝"]) : "간질간질");
+      if (touchN % 2 === 0) C.nudge(true);
     };
     let mudNow = [];
     // 점검용
@@ -328,13 +378,14 @@ KP.game({
             };
           });
     /** 손 문지르기 한 번 (구역 rub·rinse·dry 를 80% 이상) */
+    let yelled = false,
+      yellP = null; // 세균 소리가 다음 안내에 잘리지 않게
     const rubZone = (zone, mode, say, need, extra) =>
       new Promise((res) => {
         S.reset(true);
-        // 3단계 문지르기: 묻은 곳(extra, zone rub)만 — 손 전체 격자는 넣지 않음
+        // 문지르기: 묻은 곳(extra)만 / 헹구기·닦기: 손 몇 군데만 (손 전체 격자는 너무 오래 걸림 — 나머지는 스르륵)
         const onlyExtra = zone === "rub" && extra && extra.length;
-        if (!onlyExtra) S.add(C.ptsIn(ctx.POSES[ctx.pose].shape, 9, 0.03).map((p) => ({ zone, x: p.x, y: p.y, need })));
-        if (extra && extra.length) S.add(extra);
+        S.add(onlyExtra ? extra : U.sample(C.ptsIn(ctx.POSES[ctx.pose].shape, 9, 0.04).filter(seen), lv === 3 ? 8 : 6).map((p) => ({ zone, x: p.x, y: p.y, need })));
         S.mode = mode;
         S.need = zone === "dry" ? 0.75 : 0.8;
         S.sound = zone === "rinse" ? () => A.noise({ dur: 0.08, vol: 0.05, bp: 1400, q: 1 }) : () => A.sfx("rub");
@@ -342,6 +393,17 @@ KP.game({
         S.onRub = (x, y, len) => {
           d += len;
           if (d > 120 && zone === "rub") (d = 0), A.sfx("bubble");
+          // 세균이 뿅
+          if (onlyExtra)
+            for (const s of extra)
+              if (s.germ && !s.gone && s.life <= 0) {
+                s.gone = true;
+                const gx = F().x + s.x * F().w, gy = F().y + s.y * F().h;
+                A.sfx("pop");
+                S.burst(gx, gy, 8, "star", 0.6);
+                C.pop(ctx, ctx.scene, gx, gy - 20, "뿅!");
+                if (!yelled) (yelled = true), yellP = KP.voice.say("으악, 미끄러워!", { queue: true });
+              }
         };
         if (ctx.towelTool && zone === "dry") S.setTool(ctx.towelTool, Math.max(80, F().w * 0.34));
         else S.setTool("", 0);
@@ -360,7 +422,7 @@ KP.game({
       });
 
     // 자세는 두 개만 (손바닥 + 판마다 손등/깍지 번갈아) — 1단계는 늘 손바닥·깍지. 손바닥이 늘 처음(비누가 손바닥에 떨어짐)
-    const poseList = lv === 1 ? [0, 2] : (ctx.round || 0) % 2 === 0 ? [0, 2] : [0, 1];
+    const poseList = lv === 1 ? [0, 2] : !odd ? [0, 2] : [0, 1];
     const rubNeed = lv === 1 ? 1.3 : 1.5;
     const autoTap = lv < 3; // 1·2단계: 물은 저절로 잠김 (3단계 '혼자서'만 아이가 잠그기 — 물 아끼기)
     const rubAll = async () => {
@@ -379,23 +441,23 @@ KP.game({
         }
         await rubZone("rub", { foam: true }, ctx.POSES[i].say, rubNeed, mudNow);
         if (!alive()) return;
-        S.finishZone("mud");
         S.skinFade("dirt");
         S.burst(cx(), F().y + F().h * 0.4, 14, "star", 0.8);
         A.sfx("sparkle");
         C.pop(ctx, ctx.scene, cx(), F().y + F().h * 0.12, "뽀득뽀득");
-        await ctx.wait(800);
+        await Promise.all([ctx.wait(800), Promise.race([yellP, ctx.wait(1700)])]);
       }
     };
     const TOOLS = [
       { id: "water", el: ctx.faucet },
       { id: "soap", el: ctx.pump },
-      { id: "rub", el: ctx.handsHit },
+      { id: "rub", el: ctx.handsHit, fast: true, easy: pokeHands },
       { id: "towel", el: ctx.towel },
     ];
     const steps = [
       {
         tool: "water",
+        pic: 0,
         say: "수도꼭지를 눌러 물을 틀어요!",
         act: async () => {
           faucet(true);
@@ -413,6 +475,7 @@ KP.game({
       },
       {
         tool: "soap",
+        pic: 1,
         say: "비누를 눌러요!",
         act: async () => {
           U.replay(ctx.pump, "press");
@@ -435,9 +498,10 @@ KP.game({
           await ctx.wait(300);
         },
       },
-      { tool: "rub", say: "거품을 싹싹 문질러요!", act: rubAll },
+      { tool: "rub", pic: 2, say: "거품을 싹싹 문질러요!", act: rubAll },
       {
         tool: "water",
+        pic: 3,
         say: "물로 헹궈요!",
         act: async () => {
           faucet(true);
@@ -453,12 +517,12 @@ KP.game({
           await waitClose();
           if (!alive()) return;
           faucet(false);
-          KP.voice.say("깨끗해졌어요!");
-          await ctx.wait(400);
+          await Promise.all([ctx.wait(400), Promise.race([KP.voice.say("깨끗해졌어요!"), ctx.wait(1500)])]);
         },
       },
       {
         tool: "towel",
+        pic: 4,
         say: "수건으로 닦아요!",
         act: async () => {
           A.sfx("slide");
@@ -477,24 +541,71 @@ KP.game({
         },
       },
     ];
-    // 3단계 물감 판 (새 문장 new-voice/handwash.txt — 녹음 전에는 기기 목소리)
-    const PAINT_ASK = "물감 놀이 하고 왔어요! 혼자서 씻어 볼까요?";
-    const ask = lv === 1 ? null : lv === 2 ? "손을 씻어요! 먼저 뭘 할까요?" : paint ? PAINT_ASK : "밖에서 놀고 왔어요! 손에 흙이 묻었네. 혼자서 씻어 볼까요?";
+    const ask = theme.ask + (lv === 1 ? "" : lv === 2 ? " 먼저 뭘 할까요?" : " 혼자서 씻어 볼까요?");
+    const pic = (f) => '<img alt="" src="' + f + '">';
+    const strip = C.strip(ctx, ctx.scene, [pic(ctx.IMG + "tap-blue.png"), pic(ctx.IMG + "pump.png"), pic(ctx.IMG + "palms.png"), KP.E("💦"), pic("assets/play-clay/bath/towel.png")], { hidden: lv === 3, onTap: () => C.nudge(true) });
+    /** 깨끗한 손으로: 하이파이브(짝!) / 간식 냠냠 — 손을 누르면. 안 눌러도 7초 뒤 저절로 */
+    const treat = async () => {
+      const snack = odd;
+      let e = null;
+      const s = Math.max(96, F().w * 0.3);
+      if (snack) {
+        e = U.el("div", "hw-snack", KP.E(U.pick(["🍎", "🍌", "🍓", "🍪"])));
+        e.style.cssText = `--s:${s}px;transform:translate(${cx()}px,${F().y + F().h * 0.32}px)`;
+        ctx.scene.appendChild(e);
+        A.sfx("pop");
+      }
+      const line = snack ? "깨끗한 손으로 냠냠 먹어요!" : "깨끗한 손으로 하이파이브!";
+      ctx.say(line);
+      ctx.handsHit.classList.add("glow");
+      ctx.handsHit.dataset.next = "1";
+      ctx.hint(() => ctx.handsHit, line);
+      await new Promise((res) => {
+        const go = () => (ctx.handsHit.removeEventListener("pointerdown", go), res());
+        ctx.handsHit.addEventListener("pointerdown", go);
+        ctx.after(7000, go);
+      });
+      delete ctx.handsHit.dataset.next;
+      ctx.handsHit.classList.remove("glow");
+      if (!alive()) return;
+      ctx.hint(null);
+      U.replay(ctx.pal, "hop");
+      if (snack) {
+        const yum = KP.voice.say("냠냠냠!");
+        for (let i = 1; i <= 3; i++) {
+          A.sfx("tick");
+          A.noise({ dur: 0.09, vol: 0.14, bp: 1800, q: 1 });
+          e.firstChild.style.transform = `scale(${1 - i * 0.3})`;
+          await ctx.wait(380);
+          if (!alive()) return;
+        }
+        e.remove();
+        await Promise.race([yum, ctx.wait(700)]); // "냠냠냠"이 축하 말에 잘리지 않게
+      } else {
+        U.replay(ctx.hands, "clap");
+        KP.voice.say("짝!");
+        A.noise({ dur: 0.07, vol: 0.4, bp: 1300, q: 0.7 });
+        C.pop(ctx, ctx.scene, cx(), F().y + F().h * 0.12, "짝!", true);
+        S.burst(cx(), F().y + F().h * 0.25, 26, "star", 1.1);
+        await ctx.wait(700);
+      }
+    };
     const pal = (on) => {
       ctx.pal.classList.toggle("on", on);
       if (on) U.replay(ctx.pal, "hop");
     };
     const go = () =>
-      C.routine(ctx, { bar: ctx._bar || (ctx._bar = U.el("div", "kc-bar")), tools: TOOLS, steps, mode: lv, ask }).then(async (ok) => {
+      C.routine(ctx, { bar: ctx._bar || (ctx._bar = U.el("div", "kc-bar")), tools: TOOLS, steps, mode: lv, ask, strip }).then(async (ok) => {
         if (!ok || !alive()) return;
         // 끝: 인형 친구가 폴짝 + 하트
         pal(true);
         const pr = ctx.pal.getBoundingClientRect(), hr = ctx.scene.getBoundingClientRect();
         KP.pfx.hearts(ctx.scene, pr.left - hr.left + pr.width / 2, pr.top - hr.top + pr.height * 0.2, 4, ctx);
-        await ctx.wait(700);
+        await treat();
         if (!alive()) return;
         ctx.score.add();
         ctx.round++;
+        ctx.turn++;
         const big = ctx.round % 4 === 0;
         const msg = big ? "이제 진짜로 손 씻어 볼까?" : U.pick(["뽀득뽀득 깨끗한 손!", "{부름} 손 씻기 박사!", "와, 깨끗해졌어요!"]);
         // 말은 자연 음성이 있는 문장으로 (화면 글자는 그대로)
@@ -503,17 +614,14 @@ KP.game({
         pal(false);
         if (r && alive()) this.next(ctx);
       });
-    // 시작: 손바닥 그림 (3단계는 흙 묻은 손) + 인형 친구 응원
+    // 시작: 무언가 묻은 손바닥 + 인형 친구 응원 — 첫 안내를 바로(예전엔 2초쯤 아무것도 못 눌렀음)
     (async () => {
       await this.setPose(ctx, 0, alive);
       if (!alive()) return;
       mudNow = addMud();
       pal(true);
       ctx.after(2400, () => alive() && pal(false));
-      if (lv === 1) {
-        ctx.say("손을 깨끗이 씻어 볼까요? 🧼");
-        ctx.after(1600, () => alive() && go());
-      } else go();
+      go();
     })();
   },
 });

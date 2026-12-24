@@ -8,6 +8,10 @@
      · 2단계 판 셋 중 하나(앞 칸 붙은 판과 겹치지 않게)는 '빈 칸 하나 추리': 1~5 기차에 빈 칸 1개, 카드 3장(맞는 것 1 + 헷갈리는 것 2) — 3단계 디딤
      · 3단계(디딤판 뒤) 판 종류가 돌아가며 바뀜: 보통(빈 칸 4) → 헷갈리는 카드 1장 더(끝 카드가 저절로 맞지 않게) → 거꾸로 기차(10, 9, 8 … 1)
      · 다 이은 뒤 출발 연출(약 5초)은 둘째 판부터 화면을 누르면 건너뜀
+   3차 보강(2026-12-24):
+     · 판마다 다른 기차(동물·과일·공룡·바다·꽃·우주) — 배경·기관차 색·승객이 바뀌고, 칸을 붙일 때마다 승객이 바로 타요
+     · 놓을 곳은 손가락이 아니라 '끌고 온 칸의 가운데'에서 가장 가까운 빈 칸 (칸 옆쪽을 잡고 끌면 옆 빈 칸에 놓은 걸로 되어 틀리던 문제)
+     · 한 판에 두 번 틀리면 들어갈 칸 카드가 두근두근
    칸 크기(--cw)는 무대 폭에 맞춰 계산 → 한 줄에 다 들어가게. 너무 좁으면(폰 세로) 반씩 2줄(5+5)로 나눔
    다 이으면 동물 승객이 창문에서 손을 흔들고 기차가 칙칙폭폭 달려 나간다. */
 "use strict";
@@ -17,11 +21,19 @@ KP.game({
   name: "숫자 기차",
   cat: "study",
   levels: 3,
+  hardMiss: 3, // 한 판에 3~5칸을 잇는 놀이 — 3번 넘게 틀린 판만 '힘든 판'으로 셈
   score: "⭐",
   setup(ctx) {
     const U = KP.u;
     KP.css("train", `
       .trWrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:4px 10px 14px;gap:8px;overflow:hidden;--cw:clamp(62px,8.2vw,104px)}
+      .trWrap{background:var(--bg,none);border-radius:22px;transition:background .3s}
+      .trScene{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+      .trScene span{position:absolute;font-size:clamp(34px,5vw,62px);line-height:1;opacity:.75}
+      .trWrap>.trTrack,.trWrap>.trTray{z-index:1}
+      .trTray{position:relative}
+      .trTray .trCar.help{box-shadow:0 0 0 7px var(--sun),inset 0 -6px 0 rgba(0,0,0,.14)}
+      .trTray .trCar.help .trN{animation:trPulse .9s ease-in-out infinite}
       .trWrap.big{--cw:clamp(76px,13vw,128px)}
       .trTrain.split{justify-content:flex-start}
       .trWrap.tight{padding-left:2px;padding-right:2px}
@@ -52,6 +64,7 @@ KP.game({
       @keyframes trPulse{50%{transform:scale(1.06)}}
       .trCar.fresh{animation:popIn .35s}
       .trPass{position:absolute;left:50%;top:0;transform:translate(-50%,-62%);font-size:calc(var(--cw)*.55);line-height:1;z-index:-1;animation:trPeek .5s backwards cubic-bezier(.2,1.5,.4,1);animation-delay:calc(var(--k,0)*90ms)}
+      .trTrain:not(.split) .trPass{font-size:calc(var(--cw)*.64);transform:translate(-50%,-84%)}
       .trWave{position:absolute;right:-18%;top:-6%;font-size:.5em;transform-origin:70% 90%;animation:trWave .5s ease-in-out infinite alternate}
       @keyframes trPeek{from{transform:translate(-50%,10%)}}
       @keyframes trWave{from{transform:rotate(-20deg)}to{transform:rotate(25deg)}}
@@ -61,13 +74,23 @@ KP.game({
       @keyframes trSmoke{0%{opacity:.9;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(30px,-80px) scale(1.4)}}
     `);
     ctx.COLORS = ["#ff7452", "#ffb020", "#2fb466", "#2f95f5", "#8a63ee", "#ff5d8f", "#16b5b0", "#f27d2c", "#5c7cfa", "#e8590c"];
-    ctx.ANIMALS = ["🐶", "🐱", "🐰", "🐻", "🐼", "🐨", "🐯", "🦁", "🐷", "🐸", "🐵", "🦊"];
+    // 기차 종류: 승객·배경·기관차 색(hue)·배경 장식 [그림, 왼쪽 %, 위 %]
+    ctx.THEMES = [
+      { name: "동물", who: ["🐶", "🐱", "🐰", "🐻", "🐼", "🐨", "🐯", "🦁", "🐷", "🐸", "🐵", "🦊"], bg: "linear-gradient(#dff3ff 0 55%,#d6f2c4 55%)", hue: 0, deco: [["🌳", 3, 78], ["🌳", 90, 74], ["☁️", 22, 3], ["☁️", 70, 5]] },
+      { name: "과일", who: ["🍎", "🍌", "🍇", "🍓", "🍊", "🍉", "🍑", "🍒", "🍍", "🍋"], bg: "linear-gradient(#fff3d6 0 55%,#e3f0b8 55%)", hue: 80, deco: [["🌻", 3, 78], ["🌻", 91, 76], ["☀️", 80, 3], ["☁️", 16, 4]] },
+      { name: "공룡", who: ["🦖", "🦕", "🥚"], bg: "linear-gradient(#ffe6cc 0 55%,#cfe6a8 55%)", hue: 200, deco: [["🌴", 3, 74], ["🌴", 90, 78], ["🌋", 78, 2]] },
+      { name: "바다", who: ["🐠", "🐙", "🦀", "🐳", "🐬", "🐢", "🐟", "🐡"], bg: "linear-gradient(#d3efff 0 45%,#a9dcf7 45% 70%,#f6e3b4 70%)", hue: 160, deco: [["⛵", 80, 3], ["🐚", 5, 76], ["☁️", 18, 3]] },
+      { name: "꽃", who: ["🌷", "🌻", "🌹", "🌸", "🌼", "🌺"], bg: "linear-gradient(#ffe9f3 0 55%,#d9f2c9 55%)", hue: 290, deco: [["🦋", 14, 5], ["🐝", 82, 6], ["🌳", 91, 76]] },
+      { name: "우주", who: ["🚀", "🛸", "🪐", "🌍", "🌙", "⭐"], bg: "linear-gradient(#cfd3ff,#e9dcff)", hue: 230, deco: [["⭐", 10, 6], ["🌙", 86, 4], ["⭐", 60, 2], ["🪐", 3, 60]] },
+    ];
     ctx.wrap = U.el("div", "trWrap");
     ctx.track = U.el("div", "trTrack");
     ctx.train = U.el("div", "trTrain");
     ctx.track.appendChild(ctx.train);
     ctx.tray = U.el("div", "trTray");
-    ctx.wrap.append(ctx.track, ctx.tray);
+    ctx.scene = U.el("div", "trScene");
+    ctx.wrap.style.position = "relative";
+    ctx.wrap.append(ctx.scene, ctx.track, ctx.tray);
     ctx.body.appendChild(ctx.wrap);
     // 출발 연출 건너뛰기 (finish 가 ctx.trSkip 을 걸어 둔 동안만)
     ctx.wrap.addEventListener("pointerdown", () => ctx.trSkip && ctx.trSkip());
@@ -117,6 +140,7 @@ KP.game({
     ctx.round = 0;
     ctx.l3n = 0; // 3단계 디딤판 판 수 (열 때마다 처음 2판)
     ctx.lastPre = -1; // 열고 첫 판은 늘 1부터
+    ctx.themeBag = [];
     this.next(ctx);
   },
   car(ctx, n, dots) {
@@ -160,7 +184,27 @@ KP.game({
     ctx.train.classList.add("enter");
     A.sfx("whoosh");
 
+    // 이번 기차 종류 (여섯 가지를 다 돌고 나서 다시, 같은 기차 연달아 없음)
+    if (!ctx.themeBag.length) {
+      ctx.themeBag = U.shuffle([...ctx.THEMES]);
+      if (ctx.themeBag[0] === ctx.theme) ctx.themeBag.push(ctx.themeBag.shift());
+    }
+    const theme = (ctx.theme = ctx.themeBag.shift());
+    ctx.wrap.style.setProperty("--bg", theme.bg);
+    ctx.scene.innerHTML = theme.deco.map((d) => '<span style="left:' + d[1] + "%;top:" + d[2] + '%">' + KP.E(d[0]) + "</span>").join("");
+    let crowd = [];
+    /** 승객 한 명 태우기 */
+    const board = (u) => {
+      const car = u.querySelector(".trCar");
+      if (!car || car.querySelector(".trPass")) return false;
+      if (!crowd.length) crowd = U.shuffle([...theme.who]);
+      const p = U.el("span", "trPass", KP.E(crowd.pop()));
+      car.appendChild(p);
+      return true;
+    };
+
     const loco = U.el("div", "trUnit trLoco", KP.E("🚂"));
+    loco.firstChild.style.filter = theme.hue ? "hue-rotate(" + theme.hue + "deg)" : "";
     ctx.train.appendChild(loco);
     const units = []; // [{n, el(unit), slot|car}]
     let blanks;
@@ -206,6 +250,14 @@ KP.game({
     if (step) ctx.fewChoice();
 
     const openSlots = () => units.filter((u) => u.isConnected && u.firstChild.classList.contains("trSlot"));
+    let wrong = 0; // 이번 판에 틀린 횟수
+    /** 끌고 있는 칸의 가운데에서 가장 가까운 빈 칸 하나 (KP.drag 는 손가락 자리로 고름 → 칸 옆쪽을 잡으면 옆 칸으로 잘못 봄) */
+    const nearSlot = (c) => {
+      const all = openSlots();
+      if (all.length < 2 || !c.classList.contains("dragging") || !c.style.transform) return all;
+      const p = U.center(c);
+      return all.sort((a, b) => U.dist(p.x, p.y, U.center(a).x, U.center(a).y) - U.dist(p.x, p.y, U.center(b).x, U.center(b).y)).slice(0, 1);
+    };
     const cars = U.shuffle([...blanks, ...decoys.map((d) => -d)]).map((v, k) => {
       const n = Math.abs(v),
         fake = v < 0; // 헷갈리는 카드(어느 빈 칸에도 안 맞음)
@@ -216,11 +268,14 @@ KP.game({
       if (fake) c.dataset.fake = "1";
       ctx.tray.appendChild(c);
       const d = KP.drag(c, {
-        targets: openSlots,
-        pad: 30,
+        targets: () => nearSlot(c),
+        pad: 46, // 칸 옆쪽을 잡고 끌어도 놓이게(가장 가까운 빈 칸 하나만 보므로 넓혀도 헷갈리지 않음)
         accept: (u) => !fake && +u.dataset.n === n,
         onReject: (u) => {
           const want = +u.dataset.n;
+          // 두 번 틀리면 이 칸에 맞는 카드가 두근두근 (다음 칸을 맞히면 사라짐)
+          const help = ++wrong >= 2;
+          if (help) cars.forEach((x) => x.classList.toggle("help", +x.dataset.n === want && !x.dataset.fake));
           if (seq) {
             // "하나! 둘! 다음은 뭐가 올 차례일까?" — 모두 자연 음성 조각
             const cnt = Array.from({ length: want - 1 }, (_, i) => U.NAT[i + 1] + "!").join(" ");
@@ -232,16 +287,19 @@ KP.game({
               R = rev ? want - 1 : want + 1;
             ctx.miss(u, U.NAT[L] + "! " + (R >= 1 && R <= total ? U.NAT[R] + "! 빈 칸에 들어갈 숫자를 찾아요!" : "다음은 뭐가 올 차례일까?"));
           }
+          if (help) ctx._stuck = 0; // 카드가 빛나 알려 주니, 다른 칸을 가리킬 수 있는 빠른 손가락 힌트는 겹치지 않게
         },
         onDrop: (u) => {
           if (!u) return;
           d.lock();
           c.remove();
+          cars.forEach((x) => x.classList.remove("help"));
           const car = this.car(ctx, n, dots);
           car.classList.add("fresh");
           car.appendChild(U.el("span", "trLink"));
           u.innerHTML = "";
           u.appendChild(car);
+          if (!ctx.train.classList.contains("split")) board(u); // 두 줄 기차(폰 세로)는 윗줄 숫자를 가리므로 다 이은 뒤에
           A.sfx("snap");
           A.note(A.SCALE[Math.min(n - 1, A.SCALE.length - 1)], { inst: "marimba", dur: 0.4, vol: 0.3 });
           KP.voice.say(U.NAT[n] + "!");
@@ -276,12 +334,11 @@ KP.game({
       await ctx.wait(450);
       if (tok !== ctx.token) return;
       // 승객 태우기
-      const animals = U.shuffle([...ctx.ANIMALS]);
       units.forEach((u, i) => {
-        const car = u.querySelector(".trCar");
-        const p = U.el("span", "trPass", KP.E(animals[i % animals.length]) + '<span class="trWave">' + KP.E("👋") + "</span>");
+        board(u);
+        const p = u.querySelector(".trPass");
         p.style.setProperty("--k", i);
-        car.appendChild(p);
+        if (theme.name === "동물") p.appendChild(U.el("span", "trWave", KP.E("👋")));
       });
       A.sfx("pop");
       // 둘째 판부터: 화면을 누르면 출발 연출 건너뛰기
@@ -289,7 +346,7 @@ KP.game({
       const skip = ctx.round > 0 ? new Promise((r) => (ctx.trSkip = () => ((skipped = true), r()))) : new Promise(() => {});
       const pause = (ms) => (skipped ? Promise.resolve() : Promise.race([ctx.wait(ms), skip]));
       // 다 함께 세기 (1~5까지만 빠르게 세고, 10칸이면 마지막 숫자만)
-      ctx.say("칙칙폭폭! 친구들이 탔어요. 출발!");
+      ctx.say(theme.name === "동물" ? "칙칙폭폭! 친구들이 탔어요. 출발!" : "칙칙폭폭! " + theme.name + " 기차! 출발!");
       await pause(1600);
       if (tok !== ctx.token) return;
       // 기적 소리 + 출발

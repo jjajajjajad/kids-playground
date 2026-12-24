@@ -1,6 +1,7 @@
 /* 자동차 경주 — 내 차를 고르고, 화면을 콕콕 연타하면 부릉부릉 달려요!
    - 차 5종(경주차·자동차·경찰차·소방차·버스)을 직접 그림, 바퀴가 진짜로 굴러감, 먼지 폴폴
    - 출발 신호등 → 결승 깃발. 상대 차(여우)는 대부분 아이가 이길 수 있게 (단계마다 조금씩 빨라짐)
+   - 경주마다 배경(들판·바닷가·눈밭·밤길)과 상대 친구가 바뀜, 두 번째 경주부터는 바로 셋·둘·하나
    - 지면 "아깝다! 다시 해 볼까?" — 벌 없음, 다음 판은 상대가 조금 더 느긋해짐
    - 세로로 긴 화면(폰 세로·태블릿 세로)은 도로를 세로로 놓고 아래→위로 달림(.vert) — 가로 도로는 폰 세로에서 차 96px·달리는 길 230px 뿐이었음 */
 "use strict";
@@ -86,6 +87,13 @@ KP.game({
       .rc-board.vert>.rc-car{rotate:-90deg}
       .rc-dust.v{animation-name:rc-dustV}
       @keyframes rc-dustV{from{transform:scale(.4)}to{transform:translate(var(--vx,0px),60px) scale(1.5);opacity:0}}
+      /* 배경: 하늘·들판 색만 바꿈 */
+      .rc-board.t1{background:linear-gradient(180deg,#7fd8f5 0%,#cdf3ff 26%,#f7e0a3 26%,#efcf82 100%)}
+      .rc-board.t2{background:linear-gradient(180deg,#a9cdf0 0%,#e4f1fb 26%,#fff 26%,#dcebf6 100%)}
+      .rc-board.t3{background:linear-gradient(180deg,#1f2a5c 0%,#4a5796 26%,#3f7d5a 26%,#2f6549 100%)}
+      .rc-board.t1.vert{background:linear-gradient(180deg,#7fd8f5 0%,#cdf3ff 17%,#f7e0a3 17%,#efcf82 100%)}
+      .rc-board.t2.vert{background:linear-gradient(180deg,#a9cdf0 0%,#e4f1fb 17%,#fff 17%,#dcebf6 100%)}
+      .rc-board.t3.vert{background:linear-gradient(180deg,#1f2a5c 0%,#4a5796 17%,#3f7d5a 17%,#2f6549 100%)}
     `);
     // 차 그리기 (오른쪽을 보는 옆모습, viewBox 200x100)
     const wheel = (x, r) =>
@@ -351,7 +359,13 @@ KP.game({
     const others = ctx.CARS.filter((c) => c !== car);
     const oc = U.pick(others);
     ctx.me.innerHTML = ctx.carHTML(car, "👦");
-    ctx.opp.innerHTML = ctx.carHTML(oc, "🦊");
+    // 이긴 뒤 새 경주면 배경·상대 친구를 바꿈 (진 뒤 다시 달릴 때는 그대로)
+    if (!again) {
+      ctx.rival = ["🦊", "🐻", "🐧", "🐨"][ctx.round % 4];
+      ctx.board.classList.remove("t1", "t2", "t3");
+      if (ctx.round % 4) ctx.board.classList.add("t" + (ctx.round % 4));
+    }
+    ctx.opp.innerHTML = ctx.carHTML(oc, ctx.rival);
     ctx.size();
     const lv = ctx.level;
     // 상대 차가 끝까지 가는 시간(초): 질수록 느긋해짐
@@ -361,13 +375,14 @@ KP.game({
     const T = [13, 11.5, 10.5][lv - 1] + Math.min(ctx.losses, 3) * 2.5;
     ctx.ctl = { state: "ready", p: 0, pT: 0, o: 0, ov: 1 / T, t: 0, taps: [22, 26, 30][lv - 1], vmax: [0.2, 0.22, 0.24][lv - 1], tapN: 0 };
     ctx.put(); // 출발선에 세우기 (예전엔 출발 신호 동안 지난 경주 자리에 서 있었음)
-    ctx.say("화면을 콕콕콕 빨리 누르면 내 차가 달려요!");
+    const quick = again || ctx.round > 0; // 한 번 이겨 봤으면 안내·기다림을 줄이고 바로 셋·둘·하나
+    ctx.say("화면을 콕콕콕 빨리 누르면 내 차가 달려요!", !quick);
     // 출발 신호 (진 뒤 다시 달릴 때는 기다림을 줄이고 바로 셋·둘·하나)
     const L = ctx.light,
       lamps = L.querySelectorAll("i");
     L.classList.remove("hide");
     lamps.forEach((l) => (l.className = ""));
-    await ctx.wait(again ? 600 : 1700);
+    await ctx.wait(quick ? 600 : 1700);
     if (!ctx._active) return;
     const SAY = ["셋", "둘", "하나"];
     for (let i = 0; i < 3; i++) {

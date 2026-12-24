@@ -20,13 +20,13 @@ KP.game({
     const U = KP.u,
       A = KP.audio;
     KP.css("wipe", `
-      .wp-top{display:flex;align-items:center;gap:10px;padding:0 12px 8px;flex:0 0 auto;min-width:0}
+      .wp-top{display:flex;align-items:center;gap:10px;padding:8px 12px 8px;flex:0 0 auto;min-width:0}
       .wp-add{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:clamp(17px,2.3vw,22px);background:var(--cat);color:#fff;border-radius:20px;padding:8px 14px;
         box-shadow:0 5px 0 color-mix(in srgb,var(--cat) 60%,#000);min-height:64px}
       .wp-add .e{font-size:1.6em}
       .wp-add:active{transform:translateY(3px)}
       .wp-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-      .wp-info{font-size:clamp(13px,1.8vw,16px);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px}
+      .wp-info{flex:0 0 auto;line-height:1.35;font-size:clamp(13px,1.8vw,16px);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px}
       .wp-info b{font-weight:400;color:var(--grass)}
       .wp-info b.bad{color:#d23b3b}
       .wp-strip{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:8px 4px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-height:66px;align-items:center}
@@ -381,7 +381,7 @@ KP.game({
       said = 0,
       busy = false;
     function fit() {
-      const r = board.getBoundingClientRect();
+      const r = { width: board.offsetWidth, height: board.offsetHeight }; // 열리는 움직임(0.96배) 중에 재도 진짜 크기로
       W = r.width;
       H = r.height;
       D = Math.min(window.devicePixelRatio || 1, 2);
@@ -721,7 +721,7 @@ KP.game({
       const oW = W,
         oH = H,
         oD = D;
-      const r = board.getBoundingClientRect();
+      const r = { width: board.offsetWidth, height: board.offsetHeight }; // 열리는 움직임(0.96배) 중에 재도 진짜 크기로
       if (Math.abs(r.width - oW) < 1 && Math.abs(r.height - oH) < 1) return;
       const flip = oW >= oH !== r.width >= r.height;
       const big = !oW || !oH || Math.abs(r.width - oW) / oW > 0.2 || Math.abs(r.height - oH) / oH > 0.2;

@@ -2,6 +2,7 @@
    - 바탕판에 흐린 밑그림과 조각 자리 선, 맞는 자리 근처에 놓으면 착!
    - 크기 2×2 / 3×3 / 4×4 : 단계와 연동(1→2×2, 2→3×3, 3→4×4), 버튼으로도 고를 수 있음
    - 그림: 📷 내 사진(영구 저장) + 🎨 내 작품(그림 그리기·색칠 놀이에서 저장한 그림) + 내장 장면 6개
+   - 📚 동화책 그림(2026-12-24): 끝까지 읽은 책의 표지가 그림 목록에 생김(storybook:done). 책 끝의 🧩 단추로 바로 시작(KP.pendingPuzzle = "book:<책id>")
    - 내 작품 화면의 "🧩 퍼즐로" 단추로 바로 그 그림 퍼즐 시작 (KP.pendingPuzzle)
    - 조각은 볼록/오목 탭이 있는 직소 모양, 완성하면 경계선이 스르륵 사라지며 큰 축하 */
 "use strict";
@@ -30,11 +31,11 @@ KP.game({
       .jgPick{position:absolute;inset:0;z-index:20;background:rgba(255,247,227,.97);display:none;flex-direction:column;padding:10px 14px 14px;border-radius:24px}
       .jgPick.on{display:flex;animation:popIn .3s}
       .jgPickTop{display:flex;justify-content:space-between;align-items:center;font-size:clamp(20px,3vw,28px);padding:0 4px 8px}
-      .jgPickList{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(100px,16vw,160px),1fr));gap:clamp(10px,1.8vw,18px);align-content:start;padding:6px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+      .jgPickList{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(100px,16vw,160px),1fr));gap:clamp(10px,1.8vw,18px);grid-auto-rows:max-content;align-content:start;padding:6px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
       .jgTh{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 6px 0 rgba(47,58,102,.14);border:4px solid #fff}
-      .jgTh>img{width:100%;height:100%;object-fit:cover;display:block}
+      .jgTh>img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
       .jgTh .badge img,.jgTh .del img{width:1em;height:1em;display:block}
-      .jgTh.add>img{width:52%;height:auto}
+      .jgTh.add>img{width:52%;height:auto;aspect-ratio:auto}
       .jgTh.cur{border-color:var(--sun)}
       .jgTh.add{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(36px,5.4vw,56px);gap:2px;background:#e9f6ff;padding:4px}
       .jgTh.add span{font-size:clamp(17px,2.4vw,22px);color:var(--ocean)}
@@ -266,6 +267,7 @@ KP.game({
 
     ctx.pics = [];
     ctx.picIdx = 0;
+    const thumbOf = (p) => (p.kind === "book" ? p.thumb : KP.safeImg(p.thumb)); // 책 표지는 앱 안 파일 (safeImg 는 data: 그림만 통과)
     const allEm = SCENES.flatMap((s) => s.em);
     ctx.picsReady = KP.loadE(allEm).then(async () => {
       SCENES.forEach((sc) => {
@@ -278,8 +280,8 @@ KP.game({
       for (const p of photos) ctx.pics.push(await photoPic(p));
     });
     /** 내 작품(4:3 등)은 잘리지 않게 흰 종이 가운데에 맞춰 정사각형으로 — 고를 때 만듦(메모리 절약) */
-    function artPic(a) {
-      const o = { id: "art:" + a.id, kind: "art", name: "내 작품", src: null, thumb: a.img };
+    function artPic(m) {
+      const o = { id: "art:" + m.id, kind: "art", name: "내 작품", src: null, thumb: "", meta: m }; // 목록은 가벼운 색인(KP.works), 큰 그림은 고를 때만 읽음
       o.load = () =>
         o.src
           ? Promise.resolve(o)
@@ -294,10 +296,20 @@ KP.game({
                 const k = Math.min(SZ / im.width, SZ / im.height);
                 g.drawImage(im, (SZ - im.width * k) / 2, (SZ - im.height * k) / 2, im.width * k, im.height * k);
                 o.src = c;
+                if (!o.thumb) {
+                  const t = document.createElement("canvas"); // '그림 바꾸기' 단추에 보일 작은 그림
+                  t.width = t.height = 160;
+                  t.getContext("2d").drawImage(c, 0, 0, 160, 160);
+                  o.thumb = t.toDataURL("image/jpeg", 0.8);
+                }
                 res(o);
               };
               im.onerror = () => res(null);
-              im.src = KP.safeImg(a.img);
+              KP.db.get("art", m.id).then((a) => {
+                const u = a && KP.safeImg(a.img);
+                if (u) im.src = u;
+                else res(null);
+              });
             });
       return o;
     }
@@ -305,15 +317,44 @@ KP.game({
     ctx.jgRefreshArt = async () => {
       let arts = [];
       try {
-        arts = (await KP.db.all("art")).filter((x) => x.kind !== "zoo" && KP.safeImg(x.img));
+        arts = (await KP.works.metas()).filter((x) => x.kind !== "zoo");
       } catch (e) {}
       const have = new Set(ctx.pics.filter((p) => p.kind === "art").map((p) => p.id));
       const ids = new Set(arts.map((a) => "art:" + a.id));
       const cur = ctx.pics[ctx.picIdx];
       ctx.pics = ctx.pics.filter((p) => p.kind !== "art" || ids.has(p.id)); // 지운 작품 빼기
-      arts.reverse().forEach((a) => !have.has("art:" + a.id) && ctx.pics.push(artPic(a)));
+      [...arts].reverse().forEach((a) => !have.has("art:" + a.id) && ctx.pics.push(artPic(a)));
       const i = cur ? ctx.pics.indexOf(cur) : -1;
       ctx.picIdx = i >= 0 ? i : 0;
+    };
+    /** 동화책 표지(4:3)는 가운데를 정사각형으로 잘라 씀 — 고를 때 만듦 */
+    function bookPic(b) {
+      const o = { id: "book:" + b.id, kind: "book", name: b.title, src: null, thumb: "assets/books/" + b.id + "/t.webp" };
+      o.load = () =>
+        o.src
+          ? Promise.resolve(o)
+          : new Promise((res) => {
+              const im = new Image();
+              im.onload = () => {
+                const c = document.createElement("canvas");
+                c.width = c.height = SZ;
+                const k = Math.max(SZ / im.width, SZ / im.height);
+                c.getContext("2d").drawImage(im, (SZ - im.width * k) / 2, (SZ - im.height * k) / 2, im.width * k, im.height * k);
+                o.src = c;
+                res(o);
+              };
+              im.onerror = () => res(null);
+              im.src = "assets/books/" + b.id + "/00.webp";
+            });
+      return o;
+    }
+    /** 읽은 책만 목록에 (want: 방금 책에서 🧩 를 누른 그림) */
+    ctx.jgRefreshBooks = (want) => {
+      const done = KP.store.get("storybook:done", {}) || {};
+      (KP.BOOKS || []).forEach((b) => {
+        const id = "book:" + b.id;
+        if ((done[b.id] || id === want) && !ctx.pics.some((p) => p.id === id)) ctx.pics.push(bookPic(b));
+      });
     };
     function photoPic(p) {
       return new Promise((res) => {
@@ -329,6 +370,7 @@ KP.game({
     async function openPicker() {
       await ctx.jgRefreshArt();
       if (!ctx._active) return;
+      ctx.jgRefreshBooks();
       pick.innerHTML = "";
       const top = U.el("div", "jgPickTop", "<span>" + KP.E("🖼️") + " 어떤 그림으로 할까요?</span>");
       const close = U.btn(KP.ui("close", "✖️"), "barBtn");
@@ -356,8 +398,8 @@ KP.game({
         ctx.def.next(ctx, true);
       });
       list.appendChild(add);
-      const SEC = { photo: KP.E("📷") + " 내 사진", art: KP.E("🎨") + " 내가 그린 그림", scene: KP.E("🖼️") + " 그림 나라" };
-      const order = ["photo", "art", "scene"];
+      const SEC = { photo: KP.E("📷") + " 내 사진", art: KP.E("🎨") + " 내가 그린 그림", book: KP.E("📚") + " 읽은 동화책", scene: KP.E("🖼️") + " 그림 나라" };
+      const order = ["photo", "art", "book", "scene"];
       const sorted = ctx.pics.map((p, k) => [p, k]).sort((a, b) => order.indexOf(a[0].kind) - order.indexOf(b[0].kind) || a[1] - b[1]);
       let lastKind = "";
       sorted.forEach(([p, k]) => {
@@ -365,7 +407,7 @@ KP.game({
           lastKind = p.kind;
           if (p.kind !== "photo") list.appendChild(U.el("div", "jgSec", SEC[p.kind]));
         }
-        const th = U.el("button", "jgTh" + (k === ctx.picIdx ? " cur" : ""), '<img src="' + KP.safeImg(p.thumb) + '" alt="" draggable="false">');
+        const th = U.el("button", "jgTh" + (k === ctx.picIdx ? " cur" : ""), '<img src="' + thumbOf(p) + '" alt="" draggable="false">');
         if (p.kind === "photo") {
           th.appendChild(U.el("span", "badge", KP.E("📷")));
           // 어른용: 1초 꾹 누르면 지우기 버튼
@@ -388,13 +430,20 @@ KP.game({
             openPicker();
           });
         }
-        if (p.kind === "art") th.appendChild(U.el("span", "badge", KP.E("🎨")));
+        if (p.kind === "art") {
+          th.appendChild(U.el("span", "badge", KP.E("🎨")));
+          if (!p.thumb)
+            KP.works.thumb(p.meta).then((u) => {
+              if (!(p.thumb = KP.safeImg(u))) return th.remove(); // 그림이 없는 작품은 목록에서 뺌
+              th.firstChild.src = p.thumb;
+            });
+        }
         ctx.tap(th, () => {
           if (th.classList.contains("armed")) return;
           A.sfx("select");
           ctx.picIdx = k;
           pick.classList.remove("on");
-          KP.voice.say(p.kind === "photo" ? "내 사진 퍼즐!" : p.kind === "art" ? "내가 그린 그림 퍼즐!" : p.name + " 퍼즐!");
+          KP.voice.say(p.kind === "photo" ? "내 사진 퍼즐!" : p.kind === "art" ? "내가 그린 그림 퍼즐!" : p.kind === "book" ? "동화책 퍼즐!" : p.name + " 퍼즐!");
           ctx.def.next(ctx, true);
         });
         list.appendChild(th);
@@ -807,7 +856,7 @@ KP.game({
     ctx.jgUpdateTools = () => {
       sizeBtns.forEach((b) => b.classList.toggle("sel", +b.dataset.n === st.n));
       const p = ctx.pics[ctx.picIdx];
-      picBtn.innerHTML = (p ? '<img class="th" src="' + KP.safeImg(p.thumb) + '" alt="">' : "") + KP.E("🖼️") + '<span class="lb">그림 바꾸기</span>';
+      picBtn.innerHTML = (p ? '<img class="th" src="' + thumbOf(p) + '" alt="">' : "") + KP.E("🖼️") + '<span class="lb">그림 바꾸기</span>';
     };
   },
   start(ctx) {
@@ -821,12 +870,14 @@ KP.game({
         if (!ctx._active) return;
         const want = KP.pendingPuzzle;
         KP.pendingPuzzle = null;
+        const book = /^book:/.test(want || "");
+        ctx.jgRefreshBooks(want);
         if (want) {
-          const i = ctx.pics.findIndex((p) => p.id === "art:" + want);
+          const i = ctx.pics.findIndex((p) => p.id === (book ? want : "art:" + want));
           if (i >= 0) ctx.picIdx = i;
         }
         this.next(ctx);
-        if (want) KP.voice.say("내가 그린 그림 퍼즐이에요!");
+        if (want) KP.voice.say(book ? "동화책 퍼즐! 조각을 끌어다 그림을 맞춰 봐요!" : "내가 그린 그림 퍼즐이에요!");
       });
     ctx.loop((dt, now) => ctx.jgDraw(now, dt));
   },

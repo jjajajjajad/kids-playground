@@ -7,6 +7,10 @@
      (예전엔 앞가림이 허리 아래를 가려 변기에 빠진 것처럼 보였음 — 앞가림은 쓰지 않음). 앉아 있는 동안 시트 구멍은 물빛 대신 그늘색
    - 뚜껑은 배경 그림에서 닫혀 있어 → 변기에 가면 캔버스로 연 모습(세운 뚜껑·변기 시트·물)을 덮어 그림. 물 내림 소용돌이도 여기
    - 세로 화면(폰·태블릿 세로)은 배경이 양옆으로 잘려서 → 카메라가 친구를 따라 옆으로 이동(focusP 를 바꾸고 무대 다시 맞춤)
+   - 판마다 응가 / 쉬 번갈아(끙끙 ↔ 쪼르르), 헷갈리는 물건도 쿠키·사과 / 곰인형·공·자동차로 바뀜
+   - 위쪽 '순서 그림 줄'(실제 화장실에 붙이는 그림처럼): 끝난 것 체크, 지금 할 것 크게. 3단계는 해낸 것만 채워짐. 누르면 지금 할 일을 알려 줌
+   - 틀림으로 세지 않는 누름 (2026-12: 틀림 17 : 이김 7 의 까닭 — 잘하고 있는 아이의 누름이 틀림으로 세어지고 단계가 내려갔음):
+     친구를 콕(언제든 반응만) · 바지 전에 변기(뚜껑이 들썩 + "먼저 바지를 내려요!") · 물 내릴 때 변기(손잡이와 같게) · 쿠키/곰인형 연타(판마다 한 번만 셈)
    - 지저분한 그림·말 없음 ('퐁당!', '시원하다!' 정도). 단계: 1 순서 안내(할 물건이 반짝) → 2 '다음엔 뭘 할까요?' → 3 혼자서. 시간 제한 없음
    공용: _shared/clay-stage.js · doll-actor.js · play-feedback.js · play/_care.js(순서·문지르기 판·표면 마스크) */
 "use strict";
@@ -16,6 +20,7 @@ KP.game({
   name: "응가 끙끙 화장실",
   cat: "play",
   levels: 3,
+  hardMiss: 3, // 한 판에 순서를 여섯 번 고름 (한두 번 헷갈린 것은 괜찮음)
   score: "🧻",
   setup(ctx) {
     const U = KP.u;
@@ -47,9 +52,19 @@ KP.game({
       .pt-teddy{z-index:7}
       .pt-lever{z-index:5;pointer-events:none;transform-origin:72% 52%;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
       .pt-lever img{transform:scaleX(-1);clip-path:inset(0 0 21% 0)}
+      /* 순서 그림 줄: 바지 내리기(아래로 치우쳐 쭈글)·올리기(위로) */
+      .kc-seq .pt-dn{transform:translateY(18%) scaleY(.6)}
+      .kc-seq .pt-up{transform:translateY(-6%)}
+      .kc-seq .pt-lv{transform:scaleX(-1) scale(1.1)}
       .pt-lever.down{transform:rotate(-38deg)}
       .pt-lever.glow img{animation:pt-glowL 1.1s ease-in-out infinite alternate}
       @keyframes pt-glowL{from{filter:drop-shadow(0 4px 3px rgba(60,40,20,.3))}to{filter:drop-shadow(0 0 8px rgba(255,205,40,1)) drop-shadow(0 0 3px #fff)}}
+      /* 폰: 창턱이 화면 밖이라 창턱 대신 벽 선반 (쿠키·사과가 허공에 뜨거나 잘려 안 보이지 않게) */
+      .pt-shelf{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:9px 9px 12px 12px/45% 45% 60% 60%;
+        background:linear-gradient(#fbf0da,#efdcba 38%,#d3b88c);box-shadow:0 7px 7px rgba(80,60,30,.3),inset 0 2px 1px rgba(255,255,255,.6)}
+      .pt-shelf::before,.pt-shelf::after{content:"";position:absolute;top:86%;width:13%;height:75%;border-radius:0 0 45% 45%;background:linear-gradient(90deg,#e6d0a8,#cbb084);z-index:-1}
+      .pt-shelf::before{left:14%}
+      .pt-shelf::after{right:14%}
       .pt-strip{position:absolute;left:0;top:0;z-index:4;pointer-events:none;transform-origin:50% 0;transform:scaleY(0);border-radius:0 0 18% 18%/0 0 8% 8%;
         background:repeating-linear-gradient(180deg,transparent 0 31%,rgba(170,155,130,.35) 31% 32.5%),linear-gradient(90deg,#efe9dc,#fffdf7 30%,#fbf6ec 70%,#e6dfd0);
         box-shadow:0 3px 4px rgba(60,40,20,.2);transition:transform .45s ease-out,opacity .4s}
@@ -81,6 +96,8 @@ KP.game({
     };
     // 무대(clay-stage) 층 사이에 끼울 것: 뒤 캔버스(배경 바로 위) · 바지(3D 위, 앞가림 아래) — makeStage 에서 제자리로 옮김
     ctx.back = mk("pt-back", "", "canvas");
+    ctx.shelf = mk("pt-shelf");
+    ctx.shelf.hidden = true;
     ctx.pants = mk("pt-pants", '<img alt="" src="' + IMG + 'pants.png">');
     ctx.strip = mk("pt-strip");
     ctx.lever = mk("pt-obj pt-lever", '<img alt="" draggable="false" src="' + IMG + 'lever.png">');
@@ -88,6 +105,28 @@ KP.game({
     ctx.teddy = mk("pt-obj pt-teddy", '<img alt="" draggable="false" src="' + IMG + 'teddy.png">');
     ctx.cookie.setAttribute("aria-label", "쿠키");
     ctx.teddy.setAttribute("aria-label", "곰인형");
+    // 헷갈리는 물건 바꾸기 (창턱 / 바닥) — 그림이 아직 없으면 이모지
+    ctx.LURE = {
+      cookie: [["cookie.png"], ["apple.webp", "🍎"]],
+      teddy: [["teddy.png"], ["ball.webp", "⚽"], ["car.webp", "🚗"]],
+    };
+    ctx.setLure = (k, i) => {
+      const [f, em] = ctx.LURE[k][i % ctx.LURE[k].length], el = ctx[k];
+      if (el._lure === f) return;
+      el._lure = f;
+      el.innerHTML = "";
+      if (el._noArt && el._noArt[f]) return void (el.innerHTML = KP.E(em));
+      const im = new Image();
+      im.alt = "";
+      im.draggable = false;
+      if (em)
+        im.addEventListener("error", () => {
+          (el._noArt = el._noArt || {})[f] = 1;
+          if (el._lure === f) el.innerHTML = KP.E(em);
+        });
+      im.src = IMG + f;
+      el.appendChild(im);
+    };
     ctx.hit = {};
     for (const [k, label] of [["toilet", "변기"], ["paper", "휴지"], ["flush", "물 내림 손잡이"], ["sink", "세면대"], ["doll", "친구"]]) {
       ctx.hit[k] = mk("pt-hit pt-" + k);
@@ -124,6 +163,8 @@ KP.game({
       start: [0.5, 0.92], startP: [0.36, 0.92], front: [0.29, 0.94], seat: [0.1866, 0.775], sitAt: [0.19, 0.8], hip: 0.55, mid: [0.63, 0.92], sink: [0.83, 0.93],
       boxes: { toilet: [0.04, 0.33, 0.28, 0.66], flush: [0.025, 0.36, 0.11, 0.47], paper: [0.256, 0.333, 0.338, 0.5], sink: [0.735, 0.31, 0.95, 0.58] },
       strip: [0.2956, 0.49, 0.05], // 휴지 끝 (가운데 u, 위 v, 폭 u)
+      cookieP: [0.353, 0.262, 0.062], // 폰 세로: 휴지걸이 위쪽 벽 선반
+      cookieL: [0.682, 0.5, 0.062], // 폰 가로: 창문과 세면대 사이 벽 선반 (창턱은 화면 위로 잘림)
       cookie: [0.415, 0.295, 0.072], teddy: [0.1, 0.9, 0.055], // 가운데 u · 바닥 v · 폭 u (쿠키는 창턱, 곰인형은 변기 왼쪽 앞 바닥)
     };
     ctx.token = 0;
@@ -164,7 +205,7 @@ KP.game({
       st = CS.create(ctx.scene, ctx.BG, opt);
     }
     // 층 순서: 배경 → 뒤 캔버스(연 뚜껑) → [그림 인형] → 3D → 바지 → …
-    st.bgEl.after(ctx.back);
+    st.bgEl.after(ctx.back, ctx.shelf);
     st.frontEl.before(ctx.pants);
     ctx.st = st;
     return st;
@@ -190,7 +231,10 @@ KP.game({
     return { species: sp };
   },
   async start(ctx, again) {
-    if (!again) ctx.round = 0;
+    if (!again) {
+      ctx.round = 0;
+      ctx.turn = KP.care.turn("potty"); // 지난번에 이어지는 차례 (응가/쉬 …)
+    }
     const tok = ++ctx.token;
     ctx.scene.querySelectorAll(".pt-load").forEach((e) => e.remove());
     const wait = KP.u.el("div", "pt-load", KP.E("🚽") + " 준비 중");
@@ -341,6 +385,11 @@ KP.game({
     ctx.pantsDown = 0;
     ctx.sit = false;
     ctx.stage = "enter";
+    ctx.scene.querySelectorAll(".kc-seq").forEach((e) => e.remove());
+    KP.care.turnSeen("potty", ctx.turn);
+    const pee = ctx.turn % 2 === 1; // 판마다 응가 / 쉬
+    ctx.setLure("cookie", ctx.turn);
+    ctx.setLure("teddy", ctx.turn);
     ctx.lever.classList.remove("down", "glow");
     ctx.strip.classList.remove("on", "fly");
     ctx.cookie.classList.remove("away", "glow");
@@ -430,6 +479,7 @@ KP.game({
       box(e, x, p.y - h, x + w, p.y);
     };
     let wig = 0,
+      shelfOn = null, // 벽 선반 자리 (cookieP / cookieL)
       pantsBase = null,
       pantsWr = "";
     ctx.track = (dt) => {
@@ -438,7 +488,17 @@ KP.game({
       // 물 내림 손잡이 (배경의 손잡이 위에 점토 손잡이를 겹침)
       const lp = st.uvToPx(P.lever[0], P.lever[1]), lw = 0.06 * v.fw, lh = lw * (211 / 239);
       box(ctx.lever, lp.x - lw * 0.6, lp.y - lh * 0.5, lp.x + lw * 0.4, lp.y + lh * 0.5);
-      propAt(ctx.cookie, P.cookie, 252 / 219);
+      // 창턱이 잘려 안 보이면 벽 선반에 올림 (카메라가 옆으로 옮겨 간 뒤에는 그대로 둠)
+      if (ctx.stage === "enter" || ctx.stage === "wiggle") {
+        const c = st.uvToPx(P.cookie[0], P.cookie[1]), cw = Math.max(80, P.cookie[2] * v.fw);
+        shelfOn = tall() ? (c.x + cw / 2 > st.w - 8 ? P.cookieP : null) : c.y - cw * 0.6 < 0 ? P.cookieL : null;
+      }
+      ctx.shelf.hidden = !shelfOn || tall() !== (shelfOn === P.cookieP);
+      if (!ctx.shelf.hidden) {
+        const q = st.uvToPx(shelfOn[0], shelfOn[1]), hw = Math.max(80, shelfOn[2] * v.fw) * 0.56;
+        box(ctx.shelf, q.x - hw, q.y - 5, q.x + hw, q.y + Math.max(13, v.fh * 0.02));
+      }
+      propAt(ctx.cookie, ctx.shelf.hidden ? P.cookie : shelfOn, 252 / 219);
       propAt(ctx.teddy, P.teddy, 201 / 256);
       // 휴지 끝
       const sp = st.uvToPx(P.strip[0], P.strip[1]), sw = P.strip[2] * v.fw;
@@ -468,8 +528,9 @@ KP.game({
         box(ctx.hit.doll, b.l - 6, b.t, Math.max(b.cx + 30, Math.min(b.r + 6, pr - 2)), b.t + b.h * 0.62);
       }
       else {
+        // 서 있을 때는 머리부터 발까지 (얼굴을 눌러도 반응하게) — 옆의 변기는 가리지 않게 가운데만
         const hw = Math.max(pw * 0.75, 44);
-        box(ctx.hit.doll, kx - hw, Math.min(upY, py) - ph * 0.75, kx + hw, Math.max(b.b, py + ph * 0.6));
+        box(ctx.hit.doll, kx - hw, Math.min(b.t + b.h * 0.12, py - ph * 0.75), kx + hw, Math.max(b.b, py + ph * 0.6));
       }
       // 꼼지락: 들썩들썩 + 좌우로
       if (ctx.stage === "wiggle") {
@@ -528,10 +589,31 @@ KP.game({
     ctx.stage = "wiggle";
     C.pop(ctx, ctx.scene, dollCx(), dollTop(), "꼼지락");
     A.tone(520, { to: 640, dur: 0.12, vol: 0.1, type: "triangle" });
+    /** 친구를 콕: 언제 눌러도 반응만 (틀림 아님) */
+    let pokeN = 0;
+    const pokeDoll = () => {
+      act.react("belly", 0.04);
+      A.sfx("boing");
+      C.pop(ctx, ctx.scene, dollCx(), dollTop(), ["히히", "까르르", "간질간질"][pokeN++ % 3]);
+    };
+    let kidN = 0;
+    ctx.onKid = () => {
+      if (ctx.stage !== "wiggle" || !live()) return;
+      act.react("belly", 0.05);
+      A.tone(200, { to: 150, dur: 0.22, vol: 0.14 });
+      C.pop(ctx, ctx.scene, dollCx(), dollTop(), pee ? "쉬 마려워!" : "꾸르륵");
+      if (++kidN % 2) KP.voice.say("음, 배가 신호를 보내는 것 같아요!");
+      if (kidN >= 3) showToilet();
+    };
+    const showToilet = () => {
+      ctx._hinted = true;
+      ctx.hit.toilet.classList.add("glow");
+    };
+    let lureN = 0;
     const ac = window.AbortController ? new AbortController() : null;
     let done = false;
     // 물건은 바로 누를 수 있음 (말이 끝나기 전에 눌러도 됨)
-    ctx.after(900, () => live() && !done && ctx.say("어? 친구가 꼼지락꼼지락! 어디에 가야 할까요?"));
+    ctx.after(250, () => live() && !done && ctx.say("어? 친구가 꼼지락꼼지락! 어디에 가야 할까요?"));
     const picked = await new Promise((res) => {
       const right = () => {
         if (done || !live()) return;
@@ -540,8 +622,11 @@ KP.game({
       };
       const wrong = (el) => {
         if (done || !live()) return;
-        ctx.miss(el, "음, 배가 신호를 보내는 것 같아요!");
-        A.tone(400, { to: 300, dur: 0.15, vol: 0.1 });
+        // 틀림은 한 판에 한 번만 (1단계는 정답이 반짝이는 안내 판이라 안 셈) — 두 번째부터는 변기를 알려 줌
+        lureN++;
+        ctx.miss(el, lureN === 1 ? "음, 배가 신호를 보내는 것 같아요!" : "화장실을 눌러요!", { soft: lv === 1 || lureN > 1 });
+        act.play.tilt = 0.2;
+        if (lureN > 1) showToilet();
       };
       const on = (el, f) => el.addEventListener("click", () => (KP.audio.unlock(), f(el)), ac ? { signal: ac.signal } : false);
       on(ctx.hit.toilet, right);
@@ -557,20 +642,22 @@ KP.game({
     if (ac) ac.abort();
     if (!picked || !live()) return;
     ctx.hint(null);
+    ctx.onKid = null;
     ctx.hit.toilet.classList.remove("glow");
     A.sfx("good");
     ctx.cookie.classList.add("away");
     ctx.teddy.classList.add("away");
     ctx.stage = "walk";
-    KP.voice.say("응가가 마려운가 봐요! 화장실에 가요!");
+    // 걸어가는 동안 말이 다음 질문에 잘리지 않게 함께 기다림 (길어도 3.2초)
+    const goSay = ctx.say(pee ? "쉬가 마려워요. 화장실에 가요!" : "응가가 마려운가 봐요! 화장실에 가요!");
     pan(0.2);
-    await walk(P.front);
+    await Promise.all([walk(P.front), Promise.race([goSay, ctx.wait(3200)])]);
     if (!live()) return;
     act.a.yaw = 0;
 
     /* ---------- 2) 순서대로 (장면 속 물건) ---------- */
     const TOOLS = [
-      { id: "pants", el: ctx.hit.doll },
+      { id: "pants", el: ctx.hit.doll, easy: pokeDoll },
       { id: "toilet", el: ctx.hit.toilet },
       { id: "paper", el: ctx.hit.paper },
       { id: "flush", el: ctx.hit.flush },
@@ -584,7 +671,16 @@ KP.game({
     const steps = [
       {
         tool: "pants",
+        pic: 0,
         say: "먼저 바지를 내려요!",
+        easy: {
+          // 변기를 또 누름 = 맞는 생각. 뚜껑이 들썩 + 먼저 할 일을 알려 줌
+          toilet: () => {
+            A.tone(700, { to: 900, dur: 0.08, vol: 0.12, type: "triangle" });
+            tween(520, (k) => ctx.stage === "walk" && (ctx.lidOpen = Math.sin(Math.PI * k) * 0.35));
+            C.nudge(true);
+          },
+        },
         act: async () => {
           ctx.stage = "pants";
           await pantsTo(1);
@@ -594,6 +690,7 @@ KP.game({
       },
       {
         tool: "toilet",
+        pic: 1,
         say: "변기에 앉아요!",
         act: async () => {
           ctx.stage = "sit";
@@ -618,31 +715,33 @@ KP.game({
           new Promise((res) => {
             let n = 0;
             ctx.stage = "push";
-            ctx.say("끙끙 힘을 줘요! 친구를 콕콕 눌러요!");
+            ctx.say(pee ? "쉬이이. 친구를 콕콕 눌러요!" : "끙끙 힘을 줘요! 친구를 콕콕 눌러요!");
             ctx.hit.doll.classList.add("glow");
             ctx.hint(() => ctx.hit.doll, "친구를 콕콕 눌러요!");
             ctx.onKid = () => {
               if (n >= 3 || !live()) return;
               n++;
               act.react("belly", 0.05);
-              act.mood(n < 3 ? "pain" : "happy");
-              A.tone(220 - n * 20, { to: 180 - n * 20, dur: 0.18, vol: 0.18 });
-              C.pop(ctx, ctx.scene, dollCx() + U.randf(-20, 20), dollTop(), "끙!");
+              act.mood(n < 3 && !pee ? "pain" : "happy");
+              if (pee) A.noise({ dur: 0.5, vol: 0.09, bp: 1500, bpTo: 1100, q: 1.2 });
+              else A.tone(220 - n * 20, { to: 180 - n * 20, dur: 0.18, vol: 0.18 });
+              C.pop(ctx, ctx.scene, dollCx() + U.randf(-20, 20), dollTop(), pee ? "쉬이~" : "끙!");
               if (n < 3) return;
               ctx.onKid = null;
               ctx.hit.doll.classList.remove("glow");
               ctx.hint(null);
               ctx.after(600, () => {
-                A.sfx("drop");
+                A.sfx(pee ? "water" : "drop");
                 const lp = st.uvToPx(P.lid[0], P.lid[1]);
-                C.pop(ctx, ctx.scene, lp.x + act.box().w * 0.6, lp.y, "퐁당!", true);
+                C.pop(ctx, ctx.scene, lp.x + act.box().w * 0.6, lp.y, pee ? "쪼르르!" : "퐁당!", true);
                 ctx.after(700, () => {
-                  KP.voice.say("시원하다!");
+                  const cool = KP.voice.say("시원하다!");
                   act.happy();
                   const b = act.box();
                   S.burst(b.cx, b.t + b.h * 0.3, 18, "star", 0.8);
                   A.sfx("sparkle");
-                  ctx.after(900, () => {
+                  Promise.all([ctx.wait(900), Promise.race([cool, ctx.wait(1800)])]).then(() => {
+                    if (!live()) return;
                     act.mood("normal");
                     ctx.stage = "pushed";
                     res();
@@ -654,6 +753,7 @@ KP.game({
       },
       {
         tool: "paper",
+        pic: 2,
         say: "휴지로 쓱쓱 닦아요!",
         act: async () => {
           ctx.stage = "paper";
@@ -675,7 +775,10 @@ KP.game({
       },
       {
         tool: "pants",
+        pic: 3,
         say: "일어나서 바지를 올려요!",
+        // 물 먼저 내리는 집도 있음 → 틀렸다고 하지 않고 지금 할 일만 알려 줌
+        easy: { toilet: () => C.nudge(true), flush: () => C.nudge(true) },
         act: async () => {
           ctx.stage = "stand";
           A.sfx("boing");
@@ -690,6 +793,8 @@ KP.game({
       },
       {
         tool: "flush",
+        pic: 4,
+        also: ["toilet"], // 작은 손잡이 대신 변기를 눌러도 물 내리기
         say: "물을 내려요!",
         act: async () => {
           ctx.stage = "flush";
@@ -714,6 +819,7 @@ KP.game({
       },
       {
         tool: "wash",
+        pic: 5,
         say: "마지막으로 손을 뽀득뽀득 씻어요!",
         act: async () => {
           ctx.stage = "towash";
@@ -732,16 +838,20 @@ KP.game({
         },
       },
     ];
-    const ok = await C.routine(ctx, { bar: ctx._bar || (ctx._bar = U.el("div", "kc-bar")), tools: TOOLS, steps, mode: lv, ask: lv === 2 ? "화장실에 왔어요! 먼저 뭘 할까요?" : lv === 3 ? "혼자서 해 볼까요?" : null });
+    const pic = (f, cls) => '<img alt="" src="' + ctx.IMG + f + '"' + (cls ? ' class="' + cls + '"' : "") + ">";
+    const strip = C.strip(ctx, ctx.scene, [pic("pants.png", "pt-dn"), KP.E("🚽"), pic("paper.png"), pic("pants.png", "pt-up"), pic("lever.png", "pt-lv"), KP.E("🧼")], { hidden: lv === 3, onTap: () => live() && C.nudge(true) });
+    const ok = await C.routine(ctx, {
+      strip, bar: ctx._bar || (ctx._bar = U.el("div", "kc-bar")), tools: TOOLS, steps, mode: lv, ask: lv === 2 ? "화장실에 왔어요! 먼저 뭘 할까요?" : lv === 3 ? "혼자서 해 볼까요?" : null });
     if (!ok || !live()) return;
     ctx.stage = "done";
     ctx.say("다 했어요! 🧻", false); // 마지막 안내("거품을 싹싹…")가 축하 동안 말풍선에 남지 않게 (글자만)
     ctx.score.add();
     ctx.round++;
+    ctx.turn++;
     const big = ctx.round % 4 === 0;
-    const msg = big ? "화장실 가고 싶으면 말해 줘요!" : U.pick(["응가 끙끙, 시원하다!", "{부름} 화장실 박사!", "혼자서도 잘해요!"]);
+    const msg = big ? "화장실 가고 싶으면 말해 줘요!" : U.pick([pee ? "쉬이~ 시원하다!" : "응가 끙끙, 시원하다!", "{부름} 화장실 박사!", "혼자서도 잘해요!"]);
     // 말은 자연 음성이 있는 문장으로 (화면 글자는 그대로)
-    const say = { "응가 끙끙, 시원하다!": "시원하다!", "{부름} 화장실 박사!": "{부름} 참 잘했어요!", "혼자서도 잘해요!": "참 잘했어요!" }[msg] || msg;
+    const say = { "응가 끙끙, 시원하다!": "시원하다!", "쉬이~ 시원하다!": "시원하다!", "{부름} 화장실 박사!": "{부름} 참 잘했어요!", "혼자서도 잘해요!": "참 잘했어요!" }[msg] || msg;
     const r = await ctx.win({ big, msg, say });
     if (r && live()) this.next(ctx);
   },
@@ -821,7 +931,8 @@ KP.game({
     A.sfx("bubble");
     for (const [u, v] of [[0.27, 0.6], [0.73, 0.6]]) for (let k = 0; k < 4; k++) W2.skinDab("foam", u + U.randf(-0.05, 0.05), v + U.randf(-0.06, 0.06), 0.08);
     const F = () => ctx.wF;
-    const pts = ctx.palm ? C.ptsIn(ctx.palm.shape, 8, 0.03) : [{ x: 0.3, y: 0.6 }, { x: 0.7, y: 0.6 }];
+    // 손 전체가 아니라 거품 몇 군데만 (본격 손 씻기는 '손 씻기' 놀이에서 — 예전엔 이 부분이 한 판의 거의 절반)
+    const pts = ctx.palm ? U.sample(C.ptsIn(ctx.palm.shape, 8, 0.03).filter((p) => ctx.wF.y + p.y * ctx.wF.h < wst.h - 26), 8) : [{ x: 0.3, y: 0.6 }, { x: 0.7, y: 0.6 }];
     ctx.ptWashPts = () => pts.map((p) => {
       const r = ov.getBoundingClientRect();
       return { x: r.left + F().x + p.x * F().w, y: r.top + F().y + p.y * F().h };

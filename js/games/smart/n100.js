@@ -114,7 +114,7 @@ KP.game({
     ctx.tap(ctx.bQuiz, () => self.mode(ctx, "quiz"));
     ctx.tap(ctx.bWrite, () => {
       KP.audio.sfx("open");
-      if (ctx.cur) KP.nbWant = { id: "nwrite", ch: String(ctx.cur) };
+      KP.nbWant = { id: "nwrite", ch: ctx.cur ? String(ctx.cur) : null, from: { id: "n100", mode: ctx.m, name: "100까지" } };
       KP.open("nwrite");
     });
 
@@ -164,6 +164,10 @@ KP.game({
     ctx.round = 0;
     ctx.seen = new Set(KP.store.get("n100:seen", []));
     ctx.cur = 0;
+    // 쓰기 공책에서 [↩ 100까지]로 돌아옴 → 하던 화면으로
+    const back = KP.nbBack;
+    KP.nbBack = null;
+    if (back && back.id === "n100" && Date.now() - back.at < 10000 && back.mode) return this.mode(ctx, back.mode, true);
     this.mode(ctx, ctx.level === 1 ? "chart" : "quiz", true);
   },
   mode(ctx, m, first) {

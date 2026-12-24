@@ -9,6 +9,7 @@
           봄·여름·가을 축하는 그대로 하되 연승에 넣지 않음(예전엔 3계절 연승으로 첫 바퀴 만에 2단계가 되어 반복 체험이 없었음)
    2단계: 지금 계절을 보고 '다음은 어떤 계절?' (보기 4개 — 점토 정원 작은 그림)
    3단계: 계절 물건(벚꽃·수박·밤·장갑…)을 끌어서 알맞은 계절 나무에 넣기 (나무 4그루, 물건 그림은 점토 느낌으로 바꿔 그림)
+          판 셋 중 하나(둘째 판부터)는 '이상한 것 찾기': 여름 그림 옆 물건 4개 중 여름이 아닌 것 하나
    공용: _shared/clay-stage.js(무대) · doll-actor.js(인형) · doll-follow.js(손에 든 물건) · play-feedback.js(반짝임)
    - 날씨 옷 입히기(dress)와 달리 옷이 아니라 '자연이 바뀌는 모습' 중심. 한국 사계절 기준 */
 "use strict";
@@ -641,6 +642,13 @@
       .ssSort{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:minmax(0,1fr) auto;gap:clamp(8px,1.4vw,16px)}
       .ssMini{min-height:0;border-radius:26px;padding:6px 6px 4px;display:flex;flex-direction:column;align-items:center;background:#fffaf2;box-shadow:0 6px 0 rgba(140,95,50,.16);font-size:clamp(18px,2.6vw,28px);color:var(--ink);transition:transform .2s;position:relative}
       .ssMini.dropHover{transform:scale(1.05);box-shadow:0 0 0 5px #ffd23f,0 6px 0 rgba(140,95,50,.16)}
+      .ssMini.ssTell{animation:ssTell .7s 3}
+      @keyframes ssTell{50%{transform:scale(1.05);box-shadow:0 0 0 7px #ffd23f,0 6px 0 rgba(140,95,50,.16)}}
+      .ss .ssSort.odd{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr)}
+      .ssOdd{min-width:0;min-height:0;display:grid;grid-template-columns:repeat(2,auto);gap:clamp(10px,2vw,24px);place-content:center}
+      .ssOb.choice{width:var(--os);height:var(--os);--os:clamp(96px,min(18vw,25vh),200px);min-width:0;min-height:0;padding:6px;background:radial-gradient(circle at 50% 38%,#fffaf2,#f6e7d2)}
+      .ssOb img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(80,40,20,.25));pointer-events:none}
+      @media (orientation:portrait){.ss .ssSort.odd{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.ssOb.choice{--os:clamp(96px,min(36vw,17vh),210px)}}
       .ssMini .got{position:absolute;left:6px;right:6px;bottom:2.2em;display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
       .ssMini .got img{width:clamp(30px,4vw,48px);height:clamp(30px,4vw,48px);animation:popIn .3s;filter:drop-shadow(0 3px 2px rgba(60,40,20,.3))}
       .ssTray{grid-column:1/-1;display:flex;gap:clamp(14px,3vw,36px);justify-content:center;align-items:center;min-height:clamp(88px,14vh,134px);
@@ -676,12 +684,14 @@
       const ITEMS = [
         ["🌸", "벚꽃", 0, "벚꽃은 봄에 활짝 펴요!"],
         ["🌷", "튤립", 0, "튤립은 봄에 펴요!"],
-        ["🦋", "나비", 0, "봄에는 나비가 팔랑팔랑!"],
+        ["🦋", "나비", 0, "봄에는 나비가 팔랑팔랑!", 1, "나비! 팔랑팔랑!"], // 여름에도 날아다님 → 여름에 넣어도 맞음
         ["🌱", "새싹", 0, "봄에는 새싹이 쏙 나와요!"],
+        ["🐸", "개구리", 0, "봄에는 개구리가 깨어나요!", 1, "개구리! 딩동댕!"], // 여름에도 흔히 보임 → 여름도 맞음
         ["🍉", "수박", 1, "여름에는 시원한 수박!"],
         ["👙", "수영복", 1, "여름에는 수영복 입고 물놀이!"],
         ["🌻", "해바라기", 1, "해바라기는 여름에 펴요!"],
         ["⛱️", "파라솔", 1, "여름에는 바닷가에 가요!"],
+        ["🍦", "아이스크림", 1, "여름에는 시원한 아이스크림!"],
         ["🌰", "밤", 2, "밤은 가을에 열려요!"],
         ["🍁", "단풍잎", 2, "가을에는 단풍잎이 빨개요!"],
         ["🍂", "낙엽", 2, "가을에는 낙엽이 떨어져요!"],
@@ -690,6 +700,7 @@
         ["⛄", "눈사람", 3, "겨울에는 눈사람을 만들어요!"],
         ["❄️", "눈송이", 3, "눈송이는 겨울에 내려요!"],
         ["🛷", "썰매", 3, "겨울에는 썰매를 타요!"],
+        ["🧣", "목도리", 3, "겨울에는 목도리를 둘러요!"],
       ];
       // 배경 4장(1344×752, 같은 구도): 가운데 흙 자리 [u, v, 가로 반지름, 세로 반지름] — 계절마다 조금 다름
       const BGF = ["spring", "summer", "autumn", "winter"].map((n) => IMG + n + ".jpg");
@@ -1516,6 +1527,8 @@
         round3 = 0;
       async function sortNext(r) {
         sort.innerHTML = "";
+        sort.classList.remove("odd");
+        if (round3 % 3 === 1) return oddNext(r);
         const th = await Promise.all([0, 1, 2, 3].map(thumb));
         if (!alive(r)) return;
         const trees = SEA.map((s, k) => {
@@ -1545,10 +1558,15 @@
           el.style.setProperty("--i", i);
           el.dataset.k = it[2]; // 점검용
           tray.appendChild(el);
+          let no = 0;
           const d = KP.drag(el, {
             targets: () => trees,
-            accept: (t) => +t.dataset.k === it[2],
-            onReject: (t) => ctx.miss(t, "음, 다른 계절일까요?"),
+            accept: (t) => +t.dataset.k === it[2] || +t.dataset.k === it[4],
+            // 두 번째부터는 물건 이야기로 계절을 알려 주고 그 나무가 반짝 (예전엔 몇 번을 틀려도 같은 말뿐)
+            onReject: (t) => {
+              ctx.miss(t, ++no < 2 ? "음, 다른 계절일까요?" : it[3]);
+              if (no > 1) U.replay(trees[it[2]], "ssTell");
+            },
             onDrop: (t) => {
               if (!t || !alive(r)) return;
               d.lock();
@@ -1557,7 +1575,7 @@
               U.replay(t, "jump");
               A.sfx("snap");
               chime(it[2] * 2);
-              KP.voice.say(it[3]);
+              KP.voice.say(+t.dataset.k === it[2] ? it[3] : it[5]);
               left--;
               if (!left) done();
               else hint();
@@ -1581,6 +1599,44 @@
           const ok = await ctx.win({ big, msg: big ? "{부름} 계절 박사!" : "다 넣었다!" });
           if (ok) next();
         };
+      }
+
+      /** 이상한 것 찾기: 계절 그림 + 물건 4개 중 그 계절이 아닌 것 하나 */
+      let lastOddK = -1;
+      async function oddNext(r) {
+        const k = U.pick([0, 1, 2, 3].filter((x) => x !== lastOddK));
+        lastOddK = k;
+        const s = SEA[k];
+        const inK = U.sample(ITEMS.filter((it) => it[2] === k), 3);
+        const it0 = U.pick(ITEMS.filter((it) => it[2] !== k && it[4] == null));
+        const list = U.shuffle([...inK, it0]);
+        const [th, ...imgs] = await Promise.all([thumb(k), ...list.map((it) => clayEmoji(it[0], 130).catch(() => null))]);
+        if (!alive(r)) return;
+        sort.classList.add("odd");
+        const pic = sort.appendChild(U.el("div", "ssMini", '<img class="th" alt="" src="' + th + '"><span>' + s.name + "</span>"));
+        const box = sort.appendChild(U.el("div", "ssOdd"));
+        const q = s.name + "인데 이상한 게 있어요! 찾아봐요!";
+        ctx.say("🔍 " + q);
+        const btns = ctx.choices(box, list, {
+          cls: "ssOb",
+          render: (it) => '<img alt="" src="' + (imgs[list.indexOf(it)] || KP.esrc(it[0])) + '">',
+          right: (it) => it === it0,
+          wrongMsg: (it) => it[3],
+          onRight: async (it) => {
+            ctx.hint(null);
+            A.sfx("sparkle");
+            chime(it[2] * 2);
+            U.replay(pic, "jump");
+            ctx.score.add();
+            round3++;
+            await KP.voice.say("찾았다! " + it[3]);
+            await ctx.wait(500);
+            if (!alive(r)) return;
+            const ok = await ctx.win({ msg: "찾았다!", quiet: true });
+            if (ok) next();
+          },
+        });
+        ctx.hint(() => btns.find((b) => b.dataset.right), q);
       }
 
       /* ---------- 판 고르기 ---------- */

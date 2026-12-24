@@ -7,6 +7,8 @@
      · 피아노 음정이 조금 어긋나 있어도 맞추도록 평균 어긋남을 천천히 학습
      · 앱이 말하거나 소리 내는 동안은 듣지 않음(앱 소리를 아이 소리로 착각하지 않게)
    마이크를 못 쓰면 화면 건반을 눌러서 똑같이 놀 수 있음
+   첫 화면은 그림 카드 2장(👆 화면 건반 / 🎤 진짜 피아노). 화면 건반으로 놀았으면 다음부터는 바로 놀이 고르기로
+     (KP.store "rp:nomic", 아이 혼자 열면 마이크 설명 글에서 막히던 것) — 놀이 고르기의 🎤 단추로 언제든 마이크
    단계는 놀이마다 따로 셈(KP.store "rp:lvl:<놀이>") — 쉬운 놀이에서 오른 단계로 메아리가 갑자기 어려워지지 않게
    틀린 건반: 부드러운 '톡' + 칠 건반이 들썩(따라 치기·노래 게임), 메아리는 살짝 흔들림. 오래 멈추면 손가락이 칠 건반을 가리킴
    폰 세로: 칠 음이 도~솔 안이면 건반 5개, 라까지면 6개, 시까지면 7개만 크게
@@ -273,6 +275,9 @@
     { id: "bears", em: "🐻", name: "곰 세 마리", song: "bears" },
     { id: "twinkle", em: "⭐", name: "반짝반짝 작은 별", song: "twinkle" },
     { id: "schoolbell", em: "🔔", name: "학교종", song: "schoolbell" },
+    // 저작권이 끝난 곡 — 음은 piano.js 에 있음
+    { id: "jingle", em: "🛷", name: "징글벨", song: "jingle" },
+    { id: "joy", em: "🌻", name: "기쁨의 노래", song: "joy" },
   ];
 
   KP.game({
@@ -281,6 +286,7 @@
     name: "진짜 피아노",
     cat: "music",
     levels: 3,
+    hardMiss: 3, // 메아리는 한 판에 여러 음을 침 — 3번 이상 틀린 판만 '힘든 판'으로 (ui.js)
     setup(ctx) {
       const U = KP.u,
         A = KP.audio,
@@ -328,7 +334,7 @@
         .rp-card .e{font-size:clamp(46px,8vh,72px);line-height:1}
         .rp-card small{font-size:.7em;color:#7a809c}
         .rp-card:active{transform:scale(.96)}
-        .rp-cards.songs{grid-template-columns:repeat(3,minmax(0,1fr))}
+        .rp-cards.songs{grid-template-columns:repeat(4,minmax(0,1fr))}
         .rp-cards.four{grid-template-columns:repeat(4,minmax(0,1fr))}
         /* 마이크 없이: 화면 건반으로 더 재미있는 노래 게임·메아리를 앞에 + 노란 테두리·추천 표시 */
         .rp-card .tag{display:none;white-space:nowrap;font-size:.62em;background:#ffd23f;color:#5a4300;border-radius:999px;padding:2px 10px}
@@ -337,6 +343,11 @@
         .rp-cards.nomic .rp-card:not(.rec){opacity:.85}
         .rp-ov .rp-tip{display:none}
         .rp-ov.nomic .rp-tip{display:block}
+        .rp-ov .rp-tomic{display:none;min-height:64px}
+        .rp-ov.nomic .rp-tomic{display:inline-flex}
+        .rp-cards.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
+        .rp-cards.two .rp-card{min-height:clamp(140px,34vh,260px);font-size:clamp(20px,2.8vw,28px)}
+        .rp-cards.two .rp-card .e{font-size:clamp(60px,14vh,110px)}
         .rp-diag{font-size:13px;color:#9aa0bb;min-height:1.2em}
         .rp.game .rp-mid{display:none}
         .rp.game .rp-kb{grid-template-rows:0 1fr;height:clamp(110px,22vh,200px);row-gap:0}
@@ -380,6 +391,14 @@
           .rp.game .rp-kb{height:max(80px,21vh)}
           .rp.game .rp-lanes{gap:4px}
           .rp.game{gap:6px}
+          /* 고르기 화면: 제목·아래 줄이 잘리지 않게 낮게 */
+          .rp-ov{gap:6px;padding:6px 12px}
+          .rp-ov h3{font-size:20px}
+          .rp-ov p{font-size:14px;line-height:1.3;max-width:none}
+          .rp-ov.nomic .rp-tip{display:none}
+          .rp-cards.songs{gap:8px}
+          .rp-cards.songs .rp-card{min-height:0;padding:6px 4px;font-size:15px;gap:2px}
+          .rp-cards.songs .rp-card .e{font-size:40px}
         }
         @media (max-aspect-ratio:1/1){
           .rp-cards,.rp-cards.songs,.rp-cards.four{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -387,6 +406,8 @@
           .rp-kb{height:clamp(170px,30vh,260px);column-gap:4px}
           .rp-key{font-size:clamp(15px,4.4vw,22px);border-radius:0 0 12px 12px}
           .rp-mini{position:static}
+          .rp-cards.songs{gap:10px}
+          .rp-cards.songs .rp-card{min-height:0;padding:10px 6px}
         }
       `);
 
@@ -446,6 +467,7 @@
       Object.assign(ctx, { wrap, ear, big, sub, dots, diag, kb, keyEls, fingEls, ovStart, ovMenu, ovSong, lanes, field, laneEls, track, scoreEl: score, bListen });
 
       function playTone(n) {
+        if (KP.sampler && KP.sampler.note("piano", n, { vol: 0.5, dur: 0.9 })) return; // 진짜 피아노 녹음 (마이크가 오래 듣지 않게 짧게)
         const f = A.hz(n);
         A.tone(f, { type: "triangle", dur: 1.4, vol: 0.2, attack: 0.004 });
         A.tone(f * 2, { dur: 0.8, vol: 0.06, attack: 0.004 });
@@ -551,15 +573,20 @@
       }
 
       /* ---------- 시작(마이크 켜기) 화면 ---------- */
-      ovStart.innerHTML =
-        "<h3>" + KP.E("🎹") + " 진짜 피아노를 쳐 볼까요?</h3>" +
-        "<p>피아노(키보드·실로폰) 바로 옆에 아이패드를 세워 두고 아래 단추를 눌러 주세요.<br>마이크를 허용하면 아이가 친 음을 알아들어요. 주변이 조용할수록 잘 들어요.</p>";
-      const sRow = U.el("div", "rp-row");
-      const bMic = U.btn(KP.ui("mic", "🎤") + " 피아노 소리 듣기 시작", "btn big primary");
-      const bNoMic = U.btn(KP.ui("tap", "👆") + " 마이크 없이 화면 건반으로", "btn");
-      sRow.append(bMic, bNoMic);
+      ovStart.innerHTML = "<h3>" + KP.E("🎹") + " 어떻게 칠까요?</h3>";
+      const sRow = U.el("div", "rp-cards two");
+      const bNoMic = U.btn('<span class="e">' + KP.E("👆") + "</span>화면 건반<small>손가락으로 눌러요</small>", "rp-card");
+      const bMic = U.btn('<span class="e">' + KP.E("🎤") + "</span>진짜 피아노<small>어른과 함께 마이크를 켜요</small>", "rp-card");
+      sRow.append(bNoMic, bMic);
       const sMsg = U.el("p", "", "");
+      const sHow = "진짜 피아노(키보드·실로폰) 바로 옆에 기기를 세워 두고 마이크를 허용하면, 친 음을 알아들어요. 주변이 조용할수록 잘 들어요.";
       ovStart.append(sRow, sMsg);
+      ctx.askStart = () => {
+        sMsg.textContent = sHow;
+        ovStart.classList.add("show");
+        ctx.talk("어떻게 칠까요?", true, KP.voice._natUrls("어떻게 칠까요?") ? "" : "무엇을 할까요? 골라 보세요!");
+        ctx.hint(() => bNoMic, "화면 건반을 눌러 보세요!");
+      };
       ctx.tap(bMic, async () => {
         if (bMic.disabled) return;
         bMic.disabled = true;
@@ -568,12 +595,14 @@
         bMic.disabled = false;
         if (r === "ok") {
           sMsg.textContent = "";
+          KP.store.set("rp:nomic", false);
           ovStart.classList.remove("show");
           self.menu(ctx);
-        } else if (r === "denied") sMsg.textContent = "마이크가 허용되지 않았어요. 아이패드 설정 › Safari › 마이크(또는 이 앱)에서 허용한 뒤 다시 눌러 주세요. 화면 건반으로도 놀 수 있어요.";
+        } else if (r === "denied") sMsg.textContent = "마이크가 허용되지 않았어요. 기기 설정에서 이 앱(또는 인터넷 앱)의 마이크를 허용한 뒤 다시 눌러 주세요. 화면 건반으로도 놀 수 있어요.";
         else if (r !== "left") sMsg.textContent = "이 기기에서는 마이크를 쓸 수 없어요. 화면 건반으로 놀아요.";
       });
       ctx.tap(bNoMic, () => {
+        KP.store.set("rp:nomic", true);
         ovStart.classList.remove("show");
         self.menu(ctx);
       });
@@ -584,6 +613,12 @@
 
       /* ---------- 놀이 고르기 ---------- */
       ovMenu.innerHTML = "<h3>" + KP.E("🎼") + " 무엇을 할까요?</h3><p class='rp-tip'>화면 건반으로는 " + KP.E("🎮") + " 노래 게임과 " + KP.E("🦜") + " 메아리 놀이가 특히 재미있어요. 진짜 피아노가 있으면 마이크를 켜 보세요!</p>";
+      const bToMic = U.btn(KP.ui("mic", "🎤") + " 진짜 피아노로 치기", "btn rp-tomic");
+      ctx.tap(bToMic, () => {
+        A.sfx("open");
+        ovMenu.classList.remove("show");
+        ctx.askStart();
+      });
       const cards = (ctx.menuCards = U.el("div", "rp-cards four"));
       [
         ["free", "🎵", "마음대로 쳐요", "친 음이 화면에 반짝"],
@@ -602,7 +637,7 @@
         });
         cards.appendChild(c);
       });
-      ovMenu.appendChild(cards);
+      ovMenu.append(cards, bToMic);
 
       /* ---------- 노래 고르기 ---------- */
       ovSong.innerHTML = "<h3>" + KP.E("✋") + " 어떤 노래를 칠까요?</h3><p>오른손 엄지(1번)를 도에 올려요. 손가락 번호와 건반 색이 같아요.</p>";
@@ -629,11 +664,10 @@
       ctx.sub.textContent = "";
       ctx.dots.innerHTML = "";
       [ctx.ovMenu, ctx.ovSong].forEach((o) => o.classList.remove("show"));
-      if (ctx.mic.on) this.menu(ctx);
-      else {
-        ctx.ovStart.classList.add("show");
-        ctx.say("진짜 피아노를 치면 아이패드가 들어요! 엄마 아빠, 아래 단추를 눌러 주세요.");
-      }
+      if (KP.sampler) KP.sampler.load(["piano"]); // 진짜 피아노 소리 (기다리지 않음)
+      ctx.ovStart.classList.remove("show");
+      if (ctx.mic.on || KP.store.get("rp:nomic", false) === true) this.menu(ctx);
+      else ctx.askStart();
     },
     stop(ctx) {
       ctx.micOff();
@@ -653,11 +687,13 @@
       ctx.ovMenu.classList.toggle("nomic", !ctx.mic.on);
       ctx.ovMenu.classList.add("show");
       ctx.talk("무엇을 할까요? 골라 보세요!");
+      ctx.hint(() => ctx.menuCards.querySelector(ctx.mic.on ? ".rp-card" : ".rp-card.rec"), "무엇을 할까요? 골라 보세요!");
     },
     songMenu(ctx, target) {
       ctx.songFor = target || "follow";
       ctx.ovSong.querySelector("h3").innerHTML = KP.E(ctx.songFor === "game" ? "🎮" : "✋") + (ctx.songFor === "game" ? " 어떤 노래로 게임할까요?" : " 어떤 노래를 칠까요?");
       ctx.ovSong.classList.add("show");
+      ctx.hint(() => ctx.ovSong.querySelector(".rp-card"), "어떤 노래를 칠까요?");
       ctx.talk("어떤 노래를 칠까요?");
     },
     clearMarks(ctx) {
@@ -678,7 +714,7 @@
       const prev = KP.store.get("rp:lvMode", null);
       if (prev === mode) return;
       const lv = KP.level.get("realpiano");
-      if (prev) KP.store.set("rp:lvl:" + prev, { lvl: lv.lvl, streak: lv.streak, miss: lv.miss });
+      if (prev) KP.store.set("rp:lvl:" + prev, { lvl: lv.lvl, streak: lv.streak, miss: lv.miss, rough: lv.rough });
       else if (!RP_MODES.some((k) => KP.store.get("rp:lvl:" + k, null))) {
         // 놀이별 단계 이전(처음 한 번): 예전 공용 단계(lv:realpiano)를 네 놀이 모두의 시작 단계로 옮겨 담음 → 기존 사용자가 1단계로 돌아가지 않게
         const old = Math.max(1, Math.min(3, Math.round(+lv.lvl) || 1));
@@ -688,6 +724,7 @@
       lv.lvl = Math.max(1, Math.min(3, Math.round(+m.lvl) || 1));
       lv.streak = +m.streak || 0;
       lv.miss = +m.miss || 0;
+      lv.rough = +m.rough || 0; // '힘든 판' 쌓임도 놀이마다 따로
       KP.level.save("realpiano", lv);
       KP.store.set("rp:lvMode", mode);
       ctx._updateLevel();

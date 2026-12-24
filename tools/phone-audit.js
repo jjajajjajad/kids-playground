@@ -8,7 +8,7 @@ const path = require("path");
 const fs = require("fs");
 const { spawn } = require("child_process");
 const ONLY = process.argv.slice(2);
-const PORT = 8900 + (process.pid % 90);
+const PORT = 40000 + (process.pid % 9000);
 const VPS = [
   { name: "p390", viewport: { width: 390, height: 844 } },
   { name: "p360", viewport: { width: 360, height: 740 } },

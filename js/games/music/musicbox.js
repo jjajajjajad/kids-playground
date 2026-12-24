@@ -1,4 +1,4 @@
-/* 동요 오르골 — 노래 카드 6곡(반짝반짝 작은 별·비행기·나비야·학교종·곰 세 마리·생일 축하합니다)
+/* 동요 오르골 — 노래 카드 9곡(반짝반짝 작은 별·비행기·나비야·학교종·곰 세 마리·생일 축하합니다·징글벨·기쁨의 노래·런던 다리)
    - 🎧 듣기: 오르골 손잡이가 돌고 음표가 톡톡 튀어나오며 동물 밴드가 춤춤
    - 👆 내가 연주: 화면 아무 데나 누를 때마다 다음 음이 나옴 → 리듬대로 눌러 한 곡 완성하면 축하
      단계: 음 개수 기준 1단계 약 6~10음 → 2단계 약 절반 → 3단계 끝까지. 한 소절 칠 때마다 밴드가 다 같이 춤추며 칭찬
@@ -18,7 +18,7 @@ KP.game({
       A = KP.audio;
     KP.css("musicbox", `
       .mb{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}
-      .mb-songs{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+      .mb-songs{flex:0 0 auto;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
       .mb-card{background:#fff;border-radius:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:clamp(14px,1.8vw,18px);line-height:1.15;text-align:center;word-break:keep-all}
       .mb-card .e{font-size:clamp(34px,5.4vh,48px)}
       .mb-card.sel{background:#fff3bf;box-shadow:0 0 0 4px var(--sun),0 6px 0 #d9a000}
@@ -70,7 +70,7 @@ KP.game({
         .mb-band span{font-size:54px}
       }
     `);
-    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"], ["birthday", "🎂"]];
+    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"], ["birthday", "🎂"], ["jingle", "🛷"], ["joy", "🌻"], ["london", "🌉"]]; // 뒤 3곡은 piano.js 에 있음
     const BAND = ["🐰", "🐻", "🐱", "🐸"];
 
     const wrap = U.el("div", "mb");

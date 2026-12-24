@@ -3,6 +3,11 @@
    - 글: 문장마다 차례로 읽어 주고, 읽는 문장을 색으로 표시. {이름} → 아이 이름(동훈이/근호), 없으면 "우리 친구는"
      (음성은 [이름 음성] + [문장 음성] 이어 붙임 — 이름은 문장 맨 앞에만 둘 것)
    - 넘기기: ▶·◀ 단추, 그림을 옆으로 밀기. 그림을 콕 → 그 장 다시 읽기. 다 읽고 4초 가만있으면 다음 장으로
+   - 책장(2026-12-24, 37권): 위쪽 그림 단추로 주제별로 나눠 보기(SHELVES), '모두' 칸 맨 위에는 요즘 읽은 책, ❤️ 를 누른 책은 ❤️ 칸에.
+     책을 덮고 돌아오면 읽던 칸·읽던 책 자리로. 표지는 작은 그림(t.webp 400px) — 없으면 큰 표지(00.webp)
+   - 다 읽은 뒤: ❓ 듣고 그림 찾기 3문제(QUIZ — 책 문장 음성 그대로, 열쇠 별 없음) · 🧩 이 책 그림으로 조각 퍼즐
+   - 새 책을 넣으면 SHELVES 한 칸과 QUIZ 에도 넣을 것(QUIZ 가 없으면 ❓ 단추만 안 나옴)
+   - 저장: storybook:done(읽은 횟수) · storybook:fav(❤️) · storybook:recent(요즘 읽은 책, 앞이 최근)
    - 놀이(이기기) 아님: 열쇠 별·단계 없음. 마지막 장 뒤 '끝!' — 시간이 끝나 기다리는 중이면 여기서 마무리 */
 "use strict";
 (function () {
@@ -718,8 +723,60 @@
       ],
     },
   ];
+  /* 책장 칸: 글을 몰라도 그림으로 고르게. 한 책은 한 칸에만 */
+  const SHELVES = [
+    { id: "self", em: "🛁", name: "스스로 척척!", ids: ["brush", "pee", "eat", "sleep", "tidy", "bath", "dress", "oops"] },
+    { id: "mind", em: "😊", name: "마음 이야기!", ids: ["baby", "angry", "tears", "words", "wait", "lose", "shy"] },
+    { id: "friend", em: "👦👧", name: "친구 이야기!", ids: ["share", "stop", "together", "makeup", "kinder", "birthday"] },
+    { id: "brave", em: "💪", name: "씩씩한 이야기!", ids: ["doctor", "dentist", "haircut", "lost", "road", "errand"] },
+    { id: "trip", em: "🚀", name: "신나는 이야기!", ids: ["dino", "rain", "sled", "moon", "music", "train", "sea", "seed", "farm", "season"] },
+  ];
+  /* 듣고 그림 찾기: [장, 그 장의 몇 번째 문장(0부터)] — 그림을 보고 골랐음. 한 책 안에서는 문장이 한 그림에만 맞아야 함.
+     (문장에 나온 것이 다른 그림에도 보이면 아이가 헷갈림: 예 '작은 소라게가 있어요' — 소라게가 두 그림에). 한 책에 3개 이상 */
+  const QUIZ = {
+    brush: [[1, 0], [4, 1], [10, 0], [11, 0]],
+    baby: [[1, 0], [3, 0], [10, 0], [12, 0]],
+    pee: [[1, 0], [5, 1], [10, 0], [11, 0]],
+    eat: [[1, 0], [3, 0], [5, 0], [6, 0]],
+    dino: [[3, 0], [5, 0], [6, 0], [7, 0], [12, 0]],
+    rain: [[1, 1], [6, 0], [8, 0], [12, 0]],
+    errand: [[2, 0], [5, 0], [10, 0], [11, 1]],
+    share: [[5, 1], [7, 0], [10, 1], [12, 1], [13, 0]],
+    sled: [[1, 1], [4, 0], [5, 1], [12, 0]],
+    angry: [[1, 0], [2, 1], [4, 0], [5, 0]],
+    sleep: [[5, 0], [6, 0], [7, 0], [11, 0]],
+    kinder: [[1, 0], [4, 0], [6, 0], [12, 1]],
+    doctor: [[1, 0], [2, 0], [5, 0], [12, 0]],
+    tears: [[1, 0], [8, 0], [9, 1], [10, 0]],
+    stop: [[1, 0], [4, 1], [9, 1], [12, 0]],
+    together: [[3, 0], [6, 0], [11, 1], [12, 0]],
+    makeup: [[4, 1], [5, 0], [8, 1], [12, 0]],
+    oops: [[2, 1], [7, 0], [10, 1]],
+    moon: [[1, 0], [4, 0], [6, 0], [12, 0]],
+    music: [[2, 1], [3, 1], [4, 1], [8, 0]],
+    lost: [[2, 0], [4, 0], [7, 1], [9, 0], [11, 1]],
+    tidy: [[4, 0], [5, 0], [9, 0], [10, 1]],
+    bath: [[1, 0], [3, 1], [5, 1], [9, 1], [11, 0]],
+    dentist: [[1, 1], [5, 0], [8, 0], [11, 1]],
+    dress: [[3, 1], [4, 1], [6, 0], [12, 0]],
+    road: [[2, 0], [5, 0], [7, 1], [11, 1]],
+    shy: [[2, 0], [3, 0], [7, 0], [11, 0]],
+    lose: [[4, 1], [5, 0], [11, 0]],
+    words: [[3, 1], [5, 0], [9, 0], [11, 0]],
+    wait: [[2, 1], [5, 0], [8, 0], [9, 1], [10, 1]],
+    haircut: [[2, 1], [3, 0], [4, 0], [12, 1]],
+    seed: [[1, 0], [6, 1], [9, 0], [11, 1], [12, 1]],
+    farm: [[2, 1], [4, 0], [6, 1], [8, 0], [11, 0]],
+    birthday: [[3, 1], [4, 0], [5, 0], [9, 0]],
+    train: [[2, 0], [6, 1], [7, 0], [9, 1]],
+    sea: [[1, 0], [5, 1], [6, 0]],
+    season: [[2, 1], [6, 1], [8, 1], [11, 0]],
+  };
+  KP.BOOKS = BOOKS.map((b) => ({ id: b.id, title: b.title })); // 조각 퍼즐(jigsaw)이 '읽은 책 그림'으로 씀
   const IMG = (b, n) => "assets/books/" + b.id + "/" + String(n).padStart(2, "0") + ".webp";
+  const THUMB = (b) => "assets/books/" + b.id + "/t.webp";
   const who = () => (KP.kid && KP.kid.nick()) || "우리 친구는"; // 이름 없을 때: "우리 친구는 아빠랑…" (예전 "우리 친구 아빠랑…" 은 '친구의 아빠'로 들림)
+  const U0 = (sel, el) => KP.u.$(sel, el);
   const fill = (s) => s.replace(/\{이름\}/g, who());
 
   KP.game({
@@ -732,18 +789,56 @@
       const U = KP.u;
       KP.css("storybook", `
         .sb{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;padding:4px 12px 10px}
-        .sb-shelf{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(140px,26vw,250px),1fr));gap:clamp(12px,2vw,22px);
+        .sb-lib{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px}
+        .sb-tabs{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(6px,1.2vw,14px);padding:2px 0 6px}
+        .sb-tab{flex:0 0 auto;width:clamp(76px,9.6vw,112px);height:clamp(66px,8vw,84px);border-radius:20px;background:#fff;box-shadow:0 5px 0 rgba(47,58,102,.14);padding:4px;
+          display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:clamp(13px,1.5vw,17px);line-height:1;color:var(--ink2,#5b6475);white-space:nowrap}
+        .sb-tab i{display:flex;flex:0 0 auto}
+        .sb-tab .e{width:clamp(34px,4.4vw,48px);height:clamp(34px,4.4vw,48px)}
+        .sb-tab.sel{background:var(--sun);color:#2f3a66;box-shadow:0 5px 0 #d9a000}
+        .sb-tab:active{transform:translateY(3px)}
+        .sb.low .sb-lib{flex-direction:row;gap:10px}
+        .sb.low .sb-tabs{display:grid;grid-template-columns:repeat(2,72px);grid-auto-rows:66px;align-content:start;gap:8px;overflow-y:auto;padding:4px 2px 8px}
+        .sb.low .sb-tab{width:72px;height:66px}
+        .sb.low .sb-shelf{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+        .sb-sec{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:clamp(17px,2vw,23px);line-height:1;color:#6a5a3a;padding:2px 4px 0}
+        .sb-sec .e{width:1.4em;height:1.4em}
+        .sb-sec.line{border-top:4px dotted rgba(47,58,102,.16);padding-top:14px}
+        .sb-shelf{flex:1;min-width:0;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(140px,26vw,250px),1fr));gap:clamp(12px,2vw,22px);
           grid-auto-rows:max-content;align-content:start;padding:8px 4px 16px}
         .sb-cv{position:relative;border-radius:18px;overflow:hidden;background:#fff;padding:0;border:4px solid #fff;
-          box-shadow:0 7px 0 rgba(47,58,102,.16);animation:itemIn .4s backwards cubic-bezier(.2,1.4,.4,1);animation-delay:calc(var(--i)*70ms)}
+          box-shadow:0 7px 0 rgba(47,58,102,.16);animation:itemIn .4s backwards cubic-bezier(.2,1.4,.4,1);animation-delay:calc(var(--i)*60ms)}
         .sb-cv img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
         .sb-cv b{display:block;padding:6px 8px 8px;font-size:clamp(15px,2.1vw,21px);line-height:1.2;color:#fff;background:var(--c)}
         .sb-cv:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(47,58,102,.16)}
         .sb-cv .sb-done{position:absolute;top:6px;right:6px;width:28%;max-width:52px}
+        .sb-cv .sb-fav{position:absolute;top:6px;left:6px;width:28%;max-width:48px}
+        .sb-cv .sb-fav .e{width:100%;height:auto;display:block}
+        .sb-cv.last{border-color:var(--sun)}
         .sb-cv .sb-done .e{width:100%;height:auto;display:block}
         .sb-read{flex:1;min-height:0;display:none;flex-direction:column;justify-content:center;gap:8px}
-        .sb.reading .sb-shelf{display:none}
+        .sb.reading .sb-lib{display:none}
         .sb.reading .sb-read{display:flex}
+        .sb.quiz .sb-read{display:none}
+        .sb-q{flex:1;min-height:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.6vh,16px)}
+        .sb.quiz .sb-q{display:flex}
+        .sb-qtop{flex:0 0 auto;display:flex;align-items:center;gap:14px;height:clamp(64px,9vw,88px)}
+        .sb-qtop .sb-sbtn{width:clamp(64px,9vw,88px);height:clamp(64px,9vw,88px)}
+        .sb-qst{display:flex;gap:6px}
+        .sb-qst span{width:clamp(28px,4vw,42px);opacity:.25;filter:grayscale(1);transition:opacity .3s}
+        .sb-qst span.on{opacity:1;filter:none}
+        .sb-qst .e{width:100%;height:auto;display:block}
+        .sb-qrow{flex:0 0 auto;display:grid;grid-template-columns:repeat(var(--qc,3),var(--qw,240px));gap:14px;justify-content:center}
+        .sb-qc{width:var(--qw,240px);aspect-ratio:4/3;border-radius:20px;overflow:hidden;border:5px solid #fff;background:#fff;padding:0;box-shadow:0 7px 0 rgba(47,58,102,.16);
+          animation:itemIn .4s backwards cubic-bezier(.2,1.4,.4,1);animation-delay:calc(var(--i)*90ms);transition:opacity .3s}
+        .sb-qc img{width:100%;height:100%;object-fit:cover;display:block}
+        .sb-qc.ok{border-color:#2fb466;animation:jump .6s}
+        .sb-qc.help{border-color:var(--sun);animation:rl-beat 1.2s ease-in-out infinite}
+        .sb-q.solved .sb-qc:not(.ok){opacity:.35}
+        .sb-heart{position:absolute;right:10px;bottom:10px;z-index:3;width:clamp(64px,7vw,76px);height:clamp(64px,7vw,76px);border-radius:50%;background:rgba(255,255,255,.9);border:3px solid #fff;
+          box-shadow:0 4px 0 rgba(47,58,102,.2);padding:0;display:flex;align-items:center;justify-content:center}
+        .sb-heart .e{width:62%;height:62%}
+        .sb-heart:not(.on) .e{filter:grayscale(1);opacity:.4}
         .sb.wide .sb-read{flex-direction:row;align-items:center;justify-content:center}
         .sb-pic{flex:0 0 auto;min-height:0;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
         .sb-frame{position:relative;width:var(--fw,320px);height:var(--fh,240px);flex:0 0 auto;border-radius:22px;overflow:hidden;background:#fff;
@@ -773,8 +868,8 @@
         @keyframes sb-no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
         @keyframes rl-beat{50%{transform:scale(1.1)}}
         .sb-nav:active{transform:translateY(3px)}
-        .sb-top{position:absolute;left:14px;top:8px;z-index:3;display:flex;gap:8px}
-        .sb-sbtn{width:clamp(48px,6.4vw,64px);height:clamp(48px,6.4vw,64px);border-radius:30%;background:linear-gradient(#fff,#f3ece2);border:2.5px solid #fff;
+        .sb-top{position:absolute;left:14px;top:8px;z-index:5;display:flex;gap:8px}
+        .sb-sbtn{width:64px;height:64px;border-radius:30%;background:linear-gradient(#fff,#f3ece2);border:2.5px solid #fff;
           box-shadow:0 4px 0 #c9b49a;padding:0;display:flex;align-items:center;justify-content:center}
         .sb-sbtn .e{width:72%;height:72%}
         .sb-dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
@@ -784,16 +879,23 @@
           background:rgba(255,250,235,.86);border-radius:22px}
         .sb-end.show{display:flex;animation:popIn .4s}
         .sb-end .sb-big{font-size:clamp(54px,10vw,110px);color:#fff;-webkit-text-stroke:10px var(--c);paint-order:stroke;text-shadow:0 6px 0 rgba(0,0,0,.15)}
-        .sb-end .row{display:flex;gap:18px}
-        .sb-end .sb-sbtn{width:clamp(76px,11vw,110px);height:clamp(76px,11vw,110px)}
+        .sb-end .row{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.4vw,18px)}
+        .sb-end .sb-sbtn{width:clamp(66px,9.6vw,110px);height:clamp(66px,9.6vw,110px)}
+        .sb-end .sb-sbtn.go{animation:rl-beat 1.2s ease-in-out infinite}
+        .sb.low .sb-end{gap:8px}
       `);
       const root = U.el("div", "sb");
+      const lib = U.el("div", "sb-lib");
+      const tabs = U.el("div", "sb-tabs");
       const shelf = U.el("div", "sb-shelf");
+      lib.append(tabs, shelf);
       const read = U.el("div", "sb-read");
       const pic = U.el("div", "sb-pic");
       const frame = U.el("div", "sb-frame", '<img alt="" draggable="false"><div class="sb-title"></div>');
       const prev = U.el("button", "sb-nav prev", KP.ui("next", "▶️"));
       const next = U.el("button", "sb-nav next", KP.ui("next", "▶️"));
+      const heart = U.el("button", "sb-heart", KP.E("❤️"));
+      frame.appendChild(heart);
       pic.append(frame, prev, next);
       const side = U.el("div", "sb-side");
       side.style.cssText = "display:flex;flex-direction:column;gap:6px;min-height:0";
@@ -807,16 +909,31 @@
       const end = U.el("div", "sb-end", '<div class="sb-big">끝!</div><div class="row"></div>');
       const again = U.el("button", "sb-sbtn", KP.ui("redo", "🔁"));
       const back = U.el("button", "sb-sbtn", KP.E("📚"));
-      U.$(".row", end).append(again, back);
+      const quiz = U.el("button", "sb-sbtn", KP.ui("quiz", "❓"));
+      const puz = U.el("button", "sb-sbtn", KP.ui("puzzle", "🧩"));
+      U.$(".row", end).append(quiz, puz, again, back);
       pic.appendChild(end);
-      root.append(shelf, read, top);
+      // 듣고 그림 찾기
+      const q = U.el("div", "sb-q", '<div class="sb-qtop"><div class="sb-qst"></div></div><div class="sb-qrow"></div>');
+      const ear = U.el("button", "sb-sbtn", KP.ui("listen", "👂"));
+      U.$(".sb-qtop", q).prepend(ear);
+      root.append(lib, read, q, top);
       ctx.body.append(root);
       Object.assign(ctx, { sbRoot: root, sbShelf: shelf, sbFrame: frame, sbImg: U.$("img", frame), sbTitle: U.$(".sb-title", frame),
-        sbPrev: prev, sbNext: next, sbText: text, sbDots: dots, sbTop: top, sbEnd: end });
+        sbPrev: prev, sbNext: next, sbText: text, sbDots: dots, sbTop: top, sbEnd: end,
+        sbTabs: tabs, sbHeart: heart, sbQuizBtn: quiz, sbPuz: puz, sbQ: q, sbQRow: U.$(".sb-qrow", q), sbQSt: U.$(".sb-qst", q), sbEar: ear, sbTab: "all" });
 
       ctx.sbSize = () => {
         const W = root.clientWidth, H = root.clientHeight;
         root.classList.toggle("wide", W > H * 1.75);
+        root.classList.toggle("low", W > H && H < 430); // 폰 가로: 책장 칸 단추를 왼쪽으로
+        if (root.classList.contains("quiz")) {
+          const c = W > H ? 3 : 1;
+          const th = U.$(".sb-qtop", q).offsetHeight + 24;
+          root.style.setProperty("--qc", c);
+          root.style.setProperty("--qw", Math.floor(Math.min((W - 28 - 14 * (c - 1)) / c, ((H - th - (c === 1 ? 42 : 14)) / (c === 1 ? 3 : 1)) * (4 / 3))) + "px");
+          return;
+        }
         // 그림 틀은 4:3 을 지키며 남은 칸에 꽉 (CSS 만으로는 폰 세로에서 세로로 길어져 그림이 잘렸음)
         // 남는 칸 = 읽기 칸 − 글 칸 (폰 세로에서 그림과 글이 위아래로 멀리 떨어지지 않게 가운데로 모음)
         const wide = root.classList.contains("wide");
@@ -838,6 +955,29 @@
       ctx.tap(toShelf, () => this.shelf(ctx));
       ctx.tap(back, () => this.shelf(ctx));
       ctx.tap(again, () => this.open(ctx, ctx.sbBook));
+      ctx.tap(quiz, () => this.quiz(ctx));
+      ctx.tap(puz, () => {
+        KP.pendingPuzzle = "book:" + ctx.sbBook.id;
+        KP.open("jigsaw");
+      });
+      ctx.tap(ear, () => this.quizRead(ctx));
+      // ❤️: 읽는 중에는 말을 하지 않음(읽어 주던 문장이 잘리면 안 됨) — 소리와 반짝임만
+      ctx.tap(heart, (e) => {
+        const b = ctx.sbBook;
+        if (!b) return;
+        const fav = KP.store.get("storybook:fav", {}) || {};
+        if (fav[b.id]) delete fav[b.id];
+        else fav[b.id] = 1;
+        KP.store.set("storybook:fav", fav);
+        heart.classList.toggle("on", !!fav[b.id]);
+        U.replay(heart, "pop");
+        KP.audio.sfx(fav[b.id] ? "sparkle" : "tap2");
+        if (fav[b.id]) {
+          const r = heart.getBoundingClientRect();
+          KP.confetti(24, r.left + r.width / 2, r.top);
+        }
+      });
+      ["pointerdown", "pointerup"].forEach((t) => heart.addEventListener(t, (e) => e.stopPropagation())); // 그림 누르기(다시 읽기)로 안 넘어가게
       // 그림: 옆으로 밀면 넘기기, 콕 누르면 다시 읽기
       let sx = null, sy = 0, pid = null; // 첫 손가락만 (두 손가락이 섞이면 엉뚱하게 넘어감)
       frame.addEventListener("pointerdown", (e) => {
@@ -873,32 +1013,94 @@
     },
 
     shelf(ctx, first) {
-      const U = KP.u;
       ctx.sbTok = (ctx.sbTok || 0) + 1;
+      const last = first ? null : ctx.sbBook; // 방금 덮은 책 자리로 돌아오기
+      if (first) ctx.sbTab = "all";
       ctx.sbBook = null;
-      ctx.sbRoot.classList.remove("reading");
+      ctx.sbRoot.classList.remove("reading", "quiz");
       ctx.sbTop.style.display = "none";
       ctx.sbEnd.classList.remove("show");
-      const done = KP.store.get("storybook:done", {});
-      ctx.sbShelf.innerHTML = "";
-      BOOKS.forEach((b, i) => {
-        const c = U.el("button", "sb-cv", '<img alt="" src="' + IMG(b, 0) + '"><b>' + b.title + "</b>" + (done[b.id] ? '<span class="sb-done">' + KP.E("⭐") + "</span>" : ""));
-        c.style.setProperty("--i", i);
+      this.drawTabs(ctx);
+      this.drawShelf(ctx, last);
+      if (!first) KP.audio.sfx("back");
+      KP.voice.say("어떤 책을 읽을까?");
+      ctx.hint(() => U0(".sb-cv", ctx.sbShelf), "어떤 책을 읽을까?");
+    },
+
+    /* 위쪽 그림 단추: 📚 모두 · ❤️ 좋아하는 책(있을 때만) · 주제 5칸 */
+    drawTabs(ctx) {
+      const U = KP.u;
+      const fav = KP.store.get("storybook:fav", {}) || {};
+      const list = [{ id: "all", em: "📚", name: "모두!" }];
+      if (BOOKS.some((b) => fav[b.id])) list.push({ id: "fav", em: "❤️", name: "좋아하는 책!" });
+      list.push(...SHELVES);
+      if (!list.some((t) => t.id === ctx.sbTab)) ctx.sbTab = "all"; // ❤️ 를 다 뺐으면 모두로
+      ctx.sbTabs.innerHTML = "";
+      list.forEach((t) => {
+        const el = U.el("button", "sb-tab" + (t.id === ctx.sbTab ? " sel" : ""), "<i>" + KP.E(t.em) + "</i><span>" + t.name.replace(/ ?척척!| ?이야기!| ?책!|!/g, "") + "</span>");
+        el.dataset.t = t.id;
+        ctx.tap(el, () => {
+          ctx.sbTab = t.id;
+          KP.audio.sfx("select");
+          U.$$(".sb-tab", ctx.sbTabs).forEach((x) => x.classList.toggle("sel", x === el));
+          U.replay(el, "pop");
+          this.drawShelf(ctx);
+          KP.voice.say(t.name);
+        });
+        ctx.sbTabs.appendChild(el);
+      });
+    },
+
+    drawShelf(ctx, last) {
+      const U = KP.u,
+        box = ctx.sbShelf;
+      const done = KP.store.get("storybook:done", {}),
+        fav = KP.store.get("storybook:fav", {}) || {};
+      const byId = (id) => BOOKS.find((b) => b.id === id);
+      box.innerHTML = "";
+      let k = 0;
+      const add = (b) => {
+        const c = U.el("button", "sb-cv", '<img alt="" loading="lazy" decoding="async" draggable="false"><b>' + b.title + "</b>" +
+          (done[b.id] ? '<span class="sb-done">' + KP.E("⭐") + "</span>" : "") + (fav[b.id] ? '<span class="sb-fav">' + KP.E("❤️") + "</span>" : ""));
+        const im = c.firstChild;
+        im.addEventListener("error", () => im.dataset.big || ((im.dataset.big = 1), (im.src = IMG(b, 0)))); // 작은 표지가 없는 새 책은 큰 표지로
+        im.src = THUMB(b);
+        c.style.setProperty("--i", Math.min(k++, 8)); // 뒤쪽 책이 한참 뒤에 나타나지 않게
         c.style.setProperty("--c", b.col);
+        c.dataset.b = b.id;
         ctx.tap(c, () => {
           KP.audio.sfx("open");
           this.open(ctx, b);
         });
-        ctx.sbShelf.appendChild(c);
-      });
-      if (!first) KP.audio.sfx("back");
-      KP.voice.say("어떤 책을 읽을까?");
-      ctx.hint(() => ctx.sbShelf.firstChild, "어떤 책을 읽을까?");
+        box.appendChild(c);
+        return c;
+      };
+      let list = BOOKS;
+      if (ctx.sbTab === "all") {
+        // 요즘 읽은 책: 한 줄에 들어가는 만큼만 (최대 4권)
+        const cols = Math.max(2, getComputedStyle(box).gridTemplateColumns.split(" ").length);
+        const rec = (KP.store.get("storybook:recent", []) || []).map(byId).filter(Boolean).slice(0, Math.min(4, cols));
+        if (rec.length) {
+          box.appendChild(U.el("div", "sb-sec", KP.E("⏰") + " 요즘 읽은 책"));
+          rec.forEach(add);
+          box.appendChild(U.el("div", "sb-sec line", KP.E("📚") + " 모두"));
+        }
+      } else if (ctx.sbTab === "fav") list = BOOKS.filter((b) => fav[b.id]);
+      else list = SHELVES.find((t) => t.id === ctx.sbTab).ids.map(byId).filter(Boolean);
+      const cards = list.map(add);
+      box.scrollTop = 0;
+      const back = last && cards[list.indexOf(last)];
+      if (back) {
+        back.classList.add("last");
+        box.scrollTop = back.offsetTop - box.offsetTop - (box.clientHeight - back.offsetHeight) / 2;
+      }
     },
 
     open(ctx, b) {
       ctx.sbBook = b;
+      ctx.sbRoot.classList.remove("quiz");
       ctx.sbRoot.classList.add("reading");
+      ctx.sbHeart.classList.toggle("on", !!(KP.store.get("storybook:fav", {}) || {})[b.id]);
       // 글 칸은 이 책에서 가장 긴 장(줄 수)에 맞춰 미리 확보 — 3줄 장에서 셋째 줄이 잘리지 않게, 장마다 그림 크기가 출렁이지 않게
       ctx.sbText.style.minHeight = (Math.max(2, ...b.pages.map((p) => p.length)) * 1.45).toFixed(2) + "em";
       requestAnimationFrame(() => ctx._active && ctx.sbSize());
@@ -934,6 +1136,11 @@
       U.replay(ctx.sbFrame, dir > 0 ? "in-r" : "in-l");
       ctx.sbTitle.textContent = n === 0 ? b.title : "";
       requestAnimationFrame(() => ctx._active && ctx.sbBook === b && ctx.sbSize()); // 긴 문장이 폰에서 여러 줄로 접혀도 글이 잘리지 않게
+      if (n === 1) {
+        // 첫 장까지 넘긴 책만 '요즘 읽은 책'에 (잘못 눌러 바로 나간 책은 빼기)
+        const rec = (KP.store.get("storybook:recent", []) || []).filter((x) => x !== b.id);
+        KP.store.set("storybook:recent", [b.id, ...rec].slice(0, 8));
+      }
       const lines = n === 0 ? [b.title] : b.pages[n - 1];
       ctx.sbText.innerHTML = "";
       ctx.sbLines = lines.map((s) => {
@@ -981,6 +1188,10 @@
       const done = KP.store.get("storybook:done", {});
       done[b.id] = (done[b.id] || 0) + 1;
       KP.store.set("storybook:done", done);
+      const hasQ = !!QUIZ[b.id];
+      ctx.sbQuizBtn.style.display = hasQ ? "" : "none";
+      ctx.sbQuizBtn.classList.remove("go");
+      ctx.sbPuz.style.display = KP.gate.locked("bigkid") ? "none" : ""; // 퍼즐이 있는 탭이 잠겨 있으면 안 보이게
       // 시간이 끝나 '마지막 판'을 기다리는 중이면 책 한 권 끝 = 바로 마무리 (다시 읽기로 미루지 못하게)
       if (KP.lastRoundWaiting && KP.lastRoundWaiting()) {
         ctx.sbEnd.classList.add("show");
@@ -995,7 +1206,94 @@
       await Promise.all([KP.voice.say("끝! 재미있었지?"), ctx.wait(1500)]);
       if (tok !== ctx.sbTok || !ctx._active) return;
       if (KP.lastRoundWaiting && KP.lastRoundWaiting()) return KP.lastRoundNow();
-      KP.voice.say("또 읽어 볼까?", { queue: true });
+      KP.voice.say(hasQ ? "퀴즈도 해 볼까요?" : "또 읽어 볼까?", { queue: true });
+      if (hasQ) {
+        ctx.sbQuizBtn.classList.add("go");
+        ctx.hint(() => ctx.sbQuizBtn, "퀴즈도 해 볼까요?");
+      }
+    },
+
+    /* ---------- 듣고 그림 찾기: 책 문장을 들려주면 맞는 그림을 콕 (3문제) ---------- */
+    quiz(ctx) {
+      const U = KP.u,
+        b = ctx.sbBook,
+        set = b && QUIZ[b.id];
+      if (!set) return;
+      ctx.sbTok = (ctx.sbTok || 0) + 1;
+      ctx.sbEnd.classList.remove("show");
+      ctx.sbRoot.classList.add("quiz");
+      KP.audio.sfx("open");
+      const asks = U.sample(set, 3).sort((x, y) => x[0] - y[0]); // 이야기 차례대로
+      ctx.sbQz = { asks, k: 0 };
+      ctx.sbQSt.innerHTML = asks.map(() => "<span>" + KP.E("⭐") + "</span>").join("");
+      this.quizAsk(ctx);
+    },
+
+    quizAsk(ctx) {
+      const U = KP.u,
+        b = ctx.sbBook,
+        z = ctx.sbQz,
+        ans = z.asks[z.k];
+      const picks = U.shuffle([ans, ...U.sample(QUIZ[b.id].filter((x) => x !== ans), 2)]);
+      z.wrong = 0;
+      z.solved = false;
+      ctx.sbQ.classList.remove("solved");
+      ctx.sbQRow.innerHTML = "";
+      picks.forEach((x, i) => {
+        const c = U.el("button", "sb-qc", '<img alt="" draggable="false" src="' + IMG(b, x[0]) + '">');
+        c.style.setProperty("--i", i);
+        if (x === ans) c.dataset.right = "1";
+        ctx.tap(c, () => this.quizPick(ctx, c, x === ans));
+        ctx.sbQRow.appendChild(c);
+      });
+      ctx.sbSize();
+      this.quizRead(ctx, z.k === 0);
+      ctx.hint(() => ctx.sbEar, "다시 들어 봐요!");
+    },
+
+    /* 문제 문장 읽기 (다시 듣기 단추도 이것). 다른 말·다음 문제로 바뀌면 멈춤(sbTok) */
+    async quizRead(ctx, first, queue) {
+      const z = ctx.sbQz;
+      if (!z || z.solved) return;
+      const tok = (ctx.sbTok = (ctx.sbTok || 0) + 1);
+      const ok = () => tok === ctx.sbTok && ctx._active && !z.solved;
+      const [p, l] = z.asks[z.k];
+      if (first) await KP.voice.say("잘 들어 보세요!");
+      if (!ok()) return;
+      KP.u.replay(ctx.sbEar, "pop");
+      await KP.voice.say(fill(ctx.sbBook.pages[p - 1][l]), { queue: !!queue });
+      if (!ok()) return;
+      await ctx.wait(250);
+      if (ok()) KP.voice.say("어떤 그림일까?");
+    },
+
+    async quizPick(ctx, c, right) {
+      const U = KP.u,
+        z = ctx.sbQz;
+      if (z.solved) return;
+      if (!right) {
+        z.wrong++;
+        ctx.sbTok++; // 읽던 문장 멈춤
+        ctx.miss(c, "다른 그림을 찾아볼까?", { soft: true });
+        // 두 번 틀리면 맞는 그림이 두근두근
+        if (z.wrong >= 2) U.$$(".sb-qc", ctx.sbQRow).forEach((x) => x.dataset.right && x.classList.add("help"));
+        this.quizRead(ctx, false, true); // 앞말이 끝나면 문장을 다시
+        return;
+      }
+      z.solved = true;
+      const tok = ++ctx.sbTok;
+      ctx.hint(null);
+      c.classList.remove("help");
+      c.classList.add("ok");
+      ctx.sbQ.classList.add("solved");
+      ctx.sbQSt.children[z.k].classList.add("on");
+      U.replay(ctx.sbQSt.children[z.k], "pop");
+      KP.audio.sfx("good");
+      await Promise.all([KP.voice.say(z.k % 2 ? "맞았어요!" : "딩동댕!"), ctx.wait(1300)]);
+      if (tok !== ctx.sbTok || !ctx._active) return;
+      if (++z.k < z.asks.length) return this.quizAsk(ctx);
+      const ok = await ctx.win({ noLevel: true, big: true, msg: "{부름} 이야기 박사!" });
+      if (ok && tok === ctx.sbTok) this.shelf(ctx);
     },
   });
 })();

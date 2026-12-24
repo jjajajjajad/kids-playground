@@ -2,7 +2,9 @@
    - 고해상도 캔버스(종이 층 + 그림 층), 굵기 3단계, 색 14가지, 종이 4종
    - 되돌리기 최근 20번(획을 기록해 다시 그림 → 메모리 적게 씀), 다 지우기(꾹)도 되돌리기 가능
    - 💾 저장 → 내 작품(kind "draw"), 나갈 때·그리다 멈출 때 자동 임시저장 → 다시 들어오면 복원
-   - 갤러리 '이어 그리기'(KP.pendingDraw) 지원 */
+   - 갤러리 '이어 그리기'(KP.pendingDraw) 지원
+   - (2026-12-24) 🪄 살아나라: 내 그림이 음악에 맞춰 춤춤 · 부탁 종이: 동물 친구가 "당근! 그려 주세요!" → 그려서 저장하면 냠냠/고마워요
+     그림 지키기: 화면을 여러 번 돌려도 작아지지 않게(돌리기 전 그림을 기억), 이어 그리기 전에 저장 안 한 그림은 내 작품에 먼저 저장 */
 "use strict";
 KP.game({
   id: "draw",
@@ -45,10 +47,24 @@ KP.game({
       .dw-act:active{transform:translateY(3px)}
       .dw-act.save{background:var(--cat);box-shadow:0 5px 0 color-mix(in srgb,var(--cat) 60%,#000)}
       .dw-act.off{opacity:.4}
+      .dw-act.live{background:#e9dcff;box-shadow:0 5px 0 #a98be0}
+      /* 🪄 살아나라: 그림 층만 움직임 (종이는 그대로) */
+      .dw-board canvas.live{transform-origin:50% 90%;will-change:transform}
+      .dw-board canvas.live0{animation:dwHop .5s ease-in-out infinite}
+      .dw-board canvas.live1{animation:dwSway .9s ease-in-out infinite}
+      .dw-board canvas.live2{animation:dwJelly .8s ease-in-out infinite;transform-origin:50% 60%}
+      .dw-board canvas.live3{animation:dwFly 1.5s ease-in-out infinite;transform-origin:50% 50%}
+      @keyframes dwHop{0%,100%{transform:scale(1.03,.95)}50%{transform:translateY(-7%) scale(.97,1.04)}}
+      @keyframes dwSway{0%,100%{transform:rotate(-5deg) scale(.95)}50%{transform:rotate(5deg) scale(.95)}}
+      @keyframes dwJelly{0%,100%{transform:scale(1.05,.93)}50%{transform:scale(.93,1.05)}}
+      @keyframes dwFly{0%,100%{transform:translate(-4%,2%) rotate(-4deg) scale(.9)}50%{transform:translate(4%,-4%) rotate(4deg) scale(.96)}}
       .dw-paperIco{width:62%;height:62%;border-radius:6px;border:3px solid #fff;box-shadow:0 0 0 2px #c9d2e6}
+      .dw-heart{position:absolute;z-index:4;font-size:44px;pointer-events:none;animation:dwHeart 1.4s ease-out forwards}
+      @keyframes dwHeart{from{transform:translate(-50%,0) scale(.4);opacity:1}to{transform:translate(-50%,-150px) scale(1.2);opacity:0}}
       .dw-shake{animation:wobble .4s}
       /* 태블릿 가로: 색 51 → 64px (2줄 → 3줄 칸, 2026-11-09 2라운드) */
       @media (orientation:landscape) and (min-height:500px){ .dw{--sw:clamp(52px,7.8vh,64px)} .dw-pal,.dw-pal.mine3{grid-template-columns:repeat(3,var(--sw))} }
+      @media (min-aspect-ratio:1/1){ .dw-act.live{grid-column:1/-1;width:100%;order:9} }
       @media (max-aspect-ratio:1/1){
         .dw{gap:8px;padding:2px 10px 10px;--tb:min(calc((100vw - 70px) / 6),64px);--sw:min(calc((100vw - 74px) / 7),50px);--ab:min(calc((100vw - 90px) / 7),56px);
           grid-template-columns:auto 1fr;grid-template-rows:auto auto minmax(0,1fr) auto;
@@ -56,7 +72,7 @@ KP.game({
         .dw-tools{flex-direction:row;gap:8px}
         .dw-sizes{flex-direction:row;gap:6px}
         .dw-pal,.dw-pal.mine3{grid-template-columns:repeat(7,var(--sw));gap:8px}
-        .dw-acts{grid-template-columns:repeat(4,var(--ab));gap:8px;justify-content:end}
+        .dw-acts{grid-template-columns:repeat(5,var(--ab));gap:8px;justify-content:end}
       }
       /* 태블릿 세로(큰 세로 화면, 2026-11-09): 폰 규칙 그대로라 색 50·단추 56px → 64px 이상 */
       @media (orientation:portrait) and (min-width:700px){
@@ -70,7 +86,7 @@ KP.game({
           gap:6px;padding:2px 8px 8px;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(3,auto) minmax(0,1fr) auto;grid-template-areas:none}
         .dw-tools,.dw-sizes,.dw-acts{display:contents}
         .dw-tools > *,.dw-sizes > *,.dw-acts > *{grid-column:span 2;justify-self:center}
-        .dw-acts > :nth-child(2){grid-column:3 / span 2}
+        .dw-acts > :nth-child(2){grid-column:2 / span 2}
         .dw-tool{border-radius:18px}
         .dw-tool.sel{transform:none}
         .dw .board{grid-column:1 / -1;grid-row:4}
@@ -86,6 +102,7 @@ KP.game({
         .dw-sizes{flex-direction:row;gap:8px}
         .dw-pal,.dw-pal.mine3{grid-template-columns:repeat(4,var(--sw));gap:6px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:5px;align-content:start}
         .dw-acts{grid-template-columns:repeat(4,var(--ab));gap:6px}
+        .dw-act.live{height:min(var(--tb),13vh)} /* 도구 묶음 셋째 줄 (placeLive) — 종이가 좁아지지 않게 */
       }
       @media (orientation:landscape) and (max-height:500px) and (max-width:720px){
         .dw{--tb:52px;--sw:46px;--ab:46px}
@@ -114,8 +131,17 @@ KP.game({
       { id: "grid", name: "모눈 종이", css: "repeating-linear-gradient(0deg,#cfe0f7 0 2px,#fff 2px 9px),#fff" },
       { id: "night", name: "밤하늘 종이", css: "linear-gradient(#1c2350,#3b4a96)" },
       // 따라 그리기 종이 (2026-11-09 2라운드): 점선 그림(별·하트·집·물고기·해님)을 따라 그리면 "잘 따라 그렸어요!" — 올 때마다 다른 그림
+      // 부탁 종이 (2026-12-24): 친구가 무언가를 그려 달라고 함 — 올 때마다·저장하면 다음 친구 부탁
+      { id: "ask", name: "부탁 종이", css: "radial-gradient(circle at 26% 76%,#ffb37a 0 28%,transparent 29%),radial-gradient(circle at 66% 34%,#fff 0 30%,transparent 31%),#cfeec0" },
       { id: "trace", name: "선 따라 그리기", css: "repeating-linear-gradient(90deg,#8d9bc4 0 5px,#fffdf8 5px 10px)" },
     ];
+    /* 부탁 종이: [친구, 이름, 그려 줄 것, 이름, 먹는 것인가] */
+    const ASKS = [
+      ["🐰", "토끼", "🥕", "당근", 1], ["🐵", "원숭이", "🍌", "바나나", 1], ["🐻", "곰", "🐟", "물고기", 1], ["🐶", "강아지", "⚽", "공", 0], ["🐱", "고양이", "🧶", "털실", 0],
+      ["🐥", "병아리", "☀️", "해님", 0], ["🐸", "개구리", "☂️", "우산", 0], ["🐷", "돼지", "🍎", "사과", 1], ["🐼", "판다", "🎈", "풍선", 0], ["🦁", "사자", "🎂", "케이크", 1],
+      ["🐧", "펭귄", "🍦", "아이스크림", 1], ["🐘", "코끼리", "🌸", "꽃", 0],
+    ];
+    KP.loadE(ASKS.flatMap((a) => [a[0], a[2]]));
     /* 따라 그리기 그림: 가운데 기준 -0.5~0.5 좌표의 선 목록 */
     const ring = (cx, cy, rx, ry, a0 = 0, a1 = 6.2832, n = 40) => Array.from({ length: n + 1 }, (_, k) => [cx + Math.cos(a0 + ((a1 - a0) * k) / n) * rx, cy + Math.sin(a0 + ((a1 - a0) * k) / n) * ry]);
     const TRACES = [
@@ -124,13 +150,17 @@ KP.game({
       { n: "집", lines: [[[-0.36, 0.44], [-0.36, -0.04], [0, -0.42], [0.36, -0.04], [0.36, 0.44], [-0.36, 0.44]], [[-0.09, 0.44], [-0.09, 0.18], [0.09, 0.18], [0.09, 0.44]]] },
       { n: "물고기", lines: [ring(-0.1, 0, 0.32, 0.21, 0.35, 5.93), [[0.19, -0.07], [0.46, -0.22], [0.46, 0.22], [0.19, 0.07]]] },
       { n: "해님", lines: [ring(0, 0, 0.21, 0.21)].concat(Array.from({ length: 8 }, (_, k) => { const a = (k * 45 * Math.PI) / 180; return [[Math.cos(a) * 0.3, Math.sin(a) * 0.3], [Math.cos(a) * 0.45, Math.sin(a) * 0.45]]; })) },
+      // (2026-12-24) 5 → 8가지
+      { n: "풍선", lines: [ring(0, -0.14, 0.27, 0.32), [[0, 0.18], [0.05, 0.28], [-0.05, 0.38], [0, 0.47]]] },
+      { n: "꽃", lines: [Array.from({ length: 61 }, (_, k) => { const a = (k / 60) * 6.2832, r = 0.2 + 0.08 * Math.cos(5 * a); return [Math.cos(a) * r, Math.sin(a) * r - 0.18]; }), [[0, 0.1], [0, 0.47]], [[0, 0.36], [0.17, 0.24]]] },
+      { n: "우산", lines: [ring(0, 0, 0.42, 0.38, 3.1416, 6.2832, 24).concat([[-0.42, 0]]), [[0, 0], [0, 0.34], [0.04, 0.42], [0.12, 0.42], [0.15, 0.34]]] },
     ];
     const SIZES = { crayon: [9, 18, 34], marker: [6, 13, 26], rainbow: [8, 16, 30], glitter: [8, 16, 30], eraser: [20, 40, 72], stamp: [56, 90, 136] };
     const SIZE_NAMES = ["가늘게", "보통", "굵게"];
     KP.loadE(STAMPS.map((s) => s[0]));
 
     /* ---------- 상태 ---------- */
-    const pref = Object.assign({ tool: "crayon", color: "#ff3b30", size: 1, stamp: "⭐", paper: "white", lastPen: "crayon", traceK: 0 }, KP.store.get("draw:prefs", {}));
+    const pref = Object.assign({ tool: "crayon", color: "#ff3b30", size: 1, stamp: "⭐", paper: "white", lastPen: "crayon", traceK: 0, askK: 0 }, KP.store.get("draw:prefs", {}));
     let traceDone = false, // 이번 따라 그리기 종이를 다 따라 그렸는지
       traceFresh = false; // 다 따라 그린 뒤 아직 저장 안 함
     const savePref = () => KP.store.set("draw:prefs", pref);
@@ -179,7 +209,11 @@ KP.game({
     const bClear = U.btn(KP.ui("trash", "🗑️"), "dw-act");
     const bPaper = U.btn('<span class="dw-paperIco"></span>', "dw-act");
     const bSave = U.btn(KP.ui("save", "💾"), "dw-act save");
-    actsEl.append(bUndo, bClear, bPaper, bSave);
+    const bLive = U.btn(KP.E("🪄"), "dw-act live");
+    actsEl.append(bUndo, bClear, bPaper, bLive, bSave);
+    /** 폰 가로는 단추 줄이 길어지면 종이가 좁아짐 → 살아나라 단추를 도구 묶음 아래로 */
+    const phoneL = window.matchMedia("(orientation:landscape) and (max-height:500px)");
+    const placeLive = () => (phoneL.matches ? toolsEl.appendChild(bLive) : actsEl.insertBefore(bLive, bSave));
 
     function renderPal() {
       palEl.innerHTML = "";
@@ -254,17 +288,34 @@ KP.game({
     /* ---------- 캔버스 크기 ---------- */
     let W = 0,
       H = 0,
-      D = 1;
+      D = 1,
+      rev = 0, // 그림이 바뀔 때마다 +1
+      keep = null; // 돌리기 전 그림 {rev, cv, W, H, D, ops, base}
+    const copyOf = (src) => {
+      const c = document.createElement("canvas");
+      c.width = src.width;
+      c.height = src.height;
+      c.getContext("2d").drawImage(src, 0, 0);
+      return c;
+    };
     function fit() {
-      const r = board.getBoundingClientRect();
+      if (active) return true; // 긋는 중에 화면 크기가 바뀌면(주소창 등) 다 긋고 나서
+      if (live) stopLive();
+      placeLive();
+      const r = { width: board.offsetWidth, height: board.offsetHeight }; // 열리는 움직임(0.96배) 중에 재도 진짜 크기로
       const w = Math.round(r.width - 8),
         h = Math.round(r.height - 8); // 테두리 4px 제외
       if (w < 20 || h < 20) return false;
       if (w === W && h === H) return true;
-      const old = W ? flatInk() : null;
+      // 그림 지키기 (2026-12-24): 돌릴 때마다 '줄어든 그림'을 또 줄여서 세 번만 돌려도 16% 크기가 되던 것
+      //   → 그 뒤로 더 그리지 않았으면 처음 크기의 그림(keep)에서 다시 옮기고, 처음 크기로 돌아오면 획 기록까지 그대로 되살림
+      if (W && !(keep && keep.rev === rev)) keep = { rev, cv: flatInk(), W, H, D, ops, base: copyOf(base) };
+      const nd = Math.min(window.devicePixelRatio || 1, 2);
+      const back = keep && keep.W === w && keep.H === h && keep.D === nd;
+      const old = keep && keep.cv;
       W = w;
       H = h;
-      D = Math.min(window.devicePixelRatio || 1, 2);
+      D = nd;
       [paperCv, inkCv, base].forEach((c) => {
         c.width = Math.round(W * D);
         c.height = Math.round(H * D);
@@ -272,8 +323,9 @@ KP.game({
       drawPaper();
       bg.setTransform(1, 0, 0, 1, 0, 0);
       bg.clearRect(0, 0, base.width, base.height);
-      if (old) drawContain(bg, old, base.width, base.height);
-      ops = [];
+      if (back) bg.drawImage(keep.base, 0, 0);
+      else if (old) drawContain(bg, old, base.width, base.height);
+      ops = back ? keep.ops : [];
       renderInk();
       return true;
     }
@@ -281,6 +333,8 @@ KP.game({
       const iw = img.naturalWidth || img.width,
         ih = img.naturalHeight || img.height;
       if (!iw || !ih) return;
+      // 크기가 거의 같으면(4칸 이내) 늘이지 않고 그대로 — 다시 열 때마다 조금씩 흐려지지 않게
+      if (Math.abs(cw - iw) <= 4 && Math.abs(ch - ih) <= 4) return void g.drawImage(img, Math.round((cw - iw) / 2), Math.round((ch - ih) / 2));
       const s = Math.min(cw / iw, ch / ih);
       g.drawImage(img, (cw - iw * s) / 2, (ch - ih * s) / 2, iw * s, ih * s);
     }
@@ -339,6 +393,39 @@ KP.game({
           g.lineTo(W, y + 0.5);
           g.stroke();
         }
+      } else if (p === "ask") {
+        const gr = g.createLinearGradient(0, 0, 0, H);
+        gr.addColorStop(0, "#eef8ff");
+        gr.addColorStop(0.72, "#fdfdf4");
+        gr.addColorStop(0.72, "#d3efc2");
+        gr.addColorStop(1, "#c1e6ac");
+        g.fillStyle = gr;
+        g.fillRect(0, 0, W, H);
+        // 왼쪽 아래 친구 + 생각 풍선(그려 줄 것) — 나머지는 넓게 비워 둠
+        const a = askNow(),
+          b = askBox(),
+          bx = b.x + b.s * 0.72,
+          by = b.y - b.s * 0.78,
+          br = b.s * 0.42;
+        g.fillStyle = "#fff";
+        g.strokeStyle = "#c9d2e6";
+        g.lineWidth = 3;
+        [[b.x + b.s * 0.36, b.y - b.s * 0.42, b.s * 0.05], [b.x + b.s * 0.46, b.y - b.s * 0.52, b.s * 0.08], [bx, by, br]].forEach(([x, y, rr]) => {
+          g.beginPath();
+          g.arc(x, y, rr, 0, 6.29);
+          g.fill();
+          g.stroke();
+        });
+        const em = () => {
+          KP.drawE(g, a[0], b.x, b.y, b.s * 0.9, 0);
+          KP.drawE(g, a[2], bx, by, br * 1.25, 0);
+        };
+        const key = pref.askK;
+        KP.loadE([a[0], a[2]]).then(() => {
+          if (pref.paper !== "ask" || pref.askK !== key) return;
+          g.setTransform(D, 0, 0, D, 0, 0);
+          em();
+        });
       } else if (p === "trace") {
         g.fillStyle = "#fffdf8";
         g.fillRect(0, 0, W, H);
@@ -376,6 +463,11 @@ KP.game({
       }
     }
 
+    /** 부탁 종이의 친구 자리 (가운데 x, y, 크기) */
+    function askBox() {
+      const s = Math.min(W * 0.34, H * 0.36, 260);
+      return { x: s * 0.56, y: H - s * 0.56, s };
+    }
     function traceBox() {
       return { cx: W / 2, cy: H / 2, S: Math.min(W, H) * 0.82 };
     }
@@ -655,26 +747,22 @@ KP.game({
       draftDirty = false,
       draftT = 0;
     function changed() {
+      rev++;
       unsaved = true;
       draftDirty = true;
       updateUndo();
       ctx.cancel(draftT);
       draftT = ctx.after(1500, saveDraft);
     }
-    function flatInk() {
-      const c = document.createElement("canvas");
-      c.width = inkCv.width;
-      c.height = inkCv.height;
-      c.getContext("2d").drawImage(inkCv, 0, 0);
-      return c;
-    }
+    const flatInk = () => copyOf(inkCv);
     function isEmpty() {
       const c = document.createElement("canvas");
-      c.width = 80;
-      c.height = 60;
+      // 작은 점 하나도 '빈 종이'로 보지 않게 넉넉한 크기로 (빈 것으로 보면 임시저장이 지워짐)
+      c.width = 320;
+      c.height = 240;
       const x = c.getContext("2d");
-      x.drawImage(inkCv, 0, 0, 80, 60);
-      const d = x.getImageData(0, 0, 80, 60).data;
+      x.drawImage(inkCv, 0, 0, 320, 240);
+      const d = x.getImageData(0, 0, 320, 240).data;
       for (let i = 3; i < d.length; i += 4) if (d[i] > 6) return false;
       return true;
     }
@@ -705,22 +793,44 @@ KP.game({
         KP.db.del("photos", "draw-draft");
         return;
       }
-      KP.db.put("photos", { id: "draw-draft", kind: "draft", img: flatJpeg(), ink: inkPng(), paper: pref.paper, t: Date.now() });
+      // saved: 이미 내 작품에 있는 그림인가 (이어 그리기로 다른 그림을 열 때, 아니면 먼저 내 작품에 넣어 둠)
+      return KP.db
+        .put("photos", { id: "draw-draft", kind: "draft", img: flatJpeg(), ink: inkPng(), paper: pref.paper, k: pref.paper === "ask" ? pref.askK : pref.traceK, saved: !unsaved, t: Date.now() })
+        .then((ok) => {
+          if (ok === false) draftDirty = true; // 저장 실패 → 다음 기회에 다시
+        });
     }
+    /** 이어 그리기로 다른 그림을 열기 전에: 저장하지 않은 그리던 그림이 있으면 내 작품에 넣어 둠 (예전엔 그대로 사라졌음) */
+    ctx.rescue = async () => {
+      let img = null;
+      if (ctx.loadedOnce) img = unsaved && !isEmpty() ? flatJpeg() : null;
+      else {
+        const dr = await KP.db.get("photos", "draw-draft");
+        if (dr && !dr.saved) img = dr.img;
+      }
+      if (!img) return true;
+      const ok = await KP.db.put("art", { id: KP.newId(), kind: "draw", img, t: Date.now(), date: KP.gate.monthDay() });
+      if (ok === false) return false;
+      unsaved = false;
+      KP.toast("🖼️ 그리던 그림을 내 작품에 넣어 뒀어요");
+      return true;
+    };
     ctx.saveDraft = saveDraft;
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && ctx._active) saveDraft();
     });
     addEventListener("pagehide", () => ctx._active && saveDraft());
 
-    function loadInto(src, cb) {
+    function loadInto(src, cb, keepOps) {
       const im = new Image();
       im.onload = () => {
+        rev++;
         bg.setTransform(1, 0, 0, 1, 0, 0);
         bg.clearRect(0, 0, base.width, base.height);
         drawContain(bg, im, base.width, base.height);
-        ops = [];
-        renderInk();
+        if (!keepOps) ops = []; // keepOps: 임시저장을 읽는 사이에 그린 획은 그 위에 그대로
+        if (active) active.reload = true; // 긋는 중이면 다 긋고 나서 다시 그림
+        else renderInk();
         cb && cb(true);
       };
       im.onerror = () => cb && cb(false);
@@ -765,6 +875,7 @@ KP.game({
       e.preventDefault();
       A.unlock();
       if (active || !W) return;
+      if (live) stopLive(); // 춤추는 중에 그리면 바로 멈추고 그림
       try {
         inkCv.setPointerCapture(e.pointerId);
       } catch (_) {}
@@ -807,8 +918,12 @@ KP.game({
       const { op, p } = active;
       p.end();
       if (op.tool === "rainbow") hue = (op.hue + p.dist * 0.55) % 360;
+      const again = active.reload;
       active = null;
       commit(op);
+      if (again) renderInk();
+      const b = board.getBoundingClientRect();
+      if (Math.round(b.width - 8) !== W || Math.round(b.height - 8) !== H) fit(); // 긋는 동안 바뀐 화면 크기
     }
     inkCv.addEventListener("pointerup", end);
     inkCv.addEventListener("pointercancel", end);
@@ -816,6 +931,7 @@ KP.game({
     /* ---------- 버튼 ---------- */
     ctx.tap(bUndo, () => {
       if (active) return;
+      if (live) stopLive();
       if (!ops.length) {
         U.replay(bUndo, "wrong");
         A.sfx("bad");
@@ -854,11 +970,13 @@ KP.game({
       const p = PAPERS[(i + 1) % PAPERS.length];
       pref.paper = p.id;
       if (p.id === "trace") pref.traceK = ((pref.traceK || 0) + 1) % TRACES.length; // 올 때마다 다른 그림
+      if (p.id === "ask") pref.askK = ((pref.askK || 0) + 1) % ASKS.length;
       traceDone = false;
       savePref();
       drawPaper();
       refresh();
       draftDirty = true;
+      rev++;
       unsaved = true;
       ctx.cancel(draftT);
       draftT = ctx.after(1500, saveDraft);
@@ -867,12 +985,57 @@ KP.game({
       if (p.id === "trace") {
         KP.voice.say(TRACES[pref.traceK].n + "! 따라 그려요!");
         ctx.after(200, checkTrace); // 이미 그려 둔 그림이 선을 다 덮고 있으면 바로
-      } else KP.voice.say(p.name);
+      } else if (p.id === "ask") sayAsk();
+      else KP.voice.say(p.name);
+    });
+    const askNow = () => ASKS[(pref.askK || 0) % ASKS.length];
+    function sayAsk() {
+      const a = askNow();
+      return KP.voice.say(a[1] + "! " + a[3] + "! 그려 주세요!");
+    }
+    ctx.sayAsk = () => pref.paper === "ask" && sayAsk();
+
+    /* ---------- 🪄 살아나라 ---------- */
+    let live = 0,
+      liveK = U.rand(4);
+    function stopLive() {
+      ctx.cancel(live);
+      live = 0;
+      inkCv.className = "";
+    }
+    /** 그림 층이 음악에 맞춰 4.5초 춤춤 (춤 4가지 차례로) */
+    function startLive() {
+      stopLive();
+      liveK = (liveK + 1) % 4;
+      inkCv.className = "live live" + liveK;
+      A.sfx("sparkle");
+      A.melody([["C5", 1], ["E5", 1], ["G5", 1], ["E5", 1], ["F5", 1], ["A5", 1], ["G5", 2], ["C5", 1], ["E5", 1], ["G5", 1], ["E5", 1], ["D5", 1], ["B4", 1], ["C5", 2]], { beat: 0.27, inst: "marimba", vol: 0.2 });
+      return new Promise((res) => {
+        live = ctx.after(4500, () => {
+          stopLive();
+          res();
+        });
+      });
+    }
+    ctx.stopLive = stopLive;
+    ctx.tap(bLive, () => {
+      if (active) return;
+      U.replay(bLive, "jump");
+      if (isEmpty()) {
+        A.sfx("bad");
+        KP.voice.say("먼저 그림을 그려 봐요!");
+        return;
+      }
+      if (live) return stopLive();
+      startLive();
+      KP.voice.say("춤춰요!");
     });
     ctx.tap(bSave, async () => {
       if (bSave.dataset.busy || active) return;
       if (isEmpty()) {
-        ctx.miss(bSave, "먼저 그림을 그려 봐요!");
+        U.replay(bSave, "wrong");
+        A.sfx("bad");
+        KP.voice.say("먼저 그림을 그려 봐요!"); // 눌러 본 것일 뿐 → 틀림으로 세지 않음 (2026-12-24)
         return;
       }
       if (!unsaved) {
@@ -882,26 +1045,62 @@ KP.game({
       }
       bSave.dataset.busy = "1";
       const img = flatJpeg();
+      const at = rev; // 저장하는 사이 더 그렸으면 '저장됨'으로 표시하지 않음
       const ok = await KP.db.put("art", { id: KP.newId(), kind: "draw", img, t: Date.now(), date: KP.gate.monthDay() });
       if (ok) {
         flyAway(img, board); // 저장됐을 때만 '내 작품으로 날아가기' (실패해도 날아가서 저장된 줄 알던 것)
-        unsaved = false;
+        if (rev === at) {
+          unsaved = false;
+          draftDirty = true; // 임시저장에도 '저장된 그림' 표시
+          ctx.cancel(draftT);
+          draftT = ctx.after(1500, saveDraft);
+        }
         KP.toast("🖼️ 내 작품에 저장했어요!");
         A.sfx("sticker");
         delete bSave.dataset.busy; // 기다리는 중에 나가도 버튼이 잠기지 않게
         // 열쇠 별: 지난 저장 뒤로 6획 이상 그렸을 때만 (점 하나 + 💾 반복 방지)
         const few = strokesSince < 6 && !traceFresh; // 따라 그리기를 끝낸 그림은 획이 적어도 별
         traceFresh = false;
+        const strokes = strokesSince;
         strokesSince = 0;
         ctx.after(900, async () => {
+          // 부탁 종이면 친구가 먼저 좋아함
+          if (pref.paper === "ask" && strokes >= 1) {
+            thanks();
+            await Promise.all([ctx.wait(1700), KP.voice.say(askNow()[4] ? "냠냠! 고마워요!" : "우와! 고마워요!")]);
+            if (!ctx._active) return;
+          }
           if (few) ctx._fewChoice = true;
-          await ctx.win({ msg: "내 작품에 저장했어요!" });
+          const ok2 = await ctx.win({ msg: "내 작품에 저장했어요!" });
+          // 부탁 종이는 저장됐으면 새 종이 + 다음 친구 부탁 (그림은 내 작품에 있고, 되돌리기로도 다시 나옴)
+          if (ok2 && pref.paper === "ask" && rev === at && !unsaved && !active) {
+            commit({ tool: "clear" });
+            renderInk();
+            pref.askK = ((pref.askK || 0) + 1) % ASKS.length;
+            savePref();
+            drawPaper();
+            strokesSince = 0;
+            A.sfx("whoosh");
+            sayAsk();
+          }
         });
       } else {
         delete bSave.dataset.busy;
         KP.toast("저장하지 못했어요. 저장공간을 확인해 주세요");
       }
     });
+    /** 부탁 종이: 친구 자리에서 하트가 퐁퐁 */
+    function thanks() {
+      const b = askBox();
+      for (let i = 0; i < 6; i++)
+        ctx.after(i * 170, () => {
+          const h = U.el("div", "dw-heart", KP.E(U.pick(["❤️", "💖", askNow()[4] ? "😋" : "💖"])));
+          Object.assign(h.style, { left: b.x + (Math.random() - 0.5) * b.s * 0.7 + "px", top: b.y - b.s * 0.4 + "px" });
+          board.appendChild(h);
+          setTimeout(() => h.remove(), 1500);
+        });
+      A.sfx("sparkle");
+    }
     /** 저장한 그림이 홈(갤러리) 쪽으로 날아가는 연출 */
     function flyAway(img, fromEl) {
       const a = fromEl.getBoundingClientRect();
@@ -928,10 +1127,13 @@ KP.game({
       }, 950);
     }
 
+    ctx.drew = () => ops.length > 0 || !!active;
     ctx.fit = fit;
     ctx.refresh = refresh;
-    ctx.setPaper = (p) => {
+    ctx.setPaper = (p, k) => {
       pref.paper = p;
+      if (k != null && p === "ask") pref.askK = k;
+      if (k != null && p === "trace") pref.traceK = k;
       traceDone = false;
       savePref();
       drawPaper();
@@ -951,27 +1153,52 @@ KP.game({
       const pend = KP.pendingDraw;
       if (pend) {
         KP.pendingDraw = null;
-        ctx.setPaper("white");
-        ctx.loadInto(pend.img, () => {
-          ctx.markLoaded(false, true); // 이어 그리기: 임시저장은 하고, 그대로 다시 저장해 중복 작품이 생기지는 않게
-          ctx.saveDraft();
+        const sess = ctx._session,
+          first = !ctx.loadedOnce;
+        ctx.rescue().then((ok) => {
+          if (!ctx._active || ctx._session !== sess) return;
+          if (!ok) {
+            KP.toast("저장공간이 모자라 이어 그리기를 열지 못했어요. 그리던 그림은 그대로 있어요");
+            if (first) {
+              ctx.loadedOnce = false; // 그리던 그림을 다시 불러옴
+              go();
+            }
+            return;
+          }
+          ctx.setPaper("white");
+          ctx.loadInto(pend.img, (good) => {
+            if (!good) return;
+            ctx.markLoaded(false, true); // 이어 그리기: 임시저장은 하고, 그대로 다시 저장해 중복 작품이 생기지는 않게
+            ctx.saveDraft();
+          });
+          KP.voice.say("이어서 그려 봐요!");
         });
-        KP.voice.say("이어서 그려 봐요!");
       } else if (!ctx.loadedOnce) {
         KP.db.get("photos", "draw-draft").then((dr) => {
-          if (dr && ctx._active) {
-            if (dr.paper) ctx.setPaper(dr.paper);
-            ctx.loadInto(dr.ink || dr.img, () => ctx.markLoaded(true));
-            KP.voice.say("그리던 그림이에요. 이어서 그려 봐요!");
-          } else KP.voice.say(innerWidth > innerHeight ? "손가락으로 쓱쓱 그려 봐요!" : "손가락으로 쓱쓱 그려 봐요! 아래에서 색을 골라요."); // 가로 화면은 색이 오른쪽
+          if (dr) {
+            // 다 읽기 전에 나갔어도 불러 둠 (예전엔 다음에 들어오면 빈 종이였고, 거기에 그리면 임시저장이 덮였음)
+            const drew = ctx.drew(); // 읽는 사이에 벌써 그리기 시작했나
+            if (dr.paper) ctx.setPaper(dr.paper, dr.k);
+            ctx.loadInto(
+              dr.ink || dr.img,
+              (ok) => {
+                if (!ok) return;
+                ctx.markLoaded(drew || !dr.saved, drew);
+                if (!ctx._active) ctx.saveDraft();
+              },
+              true
+            );
+            if (ctx._active) KP.voice.say("그리던 그림이에요. 이어서 그려 봐요!");
+          } else if (ctx._active) KP.voice.say(innerWidth > innerHeight ? "손가락으로 쓱쓱 그려 봐요!" : "손가락으로 쓱쓱 그려 봐요! 아래에서 색을 골라요."); // 가로 화면은 색이 오른쪽
         });
-      } else KP.voice.say("손가락으로 쓱쓱 그려 봐요!");
+      } else if (!ctx.sayAsk()) KP.voice.say("손가락으로 쓱쓱 그려 봐요!");
       ctx.loadedOnce = true;
     };
     requestAnimationFrame(go);
     if (!ctx.drewOnce) ctx.hint(() => ctx.body.querySelector(".dw-board"), "손가락으로 그림을 그려 봐요!");
   },
   stop(ctx) {
+    ctx.stopLive();
     ctx.saveDraft();
   },
 });

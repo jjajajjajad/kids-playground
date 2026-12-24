@@ -43,6 +43,8 @@
   });
 
   KP.persist();
+  // 작품 색인을 한가할 때 미리 (업데이트 뒤 처음 한 번만 일이 있고, 그다음부터는 금방 끝남)
+  setTimeout(() => KP.works.metas().catch(() => {}), 12000);
   KP.sortGames();
   U.$("#app").appendChild(KP.homeEl);
   KP.buildHome();

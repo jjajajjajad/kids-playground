@@ -2,6 +2,10 @@
    1단계: 3장 모두 직접 놓기 (쉬운 이야기만 — 예전엔 첫 장면을 놓아 줘서 사실상 2택이었음)
    2단계: 3장 모두 직접 놓기 (이야기 전체) + 이야기와 상관없는 그림 1장이 쟁반에 섞임(남는 카드) — 1단계와 차이
    3단계: 4장 모두 직접 놓기
+   카드를 집으면(콕 눌러도) 무슨 그림인지 말해 줌 — 예전엔 놓기 전엔 조용해서 그림 뜻을 모른 채 찍어야 했음
+   바로 다음 차례 카드를 다른 빈칸에 놓으면 틀림이 아니라 제 칸으로 옮겨 줌(순서는 맞았으므로)
+   한 판에 두 번 틀리면 다음 빈칸에 맞는 그림이 흐리게 보임
+   이야기(img): 동화책 그림 카드(말은 책에 녹음된 문장 그대로). 그림이 작아지는 폰의 4장 판에는 안 나옴
    완성하면 카드가 차례로 반짝이며 짧은 이야기를 들려준다. */
 "use strict";
 KP.game({
@@ -10,6 +14,7 @@ KP.game({
   name: "순서대로 놓기",
   cat: "bigkid",
   levels: 3,
+  hardMiss: 3, // 한 판에 여러 번 답하므로 3번 틀려야 "힘든 판"
   score: "⭐",
   setup(ctx) {
     const U = KP.u;
@@ -43,6 +48,21 @@ KP.game({
       .sqCard.shine{animation:sqShine .9s ease-in-out;z-index:3}
       @keyframes sqShine{0%,100%{transform:none}40%{transform:scale(1.14) rotate(-3deg);box-shadow:0 0 0 8px #ffd54a,0 0 34px 10px rgba(255,213,74,.8)}}
       .sqCard.done{background:#fffbe8}
+      /* 동화책 그림 카드 (4:3) */
+      .sqWrap.bk{--cw:min(25vw,40vh,300px)}
+      .sqWrap.bk.n4{--cw:min(19.5vw,36vh,270px)}
+      @media (orientation:portrait){.sqWrap.bk{--cw:min(27vw,240px)}.sqWrap.bk.n4{--cw:min(20.5vw,200px)}}
+      .sqWrap.bk .sqSlot,.sqWrap.bk .sqCard{height:calc(var(--cw)*.76)}
+      .sqWrap.bk .sqTray .sqCard{width:var(--cw);height:calc(var(--cw)*.76)}
+      @media (orientation:portrait){.sqWrap.bk .sqTray .sqCard{width:calc(var(--cw)*1.3);height:calc(var(--cw)*.99)}}
+      /* 2단계 가로 화면: 남는 카드까지 4장이 한 줄에 */
+      @media (orientation:landscape){.sqWrap.bk .sqTray{flex-wrap:nowrap;gap:clamp(8px,1.6vw,22px)}.sqWrap.bk.odd .sqTray .sqCard{width:min(var(--cw),21vw);height:calc(min(var(--cw),21vw)*.76)}}
+      .sqWrap.bk .sqTray{min-height:calc(var(--cw)*.76)}
+      .sqWrap.bk .sqSlot .sqCard{width:auto;height:auto}
+      .sqPic{width:100%;height:100%;object-fit:cover;border-radius:18px;display:block;pointer-events:none}
+      .sqWrap.bk .sqCard{padding:5px;box-sizing:border-box}
+      .sqGhost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.62);line-height:1;opacity:.4;pointer-events:none;padding:5px;box-sizing:border-box;animation:popIn .4s}
+      .sqSlot.filled .sqGhost{display:none}
     `);
     // 이야기: [그림, 작은그림, 말, 꾸밈] — 4장면. 3장면은 s3 (사용할 장면 번호)
     ctx.STORIES = [
@@ -59,7 +79,19 @@ KP.game({
       { name: "밥", easy: 1, no4: 1, s3: [0, 1, 2], steps: [["🤤", "🍙", "배고파요!"], ["😋", "🍙", "냠냠 맛있게 먹어요"], ["🍽️", "", "배불러요!"]] },
       { name: "생일", easy: 1, no4: 1, s3: [0, 1, 2], steps: [["🎂", "", "생일!"], ["🎂", "🎵", "생일 축하합니다"], ["😋", "🍰", "냠냠 맛있게 먹어요"]] },
       { name: "사과", easy: 1, s3: [0, 1, 2], steps: [["🌸", "", "꽃이 활짝 피었어요"], ["🍏", "", "초록 사과!"], ["🍎", "", "빨갛게 익었어요"], ["😋", "🍎", "아삭아삭 맛있어요"]] },
+      // 동화책 그림 이야기 — img: 책, steps: [쪽, "", 그 쪽에 녹음된 문장]
+      { name: "토마토", img: "seed", easy: 1, s3: [0, 1, 3], steps: [["03", "", "물뿌리개 졸졸이가 물을 줘요."], ["07", "", "해님 보며 잎이 쑥쑥 자라요."], ["09", "", "노란 꽃이 피었어요!"], ["11", "", "초록 구슬이 빨갛게 익었어요!"]] },
+      { name: "썰매", img: "sled", easy: 1, s3: [0, 1, 2], steps: [["03", "", "뽀글이가 높은 언덕을 올라가요."], ["04", "", "슈웅! 썰매가 내려가요."], ["05", "", "꽈당! 뽀글이가 눈에 굴렀어요."], ["06", "", "괜찮아, 처음엔 다 넘어져."]] },
+      { name: "목욕", img: "bath", easy: 1, s3: [0, 1, 3], steps: [["01", "", "얼굴도 손도 흙투성이!"], ["05", "", "짠! 거품 모자 완성!"], ["09", "", "아빠가 물을 살살 부어요."], ["11", "", "뽀송뽀송 수건 망토를 둘러요."]] },
+      { name: "상자 로켓", img: "moon", easy: 1, s3: [0, 1, 3], steps: [["01", "", "이걸로 뭘 만들까?"], ["02", "", "짠! 종이 상자 로켓 완성!"], ["04", "", "부우웅! 로켓이 하늘로 날아올라요."], ["06", "", "쿵! 달에 도착했어요."]] },
+      { name: "찢어진 그림", img: "makeup", s3: [0, 1, 3], steps: [["01", "", "커다란 종이에 쓱쓱 싹싹."], ["03", "", "찌익! 종이가 찢어졌어요."], ["04", "", "흥! 너랑 안 놀아!"], ["12", "", "와, 예쁜 노을 하늘이 됐어요!"]] },
+      { name: "심부름", img: "errand", s3: [0, 2, 3], steps: [["02", "", "엄마가 바구니를 주었어요."], ["03", "", "혼자 갈 수 있을까?"], ["10", "", "곰 아저씨가 웃어요."], ["12", "", "엄마, 다녀왔습니다!"]] },
+      { name: "우유", img: "oops", no4: 1, s3: [0, 1, 2], steps: [["01", "", "아침 먹을 시간이에요."], ["02", "", "앗! 우유가 주르륵 넘쳤어요."], ["05", "", "쓱쓱, 싹싹! 닦으면 돼."]] },
+      { name: "감자", img: "farm", no4: 1, s3: [0, 1, 2], steps: [["06", "", "감자가 데굴데굴 나왔어요!"], ["07", "", "바구니가 감자로 가득 찼어요."], ["09", "", "할머니가 감자랑 옥수수를 쪘어요."]] },
+      { name: "미용실", img: "haircut", no4: 1, s3: [0, 1, 2], steps: [["01", "", "앞이 잘 안 보여!"], ["04", "", "부릉부릉 자동차 의자에 앉아요."], ["12", "", "앞이 잘 보이는 멋진 내가 있어요!"]] },
     ];
+    // 남는 카드로 섞이면 이야기에 들어가도 말이 되는 책끼리 (예: 감자 캐기에 "물뿌리개가 물을 줘요")
+    ctx.MIXUP = { seed: ["farm"], farm: ["seed", "bath"], bath: ["farm"], makeup: ["moon"], moon: ["makeup"] };
     ctx.wrap = U.el("div", "sqWrap");
     ctx.row = U.el("div", "sqRow");
     ctx.tray = U.el("div", "sqTray");
@@ -72,9 +104,11 @@ KP.game({
   start(ctx) {
     ctx.round = 0;
     ctx.last = null;
+    ctx.noBook = false;
     this.next(ctx);
   },
-  art(step) {
+  art(step, book) {
+    if (book) return '<img class="sqPic" alt="" draggable="false" src="assets/books/' + book + "/" + step[0] + '.webp">';
     const [main, sub, , mod] = step;
     let m;
     if (main === "cocoon") m = '<span class="sqMain"><span class="sqLeaf">' + KP.E("🍃") + '</span><span class="sqCocoon"></span></span>';
@@ -100,13 +134,21 @@ KP.game({
     const tok = ++ctx.token;
     const n = lv === 3 ? 4 : 3;
     // no4: 3장면뿐인 이야기(3단계 4장 놓기에는 안 나옴)
-    let pool = ctx.STORIES.filter((s) => (lv === 1 ? s.easy : true) && !(n === 4 && s.no4) && s !== ctx.last);
+    // 동화책 그림은 폰의 4장 판에선 너무 작아서 뺌. 그림을 못 열었으면(ctx.noBook) 이모지 이야기만
+    const small = Math.min(innerWidth, innerHeight) < 600;
+    let pool = ctx.STORIES.filter((s) => (lv === 1 ? s.easy : true) && !(n === 4 && (s.no4 || (s.img && small))) && !(s.img && ctx.noBook));
+    // 최근 5개 이야기는 다시 안 나오게
+    ctx.recent = (ctx.recent || []).slice(0, Math.min(5, pool.length - 2));
+    pool = pool.filter((s) => !ctx.recent.includes(s));
     const story = U.pick(pool);
+    ctx.recent.unshift(story);
     ctx.last = story;
     const steps = n === 4 ? story.steps : story.s3.map((i) => story.steps[i]);
     const pre = 0; // 1단계도 3장 모두 직접 (첫 장면을 놓아 주면 2장 중 고르기라 찍어도 반) — 1단계는 쉬운 이야기만
 
     ctx.wrap.classList.toggle("n4", n === 4);
+    ctx.wrap.classList.toggle("bk", !!story.img);
+    ctx.wrap.classList.toggle("odd", lv === 2);
     ctx.row.innerHTML = "";
     ctx.tray.innerHTML = "";
     ctx.say(pre ? "다음엔 무슨 일이 생길까? 그림을 순서대로 놓아요!" : (n === 4 ? "어떤 순서로 일어났을까? 1부터 4까지 차례로 놓아요!" : "어떤 순서로 일어났을까? 1, 2, 3 순서대로 놓아요!"));
@@ -119,8 +161,16 @@ KP.game({
       return sl;
     });
     const cards = steps.map((s, i) => {
-      const c = U.el("div", "sqCard", this.art(s));
+      const c = U.el("div", "sqCard", this.art(s, story.img));
       c.dataset.i = i;
+      c._say = s[2];
+      const pic = story.img && c.querySelector("img");
+      if (pic)
+        pic.addEventListener("error", () => {
+          if (tok !== ctx.token || !ctx._active || left < n) return;
+          ctx.noBook = true;
+          this.next(ctx);
+        });
       return c;
     });
     // 2단계: 다른 이야기의 그림 1장(남는 카드) — 어디에도 안 들어감
@@ -131,12 +181,23 @@ KP.game({
       const says = new Set(story.steps.map((s) => s[2]));
       const FL = ["🌸", "🌻", "🌼", "🌷"]; // 꽃 그림끼리는 같은 것으로 (꽃 이야기에 🌸 카드도 헷갈림)
       const flower = story.steps.some((s) => FL.includes(s[0]));
-      const others = ctx.STORIES.filter((s) => s !== story).flatMap((s) => s.steps).filter((s) => !mains.has(s[0]) && !says.has(s[2]) && !(flower && FL.includes(s[0])) && s[0] !== "cocoon" && s[0] !== "ball" && !s[3]);
+      const others = story.img
+        ? ctx.STORIES.filter((s) => s.img && s !== story && !(ctx.MIXUP[story.img] || []).includes(s.img)).flatMap((s) => s.steps.map((x) => Object.assign([...x], { book: s.img })))
+        : ctx.STORIES.filter((s) => s !== story && !s.img).flatMap((s) => s.steps).filter((s) => !mains.has(s[0]) && !says.has(s[2]) && !(flower && FL.includes(s[0])) && s[0] !== "cocoon" && s[0] !== "ball" && !s[3]);
       const os = U.pick(others);
-      odd = U.el("div", "sqCard", this.art(os));
+      odd = U.el("div", "sqCard", this.art(os, os.book));
+      odd._say = os[2];
       odd.dataset.i = -1;
     }
-    let left = n - pre;
+    let left = n - pre,
+      missN = 0;
+    // 두 번 틀리면 다음 빈칸에 맞는 그림을 흐리게(그림끼리 맞추며 순서를 배움)
+    const ghost = () => {
+      const s = slots.find((x) => !x.classList.contains("filled"));
+      if (missN < 2 || !s || s.querySelector(".sqGhost")) return;
+      s.appendChild(U.el("div", "sqGhost", this.art(steps[+s.dataset.i], story.img)));
+    };
+    const nextSlot = () => slots.find((x) => !x.classList.contains("filled"));
     for (let i = 0; i < pre; i++) {
       slots[i].appendChild(cards[i]);
       slots[i].classList.add("filled");
@@ -146,23 +207,36 @@ KP.game({
       c.style.setProperty("--i", k);
       ctx.tray.appendChild(c);
       const i = +c.dataset.i;
+      let moving = false; // 아이가 끄는 중(힌트 손가락이 놓을 곳을 물을 때는 제 칸만)
       const d = KP.drag(c, {
         targets: () => slots.filter((s) => !s.classList.contains("filled")),
-        accept: (t) => i >= 0 && +t.dataset.i === i,
+        // 맞는 칸, 또는 '바로 다음 차례' 카드를 다른 빈칸에 놓은 것(순서는 맞음 → 제 칸으로 옮겨 줌)
+        accept: (t) => i >= 0 && (+t.dataset.i === i || (moving && nextSlot() === slots[i])),
+        onPick: () => {
+          moving = true;
+          c._at = performance.now();
+          KP.voice.say(c._say);
+        },
         onReject: (t) => {
+          moving = false;
+          missN++;
+          ctx.after(900, () => tok === ctx.token && left > 0 && ghost());
           if (i < 0) return ctx.miss(t, "다른 그림을 찾아볼까?"); // 이 이야기 그림이 아님
           ctx.miss(t, +t.dataset.i < i ? "음, 이건 조금 나중 일이에요. 다른 그림을 찾아볼까?" : "이건 조금 먼저 일어난 일이에요. 다시 생각해 볼까?");
         },
         onDrop: (t) => {
+          moving = false;
           if (!t) return;
+          t = slots[i];
           d.lock();
           c.style.transform = "";
           c.classList.remove("item");
           t.appendChild(c);
           t.classList.add("filled");
           KP.audio.sfx("snap");
-          KP.voice.say(steps[i][2]);
+          if (performance.now() - (c._at || 0) > 1800) KP.voice.say(steps[i][2]); // 막 집으며 한 말이면 다시 안 함
           left--;
+          ghost();
           if (left === 0) finish();
           else hint();
         },

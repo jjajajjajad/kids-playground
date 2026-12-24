@@ -783,6 +783,23 @@ img.e,
 @keyframes glowLoop {
   50% { opacity: 1; }
 }
+/* 보기 고르기 도움(ctx.choices): 눌러 본 오답은 흐리게, 두 번 틀리면 정답이 은은하게 빛남 */
+.choice.tried {
+  opacity: 0.5;
+}
+:where(.choice.helpGlow) {
+  position: relative; /* :where — 놀이가 정한 자리(absolute)가 있으면 그쪽이 이김 */
+}
+.choice.helpGlow::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 8px rgba(255, 197, 49, 0.85), 0 0 26px 10px rgba(255, 197, 49, 0.6);
+  opacity: 0.35;
+  pointer-events: none;
+  animation: glowLoop 1.4s ease-in-out infinite;
+}
 .hintHand {
   position: fixed;
   z-index: 60;
@@ -1087,10 +1104,12 @@ img.e,
 .bedBear {
   font-size: 130px;
   position: relative;
+  width: fit-content; /* Zzz 가 곰 머리 옆에 붙게 */
+  margin: 0 auto;
 }
 .zzz {
   position: absolute;
-  right: -60px;
+  right: -46px;
   top: 0;
   font-size: 30px;
   animation: zzz 2s ease-in-out infinite;
@@ -1105,7 +1124,8 @@ img.e,
   line-height: 1.3;
 }
 .bedUnlock {
-  font-size: 18px;
+  min-height: 60px;
+  font-size: 20px;
   color: #fff;
   background: rgba(255, 255, 255, 0.15);
   padding: 10px 18px;
@@ -1325,13 +1345,76 @@ img.e,
   animation: cardIn 0.4s backwards;
   animation-delay: calc(var(--i) * 30ms);
 }
-.galItem img {
+.galTh {
+  display: block;
   width: 100%;
   aspect-ratio: 4/3;
-  object-fit: contain;
-  background: #fafafa;
+  background: #f2f4fb;
   border-radius: 14px;
+  overflow: hidden;
+}
+.galTh img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
+}
+.galWait {
+  grid-column: 1 / -1;
+  font-size: 90px;
+  padding: 40px;
+  animation: bob 1.4s ease-in-out infinite;
+}
+/* 종류별로 보기 */
+.galKinds {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 10px;
+  padding: 8px 18px 2px;
+  overflow-x: auto;
+}
+.galKinds:empty {
+  display: none;
+}
+.galKind {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  font-size: 38px;
+  border-radius: 20px;
+  border: 4px solid transparent;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.galKind.sel {
+  border-color: var(--star);
+  background: #fff8dc;
+}
+@media (max-width: 480px) {
+  .galGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 8px 10px 20px; }
+  .galItem { padding: 6px; border-radius: 16px; }
+  .galKinds { gap: 6px; padding: 8px 10px 2px; }
+}
+.viewNav {
+  position: absolute;
+  top: 40%;
+  width: 64px;
+  height: 72px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--night);
+  font-size: 46px;
+  line-height: 1;
+  z-index: 1;
+}
+.viewNav.prev { left: 12px; }
+.viewNav.next { right: 12px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .viewer { gap: 8px; padding: 8px; }
+  .viewImg { max-height: 66%; }
+  .galKind { width: 52px; height: 52px; font-size: 30px; }
 }
 .galDate {
   font-size: 14px;
@@ -1396,6 +1479,7 @@ img.e,
   .act {
     font-size: 24px;
     padding: 4px 8px;
+    min-height: 54px;
     flex: 1 1 0;
     justify-content: center;
   }
@@ -1728,7 +1812,7 @@ img.e,
   }
   .homeTop { padding: 6px 14px 0; }
   .brand h1 { font-size: 24px; }
-  .act { font-size: 22px; padding: 2px 8px; }
+  .act { font-size: 22px; padding: 2px 8px; min-height: 48px; min-width: 52px; justify-content: center; }
   .tabs { flex-direction: row; gap: 6px; padding: 6px 12px 4px; overflow: visible; }
   .tabs .homeMascot { display: none; }
   .tab {
@@ -1783,6 +1867,31 @@ img.e,
   transition: opacity 0.4s, transform 0.4s;
 }
 .timePill.show { opacity: 1; transform: none; }
+.brand .timePill { position: static; align-self: center; margin-left: 14px; white-space: nowrap; }
+.brand .timePill:not(.show) { display: none; }
+/* 태블릿 세로: 자리가 좁아 남은 시간은 제목 아래로, 단추들은 한 줄 유지 */
+@media (min-width: 641px) and (max-width: 1000px) and (orientation: portrait) {
+  .brand { flex-direction: column; align-items: flex-start; gap: 0; }
+  .brand h1 { font-size: 34px; }
+  .brand .timePill { margin-left: 0; align-self: flex-start; font-size: 14px; padding: 2px 10px; }
+  .homeActs { flex-wrap: nowrap; flex: 0 0 auto; }
+}
+/* 저장 공간 문제: 톱니바퀴에 빨간 점 (어른용) */
+.act.setBtn.warn { opacity: 1; }
+.act.setBtn.warn::after {
+  content: ""; position: absolute; right: 2px; top: 2px;
+  width: 14px; height: 14px; border-radius: 50%; background: #e5484d; border: 2px solid #fff;
+}
+.pWarn { background: #fff1f0; border: 2px solid #ffc9c5; border-radius: 16px; padding: 12px 14px; font-size: 15px; line-height: 1.55; }
+.pWarn .chip { margin-top: 8px; background: #fff; }
+.pErr { font-size: 13px; line-height: 1.6; max-height: 30vh; overflow: auto; margin: 8px 0; word-break: break-all; }
+/* 폰 가로 잠금판: 안내는 왼쪽, 숫자판은 오른쪽 (예전엔 맨 아래 0·지우기·별 모으기 단추가 잘렸음) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .gateBox.keypad { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; align-content: center; justify-items: center; width: min(780px, 100%); }
+  .gateBox.keypad > * { grid-column: 1; }
+  .gateBox.keypad > .gateKeys { grid-column: 2; grid-row: 1 / span 6; align-self: center; }
+  .gateBox.keypad .gateKey { height: 56px; }
+}
 .timePill.soon { background: #ffe0e0; color: #c62828; animation: pillPulse 1s ease-in-out infinite; }
 @keyframes pillPulse { 50% { transform: scale(1.08); } }
 

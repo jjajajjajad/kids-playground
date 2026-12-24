@@ -11,6 +11,9 @@
      snap: true                         // 맞으면 자리 가운데로 쏙 이동
      pad: 24                            // 자리 판정 여유(px)
    })
+   - 어느 자리에 놓았나: 물건 가운데가 들어간 자리(여럿이면 가까운 쪽), 없으면 손가락이 들어간 자리.
+     물건 옆쪽을 잡고 끌면 손가락과 물건 가운데가 다른 자리를 가리킬 수 있음 → 한쪽만 accept 가 맞으면 맞는 쪽,
+     그 밖에는 눈에 보이는 물건 가운데 쪽. 거의 안 움직였으면(콕 누름) 손가락 자리만 봄.
    반환: { lock(), unlock(), home() }
    - 틀리거나 빈 곳에 놓으면 제자리로 부드럽게 돌아간다.
    - snap 후 onDrop 에서 target.appendChild(el) 등 재배치를 하면 된다.
@@ -26,9 +29,12 @@
       sy = 0,
       dx = 0,
       dy = 0,
+      ox = 0, // 끌기 전 물건 가운데
+      oy = 0,
       locked = false,
       hover = null;
     const pad = o.pad == null ? 24 : o.pad;
+    const TAP = 14; // 이보다 덜 움직였으면 콕 누른 것
     el.classList.add("draggable");
     el.style.touchAction = "none";
 
@@ -42,9 +48,17 @@
       return targets().find((t) => o.accept(t, el)) || null;
     };
     function hit(x, y) {
+      const ts = targets(),
+        f = near(ts, x, y);
+      if (Math.hypot(dx, dy) < TAP) return f;
+      const c = near(ts, ox + dx, oy + dy);
+      if (!c || !f || c === f) return c || f;
+      return o.accept && !o.accept(c, el) && o.accept(f, el) ? f : c;
+    }
+    function near(ts, x, y) {
       let best = null,
         bd = 1e9;
-      for (const t of targets()) {
+      for (const t of ts) {
         const r = t.getBoundingClientRect();
         if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) {
           const d = KP.u.dist(x, y, r.left + r.width / 2, r.top + r.height / 2);
@@ -83,6 +97,12 @@
       sx = e.clientX;
       sy = e.clientY;
       dx = dy = 0;
+      // 돌아가는 중에 다시 집어도 맞게: 지금 밀려 있는 만큼 빼면 원래 가운데
+      const r0 = el.getBoundingClientRect(),
+        m0 = /^matrix\(([^)]+)\)/.exec(getComputedStyle(el).transform),
+        mv = m0 ? m0[1].split(",").map(Number) : [];
+      ox = r0.left + r0.width / 2 - (mv[4] || 0);
+      oy = r0.top + r0.height / 2 - (mv[5] || 0);
       el.style.transition = "";
       el.classList.add("dragging");
       KP.audio && KP.audio.sfx("pick");

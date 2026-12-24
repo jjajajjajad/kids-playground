@@ -1,8 +1,11 @@
 /* 규칙 찾기 — 줄의 다음에 올 것을 끌어서 빈칸에 쏙!
-   1단계: AB AB (보기 3개 — 세 번째 보기는 줄에 있는 그림과 닮은 것(🍎→🍏)이라 '줄에 없는 것 빼기'로 2택이 되지 않음)
+   1단계: AB AB (보기 3개 — 세 번째 보기는 같은 묶음의 확실히 다른 그림. 예전엔 닮은 것(🐶→🐕, 🟡→🟨)이라
+          규칙을 알아도 틀렸음 → 닮은 보기는 3단계로 옮김)
    2단계: AAB · ABC (보기 3개)
    3단계: ABB · AABB · 두 가지 속성(모양은 번갈아, 색은 두 개씩) (보기 3~4개)
-   - 판이 시작되면 줄이 순서대로 통통 튀며 리듬으로 들려줌
+   - 안내가 끝나면 줄을 차례로 통통 튀며 이름을 불러 줌("사과! 바나나! 사과! 바나나!") → 빈칸 흔들
+   - 틀리면 배우기: 고른 보기는 흐려지고, 같은 그림끼리 같은 색 칸이 되며 이름을 다시 불러 줌. 두 번 틀리면 맞는 보기가 통통
+   - 보기를 두 번 콕 누르면 끌지 않아도 빈칸으로 들어감. 빈칸 판정도 넓게(60px)
    - 맞으면 줄 전체가 순서대로 튀며 리듬 소리
    - 힌트: 첫 번째는 줄을 다시 들려주고 빈칸을 흔들기만, 두 번째부터 정답 보기를 가리킴 */
 "use strict";
@@ -25,6 +28,15 @@ KP.game({
       .ptCell.slot.filled .q{display:none}
       @keyframes ptQ{50%{transform:scale(1.18) rotate(8deg)}}
       .ptCell.beat{animation:ptBeat .32s}
+      /* 틀린 뒤: 같은 그림끼리 같은 색 칸 → 되풀이가 눈에 보이게 */
+      .ptRow.tint .ptCell:not(.slot)[data-sym="0"]{background:#ffe08a}
+      .ptRow.tint .ptCell:not(.slot)[data-sym="1"]{background:#a9dcff}
+      .ptRow.tint .ptCell:not(.slot)[data-sym="2"]{background:#ffc4d8}
+      .ptRow.tint .ptCell:not(.slot)[data-sym="3"]{background:#c4efb4}
+      .ptOpt.off{opacity:.35;pointer-events:none;filter:grayscale(.6)}
+      .ptOpt.here{animation:ptHere .8s ease-in-out infinite;box-shadow:0 0 0 6px var(--sun),0 8px 0 rgba(47,58,102,.14)}
+      .ptOpt.here.dragging,.ptCell .ptOpt.here{animation:none;box-shadow:none}
+      @keyframes ptHere{50%{transform:translateY(-8%) scale(1.06)}}
       @keyframes ptBeat{40%{transform:translateY(-18%) scale(1.12)}}
       .ptOpts{display:flex;gap:clamp(14px,3vw,34px);justify-content:center;flex-wrap:wrap}
       .ptOpt{width:clamp(92px,13vw,136px);height:clamp(92px,13vw,136px);border-radius:28px;background:#fff;box-shadow:0 8px 0 rgba(47,58,102,.14);display:flex;align-items:center;justify-content:center;font-size:clamp(64px,9.4vw,100px);line-height:1;animation:itemIn .35s backwards cubic-bezier(.2,1.4,.4,1);animation-delay:calc(var(--i,0)*70ms + .2s)}
@@ -45,6 +57,9 @@ KP.game({
       [["🚗", "자동차"], ["🚌", "버스"], ["🚒", "소방차"], ["🚀", "로켓"], ["🚲", "자전거"]],
       [["☀️", "해님"], ["🌙", "달님"], ["⭐", "별"], ["☁️", "구름"], ["🌈", "무지개"]],
       [["🔴", "빨강"], ["🔵", "파랑"], ["🟡", "노랑"], ["🟢", "초록"], ["🟣", "보라"]],
+      [["🍪", "쿠키"], ["🍦", "아이스크림"], ["🍩", "도넛"], ["🍕", "피자"], ["🍞", "빵"]],
+      [["🐳", "고래"], ["🐙", "문어"], ["🦀", "꽃게"], ["🐢", "거북이"], ["🐧", "펭귄"]],
+      [["⚽", "공"], ["🎈", "풍선"], ["🎁", "선물"], ["🥁", "북"], ["🧩", "퍼즐"]],
     ];
     // 두 가지 속성: 모양 × 색
     ctx.SHAPE2 = {
@@ -53,7 +68,7 @@ KP.game({
       heart: { name: "하트", r: "❤️", b: "💙", y: "💛", g: "💚" },
     };
     ctx.COLORN = { r: "빨간", b: "파란", y: "노란", g: "초록" };
-    // 1단계 닮은 보기 (그림이 비슷한 것) — 이름이 같은 것은 그림만, 다른 것(판다·체리·구급차·주황 — 멜론은 음성이 없어 수박은 뺌)은 [그림, 이름]
+    // 3단계 닮은 보기 (그림이 비슷한 것) — 이름이 같은 것은 그림만, 다른 것(판다·체리·구급차·주황 — 멜론은 음성이 없어 수박은 뺌)은 [그림, 이름]
     // (예전엔 모두 원래 이름으로 불러 🟠 를 "빨강", 🐼 를 "곰" 이라고 말했음)
     ctx.LOOK = { "🍎": "🍏", "🍓": ["🍒", "체리"], "🐶": "🐕", "🐱": "🐈", "🐰": "🐇", "🐻": ["🐼", "판다"], "🚗": "🚙", "🚌": "🚎", "🚒": ["🚑", "구급차"], "☀️": "🌞", "🌙": "🌛", "⭐": "🌟", "🔴": ["🟠", "주황"], "🔵": "🟦", "🟡": "🟨", "🟢": "🟩", "🟣": "🟪" };
     ctx.NOTES = ["C5", "E5", "G5", "A5"];
@@ -90,7 +105,8 @@ KP.game({
   make(ctx) {
     const U = KP.u,
       lv = ctx.level;
-    const rule = U.pick(lv === 1 ? ["AB"] : lv === 2 ? ["AAB", "ABC"] : ["ABB", "AABB", "TWO", "TWO"]);
+    const pool = lv === 1 ? ["AB"] : lv === 2 ? ["AAB", "ABC"] : ["ABB", "AABB", "TWO", "TWO"];
+    const rule = U.pick(pool);
     if (rule === "TWO") {
       const [sa, sb] = U.sample(Object.keys(ctx.SHAPE2), 2);
       const [ca, cb] = U.sample(["r", "b", "y", "g"], 2);
@@ -106,7 +122,8 @@ KP.game({
       return { seq, answer, options: U.shuffle([answer, sameShape, sameColor]), rule, two: true };
     }
     const syms = [...new Set(rule)];
-    const set = U.pick(ctx.SETS);
+    const set = U.pick(ctx.SETS.filter((x) => x !== ctx.lastSet)); // 같은 묶음이 연달아 나오지 않게
+    ctx.lastSet = set;
     const items = U.sample(set, syms.length + 1).map(([em, name], k) => ({ em, name, sym: k }));
     const symItem = {};
     syms.forEach((s, k) => (symItem[s] = items[k]));
@@ -117,7 +134,7 @@ KP.game({
     const answer = symItem[rule[shown % P]];
     let options = syms.map((s) => symItem[s]);
     const nOpt = 3; // 1단계도 보기 3개 (2개면 찍어도 반은 맞음 — 열쇠 별 규칙)
-    if (lv === 1) {
+    if (lv === 3) {
       // 줄의 두 그림 중 닮은 그림이 있는 것 하나를 골라 그 닮은 것을 세 번째 보기로
       const lk = U.shuffle(options.filter((o) => ctx.LOOK[o.em]));
       if (lk.length) {
@@ -149,40 +166,82 @@ KP.game({
     ctx.row.appendChild(slot);
     ctx.ptSize();
     let busy = false;
+    let run = 0, // 새로 들려주기 시작하면 앞 것은 멈춤(두 줄이 겹쳐 튀지 않게)
+      missN = 0;
+    // 이름을 하나씩 부르며 줄을 짚어 줌 → 끝나면 빈칸 흔들
+    const chant = async () => {
+      const r = ++run;
+      for (let k = 0; k < cells.length; k++) {
+        if (busy || r !== run || ctx.g !== g || !ctx._active) return;
+        U.replay(cells[k], "beat");
+        A.note(ctx.NOTES[+cells[k].dataset.sym % 4], { inst: "marimba", dur: 0.3, vol: 0.16 });
+        await Promise.all([ctx.wait(420), Promise.race([KP.voice.say(g.seq[k].name + "!"), ctx.wait(1500)])]);
+      }
+      if (!busy && r === run && ctx.g === g) {
+        U.replay(slot, "wig");
+        KP.voice.say("다음은 뭐가 올 차례일까?", { queue: true });
+      }
+    };
     const beat = (upto, then) => {
+      const r = ++run;
       const all = [...cells, ...(slot.classList.contains("filled") ? [slot] : [])].slice(0, upto);
       all.forEach((c, k) =>
         ctx.after(k * 330, () => {
+          if (r !== run || ctx.g !== g) return;
           U.replay(c, "beat");
           const sym = +c.dataset.sym;
           A.note(ctx.NOTES[sym % 4], { inst: "marimba", dur: 0.3, vol: 0.26 });
         })
       );
-      if (then) ctx.after(all.length * 330 + 150, then);
+      if (then) ctx.after(all.length * 330 + 150, () => r === run && ctx.g === g && then());
     };
     const opts = g.options.map((it, i) => {
       const o = U.el("div", "ptOpt item", KP.E(it.em));
       o.style.setProperty("--i", i);
       const right = it === g.answer;
       ctx.opts.appendChild(o);
-      let lastTap = 0;
+      let lastTap = 0,
+        held = false;
+      // 손가락이 얼마나 움직였나(콕 누른 것과 끈 것 구별)
+      const gone = { x: 0, y: 0, x0: 0, y0: 0 };
+      const still = () => Math.abs(gone.x) + Math.abs(gone.y) < 14;
+      // 틀림: 고른 보기는 흐려지고, 같은 그림끼리 색 칸 + 이름을 다시 불러 줌
+      const wrong = () => {
+        if (busy) return;
+        missN++;
+        ctx.miss(o, "아깝다! 줄을 다시 들어 봐요.");
+        ctx.after(500, () => o.classList.add("off"));
+        ctx.row.classList.add("tint");
+        if (missN >= 2) opts.find((x) => x.dataset.right).classList.add("here");
+        ctx._stuck = 0; // 바로 아래에서 줄을 다시 들려주므로 빠른 힌트 손가락은 필요 없음(말이 겹침)
+        const r = ++run;
+        ctx.after(2300, () => r === run && !busy && ctx.g === g && chant());
+      };
       const d = KP.drag(o, {
-        targets: () => (busy ? [] : [slot]),
+        targets: () => (busy || (held && still()) ? [] : [slot]), // 콕 누르기만 한 것은 놓기로 보지 않음(낮은 화면에서 60px 여유에 걸림)
         accept: () => right,
-        onReject: () => {
-          ctx.miss(o, U.pick(["음, 다시 볼까요? 다음은 뭐가 올 차례일까?", "아깝다! 줄을 다시 들어 봐요.", "다시 생각해 봐요!"]));
-          ctx.after(900, () => beat(cells.length));
-        },
+        pad: 60,
+        onPick: () => ((held = true), run++), // 줄 이름 부르던 것 멈춤
+        onReject: wrong,
         onDrop: (t) => {
           if (!t) {
             const now = performance.now();
-            if (now - lastTap > 2500) {
-              lastTap = now;
-              KP.voice.say(it.name + "! 빈칸으로 끌어 봐요.");
-            }
+            // 콕 = 이름, 한 번 더 콕(3초 안) = 빈칸으로 (끌기가 서툰 아이)
+            const tapped = still();
+            if (tapped && lastTap && now - lastTap < 3000) return right ? place() : wrong();
+            if (tapped) lastTap = now;
+            KP.voice.say(it.name + "! 빈칸으로 끌어 봐요.");
             return;
           }
+          place();
+        },
+      });
+      o.addEventListener("pointerdown", (e) => ((gone.x0 = e.clientX), (gone.y0 = e.clientY), (gone.x = gone.y = 0)));
+      o.addEventListener("pointermove", (e) => ((gone.x = e.clientX - gone.x0), (gone.y = e.clientY - gone.y0)));
+      const place = () => {
+          if (busy) return;
           busy = true;
+          run++;
           d.lock();
           o.style.transform = "";
           slot.dataset.sym = it.sym;
@@ -200,22 +259,23 @@ KP.game({
               if (ok) this.next(ctx);
             })
           );
-        },
-      });
+      };
       o.dataset.right = right ? "1" : "";
       return o;
     });
     ctx.ptSize(); // 보기 줄 높이까지 알고 다시 맞춤
-    ctx.say(g.two ? "모양도 색도 잘 봐요! 빈칸에는 무엇이 올까요?" : "줄을 잘 봐요! 빈칸에 올 것을 끌어다 넣어요.");
-    // 처음에 줄을 리듬으로 들려주기
-    ctx.after(700, () => beat(cells.length, () => U.replay(slot, "wig")));
+    ctx.row.classList.remove("tint");
+    const intro = ctx.say(g.two ? "모양도 색도 잘 봐요! 빈칸에는 무엇이 올까요?" : "줄을 잘 봐요! 빈칸에 올 것을 끌어다 넣어요.");
+    // 안내가 끝나면 줄을 이름으로 불러 주기 (아이가 먼저 집으면 멈춤)
+    const r0 = run;
+    Promise.all([ctx.wait(700), Promise.race([intro, ctx.wait(5000)])]).then(() => r0 === run && !busy && ctx.g === g && ctx._active && chant());
     // 힌트 2단계: 첫 힌트(8초)는 줄을 리듬으로 다시 들려주고 빈칸만 흔들기(정답은 안 가리킴) →
     // 두 번째부터 정답 보기를 가리킴(가리킨 판은 열쇠 별 없음 — 정답 보기는 data-right 라 자동)
     const hk = (ctx.ptHintK = (ctx.ptHintK || 0) + 1);
     ctx.hint(() => {
       if (busy || hk !== ctx.ptHintK) return null;
-      beat(cells.length, () => U.replay(slot, "wig"));
-      ctx.after(3400, () => {
+      ctx.after(1700, () => !busy && ctx.g === g && chant()); // "줄을 잘 봐요!" 뒤에 이름 부르기
+      ctx.after(9000, () => {
         if (!busy && hk === ctx.ptHintK && ctx.g === g) ctx.hint(() => opts.find((o) => o.dataset.right), "빈칸에 들어갈 것을 끌어다 놓아요!");
       });
       return slot;

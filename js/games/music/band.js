@@ -7,7 +7,10 @@
    - 소리: 실제 녹음 샘플(KP.sampler, assets/sounds — CC0·MIT, LICENSES.md). 못 불러오면 예전 합성음으로 대신
    - 빠르기 🐢🚶🐇, 분위기 🎉 신나게 / 🌙 잔잔하게
    1단계: 자리 2개 / 2단계: 자리 4개 (자유 합주 — 2명 이상이 몇 마디 함께 연주하면 칭찬, 자주 부르지 않음)
-   3단계: 따라 해 봐요 — 들려준 조합(2~3명)을 듣고 똑같이 무대에 올리기 (보기는 늘 6명)
+   3단계: 따라 해 봐요 — 들려준 연주자를 듣고 똑같이 무대에 올리기 (보기는 늘 6명)
+     첫 판은 1명("누구 소리일까요?") → 2명 → 2~3명 (도움을 많이 받은 판 다음은 다시 적게)
+     여럿이면 한 명씩 차례로 들려준 뒤 다 같이 — 무대 물음표가 지금 연주하는 자리에서 폴짝
+     틀리면 누른 악기 소리를 들려주고 문제를 저절로 다시 들려줌. 두 번 틀리면 보기를 줄이고, 세 번이면 정답 카드가 반짝
    🎶 마음대로(어느 단계든): 자리 6개, 문제·칭찬·재촉·단계 넘김 없이 넣고 빼며 계속 듣기 (켜 둔 상태 기억 band:free)
    공용: _shared/clay-stage.js · doll-actor.js · doll-follow.js · sampler.js · play-feedback.js */
 "use strict";
@@ -47,6 +50,8 @@ KP.game({
       .bnSpot.dropHover i{border-color:#ffd23f;border-style:solid;background:radial-gradient(ellipse,rgba(255,215,90,.6),rgba(255,215,90,0) 72%)}
       .bnSpot.ask i{animation:bnAsk .55s ease-out}
       @keyframes bnAsk{30%{border-color:#ffd23f;scale:1.15}}
+      .bnSpot.ask b{animation:bnAskQ .5s ease-out}
+      @keyframes bnAskQ{35%{translate:0 -28%;scale:1.35}}
       .bnHit{pointer-events:auto!important;touch-action:none;border-radius:30%;z-index:5}
       .bnHit img{width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none}
       .bnHit.dragging img{opacity:.9}
@@ -78,6 +83,10 @@ KP.game({
       .bnCard.on{opacity:.38}
       .bnCard.dragging{z-index:60;opacity:1;background:transparent;box-shadow:none}
       .bnCard.locked{filter:saturate(.7)}
+      /* 3단계 도움: 아닌 카드는 흐리게(못 누름), 정답 카드는 반짝 */
+      .bnCard.nope{opacity:.22;pointer-events:none}
+      .bnCard.want::after{content:"";position:absolute;inset:-4px;border-radius:30px;pointer-events:none;box-shadow:0 0 0 6px #ffd23f,0 0 24px 8px rgba(255,215,90,.9);animation:bnWant 1s ease-in-out infinite}
+      @keyframes bnWant{0%,100%{opacity:.35}50%{opacity:1}}
       @media (orientation:portrait){
         .bnCard{width:clamp(70px,19vw,104px);height:clamp(70px,19vw,104px)}
         .bnBench{max-width:calc(3 * clamp(70px,19vw,104px) + 2 * 12px + 30px);gap:10px 12px}
@@ -272,8 +281,8 @@ KP.game({
     // 공연장 그림(1600×900): 지평선·화각·잘릴 때 남길 곳(무대 가운데)·조명(위)
     ctx.BG = { file: IMG + "bg.jpg", img: [1600, 900], vh: 0.5, near: 0.2, fov: 30, focus: [0.5, 0.56], focusP: [0.5, 0.6], sun: [0.1, 1, 0.9], sunCol: "#fff0d6" };
 
-    // 셋째 칸: 말할 문장 ('신나게'는 녹음이 없어 녹음된 "신나게 놀아요!"로, '잔잔하게'는 녹음 대기 — tools/out/new-voice/band.txt)
-    const MOODS = [["fun", "🎉", "신나게 놀아요!"], ["calm", "🌙", "잔잔하게"]];
+    // 셋째 칸: 말할 문장
+    const MOODS = [["fun", "🎉", "신나게"], ["calm", "🌙", "잔잔하게"]];
     const TEMPOS = [["🐢", 84, "느리게"], ["🚶", 104, "보통"], ["🐇", 126, "빠르게"]];
     let mood = KP.store.get("band:mood", "fun");
     if (!MOODS.some((m) => m[0] === mood)) mood = "fun";
@@ -331,10 +340,10 @@ KP.game({
       if (jam || ctx.level < 3) sayStart(); // 3단계로 돌아가면 문제 문구는 nextCopy 가 말함
     });
     ctl.append(gMood, gTempo, gJam);
-    /** 첫 안내 — 말풍선 글자는 그대로, 말은 자연 음성이 있는 문장으로 (카드를 콕 누르면 무대에 올라감) */
+    /** 첫 안내 (카드를 콕 누르면 무대에 올라감) */
     function sayStart() {
-      if (jam) ctx.say("마음대로 연주해요!", "동물 친구들을 콕 눌러 보세요!");
-      else ctx.say("동물 친구를 무대에 올려 봐요!", "동물 친구를 눌러 봐요!");
+      if (jam) ctx.say("마음대로 연주해요!");
+      else ctx.say("동물 친구를 무대에 올려 봐요!");
     }
     const bEar = U.btn(KP.ui("listen", "👂"), "bnEar");
     paintSel();
@@ -400,6 +409,8 @@ KP.game({
       target = [],
       roundId = 0,
       copyRound = 0,
+      tries = 0, // 3단계 이번 판에서 틀린 횟수
+      lastTries = 0, // 지난 판에서 틀린 횟수 (많으면 다음 판은 적은 수로)
       earWait = false, // 들려주기를 기다리는 중(다시 듣기 연타로 안내가 겹치지 않게)
       done = false;
     const occupant = (i) => PLAYERS.find((p) => where[p.id] === i);
@@ -418,9 +429,34 @@ KP.game({
       place(id, free);
     }
     function wrongPick(id, el) {
+      if (done || preview || earWait) return;
       U.replay(cards[id], "wrong");
-      ctx.miss(el, "다시 들어 볼까요?");
-      checkLevel();
+      ctx.miss(el, "다시 들어 볼까요?", tries >= 2 ? { soft: true } : {}); // 도움을 받는 중엔 단계 계산에 안 넣음
+      tries++;
+      ctx._stuck = 0; // 도움은 아래 순서(다시 들려주기 → 보기 줄이기 → 반짝)로 — 공용 '빠른 힌트'가 듣기 단추를 또 가리키지 않게
+      if (ctx.level !== curLevel) {
+        // 단계가 내려가 자유 합주로 바뀜 → 무엇을 하는지 다시 말해 줌
+        checkLevel();
+        ctx.after(1500, () => mode === "free" && sayStart());
+        return;
+      }
+      // 누른 악기는 이런 소리 → 문제를 다시 들려줌 (비교해서 듣게)
+      if (T.on || A.ctx()) tasteOf(id);
+      paintHelp();
+      earWait = true;
+      lockAll(true);
+      const my = roundId;
+      ctx.after(1700, () => my === roundId && startPreview());
+    }
+    /** 3단계 도움: 두 번 틀리면 보기를 정답 + 1명으로 줄이고, 세 번이면 정답 카드가 반짝 */
+    function paintHelp() {
+      const extra = tries >= 2 ? PLAYERS.map((p) => p.id).filter((id) => !target.includes(id) && where[id] == null) : [];
+      const keep = extra[copyRound % Math.max(1, extra.length)];
+      PLAYERS.forEach((p) => {
+        const yes = target.includes(p.id);
+        cards[p.id].classList.toggle("nope", mode === "copy" && tries >= 2 && !yes && (tries >= 3 || p.id !== keep));
+        cards[p.id].classList.toggle("want", mode === "copy" && tries >= 3 && yes && where[p.id] == null);
+      });
     }
     function place(id, i) {
       const prev = where[id];
@@ -460,7 +496,16 @@ KP.game({
       if (mode === "free") {
         if (!any) ctx.hint(() => benchFirst(), "동물 친구를 무대에 올려 봐요!");
         else ctx.hint(null);
-      } else if (!done && !preview) checkCopy();
+      } else if (!done && !preview) {
+        paintHelp();
+        checkCopy();
+        if (!done) copyHint();
+      }
+    }
+    /** 3단계 힌트: 보통은 다시 듣기 단추, 세 번 틀린 뒤엔 정답 카드 */
+    function copyHint() {
+      if (tries >= 3) ctx.hint(() => { const id = target.find((x) => where[x] == null); return id ? cards[id] : bEar; }, "동물 친구를 눌러 봐요!", { answer: true });
+      else ctx.hint(() => bEar, "다시 들어 볼까요?");
     }
     function benchFirst() {
       const p = PLAYERS.find((x) => where[x.id] == null);
@@ -903,9 +948,10 @@ KP.game({
     function beatVis(b) {
       const n = bulbs.length;
       bulbs.forEach((el, i) => el.classList.toggle("on", b.down ? i % 2 === 0 : (i + b.beat) % 4 === 0));
-      cones.forEach((c) => c.classList.toggle("on", b.down || (b.live && b.live.includes(c.dataset.id) && b.beat % 2 === 0)));
-      if (preview) {
-        spots.forEach((s) => U.replay(s.el, "ask"));
+      cones.forEach((c) => c.classList.toggle("on", b.down || (!b.pv && b.live && b.live.includes(c.dataset.id) && b.beat % 2 === 0)));
+      if (b.pv) {
+        // 들려주기: 지금 연주하는 사람의 자리 물음표만 폴짝
+        b.live.forEach((id) => spots[target.indexOf(id)] && U.replay(spots[target.indexOf(id)].el, "ask"));
         return;
       }
       for (const id of b.live || []) {
@@ -969,11 +1015,11 @@ KP.game({
         const src = preview || players;
         const live = [];
         src.forEach((p, id) => {
-          if (s < p.start) return;
+          if (s < p.start || (p.bars && !p.bars.includes(bar))) return;
           live.push(id);
           if (!muted) byId[id].play(mood, sb, bar, w, d, preview ? () => {} : queueHit(id));
         });
-        if (sb % 2 === 0 && !muted) beats.push({ t: now + w, beat: sb / 2, down: sb === 0, live: preview ? [] : live });
+        if (sb % 2 === 0 && !muted) beats.push({ t: now + w, beat: sb / 2, down: sb === 0, live, pv: !!preview });
         T.step++;
         T.nextT += d;
       }
@@ -1033,6 +1079,7 @@ KP.game({
         if (where[p.id] != null) killDoll(p.id);
         where[p.id] = null;
         cards[p.id].classList.remove("on");
+        cards[p.id].classList.remove("nope", "want");
         cards[p.id].style.transform = "";
         drags[p.id].unlock();
       });
@@ -1046,6 +1093,7 @@ KP.game({
         resetAll();
         bEar.style.display = "";
         copyRound = 0;
+        tries = lastTries = 0;
         nextCopy();
         return;
       }
@@ -1076,14 +1124,16 @@ KP.game({
       resetAll();
       done = false;
       const my = roundId;
-      const k = copyRound < 2 ? 2 : U.pick([2, 3]);
+      lastTries = tries;
+      tries = 0;
+      const k = copyRound === 0 ? 1 : copyRound < 3 || lastTries >= 2 ? (lastTries >= 3 ? 1 : 2) : U.pick([2, 3]);
       target = U.sample(PLAYERS.map((p) => p.id), k);
       makeSpots(k, true);
       bEar.classList.remove("go");
       lockAll(true);
       ctx.hint(null);
       earWait = true; // 첫 들려주기 전에는 다시 듣기 단추를 막음
-      await Promise.race([ctx.say("잘 들어 보세요!"), ctx.wait(3000)]);
+      await Promise.race([ctx.say(k === 1 ? "잘 들어 보세요! 누구 소리일까요?" : "잘 들어 보세요!"), ctx.wait(4000)]);
       if (my !== roundId || !ctx._active) return;
       startPreview();
     }
@@ -1091,19 +1141,15 @@ KP.game({
       earWait = false;
       if (!ctx._active || mode !== "copy" || done || preview) return;
       lockAll(true);
+      ctx.hint(null); // 들려주는 동안 힌트 말이 악기 소리를 덮지 않게
       bEar.classList.remove("go");
-      const was = T.on;
+      // 무대에 이미 있는 친구 소리는 잠깐 쉬고 들려주기: 한 명이면 2마디, 여럿이면 한 명씩 1마디 → 다 같이 1마디
+      const b0 = T.on ? Math.ceil(T.step / 8) : 0,
+        k = target.length;
       preview = new Map();
-      // 무대에 이미 있는 친구 소리는 잠깐 쉬고, 들려줄 조합만 2마디
-      if (was) {
-        const s0 = Math.ceil(T.step / 8) * 8;
-        target.forEach((id) => preview.set(id, { start: s0 }));
-        preview.endBar = s0 / 8 + 2;
-      } else {
-        startT();
-        target.forEach((id) => preview.set(id, { start: 0 }));
-        preview.endBar = 2;
-      }
+      target.forEach((id, i) => preview.set(id, { start: b0 * 8, bars: k === 1 ? [b0, b0 + 1] : [b0 + i, b0 + k] }));
+      preview.endBar = b0 + (k === 1 ? 2 : k + 1);
+      if (!T.on) startT();
     }
     function endPreview() {
       preview = null;
@@ -1113,8 +1159,9 @@ KP.game({
       } else stopT();
       lockAll(false);
       bEar.classList.add("go");
-      ctx.say("똑같이 꾸며 봐요!", "이제 똑같이 눌러 봐요!");
-      ctx.hint(() => bEar, "다시 들어 볼까요?");
+      paintHelp();
+      ctx.say(tries ? "이제 똑같이 눌러 봐요!" : "똑같이 꾸며 봐요!");
+      copyHint();
       checkCopy();
     }
     function checkCopy() {
@@ -1135,7 +1182,10 @@ KP.game({
         muted = false;
         if (!ok || my !== roundId) return;
         copyRound++;
-        if (ctx.level < 3) return checkLevel();
+        if (ctx.level < 3) {
+          checkLevel(); // 힘든 판이 이어져 자유 합주로 내려감
+          return sayStart();
+        }
         nextCopy();
       });
     }

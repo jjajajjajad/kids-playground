@@ -189,7 +189,16 @@
   /** 동물 정보 {name, cry, move}: 도안 동물(T) 또는 🧸 3D 인형 친구(tid "doll" + species, doll.js) — 모르는 것은 null */
   const DOLL = () => (KP.DOLL && KP.DOLL.ok ? KP.DOLL : null);
   // 찾기 놀이 카드 그림 (이름 → 이모지)
-  const FIND_EM = { 공룡: "🦖", 강아지: "🐶", 거북이: "🐢", 곰: "🐻", 나비: "🦋", 돼지: "🐷", 물고기: "🐟", 사자: "🦁", 새: "🐦", 코끼리: "🐘", 토끼: "🐰", 고양이: "🐱", 판다: "🐼", 여우: "🦊", 펭귄: "🐧", 오리: "🦆", 병아리: "🐥", 원숭이: "🐵", 호랑이: "🐯", 개구리: "🐸", 양: "🐑", 소: "🐮", 말: "🐴", 기린: "🦒", 다람쥐: "🐿️", 부엉이: "🦉", 고래: "🐳", 문어: "🐙", 햄스터: "🐹", 코알라: "🐨" };
+  /* 부탁하는 간식 (3D 모형 이름 → 그림·말) · 동물마다 좋아하는 것 */
+  const FOODS = {
+    apple: { em: "🍎", say: "사과 주세요!" },
+    carrot: { em: "🥕", say: "당근 주세요!" },
+    corn: { em: "🌽", say: "옥수수 주세요!" },
+    banana: { em: "🍌", say: "바나나 주세요!" },
+    berry: { em: "🍓", say: "딸기 주세요!" },
+  };
+  const REST = 15000; // 부탁을 들어준 뒤 다음 부탁까지 (예전 5초는 자유롭게 놀 틈이 없었음, 2026-12-24)
+  const FOOD_LIKE = { 토끼: ["carrot", "apple"], 코끼리: ["banana", "apple", "corn"], 곰: ["berry", "apple"], 돼지: ["corn", "apple", "carrot"], 거북이: ["carrot", "apple"] };
   const tOf = (it) => (!it ? null : it.tid === "doll" ? (DOLL() && DOLL().ok(it.species) ? DOLL().tOf(it.species) : null) : T[it.tid] || null);
   KP.zooT = tOf;
 
@@ -457,6 +466,8 @@
         .zpCard{position:relative;background:#fff;border-radius:26px;padding:10px 8px 8px;box-shadow:0 7px 0 rgba(47,58,102,.12);display:flex;flex-direction:column;align-items:center;gap:2px;animation:cardIn .4s backwards;animation-delay:calc(var(--i)*35ms)}
         .zpCard:active{transform:translateY(5px)}
         .zpCard .zpThumb{width:100%;aspect-ratio:200/150}
+        /* 태블릿 가로: 카드를 7칸으로 → 아래에 숨어 있던 3D 인형도 밀지 않고 바로 보임 (2026-12-24) */
+        @media (orientation:landscape) and (min-height:500px){.zpChoose{grid-template-columns:repeat(auto-fill,minmax(clamp(124px,11.4vw,190px),1fr));gap:14px}}
         .zpCard b{font-weight:400;font-size:clamp(17px,2.4vw,22px)}
         .zpDraft{position:absolute;top:-6px;right:-4px;background:var(--sun);font-size:13px;padding:3px 8px;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
         /* ② 색칠 */
@@ -1423,7 +1434,7 @@
     POND: 5,
     async list() {
       // 3D 인형 친구는 그림(img: 3D 텍스처, thumb: 정면 그림)이 안전한 그림일 때만
-      return (await KP.db.all("art")).filter((x) => x && x.kind === "zoo" && tOf(x) && (x.tid !== "doll" || (KP.safeImg(x.img) && KP.safeImg(x.thumb))));
+      return (await KP.works.ofKind("zoo")).filter((x) => x && tOf(x) && (x.tid !== "doll" || (KP.safeImg(x.img) && KP.safeImg(x.thumb))));
     },
     outAt: (x) => x.outAt || x.t || 0,
     /** 저장 (실패하면 false — 실패를 무시하면 지운/쉬게 한 친구가 다음에 다시 나타남) */
@@ -1572,18 +1583,49 @@
         .zhFav{position:absolute;right:4px;top:4px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.85);font-size:30px;display:flex;align-items:center;justify-content:center;opacity:.45}
         .zhFav.on{opacity:1;background:#ffe27a}
         .zhCard.busy{pointer-events:none;opacity:.6}
+        .zEmpty>div:not(.big-em){background:rgba(255,255,255,.92);border-radius:999px;padding:8px 22px;text-shadow:none} /* 밤 배경에서도 읽히게 */
         .zEmpty .btn{min-height:64px} /* (2026-11-09) 터치 64px 이상 */
         /* 🔍 찾기 놀이 카드 (2026-11-09 2라운드): 위 가운데 — 찾을 친구 그림·이름·진행 점 */
         .zFind{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:9650;background:#fff;border:4px solid #b9773a;border-radius:999px;padding:4px 16px 4px 10px;min-height:64px;display:flex;align-items:center;gap:8px;font-size:clamp(18px,2.4vw,24px);color:#5a3a1a;box-shadow:0 4px 0 #8a5528;white-space:nowrap}
         .zFind .e{font-size:1.9em}
+        .zFind .pic{width:72px;height:60px;flex:0 0 auto}
+        .zFind .pic svg,.zFind .pic img{width:100%;height:100%;object-fit:contain;display:block;overflow:visible}
+        /* 💭 동물 친구의 부탁 (2026-12-24): 말풍선·흙 얼룩은 동물을 따라 transform 만 바뀜 (프레임 부담 없게 그림자 흐림·필터 없음) */
+        .zWant{position:absolute;left:0;top:0;width:92px;height:92px;margin:-104px 0 0 -46px;z-index:9400;will-change:transform;pointer-events:none}
+        .zWant .in{position:relative;width:100%;height:100%;border-radius:50%;background:#fff;border:4px solid #ff9ab5;display:flex;align-items:center;justify-content:center;font-size:54px;line-height:1;animation:popBig .5s}
+        .zWant .in::after{content:"";position:absolute;left:50%;bottom:-17px;margin-left:-9px;border:9px solid transparent;border-top-color:#ff9ab5}
+        .zWant .in.pulse{animation:zPulse .8s ease-in-out 2}
+        .zMess{position:absolute;left:0;top:0;z-index:9300;will-change:transform;pointer-events:none}
+        .zMess i{position:absolute;border-radius:48% 52% 60% 40%/55% 45% 55% 45%;background:#8a5a33;border:2px solid #6b4226;transition:opacity .2s}
+        .zFoam{position:absolute;z-index:9350;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 30%,#dff3ff 60%,#a9dcf6);border:1px solid #9fd0ea;animation:zFoam .9s ease-out forwards}
+        @keyframes zFoam{0%{transform:scale(.3)}40%{transform:scale(1)}100%{transform:translateY(-26px) scale(1.1);opacity:0}}
+        .zFood{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:9640;display:flex;gap:14px;background:#fff6dc;border:4px solid #b9773a;border-radius:28px;padding:8px 12px}
+        .zFood button{width:84px;height:84px;border-radius:22px;background:#fff;font-size:54px;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 5px 0 rgba(122,74,30,.25)}
+        .zFood button.right{background:#ffe27a;animation:zPulse 1s ease-in-out 3}
+        .zCare{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:9280;pointer-events:none;display:flex;gap:4px;background:rgba(255,255,255,.88);border-radius:999px;padding:5px 14px;font-size:30px;line-height:1.1}
+        .zCare span{opacity:.28;filter:grayscale(1)}
+        .zCare span.on{opacity:1;filter:none}
+        .zCare span.now{animation:popBig .6s}
+        @media (max-height:500px){.zWant{width:72px;height:72px;margin:-82px 0 0 -36px}.zWant .in{font-size:42px}.zFood{bottom:4px;padding:4px 8px}.zFood button{width:66px;height:66px;font-size:42px}.zFind .pic{width:60px;height:50px}}
+        @media (max-width:560px){.zCare{top:16px;font-size:24px;padding:4px 10px}.zFood{gap:10px}.zFood button{width:76px;height:76px}}
         .zFind i{font-style:normal;font-size:.75em;letter-spacing:2px;color:#e0a040}
         .zFind.ok{animation:popBig .5s}
-        @media (max-width:560px){.zFind{top:80px}}
+        @media (max-width:560px){.zFind{top:auto;bottom:8px}} /* 폰 세로: 위 단추 아래에 두면 먼 친구들을 가려서 바닥 쪽으로 (2026-12-24) */
         .zBar .btn.on{background:#ffe27a}
+        /* 폰 가로: 단추가 아래 2줄을 차지해 동물원이 160px 로 납작하던 것 → 단추를 오른쪽 2칸으로, 동물원이 높이를 다 씀 (2026-12-24) */
+        @media (orientation:landscape) and (max-height:500px){
+          .zooStage{flex-direction:row}
+          .zooStage .zooW{margin:0 0 8px 10px;min-width:0}
+          .zooStage .zBar{display:grid;grid-template-columns:repeat(2,78px);grid-auto-rows:minmax(64px,96px);gap:8px 6px;align-content:center;padding:0 10px 8px}
+          .zooStage .zBar .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px;min-width:0;font-size:13px;line-height:1.1;white-space:normal;word-break:keep-all;text-align:center;border-radius:20px}
+          .zooStage .zBar .btn:first-child{grid-column:1/-1}
+          .zooStage .zBar .btn img{width:30px;height:30px}
+        }
       `);
       if (!document.querySelector(".zDefs")) document.body.insertAdjacentHTML("beforeend", SHADE_DEFS);
       const W = U.el("div", "zooW");
       const bar = U.el("div", "zBar");
+      ctx.body.classList.add("zooStage");
       ctx.body.append(W, bar);
       ctx.W = W;
       // 배경 (하늘·먼 산·원근 바닥은 고정, 소품·울타리·연못은 layout 에서 크기 맞춰 배치)
@@ -1631,9 +1673,13 @@
         U.$$(".zDel", W).forEach((e) => e.remove());
         ctx.z3.setBg(next);
       });
+      // 찾는 친구·부탁하는 친구는 조금 빗나가도(또는 카드에 가려도) 그 친구로 — 3D·그림 동물원 같은 규칙
+      W.addEventListener("pointerdown", (e) => this.touchFirst(ctx, e), true);
+      W.addEventListener("pointermove", (e) => this.washMove(ctx, e), true);
+      ["pointerup", "pointercancel"].forEach((ev) => window.addEventListener(ev, () => (ctx.rubAt = null)));
       // 빈 땅을 누르면 그곳에 간식
       W.addEventListener("pointerdown", (e) => {
-        if (W.classList.contains("mode3d") || e.target.closest(".zA,.zDel,.zEmpty,.btn,.zCount,.zHouse")) return;
+        if (W.classList.contains("mode3d") || e.target.closest(".zA,.zDel,.zEmpty,.btn,.zCount,.zHouse,.zFind,.zFood")) return;
         const r = W.getBoundingClientRect();
         const x = e.clientX - r.left,
           y = e.clientY - r.top;
@@ -1816,8 +1862,9 @@
       W.classList.toggle("night", night);
       U.$(".zSun", W).innerHTML = KP.E(night ? "🌙" : "☀️");
       U.$$(".zStar", W).forEach((e) => (e.style.display = night ? "" : "none"));
-      U.$$(".zA,.zTreat,.zEmpty,.zDel,.zHeart,.z3Tip,.zHouse,.zFind", W).forEach((e) => e.remove());
+      U.$$(".zA,.zTreat,.zEmpty,.zDel,.zHeart,.z3Tip,.zHouse,.zFind,.zWant,.zMess,.zFoam,.zFood,.zCare", W).forEach((e) => e.remove());
       ctx.find = null;
+      ctx.want = null;
       ctx.bFind.classList.remove("on");
       ctx.animals = [];
       ctx.treatsArr = [];
@@ -1836,8 +1883,8 @@
           if (!ctx.z3 || ctx.z3.lost) {
             if (ctx.z3) ctx.z3.dispose(); // 화면이 끊긴 옛 세계 정리 후 새로
             ctx.z3 = KP.zoo3d.create(ctx, W, T);
-            ctx.z3.onDelete = (a) => this.askDelete3(ctx, a);
-            ctx.z3.onPoke = (a) => !!ctx.find && this.findTap(ctx, a); // 찾기 놀이 중이면 누른 친구를 맞는지 봄
+            ctx.z3.onDelete = (a) => !ctx.find && this.askDelete3(ctx, a); // 찾기 놀이 중 꾹 눌러도 쉬러 보내지 않음
+            ctx.z3.onPoke = (a) => (ctx.find ? this.findTap(ctx, a) : this.pokeHungry(ctx, a)); // 찾기 놀이 중이면 누른 친구를 맞는지 봄
             ctx.z3.prefer = (a) => !!(ctx.find && ctx.find.target && a.t && a.t.name === ctx.find.target); // 겹쳐 있으면 찾는 친구를 먼저 (2026-11-09 콜드 리뷰)
             // 3D 화면이 끊기면(iPad 백그라운드·메모리 부족) 새로 만들어 다시 보여 줌
             const me = ctx.z3; // 이 3D 화면이 지금 쓰는 것일 때만 (나갔다 빨리 다시 들어와도 엉뚱하게 재시작 안 하게)
@@ -1945,29 +1992,313 @@
         W.appendChild(tip);
         ctx.after(6000, () => (tip.style.opacity = "0"));
         ctx.after(7000, () => tip.remove());
-        // 3D 도 가만히 있으면 손가락이 동물 친구를 가리킴 (2.5D 와 같게, 2026-11-09)
-        ctx.hint(() => {
-          const z = ctx.z3,
-            a = z && z.animals && z.animals[0];
-          if (!a || tok !== ctx._tok) return null;
-          const p = z.toScreen(a, 0.5),
-            r = W.getBoundingClientRect();
-          return { x: r.left + p.x, y: r.top + p.y };
-        }, "동물 친구를 콕 눌러 보세요!");
         ctx.loop((dt) => {
           if (tok !== ctx._tok || !ctx.z3) return false;
           ctx.z3.tick(dt);
+          this.wantTick(ctx);
         });
       } else {
-        ctx.hint(() => (ctx.animals[0] ? ctx.animals[0].el : null), "동물 친구를 콕 눌러 보세요!");
-        ctx.loop((dt, now) => (tok === ctx._tok ? this.tick(ctx, dt, now) : false));
+        ctx.loop((dt) => {
+          if (tok !== ctx._tok) return false;
+          this.tick(ctx, dt);
+          this.wantTick(ctx);
+        });
       }
+      this.freeHint(ctx);
+      this.wantNext(ctx, newcomer ? 9000 : 6000, newcomer);
+    },
+    /** 가만히 있으면 손가락이 동물 친구를 가리킴 (3D·그림 같게) */
+    freeHint(ctx) {
+      ctx.hint(() => {
+        const a = this.findList(ctx)[0];
+        return a ? this.handAt(ctx, a) : null;
+      }, "동물 친구를 콕 눌러 보세요!");
+    },
+    /** 동물이 화면에서 차지하는 네모 (동물원 화면 기준) */
+    boxOf(ctx, a) {
+      if (ctx.use3d) return ctx.z3.boxOf(a);
+      const s = a.s || 1,
+        air = a.t.move === "swim" || a.t.move === "fly",
+        hw = (a.size * s) / 2,
+        h = a.size * 0.85;
+      return air ? { x0: a.x - hw, x1: a.x + hw, y0: a.y - h / 2, y1: a.y + h / 2 } : { x0: a.x - hw, x1: a.x + hw, y0: a.y - h * s, y1: a.y };
+    },
+    handAt(ctx, a) {
+      const b = this.boxOf(ctx, a),
+        r = ctx.W.getBoundingClientRect();
+      return { x: r.left + (b.x0 + b.x1) / 2, y: r.top + (b.y0 + b.y1) / 2 };
+    },
+    jumpA(ctx, a) {
+      if (ctx.use3d) ctx.z3.cheer(a);
+      else U.replay(a.el, "jump");
+    },
+    heartsA(ctx, a, n) {
+      if (ctx.use3d) ctx.z3.hearts(a, n);
+      else this.hearts(ctx, a, n);
+    },
+    /** 누르기 먼저 보기: 찾는 친구(둘레 22px 까지)·씻기거나 간지럽힐 친구 */
+    touchFirst(ctx, e) {
+      const r = ctx.W.getBoundingClientRect(),
+        x = e.clientX - r.left,
+        y = e.clientY - r.top;
+      const over = e.target.closest(".zDel,.zEmpty,.btn,.zCount,.zHouse,.zFood,.z3BgBtn");
+      if (over) return;
+      const near = (a, m) => {
+        const b = this.boxOf(ctx, a);
+        return x > b.x0 - m && x < b.x1 + m && y > b.y0 - m && y < b.y1 + m;
+      };
+      const f = ctx.find;
+      if (f) {
+        if (f.busy) return;
+        const card = e.target.closest(".zFind"); // 찾는 친구가 카드 뒤에 있으면 카드를 눌러도 찾은 것
+        const a = this.findList(ctx).find((q) => q.t && q.t.name === f.target && near(q, card ? 0 : 22));
+        if (!a) return;
+        if (card) f.cardHit = true; // 이어서 오는 click 이 질문을 다시 말하지 않게
+        e.preventDefault();
+        e.stopPropagation();
+        KP.audio.unlock();
+        this.jumpA(ctx, a);
+        this.findTap(ctx, a);
+        return;
+      }
+      const w = ctx.want;
+      if (!w || w.over || w.kind === "food" || !near(w.a, 20)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      KP.audio.unlock();
+      if (w.kind === "wash") {
+        ctx.rubAt = { id: e.pointerId, x, y };
+        this.wash(ctx, x, y, 90); // 문지르지 않고 콕콕 눌러도 씻겨짐
+      } else this.tickle(ctx);
+    },
+    washMove(ctx, e) {
+      const w = ctx.want,
+        q = ctx.rubAt;
+      if (!w || w.kind !== "wash" || !q || q.id !== e.pointerId) return;
+      const r = ctx.W.getBoundingClientRect(),
+        x = e.clientX - r.left,
+        y = e.clientY - r.top,
+        d = Math.hypot(x - q.x, y - q.y);
+      if (d < 14) return;
+      q.x = x;
+      q.y = y;
+      const b = this.boxOf(ctx, w.a);
+      if (x > b.x0 - 30 && x < b.x1 + 30 && y > b.y0 - 30 && y < b.y1 + 30) this.wash(ctx, x, y, Math.min(d, 80));
+    },
+    /* ---------- 💭 동물 친구의 부탁 (2026-12-24) ----------
+       한 번에 한 친구가 말풍선으로 부탁: 배고파요(간식 3개 중 고르기) / 씻겨 줘요(쓱쓱) / 간지럼(콕콕콕)
+       들어주면 하트 하나, 하트 3개면 큰 축하. 정답을 겨루는 놀이가 아니라 열쇠 별·단계·틀림 기록에는 넣지 않음.
+       찾기 놀이·동물 친구 집·모두 모여라 때는 쉼. 저장하는 것 없음. */
+    wantNext(ctx, ms, first) {
+      const id = (ctx.wantId = (ctx.wantId || 0) + 1),
+        tok = ctx._tok;
+      ms = Math.max(ms, (ctx.wantRest || 0) - Date.now()); // 들어준 뒤에는 자유롭게 놀 틈 (집을 열었다 닫거나 찾기를 해도 지킴)
+      ctx.after(ms, async () => {
+        if (id !== ctx.wantId || tok !== ctx._tok || ctx.find || ctx.want) return;
+        if (U.$(".zHouse,.zDel", ctx.W)) return this.wantNext(ctx, 2500, first);
+        if ((ctx.careN || 0) >= 3) {
+          ctx.careN = 0;
+          ctx.hint(null);
+          for (let i = 0; i < 40 && KP.voice.busy(); i++) await ctx.wait(80); // '고마워요!' 를 다 말한 뒤에 축하
+          if (tok !== ctx._tok || ctx.find) return void (ctx.careN = 3);
+          const ok = await ctx.win({ noLevel: true, big: true, msg: "동물 친구들이 행복해요!" });
+          U.$$(".zCare", ctx.W).forEach((e) => e.remove());
+          if (ok === false || tok !== ctx._tok || ctx.find) return;
+          this.freeHint(ctx);
+          return this.wantNext(ctx, REST);
+        }
+        this.wantStart(ctx, first);
+      });
+    },
+    wantStart(ctx, first) {
+      const W = ctx.W,
+        w = W.clientWidth,
+        h = W.clientHeight;
+      // 화면 안에 잘 보이는 친구만 (위쪽 단추·아래 간식 상자에 가리지 않는 친구를 먼저)
+      const seen = this.findList(ctx).filter((a) => {
+        const b = this.boxOf(ctx, a),
+          x = (b.x0 + b.x1) / 2,
+          y = (b.y0 + b.y1) / 2;
+        return a.t && !a.treat && !a.isNew && x > 30 && x < w - 30 && y > 40 && y < h - 20;
+      });
+      if (!seen.length) return this.wantNext(ctx, 3000, first);
+      const good = seen.filter((a) => {
+        const b = this.boxOf(ctx, a);
+        return b.y0 > 80 && b.y1 < h - 90;
+      });
+      let pool = (good.length ? good : seen).filter((a) => a.item.id !== ctx.wantLast);
+      if (!pool.length) pool = seen;
+      const a = first && seen.includes(first) ? first : U.pick(pool);
+      const land = a.t.move === "walk" || a.t.move === "hop";
+      const kinds = (land ? ["food", "wash", "tickle"] : ["tickle"]).filter((k) => !land || k !== ctx.wantKind);
+      const kind = U.pick(kinds);
+      ctx.wantLast = a.item.id;
+      ctx.wantKind = kind;
+      a.hold = true;
+      const v = (ctx.want = { a, kind, n: 0, x: -1, y: -1, over: false, el: U.el("div", "zWant"), mess: null, tray: null });
+      const nm = a.t.name;
+      let pic = "💗";
+      if (kind === "food") {
+        const like = FOOD_LIKE[nm] || Object.keys(FOODS);
+        v.food = U.pick(like);
+        pic = FOODS[v.food].em;
+        v.ask = nm + "! 배고파요! " + FOODS[v.food].say;
+        const tray = (v.tray = U.el("div", "zFood"));
+        U.shuffle([v.food].concat(U.sample(Object.keys(FOODS).filter((k) => k !== v.food), 2))).forEach((k) => {
+          const b = U.btn(KP.E(FOODS[k].em), "");
+          b.dataset.food = k;
+          ctx.fast(b, () => this.give(ctx, k, b));
+          tray.appendChild(b);
+        });
+        W.appendChild(tray);
+      } else if (kind === "wash") {
+        pic = "🧼";
+        v.ask = nm + "! 깨끗이 씻겨 줘요!";
+        const m = (v.mess = U.el("div", "zMess"));
+        [[30, 30, 24, 17], [52, 44, 28, 20], [34, 60, 22, 16], [58, 24, 17, 13]].forEach((q) => {
+          const i = U.el("i", "");
+          i.style.cssText = "left:" + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "%;height:" + q[3] + "%";
+          m.appendChild(i);
+        });
+        W.appendChild(m);
+      } else v.ask = nm + "! 콕콕콕 간지럽혀 줘요!";
+      v.el.innerHTML = '<div class="in">' + KP.E(pic) + "</div>";
+      W.appendChild(v.el);
+      this.careBar(ctx);
+      this.wantTick(ctx);
+      KP.audio.sfx("bubble");
+      KP.voice.say(v.ask, { queue: true });
+      ctx.hint(() => {
+        if (ctx.want !== v || v.over) return null;
+        return v.tray ? U.$('[data-food="' + v.food + '"]', v.tray) : this.handAt(ctx, a);
+      }, v.ask);
+    },
+    /** 하트 칸 3개 */
+    careBar(ctx, now) {
+      let c = U.$(".zCare", ctx.W);
+      if (!c) ctx.W.appendChild((c = U.el("div", "zCare")));
+      const n = ctx.careN || 0;
+      c.innerHTML = [1, 2, 3].map((i) => '<span class="' + (i <= n ? "on" : "") + (now && i === n ? " now" : "") + '">' + KP.E("💖") + "</span>").join("");
+    },
+    /** 말풍선·얼룩이 동물을 따라가게 (매 프레임 — 움직였을 때만 transform 을 바꿈) */
+    wantTick(ctx) {
+      const v = ctx.want;
+      if (!v || v.over) return;
+      if (!this.findList(ctx).includes(v.a)) return this.wantDrop(ctx, 4000); // 쉬러 간 친구
+      const b = this.boxOf(ctx, v.a),
+        w = ctx.use3d ? ctx.z3.w : ctx.g.w,
+        top = b.y0 < 56;
+      let x = (b.x0 + b.x1) / 2,
+        y = Math.max(b.y0, 108);
+      if (top) x += x < w / 2 ? (b.x1 - b.x0) / 2 + 40 : -(b.x1 - b.x0) / 2 - 40; // 위쪽 끝에 있으면 얼굴을 가리지 않게 옆으로
+      x = U.clamp(x, 52, w - 52);
+      if (Math.abs(x - v.x) < 0.5 && Math.abs(y - v.y) < 0.5) return;
+      v.x = x;
+      v.y = y;
+      v.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+      if (v.mess) {
+        const bw = Math.round(b.x1 - b.x0),
+          bh = Math.round(b.y1 - b.y0);
+        if (Math.abs(bw - (v.bw || 0)) > 3) {
+          v.bw = bw;
+          v.mess.style.width = bw + "px";
+          v.mess.style.height = bh + "px";
+        }
+        v.mess.style.transform = "translate(" + b.x0.toFixed(1) + "px," + b.y0.toFixed(1) + "px)";
+      }
+    },
+    give(ctx, k, btn) {
+      const v = ctx.want;
+      if (!v || v.over || v.given || v.kind !== "food") return;
+      if (k !== v.food) {
+        // 다른 간식: 고개를 젓고 다시 부탁 (겨루는 문제가 아니라 ctx.miss 로 세지 않음)
+        U.replay(btn, "wrong");
+        KP.audio.sfx("bad");
+        KP.voice.say("안 먹어요. " + FOODS[v.food].say);
+        const r = U.$('[data-food="' + v.food + '"]', v.tray);
+        if (r) U.replay(r, "right");
+        return;
+      }
+      v.given = true;
+      v.tray.remove();
+      v.tray = null;
+      ctx.hint(null);
+      KP.audio.sfx("good");
+      const done = () => this.wantDone(ctx, v, "냠냠! 맛있다! 고마워요!");
+      const ok = ctx.use3d ? ctx.z3.feed(v.a, k, done) : this.feed(ctx, v.a, k, done);
+      ctx.after(ok ? 6000 : 300, done); // 길이 막혀 못 먹어도 부탁은 끝나게
+    },
+    /** 그림 동물원: 부탁한 친구 옆에 간식 */
+    feed(ctx, a, k, done) {
+      const g = ctx.g,
+        side = a.x < g.w / 2 ? 1 : -1;
+      this.dropTreat(ctx, U.clamp(a.x + side * a.size * 0.7 * a.s, 40, g.w - 40), a.y + 6, { em: FOODS[k].em, to: a, done });
+      return true;
+    },
+    wash(ctx, x, y, d) {
+      const v = ctx.want;
+      if (!v || v.over) return;
+      v.n += d;
+      if (ctx.W.querySelectorAll(".zFoam").length < 12)
+        for (let i = 0; i < 2; i++) {
+          const s = U.randf(16, 34),
+            f = U.el("div", "zFoam");
+          f.style.cssText = "left:" + (x - s / 2 + U.randf(-22, 22)) + "px;top:" + (y - s / 2 + U.randf(-18, 18)) + "px;width:" + s + "px;height:" + s + "px";
+          ctx.W.appendChild(f);
+          setTimeout(() => f.remove(), 900);
+        }
+      const now = Date.now();
+      if (now - (v.snd || 0) > 170) {
+        v.snd = now;
+        KP.audio.sfx("rub");
+      }
+      const need = 640,
+        left = 4 - Math.floor((v.n / need) * 4);
+      [...v.mess.children].forEach((e, i) => (e.style.opacity = i < left ? "" : "0"));
+      if (v.n >= need) this.wantDone(ctx, v, "반짝반짝! 고마워요!");
+    },
+    tickle(ctx) {
+      const v = ctx.want;
+      if (!v || v.over) return;
+      v.n++;
+      this.jumpA(ctx, v.a);
+      this.heartsA(ctx, v.a, 1);
+      KP.audio.note(KP.audio.SCALE[3 + v.n * 2], { inst: "marimba", dur: 0.3, vol: 0.25 });
+      if (v.n >= 3) this.wantDone(ctx, v, "히히, 간지러워! 고마워요!");
+    },
+    wantDone(ctx, v, say) {
+      if (ctx.want !== v || v.over) return;
+      v.over = true;
+      ctx.careN = (ctx.careN || 0) + 1;
+      this.careBar(ctx, true);
+      this.jumpA(ctx, v.a);
+      this.heartsA(ctx, v.a, 5);
+      KP.audio.sfx("sparkle");
+      KP.voice.say(say);
+      ctx.wantRest = ctx.careN >= 3 ? 0 : Date.now() + REST;
+      this.wantDrop(ctx, ctx.careN >= 3 ? 2600 : REST);
+      this.freeHint(ctx);
+    },
+    /** 부탁 치우기 (ms 뒤에 다음 부탁, 없으면 멈춤) */
+    wantDrop(ctx, ms) {
+      const v = ctx.want;
+      ctx.wantId = (ctx.wantId || 0) + 1; // 기다리던 다음 부탁도 취소
+      if (v) {
+        v.over = true;
+        v.a.hold = false;
+        [v.el, v.mess, v.tray].forEach((e) => e && e.remove());
+        ctx.want = null;
+        ctx.rubAt = null;
+      }
+      if (ms) this.wantNext(ctx, ms);
     },
     /* 🏠 동물 친구 집: 저장된 친구 모두(쉬는 친구 포함)
        카드 콕 → 나가 놀기 ↔ 집에서 쉬기 / 👑 → 단짝(자리가 꽉 차도 쉬러 가지 않음). 지우기는 부모 설정에서만 */
     async openHouse(ctx) {
       if (ctx.houseBusy || U.$(".zHouse", ctx.W)) return; // 연타해도 한 번만
       U.$$(".zDel", ctx.W).forEach((e) => e.remove());
+      if (ctx.find) this.findEnd(ctx, false);
+      this.wantDrop(ctx);
       ctx.hint(null);
       const tok = ctx._tok;
       // 동물원에 나와 있는 친구들과 같은 기록을 씀 (따로 불러오면 👑·쉬기가 서로 어긋남)
@@ -2050,6 +2381,10 @@
         KP.audio.sfx("back");
         box.remove();
         if (changed) this.start(ctx); // 바뀐 대로 동물원 다시 꾸미기
+        else {
+          this.freeHint(ctx);
+          this.wantNext(ctx, 4000);
+        }
       });
     },
     /* 동물 꾹 → '집에서 쉬기' 버튼 (지우지 않음 — 🏠 집에서 다시 데려올 수 있음) */
@@ -2149,7 +2484,7 @@
         } catch (_) {}
         lp = setTimeout(() => {
           lp = 0;
-          if (el.isConnected) this.askDelete(ctx, a);
+          if (el.isConnected && !ctx.find) this.askDelete(ctx, a);
         }, 1200); // 꾹 → 집에서 쉬기 버튼
       });
       el.addEventListener("pointermove", (e) => {
@@ -2238,6 +2573,11 @@
       if (!ctx.g) return;
       for (const a of ctx.animals) {
         a.ph += dt * 4;
+        if (a.hold && !a.treat) {
+          // 부탁하는 친구·찾는 친구는 그 자리에서 기다림
+          a.state = "idle";
+          a.wait = 0.5;
+        }
         // 먼 곳(작게 보이는 곳)에서는 화면상 속도도 느리게 → 원근감
         const speed = (a.t.move === "fly" ? 70 : a.t.move === "swim" ? 30 : a.t.slow ? 16 : a.t.move === "hop" ? 60 : 46) * (a.treat ? 1.8 : 1) * (a.t.move === "walk" || a.t.move === "hop" ? 0.35 + 0.65 * a.s : 1);
         if (a.state === "idle") {
@@ -2281,10 +2621,15 @@
         KP.voice.say("색칠 공방에서 동물을 색칠해서 보내 주세요!");
         return;
       }
-      U.$$(".zDel,.z3Tip", ctx.W).forEach((e) => e.remove());
+      U.$$(".zDel,.z3Tip,.zCare", ctx.W).forEach((e) => e.remove());
+      this.wantDrop(ctx);
       ctx.find = { n: 0, target: null, last: null, busy: false, card: U.btn("", "zFind") };
       ctx.W.appendChild(ctx.find.card);
-      ctx.find.card.addEventListener("click", () => ctx.find && KP.voice.say(ctx.find.target + "! 어디 있을까?"));
+      ctx.find.card.addEventListener("click", () => {
+        const f = ctx.find;
+        if (!f || f.busy || f.cardHit) return;
+        KP.voice.say(f.target + "! 어디 있을까?");
+      });
       ctx.bFind.classList.add("on");
       KP.audio.sfx("open");
       this.findNext(ctx);
@@ -2299,23 +2644,36 @@
       let pool = names.filter((n) => n !== f.last);
       const nat = pool.filter((n) => !KP.voice._natUrls || KP.voice._natUrls(n + "! 어디 있을까?"));
       if (nat.length) pool = nat;
+      // 화면 밖·단추 뒤에 있는 친구는 되도록 묻지 않음 (눌러도 단추가 눌림)
+      const open = (a) => {
+        const b = this.boxOf(ctx, a),
+          x = (b.x0 + b.x1) / 2,
+          y = (b.y0 + b.y1) / 2,
+          w = ctx.W.clientWidth;
+        return x > 24 && x < w - 24 && y > 24 && y < ctx.W.clientHeight - 16 && !(y < 84 && (x < 90 || x > w - 160));
+      };
+      const vis = pool.filter((n) => list.some((a) => a.t && a.t.name === n && open(a)));
+      if (vis.length) pool = vis;
       f.target = U.pick(pool);
       f.last = f.target;
-      f.busy = false;
+      f.busy = f.cardHit = false;
+      f.bad = 0;
+      f.lastBad = null;
+      if (f.who) f.who.hold = false;
+      const same = list.filter((a) => a.t && a.t.name === f.target);
+      f.who = same.find(open) || same[0];
+      f.who.hold = true; // 찾을 친구는 그 자리에서 기다림
       f.card.classList.remove("ok");
-      f.card.innerHTML = KP.E(FIND_EM[f.target] || "🐾") + "<span>" + f.target + "</span><i>" + "●".repeat(f.n) + "○".repeat(3 - f.n) + "</i>";
+      // 카드 그림 = 내가 칠한 바로 그 친구 (예전엔 노란 사자 그림인데 동물원의 내 사자는 보라색 → 못 알아봄, 2026-12-24)
+      f.card.innerHTML = '<div class="pic">' + KP.zooThumb(f.who.item) + "</div><span>" + f.target + "</span><i>" + "●".repeat(f.n) + "○".repeat(3 - f.n) + "</i>";
       if (names.length < 3) ctx.fewChoice(); // 보기 2가지 → 찍어도 맞음
-      KP.voice.say(f.target + "! 어디 있을까?");
+      ctx.say(f.target + "! 어디 있을까?");
       // 힌트: 그 친구 자리를 가리킴 → 그 판은 열쇠 별 없음
       ctx.hint(
         () => {
           if (!ctx.find) return null;
           const a = this.findList(ctx).find((q) => q.t && q.t.name === ctx.find.target);
-          if (!a) return null;
-          if (!ctx.use3d) return a.el;
-          const p = ctx.z3.toScreen(a, 0.5),
-            r = ctx.W.getBoundingClientRect();
-          return { x: r.left + p.x, y: r.top + p.y };
+          return a ? this.handAt(ctx, a) : null;
         },
         f.target + "! 어디 있을까?",
         { answer: true }
@@ -2336,7 +2694,15 @@
         if (alt) a = alt;
       }
       if (a.t.name !== f.target) {
-        ctx.miss(null, "다시 찾아봐요!");
+        // 같은 친구를 연달아 톡톡 누른 것은 한 번으로 (2026-12-24: 누를 때마다 '틀림'이 쌓이던 것)
+        const now = Date.now(),
+          again = now - (f.badAt || 0) < (f.lastBad === a ? 2500 : 900);
+        if (again) return true;
+        f.lastBad = a;
+        f.badAt = now;
+        f.bad++;
+        ctx.miss(null, a.t.name + "! 다시 찾아봐요!"); // 누른 친구 이름도 알려 줌
+        if (f.bad === 2) this.findHelp(ctx, f);
         return true;
       }
       f.busy = true;
@@ -2358,13 +2724,30 @@
       })();
       return true;
     },
+    /** 두 번 틀리면 찾는 친구가 폴짝폴짝 뛰어 알려 줌 (알려 준 판은 열쇠 별 없음) */
+    findHelp(ctx, f) {
+      const tg = f.target,
+        who = f.who;
+      ctx.noStar();
+      const hop = () => {
+        if (ctx.find !== f || f.busy || f.target !== tg || !this.findList(ctx).includes(who)) return;
+        this.jumpA(ctx, who);
+        this.heartsA(ctx, who, 1);
+        KP.audio.sfx("boing");
+        ctx.after(2000, hop);
+      };
+      ctx.after(1300, hop);
+    },
     findEnd(ctx, done) {
       if (!ctx.find) return;
+      if (ctx.find.who) ctx.find.who.hold = false;
       ctx.find.card.remove();
       ctx.find = null;
       ctx.bFind.classList.remove("on");
-      ctx.hint(null);
       if (!done) KP.audio.sfx("back");
+      ctx.say("동물 친구들을 콕 눌러 보세요!");
+      this.freeHint(ctx);
+      this.wantNext(ctx, 6000);
     },
     poke(ctx, a, e) {
       if (ctx.find && this.findTap(ctx, a, e)) {
@@ -2372,10 +2755,21 @@
         return;
       }
       U.replay(a.el, "jump");
+      if (this.pokeHungry(ctx, a)) return;
       const nm = a.t.name;
       KP.voice.say(nm + "! " + a.t.cry + " 내가 색칠한 " + U.josa(nm, "이에요/예요") + "!");
       KP.audio.sfx(U.pick(["boing", "pop", "tap2"]));
       this.hearts(ctx, a, 2);
+    },
+    /** 배고픈 친구를 누르면 무엇이 먹고 싶은지 다시 말해 줌 */
+    pokeHungry(ctx, a) {
+      const v = ctx.want;
+      if (!v || v.a !== a || v.over || v.kind !== "food") return false;
+      if (v.tray) {
+        KP.voice.say(v.ask);
+        U.replay(v.el.firstChild, "pulse");
+      }
+      return true;
     },
     hearts(ctx, a, n) {
       const W = ctx.W;
@@ -2388,7 +2782,7 @@
         setTimeout(() => h.remove(), 1500);
       }
     },
-    dropTreat(ctx, x, y) {
+    dropTreat(ctx, x, y, o = {}) {
       const W = ctx.W,
         g = ctx.g;
       y = U.clamp(y, g.y0, g.y1);
@@ -2405,7 +2799,7 @@
           y = p.cy - p.ry * 1.45;
         }
       }
-      const em = U.pick(["🍎", "🥕", "🍌", "🐟", "🍖", "🌽"]);
+      const em = o.em || U.pick(["🍎", "🥕", "🍌", "🐟", "🍖", "🌽"]);
       const t = U.el("div", "zTreat", KP.E(em));
       const sc = this.sc(ctx, y);
       t.style.left = x - 20 + "px";
@@ -2415,10 +2809,17 @@
       W.appendChild(t);
       requestAnimationFrame(() => (t.style.top = y - 34 + "px"));
       KP.audio.sfx("drop");
-      const tr = { x, y, el: t, taken: false };
+      const tr = { x, y, el: t, taken: false, done: o.done };
       ctx.treatsArr.push(tr);
       // 가장 가까운 땅 친구가 먹으러 감
-      const land = ctx.animals.filter((a) => (a.t.move === "walk" || a.t.move === "hop") && !a.treat);
+      const free = ctx.animals.filter((a) => (a.t.move === "walk" || a.t.move === "hop") && !a.treat),
+        rest = free.filter((a) => !a.hold); // 기다리는 친구밖에 없으면 그 친구라도 먹음
+      const land = o.to ? [o.to] : rest.length ? rest : free;
+      if (o.to && o.to.treat) {
+        // 먹으러 가던 다른 간식은 치움
+        o.to.treat.taken = true;
+        o.to.treat.el.remove();
+      }
       land.sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y));
       const a = land[0];
       if (a) {
@@ -2437,6 +2838,7 @@
       U.replay(a.el, "jump");
       this.hearts(ctx, a, 3);
       KP.audio.sfx("bubble");
+      if (tr.done) return tr.done(); // 부탁 들어주기
       KP.voice.say(U.pick(["냠냠! 맛있다!", "고마워요!", "냠냠냠!"]));
     },
     treats(ctx) {
@@ -2455,6 +2857,8 @@
       KP.voice.say("간식 시간이에요!");
     },
     callAll(ctx) {
+      if (ctx.find) this.findEnd(ctx, true);
+      if (this.findList(ctx).length) this.wantDrop(ctx, 9000); // 모이는 동안은 부탁을 쉼
       if (ctx.use3d) {
         const z = ctx.z3;
         if (!z.animals.length) return;

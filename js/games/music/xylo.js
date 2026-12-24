@@ -39,7 +39,7 @@ KP.game({
       .xy-pick{position:absolute;inset:0;z-index:20;background:rgba(255,246,232,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
       .xy-pick.show{display:flex;animation:enter .3s}
       .xy-pick h3{font-weight:400;font-size:clamp(22px,3.4vw,32px)}
-      .xy-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(860px,100%)}
+      .xy-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(960px,100%)}
       .xy-card{background:#fff;border-radius:24px;padding:14px 8px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(17px,2.4vw,24px);min-height:90px;justify-content:center;animation:cardIn .4s backwards;animation-delay:calc(var(--i) * 50ms)}
       .xy-card .e{font-size:clamp(48px,8vw,80px)}
       .xy-card:active{transform:scale(.96)}
@@ -79,7 +79,9 @@ KP.game({
       @media (orientation:landscape) and (max-height:500px){
         .xy-b{min-height:64px;padding:6px 14px;font-size:16px}
         .xy-bar{align-items:center;padding-bottom:0} /* 막대가 낮아 글자가 위 못에 겹침 → 가운데로 */
-        .xy-cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+        .xy-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+        .xy-pick{gap:8px;padding:6px 10px}
+        .xy-pick h3{font-size:20px}
         .xy-card{padding:8px 4px;font-size:15px}
         .xy-card .e{font-size:40px}
       }
@@ -145,6 +147,7 @@ KP.game({
 
     /* ---------- 치기 ---------- */
     function sound(i) {
+      if (KP.sampler && KP.sampler.note("xylo", BARS[i][0], { vol: 0.5 })) return; // 진짜 실로폰 녹음
       const f = A.hz(BARS[i][0]);
       A.note(f, { inst: "marimba", dur: 0.8, vol: 0.3 });
       A.tone(f * 3, { dur: 0.16, vol: 0.04 });
@@ -311,7 +314,7 @@ KP.game({
     }
 
     /* ---------- 따라 치기 (piano.js 의 따라 치기와 같은 방식) ---------- */
-    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"]];
+    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"], ["jingle", "🛷"], ["joy", "🌻"], ["london", "🌉"]]; // 뒤 3곡은 piano.js 에 있음
     /** 실로폰은 '막대' — 새 문장(tools/out/new-voice/xylo.txt). 녹음 전에는 기기 목소리로 말함 */
     const TAP_LIT = "반짝이는 막대를 쳐요!";
     let follow = null; // {key, seq:[막대 번호], len:[박], idx, wrong}
@@ -478,6 +481,7 @@ KP.game({
     };
   },
   start(ctx) {
+    if (KP.sampler) KP.sampler.load(["xylo"]); // 기다리지 않음 — 그사이엔 합성음
     ctx.bgmWas = KP.audio.bgm.on;
     if (ctx.bgmWas) KP.audio.bgm.stop();
     ctx.init();

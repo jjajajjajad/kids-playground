@@ -1,7 +1,8 @@
 /* 생일 촛불 끄기 — 오늘의 주인공 동물 친구 생일! 케이크 위 촛불을 콕 눌러 후~
    - 일렁이는 불꽃, 끄면 바람 소리 + 연기 모락모락
    - 다 끄면 생일 축하 노래 + "○○야 생일 축하해!"
-   1단계: 촛불 3개 (아무거나) / 2단계: 4개 + '숫자 촛불' — 촛불마다 1~4 숫자(자리는 섞임), 1부터 차례로 후~
+   - 판마다 케이크 맛(색)이 바뀌고, 놀이도 바뀜(round % 3): 그냥 촛불 → 케이크 꾸미기(동그라미를 콕) 먼저 → 노래 뒤 선물 상자 열기
+   1단계: 촛불 3~5개, 끌 때마다 같이 세기 (아무거나) / 2단계: 4개 + '숫자 촛불' — 촛불마다 1~4 숫자(자리는 섞임), 1부터 차례로 후~
    3단계: 5개 숫자 촛불 + 장난꾸러기 촛불 2개가 한 번씩 다시 켜짐(다시 켜진 건 아무 때나 후~)
    - 차례가 아닌 촛불은 흔들흔들 + "다음은 둘!"(가벼운 틀림, 1번은 봐줌) → 2·3단계는 열쇠 별 대상
    - 촛불은 한 개당 76px 간격 이상(유아 손가락) — 넓은 화면은 케이크를 옆으로 길게, 좁은 폰은 2층(아래층 앞줄·위층 뒷줄)에 엇갈려 꽂음
@@ -36,12 +37,23 @@ KP.game({
       .cd-pom{position:absolute;left:calc(58% + 15% - 9%);top:-34%;width:18%;height:18%;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffd84a;transform:rotate(18deg);z-index:2}
       .cd-cake{position:relative;z-index:1;width:100%;height:calc(var(--ck)*.62)}
       .cd-plate{position:absolute;left:-6%;right:-6%;bottom:-4%;height:16%;border-radius:50%;background:linear-gradient(#fff,#dfe3ef);box-shadow:0 6px 0 rgba(0,0,0,.08)}
-      .cd-t1{position:absolute;left:4%;right:4%;bottom:4%;height:46%;border-radius:18px;background:linear-gradient(90deg,#f39ac0,#ffc3dc 40%,#f39ac0)}
-      .cd-t2{position:absolute;left:12%;right:12%;bottom:47%;height:34%;border-radius:16px;background:linear-gradient(90deg,#fff1d6,#fffaf0 40%,#f6e2bd)}
+      .cd-t1{position:absolute;left:4%;right:4%;bottom:4%;height:46%;border-radius:18px;background:linear-gradient(90deg,var(--k1,#f39ac0),var(--k2,#ffc3dc) 40%,var(--k1,#f39ac0))}
+      .cd-t2{position:absolute;left:12%;right:12%;bottom:47%;height:34%;border-radius:16px;background:linear-gradient(90deg,var(--k3,#fff1d6),var(--k4,#fffaf0) 40%,var(--k3,#f6e2bd))}
       .cd-drip{position:absolute;left:0;right:0;top:0;height:42%;border-radius:16px 16px 0 0;
         background:radial-gradient(circle at 10% 100%,var(--f) 0 9%,transparent 9.5%) 0 0/20% 100% repeat-x,linear-gradient(var(--f),var(--f)) 0 0/100% 62% no-repeat}
-      .cd-t1 .cd-drip{--f:#fff}
-      .cd-t2 .cd-drip{--f:#ff8ac0}
+      .cd-t1 .cd-drip{--f:var(--d1,#fff)}
+      .cd-t2 .cd-drip{--f:var(--d2,#ff8ac0)}
+      /* 케이크 꾸미기: 아래층 동그라미 자리 3개 */
+      .cd-tops{position:absolute;left:4%;right:4%;bottom:4%;height:46%;display:flex;justify-content:space-evenly;align-items:center;z-index:4;pointer-events:none}
+      .cd-top{position:relative;width:clamp(56px,calc(var(--ck)*.2),88px);aspect-ratio:1;border-radius:50%;border:4px dashed #fff;background:rgba(255,255,255,.45);box-sizing:border-box;pointer-events:auto;cursor:pointer;font-size:clamp(40px,calc(var(--ck)*.15),66px);line-height:1;display:flex;align-items:center;justify-content:center}
+      .cd-top::before{content:"";position:absolute;inset:-12px}
+      .cd-top.on{border-color:transparent;background:none;pointer-events:none}
+      .cd-top.on .e{animation:popBig .4s cubic-bezier(.2,1.6,.4,1)}
+      /* 선물 상자 */
+      .cd-gift{position:absolute;left:76%;top:46%;width:clamp(130px,30vmin,230px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:8;cursor:pointer;font-size:clamp(110px,26vmin,200px);line-height:1;display:flex;align-items:center;justify-content:center}
+      .cd-gift>span{display:block;animation:cd-happy .5s ease-in-out infinite alternate}
+      .cd-gift.open>span{animation:popBig .5s cubic-bezier(.2,1.6,.4,1)}
+      .cd-gift.open::before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,#fff 0 45%,rgba(255,240,170,0) 70%);z-index:-1}
       .cd-dots{position:absolute;left:6%;right:6%;bottom:14%;height:30%;background:radial-gradient(circle,#ff5b6e 0 3px,transparent 4px) 0 0/24px 20px,radial-gradient(circle,#3aa0ff 0 3px,transparent 4px) 12px 10px/24px 20px}
       .cd-berry{position:absolute;bottom:72%;font-size:calc(var(--ck)*.09);line-height:1;z-index:3}
       .cd-candles{position:absolute;inset:0;z-index:2;pointer-events:none}
@@ -90,6 +102,16 @@ KP.game({
       ["🐶", "강아지"], ["🐱", "고양이"], ["🐰", "토끼"], ["🐻", "곰돌이"], ["🐼", "판다"], ["🦁", "사자"], ["🐯", "호랑이"],
       ["🐨", "코알라"], ["🐷", "돼지"], ["🐵", "원숭이"], ["🦊", "여우"], ["🐸", "개구리"], ["🦄", "유니콘"],
     ];
+    // 케이크 맛: [아래층 진한색, 밝은색, 위층 진한색, 밝은색, 아래 크림, 위 크림]
+    ctx.CAKES = [
+      ["#f39ac0", "#ffc3dc", "#f6e2bd", "#fffaf0", "#fff", "#ff8ac0"], // 딸기
+      ["#8a5636", "#b57a50", "#f1d9b5", "#fff3dd", "#fff3dd", "#6d3f25"], // 초코
+      ["#8fc56a", "#c3e6a4", "#f5efcf", "#fffdf0", "#fff", "#79b356"], // 멜론
+      ["#7ea6ee", "#b9d2ff", "#efe6ff", "#fbf8ff", "#fff", "#8a7be0"], // 블루베리
+      ["#f7b53c", "#ffdc87", "#fff0cf", "#fffaf0", "#fff", "#ff9c2e"], // 망고
+    ];
+    ctx.TOPS = ["🍓", "🍒", "🍫", "🍪", "🍬", "🥝", "🍊", "🍇"];
+    ctx.GIFTS = [["🚂", "기차!"], ["🧸", "곰 인형!"], ["⚽", "공!"], ["🎈", "풍선!"], ["🚗", "자동차!"], ["🤖", "로봇!"], ["✈️", "비행기!"], ["🦖", "공룡!"]];
     ctx.CCOL = ["#ff5b6e", "#3aa0ff", "#3fd17a", "#ffb020", "#8a63ee"];
     ctx.size = () => {
       const W = room.clientWidth,
@@ -143,7 +165,11 @@ KP.game({
     const U = KP.u,
       A = KP.audio;
     const lv = ctx.level;
-    const n = [3, 4, 5][lv - 1];
+    const n = lv === 1 ? 3 + (ctx.round % 3) : [3, 4, 5][lv - 1]; // 1단계도 3→4→5개로 바뀜 (같이 세기)
+    const kind = ctx.round % 3; // 0 그냥 / 1 케이크 꾸미기 먼저 / 2 노래 뒤 선물
+    const cake = ctx.CAKES[ctx.round % ctx.CAKES.length];
+    ["--k1", "--k2", "--k3", "--k4", "--d1", "--d2"].forEach((v, i) => ctx.wrap.style.setProperty(v, cake[i]));
+    U.$$(".cd-tops,.cd-gift,.cd-note", ctx.room).forEach((e) => e.remove());
     const hero = U.pick(ctx.HEROES.filter((h) => h !== ctx.lastHero));
     ctx.lastHero = hero;
     ctx.heroImg.innerHTML = KP.E(hero[0]);
@@ -151,6 +177,7 @@ KP.game({
     ctx.room.classList.remove("dark");
     ctx.banner.textContent = hero[1] + " 생일";
     ctx.candlesEl.innerHTML = "";
+    ctx.candlesEl.style.display = ""; // 케이크 꾸미기 도중 나갔다 들어왔을 때
     ctx.nC = n;
     // 3단계: 장난꾸러기 촛불 2개 (끄면 한 번씩 다시 켜짐)
     const trick = new Set(lv === 3 ? U.sample(Array.from({ length: n }, (_, i) => i), 2) : []);
@@ -162,8 +189,10 @@ KP.game({
     let next = 1;
     const relit = new Set(); // 다시 켜진 장난꾸러기 촛불 (아무 때나 끄기)
     const ORDER_TXT = "1부터 차례로 후~ 불어 줘요!"; // 새 문장 new-voice/candle.txt — 녹음 전에는 기기 목소리
-    if (numbered) ctx.say("오늘은 " + hero[1] + " 생일! 숫자 " + ORDER_TXT + " 🎂", "오늘은 " + hero[1] + " 생일! " + ORDER_TXT);
-    else ctx.say("오늘은 " + hero[1] + " 생일! 촛불을 콕 눌러서 후~ 불어 줘요 🎂");
+    const intro = () => {
+      if (numbered) ctx.say("오늘은 " + hero[1] + " 생일! 숫자 " + ORDER_TXT + " 🎂", "오늘은 " + hero[1] + " 생일! " + ORDER_TXT);
+      else ctx.say("오늘은 " + hero[1] + " 생일! 촛불을 콕 눌러서 후~ 불어 줘요 🎂");
+    };
     const candles = Array.from({ length: n }, (_, i) => {
       const c = U.el("div", "cd-c");
       c.style.setProperty("--c1", ctx.CCOL[i % ctx.CCOL.length]);
@@ -188,6 +217,7 @@ KP.game({
         next++;
         KP.voice.say(U.NAT[nums[i]] + "!"); // 하나! 둘! (같이 세기)
       }
+      if (!numbered) KP.voice.say(U.NAT[n - left + 1] + "!"); // 1단계도 같이 세기
       relit.delete(i);
       c.classList.add("blow");
       // 후~ 바람 소리
@@ -229,7 +259,69 @@ KP.game({
       numbered
         ? ctx.hint(() => candles.find((c, k) => !c.classList.contains("out") && (relit.has(k) || nums[k] === next)), "다음은 " + U.NAT[Math.min(next, n)] + "!", { answer: true })
         : ctx.hint(() => candles.find((c) => !c.classList.contains("out")), "촛불을 콕 눌러서 후~ 불어요!");
-    hint();
+    /* 케이크 꾸미기: 동그라미 3개를 콕콕 → 그다음 촛불이 꽂힘 (틀림 없음) */
+    const decorate = () => {
+      const box = U.el("div", "cd-tops");
+      const pool = U.sample(ctx.TOPS, 3);
+      let put = 0;
+      ctx.candlesEl.style.display = "none";
+      const spots = pool.map((em) => {
+        const t = U.el("div", "cd-top");
+        t.dataset.tap = "1";
+        ctx.fast(t, () => {
+          if (t.classList.contains("on")) return;
+          t.classList.add("on");
+          t.innerHTML = KP.E(em);
+          put++;
+          A.sfx("pop");
+          A.note(A.SCALE[put * 2], { inst: "marimba", dur: 0.3, vol: 0.22 });
+          KP.voice.say(U.NAT[put] + "!");
+          if (put < 3) return;
+          ctx.hint(null);
+          A.sfx("sparkle");
+          ctx.after(1100, () => {
+            ctx.candlesEl.style.display = "";
+            ctx.size();
+            candles.forEach((c) => U.replay(c, "jump"));
+            intro();
+            hint();
+          });
+        });
+        box.appendChild(t);
+        return t;
+      });
+      U.$(".cd-cake", ctx.wrap).appendChild(box);
+      ctx.say("케이크를 꾸며요! 동그라미를 콕 눌러요! 🍓", "케이크를 꾸며요! 동그라미를 콕 눌러요!");
+      ctx.hint(() => spots.find((t) => !t.classList.contains("on")), "동그라미를 콕 눌러요!");
+    };
+    if (kind === 1) decorate();
+    else {
+      intro();
+      hint();
+    }
+    /* 선물 상자: 콕 누르면 장난감이 짜잔 (누를 때까지 기다림) */
+    const openGift = () =>
+      new Promise((done) => {
+        const gift = U.pick(ctx.GIFTS.filter((g) => g !== ctx.lastGift));
+        ctx.lastGift = gift;
+        const g = U.el("div", "cd-gift", "<span>" + KP.E("🎁") + "</span>");
+        g.dataset.tap = "1";
+        ctx.room.appendChild(g);
+        ctx.say("선물이다! 선물을 열어 봐요! 🎁", "선물이다! 선물을 열어 봐요!");
+        ctx.hint(() => g, "선물을 열어 봐요!");
+        ctx.fast(g, () => {
+          if (g.classList.contains("open")) return;
+          ctx.hint(null);
+          g.classList.add("open");
+          g.innerHTML = "<span>" + KP.E(gift[0]) + "</span>";
+          A.sfx("sparkle");
+          KP.voice.say("짜잔! " + gift[1]);
+          ctx.after(2000, () => {
+            g.remove();
+            done();
+          });
+        });
+      });
     const party = async () => {
       if (busy) return;
       busy = true;
@@ -252,6 +344,7 @@ KP.game({
         });
       await ctx.wait(len * 1000 + 300);
       ctx.room.classList.remove("dark");
+      if (kind === 2) await openGift();
       ctx.score.add();
       ctx.round++;
       const big = ctx.round % 4 === 0;

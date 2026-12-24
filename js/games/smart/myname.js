@@ -2,6 +2,8 @@
    흐름(한 판 2~4분): 처음 화면 → ① 이름 퍼즐(섞인 글자 카드를 차례대로 콕 → 빈칸에, 글자 소리, 다 맞히면 이름 부르기)
                        → ② 쓰기 공책(notebook.js 엔진): 모든 글자 '따라 쓰기' → '흐린 글씨' → '혼자 쓰기'
                        → ③ 이름표: 혼자 쓰기 칸에서 아이가 직접 쓴 획을 모아 이름표 카드(색 테두리·별 스티커) → 내 작품(KP.db "art", kind "myname")에도 저장
+   - 이어 쓰기(2026-12-24): 3글자 이름은 9칸이라 만 3~4세에게 길어서, 쓰다 나가도 다음에 '이어서 쓰기'로 그 칸부터(글씨도 그대로 남아 이름표에 들어감).
+     한 단계(글자 수만큼)를 마칠 때마다 색종이, 처음 화면에는 쓴 칸 수만큼 노란 동그라미
    - 이름이 없거나(또는 한글 1~4글자가 아니면) '이름을 넣어 주세요' 화면: 어른 단추(KP.gate.adult) → 설정의 아이 이름 칸 / 한글 쓰기 공책으로 가기
    - 이름 글자는 코드·기록에 남기지 않음(별 기록 키는 이름의 FNV 지문, 이름표 그림에만 아이가 쓴 글씨)
    - 글자 획·이름 확인은 hwrite.js 의 KP.hangulWrite(sylStrokes·tier·kidName)
@@ -140,6 +142,7 @@
     partStrokes: (s) => HW().sylStrokes(s),
     partSyl: (s) => HW().tier(s),
     bookSig: nameOk,
+    resume: true, // 쓰다 나가면 다음에 이어 쓰기 (엔진이 칸마다 저장)
     book() {
       const nm = nameOk();
       if (!nm) return [];
@@ -183,6 +186,11 @@
         .mnName{display:flex;gap:clamp(8px,1.6vw,16px);justify-content:center}
         .mnName span{width:clamp(70px,min(13vw,17vh),130px);aspect-ratio:1;border-radius:22px;background:#fff;color:var(--c);display:flex;align-items:center;justify-content:center;
           font-size:clamp(46px,min(9vw,12vh),92px);line-height:1;box-shadow:0 6px 0 rgba(47,58,102,.1),0 0 0 4px var(--c) inset}
+        .mnProg{display:flex;gap:7px}
+        .mnProg i{display:block;width:clamp(14px,1.8vw,20px);aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #e3e7f2}
+        .mnProg i.on{background:#ffc83d;box-shadow:0 2px 0 rgba(47,58,102,.18)}
+        .mnProg i.end{margin-right:10px}
+        .mnProg i.end:last-child{margin-right:0}
         .mnBtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
         .mnBtns .btn{min-height:64px}
         /* 지난 이름표 */
@@ -254,6 +262,13 @@
     },
     onCell(ctx, cell, T) {
       if (cell.mode === "alone") ctx.mnInk[ctx.ci] = { ch: cell.ch, segs: T.segs.map((s) => s.slice()) };
+      // 한 단계(따라 쓰기 / 흐린 글씨)를 마침 → 작은 축하 (마지막 단계는 이름표 축하가 따로 있음)
+      const n = ctx.it.parts.length;
+      if ((ctx.ci + 1) % n === 0 && ctx.ci < ctx.cells.length - 1) {
+        KP.confetti && KP.confetti(60);
+        KP.audio.sfx("sparkle");
+        ctx.cellEls.slice(ctx.ci + 1 - n, ctx.ci + 1).forEach((e, i) => ctx.after(150 + i * 120, () => KP.u.replay(e, "jump")));
+      }
     },
     onDone(ctx, stars) {
       showTag(ctx, stars);
@@ -321,21 +336,28 @@
     only(ctx, v);
     v.innerHTML = nameTiles(nm);
     const row = U.el("div", "mnBtns");
-    const bGo = U.btn(KP.ui("play", "▶️") + " 시작!", "btn big primary");
-    const bWrite = U.btn(KP.ui("write", "✏️") + " 바로 쓰기", "btn big");
-    row.append(bGo, bWrite);
+    const prog = ctx.mn.eng.loadProg(ctx.items && ctx.items[0]);
+    const bGo = U.btn(KP.ui("play", "▶️") + (prog ? " 처음부터" : " 시작!"), "btn big" + (prog ? "" : " primary"));
+    const bWrite = U.btn(KP.ui("write", "✏️") + (prog ? " 이어서 쓰기" : " 바로 쓰기"), "btn big" + (prog ? " primary" : ""));
+    if (prog) {
+      // 쓰다 만 이름: 칸마다 동그라미(쓴 칸은 노랑) — 얼마나 남았는지 한눈에
+      const dots = U.el("div", "mnProg", Array.from({ length: prog.n }, (_, i) => '<i class="' + (i < prog.ci ? "on" : "") + (i % nm.length === nm.length - 1 ? " end" : "") + '"></i>').join(""));
+      v.appendChild(dots);
+      row.append(bWrite, bGo);
+    } else row.append(bGo, bWrite);
     v.appendChild(row);
     ctx.tap(bGo, () => showPuzzle(ctx));
-    ctx.tap(bWrite, () => startWrite(ctx));
+    ctx.tap(bWrite, () => startWrite(ctx, !!prog));
     const shelf = U.el("div", "mnShelf");
     v.appendChild(shelf);
     if (!first) KP.audio.sfx("open");
     ctx.say(KP.who("🏷️ {부름} 내 이름 놀이를 해 볼까요?"), "{부름} 내 이름 놀이를 해 볼까요?");
-    ctx.hint(() => bGo, "{부름} 내 이름 놀이를 해 볼까요?");
+    ctx.hint(() => (prog ? bWrite : bGo), "{부름} 내 이름 놀이를 해 볼까요?");
     // 지난 이름표 (이 이름으로 만든 것만, 새것부터)
     const tok = ctx.tok;
     const key = fnv(nm);
-    KP.db.all("art").then((all) => {
+    // 종류별로만 읽음 (전체 작품을 다 읽으면 저가 기기에서 몇 초 걸림)
+    (KP.works && KP.works.ofKind ? KP.works.ofKind("myname") : KP.db.all("art")).then((all) => {
       if (tok !== ctx.tok || !ctx._active) return;
       const tags = (all || []).filter((x) => x && x.kind === "myname" && x.nk === key && KP.safeImg(x.img)).reverse().slice(0, MAX_TAGS);
       if (!tags.length) return;
@@ -439,13 +461,16 @@
   }
 
   /* ---------------- ② 쓰기 (공책 엔진) ---------------- */
-  function startWrite(ctx) {
+  function startWrite(ctx, resume) {
     const eng = ctx.mn.eng;
     if (!nameOk() || !ctx.items || !ctx.items.length) return showNo(ctx);
     [ctx.vMenu, ctx.vNo, ctx.vPuz, ctx.vTag].forEach((x) => x.classList.remove("on"));
     ctx.big.classList.remove("on");
     ctx.mnInk = [];
-    eng.openItem(ctx, 0);
+    const prog = resume ? eng.loadProg(ctx.items[0]) : null;
+    eng.openItem(ctx, 0, false, resume);
+    // 지난번에 혼자 쓴 글씨도 이름표에 들어가게
+    if (prog) prog.ink.forEach((segs, i) => ctx.cells[i].mode === "alone" && segs && (ctx.mnInk[i] = { ch: ctx.cells[i].ch, segs }));
     // 공책 줄 칸: 단계(따라 쓰기·흐린 글씨·혼자 쓰기)마다 살짝 띄움
     const n = ctx.it.parts.length;
     (ctx.cellEls || []).forEach((e, i) => e.classList.toggle("gEnd", i % n === n - 1));

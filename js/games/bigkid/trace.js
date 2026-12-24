@@ -1,8 +1,9 @@
 /* 선 따라 그리기 — 점선 길을 손가락으로 따라가요 (깃발 → 도착)
    1단계: 직선·세로선·내리막·지그재그·번개·계단·산·네모 (길이 넓음)
    2단계: 무지개·물결·동그라미·언덕·S자 곡선·하트·달팽이·별
-   3단계: 숫자 1~5, 한글 ㄱ ㄴ ㄷ ㅅ (두 획짜리는 획 순서대로) — 지난번에 멈춘 곳부터 이어서(trace:pos)
+   3단계: 숫자 1~5, 한글 ㄱ ㄴ ㄷ ㅅ, 숫자 6~9 (두 획짜리는 획 순서대로) — 지난번에 멈춘 곳부터 이어서(trace:pos)
    - 길에서 너무 벗어나면 선이 그려지지 않고, 이어 갈 곳이 반짝 (벌칙 없음)
+   - 숫자·글자와 한 바퀴 도는 모양(동그라미·하트·별 등)은 시작할 때 주황 화살표가 처음 갈 쪽으로 미끄러져 방향을 알려 줌(그리기 시작하면 사라짐)
    - 끝까지 따라가면 그림이 살아나 길을 따라 달려요 */
 "use strict";
 KP.game({
@@ -64,6 +65,11 @@ KP.game({
         { name: "ㄴ", say: "니은", box: [80, 100], d: ["M16 10 L16 82 L72 82"], rider: "⭐", face: null },
         { name: "ㄷ", say: "디귿", box: [80, 100], d: ["M14 16 L68 16", "M14 16 L14 84 L70 84"], rider: "⭐", face: null },
         { name: "ㅅ", say: "시옷", box: [80, 100], d: ["M42 12 C40 50, 28 74, 8 90", "M42 46 C52 66, 62 80, 74 90"], rider: "⭐", face: null },
+        // 새 모양은 맨 뒤에만 (지난번에 멈춘 곳 trace:pos 는 순번으로 저장됨)
+        { name: "숫자 6", say: "숫자 육", box: [70, 100], d: ["M52 8 C24 22, 8 48, 10 68 C12 98, 60 98, 60 68 C60 44, 24 44, 13 62"], rider: "🚗", face: "left" },
+        { name: "숫자 7", say: "숫자 칠", box: [70, 100], d: ["M10 12 L60 12 C46 40, 34 64, 28 92"], rider: "🚀", face: "rocket" },
+        { name: "숫자 8", say: "숫자 팔", box: [70, 100], d: ["M54 22 C46 2, 14 6, 14 26 C14 46, 58 48, 58 72 C58 98, 12 98, 12 72 C12 50, 52 46, 55 28"], rider: "🐞", face: null },
+        { name: "숫자 9", say: "숫자 구", box: [70, 100], d: ["M58 32 C56 4, 12 4, 12 32 C12 58, 54 56, 58 34 L54 92"], rider: "🐝", face: null },
       ],
     ];
     KP.loadE(["🚩", "🏁", "✨", "🚗", "🚀", "🐧", "🐰", "⚡", "🐞", "🐟", "🚲", "🐝", "⭐", "🐱", "🐌"]);
@@ -145,7 +151,9 @@ KP.game({
           const a = s.pts[0],
             b = s.pts[s.pts.length - 1];
           const fs = Math.max(40, st.hw * 1.7);
-          if (Math.hypot(a.x - b.x, a.y - b.y) >= 3) KP.drawE(cx, "🏁", X(b.x) + fs * 0.15, Y(b.y) - fs * 0.35, fs);
+          const gap = Math.hypot(a.x - b.x, a.y - b.y);
+          // 시작과 끝이 거의 붙은 모양(숫자 8 등)은 반쯤 그린 뒤에 도착 깃발 — 처음부터 있으면 시작 깃발과 겹쳐 헷갈림
+          if (gap >= 3 && (gap >= 14 || s.f > s.pts.length / 2)) KP.drawE(cx, "🏁", X(b.x) + fs * 0.15, Y(b.y) - fs * 0.35, fs);
         } finally {
           cx = real;
         }
@@ -209,6 +217,36 @@ KP.game({
         }
       }
     }
+    /** 처음 갈 방향: 화살표 하나가 길을 따라 조금 미끄러졌다 사라지기를 되풀이 */
+    function drawGuide(s, now) {
+      const n = s.pts.length,
+        k = (now % 1900) / 1500;
+      if (k >= 1) return; // 잠깐 쉼
+      const e = k * k * (3 - 2 * k);
+      const i = Math.min(n - 3, Math.round(s.f + 4 + e * Math.min(30, n * 0.3)));
+      const p = s.pts[i],
+        q = s.pts[Math.min(n - 1, i + 2)],
+        r = Math.max(15, st.hw * 0.6);
+      cx.save();
+      cx.globalAlpha = Math.min(1, k * 6, (1 - k) * 5);
+      cx.translate(X(p.x), Y(p.y));
+      cx.rotate(Math.atan2(q.y - p.y, q.x - p.x));
+      cx.fillStyle = "#ff7452";
+      cx.beginPath();
+      cx.arc(0, 0, r, 0, 7);
+      cx.fill();
+      cx.strokeStyle = "#fff";
+      cx.lineWidth = r * 0.26;
+      cx.lineCap = cx.lineJoin = "round";
+      cx.beginPath();
+      cx.moveTo(-r * 0.5, 0);
+      cx.lineTo(r * 0.5, 0);
+      cx.moveTo(r * 0.08, -r * 0.42);
+      cx.lineTo(r * 0.5, 0);
+      cx.lineTo(r * 0.08, r * 0.42);
+      cx.stroke();
+      cx.restore();
+    }
     function drawFront(now, t) {
       // 깃발 · 도착 (🏁 는 바탕에 그려 둠)
       if (!st.done) {
@@ -237,6 +275,7 @@ KP.game({
             cx.fillText(String(st.cur + 1), X(a.x) - fs * 0.62, Y(a.y) - fs * 0.05);
           }
         }
+        if (st.guide && s.f < 22 && (pid === null || strong)) drawGuide(s, now);
         spot.style.left = X(f.x) + "px";
         spot.style.top = Y(f.y) + "px";
       }
@@ -424,6 +463,10 @@ KP.game({
         if (turn) pts = pts.map((p) => ({ x: p.y, y: bw - p.x }));
         return { pts, cov: new Array(pts.length).fill(0), f: 0 };
       });
+      // 방향 화살표: 숫자·글자(3단계)와, 시작·끝이 가까워 어느 쪽으로 갈지 모르는 모양만
+      const s0 = st.strokes[0].pts,
+        z0 = s0[s0.length - 1];
+      st.guide = lv === 3 || Math.hypot(s0[0].x - z0.x, s0[0].y - z0.y) < 16;
       st.cur = 0;
       st.inks = [];
       st.done = false;

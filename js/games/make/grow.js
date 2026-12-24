@@ -7,7 +7,9 @@
    - 화분 상태도 저장(KP.store "grow:pots") → 껐다 켜도 이어서 키우기
    - 나비·벌이 날아다님 (꽃이 많을수록 더 많이)
    - (2026-11-09 2라운드) '물→해님' 반복만 하던 것 → 물이 옆 화분으로 퍼져 여러 화분이 함께 자라고,
-     꽃 한 번 피울 때마다 돌봄 일이 하나씩 끼어듦(번갈아): ☁️ 구름이 해님을 가림 → 쓱쓱 치우기 / 🐛 봉오리에 애벌레 → 콕 누르면 나비가 되어 날아감 */
+     꽃 한 번 피울 때마다 돌봄 일이 하나씩 끼어듦(번갈아): ☁️ 구름이 해님을 가림 → 쓱쓱 치우기 / 🐛 봉오리에 애벌레 → 콕 누르면 나비가 되어 날아감
+   - (2026-12-24) 씨앗을 아이가 직접 고름(꽃 + 딸기·토마토·사과·옥수수·수박·가지) → 열매는 배고픈 동물 친구가 찾아와 톡톡 따 주면 냠냠
+     (무엇이 자랄지 고르고, 다 자란 뒤 할 일이 생김 — 예전엔 늘 정해진 꽃이 피고 끝) */
 "use strict";
 KP.game({
   id: "grow",
@@ -59,6 +61,19 @@ KP.game({
       .gr-cat.fly{animation:grFlyOff 1.5s ease-in forwards;pointer-events:none}
       @keyframes grFlyOff{30%{transform:translateY(-30px) scale(1.2)}100%{transform:translate(30vw,-60vh) scale(.8) rotate(20deg);opacity:0}}
       @media (orientation:landscape) and (max-height:500px){ .gr-shade{width:clamp(110px,38vh,160px);height:clamp(110px,38vh,160px)} }
+      /* 씨앗 고르기 · 배고픈 친구 */
+      .gr-seeds{position:absolute;left:50%;top:15%;transform:translateX(-50%);z-index:6;display:grid;grid-template-columns:repeat(4,auto);gap:clamp(8px,1.6vw,18px);padding:clamp(8px,1.4vw,16px);background:rgba(255,250,235,.94);border-radius:28px;box-shadow:var(--shadow);animation:popIn .4s cubic-bezier(.2,1.5,.4,1)}
+      .gr-seed{width:clamp(84px,11vw,132px);min-height:clamp(96px,19vh,156px);background:linear-gradient(#f2d9a6 0 16%,#fff7e2 16%);border-radius:14px 14px 20px 20px;box-shadow:0 6px 0 #cfa869;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:18% 4px 8px;font-size:clamp(15px,1.7vw,20px);color:var(--ink);animation:itemIn .4s backwards;animation-delay:calc(var(--i) * 80ms)}
+      .gr-seed .e{width:62%;height:auto;aspect-ratio:1}
+      .gr-seed:active{transform:translateY(4px)}
+      .gr-pal{position:absolute;left:64%;bottom:42%;transform:translateX(-50%);z-index:2;width:clamp(76px,17vh,140px);height:clamp(76px,17vh,140px);animation:grPalIn .7s cubic-bezier(.3,1.4,.5,1);transition:transform .6s,opacity .6s;pointer-events:none}
+      .gr-pal .e{width:100%;height:100%;filter:drop-shadow(0 6px 4px rgba(0,0,0,.2))}
+      .gr-pal.nom .e{animation:grNom .22s ease-in-out 3}
+      .gr-pal.bye{transform:translateX(40vw);opacity:0}
+      @keyframes grPalIn{from{transform:translateX(40vw)}}
+      @keyframes grNom{50%{transform:scale(1.12,.88)}}
+      @media (max-aspect-ratio:1/1){ .gr-seeds{top:24%;grid-template-columns:repeat(2,auto)} .gr-seed{width:clamp(104px,30vw,170px);min-height:clamp(96px,14vh,170px);padding-top:12%} .gr-pal{bottom:36%} }
+      @media (orientation:landscape) and (max-height:500px){ .gr-seeds{top:4%;padding:8px} .gr-seed{width:84px;min-height:92px;padding-top:20px;font-size:14px} .gr-seed .e{width:48px} .gr-pal{bottom:46%;width:70px;height:70px} }
       .gr-view{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;background:linear-gradient(#bfe8ff,#e9f8ff 30%,#b8e79a 30%,#8fd56d)}
       .gr-view.show{display:flex;animation:enter .3s}
       .gr-vtop{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:clamp(20px,3vw,30px)}
@@ -87,7 +102,12 @@ KP.game({
     const FLOWERS = [
       ["🌷", "튤립", "#ff5d73"], ["🌻", "해바라기", "#ffc531"], ["🌹", "장미", "#e8253f"], ["🌸", "벚꽃", "#ffb3cf"],
       ["🌼", "데이지", "#fff3a0"], ["🌺", "무궁화", "#ff6fa8"], ["🪻", "히아신스", "#9a73d4"],
+      // 열매 (4번째 값 1). 저장된 화분은 번호(kind)로 기억하니 순서를 바꾸지 말고 뒤에만 추가할 것
+      ["🍓", "딸기", "#ff5d73", 1], ["🍅", "토마토", "#ff5a3c", 1], ["🍎", "사과", "#e8253f", 1], ["🌽", "옥수수", "#ffd23f", 1], ["🍉", "수박", "#4cbf4a", 1], ["🍆", "가지", "#8a5fc7", 1],
     ];
+    const isFruit = (p) => !!FLOWERS[p.kind][3];
+    const HUNGRY = [["🐰", "토끼"], ["🐵", "원숭이"], ["🐻", "곰"], ["🐷", "돼지"], ["🐘", "코끼리"], ["🐼", "판다"], ["🐶", "강아지"]];
+    const FRUITS = 3; // 화분 하나에 열리는 열매 수
     KP.loadE(FLOWERS.map((f) => f[0]).concat(["🦋", "🐝"]));
     const STAGE_NAMES = ["씨앗", "싹", "잎", "봉오리", "꽃"];
     // "튤립 꽃이 피었어요!" — 꽃 이름 + 공용 꼬리말 조각이라 모두 자연 음성 ("튤립이 피었어요!" 는 해바라기만 녹음돼 있었음, 2026-11-09)
@@ -96,9 +116,11 @@ KP.game({
     const NEXT = { 0: 1, 1: 3, 2: 3, 3: 4 };
 
     /* ---------- 저장된 상태 ---------- */
-    const newPot = () => ({ stage: 0, water: 0, kind: U.rand(FLOWERS.length) });
+    // empty: 아직 씨앗을 안 심은 빈 화분 (씨앗 고르기에서 심음)
+    const newPot = () => ({ stage: 0, water: 0, kind: 0, empty: true });
     let pots = KP.store.get("grow:pots", null);
     if (!Array.isArray(pots) || pots.length !== 3) pots = [newPot(), newPot(), newPot()];
+    pots = pots.map((p) => (p && FLOWERS[p.kind] ? p : newPot()));
     const savePots = () => KP.store.set("grow:pots", pots);
     const garden = () => KP.store.get("grow:garden", []);
 
@@ -135,7 +157,8 @@ KP.game({
       const st = p.stage;
       const leaf = (x, y, s, flip) =>
         '<path d="M' + x + " " + y + " q" + (flip ? -1 : 1) * 16 * s + " " + -14 * s + " " + (flip ? -1 : 1) * 30 * s + " " + -4 * s + " q" + (flip ? 1 : -1) * 12 * s + " " + 12 * s + " " + (flip ? 1 : -1) * 30 * s + " " + 4 * s + 'Z" fill="#4cbf4a" stroke="#2b7a2e" stroke-width="2.5" stroke-linejoin="round"/>';
-      if (st === 0) {
+      if (p.empty) plant = "";
+      else if (st === 0) {
         plant = '<ellipse cx="50" cy="98" rx="20" ry="7" fill="' + soil + '" opacity=".7"/><ellipse cx="50" cy="94" rx="8" ry="6" fill="#8a5a2b" stroke="#5a3a1a" stroke-width="2" transform="rotate(-20 50 94)"/><path d="M47 91 q3 -2 5 0" stroke="#c99a5c" stroke-width="2" fill="none"/>';
       } else {
         const topY = [0, 74, 46, 26, 14][st];
@@ -144,7 +167,11 @@ KP.game({
         if (st >= 2) plant += leaf(50, 84, 0.9, true) + leaf(50, 68, 0.85, false) + (st >= 3 ? leaf(50, 56, 0.7, true) : "");
         if (st === 3)
           plant += '<path d="M50 6 Q36 20 42 30 Q50 36 58 30 Q64 20 50 6Z" fill="' + col + '" stroke="#5a3a4a" stroke-width="2.5"/><path d="M40 30 Q50 22 60 30 Q56 38 50 36 Q44 38 40 30Z" fill="#4cbf4a" stroke="#2b7a2e" stroke-width="2.5"/>';
-        if (st === 4) plant += '<image href="' + KP.esrc(em) + '" x="18" y="-26" width="64" height="64"/>';
+        if (st === 4 && isFruit(p)) {
+          // 열매 나무: 둥근 잎 덤불에 열매가 주렁주렁 (딴 만큼 사라짐)
+          plant += '<g fill="#5fcb57" stroke="#2b7a2e" stroke-width="2.5"><circle cx="28" cy="34" r="21"/><circle cx="72" cy="34" r="21"/><circle cx="50" cy="16" r="25"/></g><circle cx="50" cy="32" r="24" fill="#5fcb57"/>';
+          [[7, 18], [59, 16], [33, -10]].slice(0, p.left == null ? FRUITS : p.left).forEach(([x, y]) => (plant += '<image href="' + KP.esrc(em) + '" x="' + x + '" y="' + y + '" width="35" height="35"/>'));
+        } else if (st === 4) plant += '<image href="' + KP.esrc(em) + '" x="18" y="-26" width="64" height="64"/>';
       }
       return (
         '<svg viewBox="0 -30 100 200"><g class="plant">' + plant + "</g>" +
@@ -161,6 +188,8 @@ KP.game({
       ctx.fast(el, () => {
         const p = pots[i];
         U.replay(el, "jump");
+        if (seeding) return seedTell();
+        if (picking && picking.pots.includes(i)) return pickOne(i);
         if (p.stage >= 4) {
           // 핀 꽃: 이름을 말하고 꽃가루가 퐁
           A.note(A.SCALE[(i * 2 + 3) % 8], { inst: "bell", dur: 0.5, vol: 0.2 });
@@ -180,7 +209,7 @@ KP.game({
         el = potEls[i];
       el.innerHTML = plantSVG(p);
       if (grew) el.querySelector(".plant").classList.add("grow");
-      if (p.stage < 4) el.appendChild(U.el("div", "gr-need", KP.E(p.water >= 1 ? "☀️" : "💧")));
+      if (p.stage < 4 && !p.empty) el.appendChild(U.el("div", "gr-need", KP.E(p.water >= 1 ? "☀️" : "💧")));
     }
     const renderAll = () => pots.forEach((_, i) => renderPot(i));
     function updateGardenBtn() {
@@ -232,7 +261,7 @@ KP.game({
     /** 물 줄 화분: 주둥이 끝이 화분 위에 있거나, 물뿌리개 몸통이 화분(위쪽 공간 포함)과 겹치면 — 가장 많이 겹친 화분.
         (예전엔 주둥이 끝만 봐서 아이가 몸통을 화분 위에 올리면 물이 안 나왔음) */
     function potUnder() {
-      if (!drag) return -1;
+      if (!drag || seeding) return -1;
       const sp = spout(),
         s = scene.getBoundingClientRect(),
         c = can.getBoundingClientRect();
@@ -335,7 +364,7 @@ KP.game({
       fg.globalAlpha = 1;
       if (drops.length > 400) drops.splice(0, drops.length - 400);
       // 끌기 보여 주기: 9초 넘게 가만히 있고 목마른 화분이 있으면 반투명 물뿌리개가 그 화분까지 날아감
-      if (!drag && !busy && !view.classList.contains("show")) {
+      if (!drag && !busy && !seeding && !view.classList.contains("show")) {
         idle += dt;
         if (idle > 9) {
           idle = 0;
@@ -351,12 +380,122 @@ KP.game({
         b.el.style.transform = "translate(" + x + "px," + y + "px) scaleX(" + (Math.cos(b.t * 0.7 + b.ph) > 0 ? -1 : 1) + ") rotate(" + Math.sin(b.t * 9) * 8 + "deg)";
       });
     }
+    /* ---------- 씨앗 고르기 ---------- */
+    let seeding = null, // 씨앗 봉투 상자
+      seedPrev = [];
+    const seedTell = () => {
+      U.$$(".gr-seed", seeding).forEach((b) => U.replay(b, "bump"));
+      KP.voice.say("씨앗을 콕 심어 봐요!");
+    };
+    function openSeeds(say) {
+      closeSeeds();
+      seeding = U.el("div", "gr-seeds");
+      // 꽃 2 + 열매 2 (지난번에 나온 것은 빼고)
+      const idx = FLOWERS.map((_, i) => i).filter((i) => !seedPrev.includes(i));
+      const four = U.shuffle(U.sample(idx.filter((i) => !FLOWERS[i][3]), 2).concat(U.sample(idx.filter((i) => FLOWERS[i][3]), 2)));
+      seedPrev = four;
+      four.forEach((i, k) => {
+        const b = U.btn(KP.E(FLOWERS[i][0]) + "<span>" + FLOWERS[i][1] + "</span>", "gr-seed");
+        b.style.setProperty("--i", k);
+        ctx.tap(b, () => plant(i, b));
+        seeding.appendChild(b);
+      });
+      scene.insertBefore(seeding, view);
+      if (say) ctx.say(say);
+      setHint();
+    }
+    function closeSeeds() {
+      if (seeding) seeding.remove();
+      seeding = null;
+    }
+    /** 고른 씨앗을 첫 빈 화분에 심음 → 다 심으면 물 주기 */
+    function plant(kind, btn) {
+      const i = pots.findIndex((p) => p.empty);
+      if (i < 0 || !seeding) return;
+      pots[i] = { stage: 0, water: 0, kind };
+      savePots();
+      U.replay(btn, "jump");
+      A.sfx("drop");
+      A.note(["C5", "E5", "G5"][i], { inst: "marimba", dur: 0.3, vol: 0.22 });
+      fly(FLOWERS[kind][0], btn, potEls[i], 0.55);
+      ctx.after(450, () => {
+        renderPot(i, true);
+        U.replay(potEls[i], "jump");
+      });
+      if (pots.some((p) => p.empty)) {
+        KP.voice.say(FLOWERS[kind][1] + "!");
+        return setHint();
+      }
+      closeSeeds();
+      ctx.say(FLOWERS[kind][1] + "! 새 씨앗을 심었어요! 물을 주세요!");
+      setHint();
+    }
+    /** 그림이 한 곳에서 다른 곳으로 날아감 (단위: 초) */
+    function fly(em, from, to, sec) {
+      const a = from.getBoundingClientRect(),
+        b = to.getBoundingClientRect(),
+        z = Math.min(a.width, 70);
+      const f = U.el("div", "", KP.E(em));
+      Object.assign(f.style, { position: "fixed", left: a.left + a.width / 2 - z / 2 + "px", top: a.top + a.height * 0.25 + "px", fontSize: z + "px", lineHeight: 1, zIndex: 90, pointerEvents: "none", transition: "transform " + sec + "s cubic-bezier(.4,-0.3,.6,1)" });
+      document.body.appendChild(f);
+      requestAnimationFrame(() => requestAnimationFrame(() => (f.style.transform = "translate(" + (b.left + b.width / 2 - a.left - a.width / 2) + "px," + (b.top + b.height * 0.4 - a.top - a.height * 0.25) + "px) scale(.6)")));
+      setTimeout(() => f.remove(), sec * 1000 + 40);
+    }
+
+    /* ---------- 열매 따 주기 ---------- */
+    let picking = null; // {pots:[번호], pal:요소, res}
+    /** 배고픈 친구가 옴 → 열매를 모두 따 주면 끝 */
+    function harvest(list) {
+      const who = U.pick(HUNGRY);
+      const pal = U.el("div", "gr-pal", KP.E(who[0]));
+      scene.insertBefore(pal, can);
+      A.sfx("boing");
+      return new Promise((res) => {
+        picking = { pots: list.slice(), pal, res, n: 0 };
+        ctx.say(who[1] + "! 배고파요! 열매를 톡 따 주세요!");
+        setHint();
+      });
+    }
+    function pickOne(i) {
+      const p = pots[i],
+        k = picking;
+      p.left = (p.left == null ? FRUITS : p.left) - 1;
+      const pal = k.pal;
+      renderPot(i);
+      A.sfx("pop");
+      A.note(A.SCALE[Math.min(7, k.n++)], { inst: "marimba", dur: 0.3, vol: 0.22 });
+      fly(FLOWERS[p.kind][0], potEls[i], pal, 0.5);
+      ctx.after(520, () => {
+        U.replay(pal, "nom");
+        A.noise({ dur: 0.09, vol: 0.1, bp: 700, q: 1.5 });
+      });
+      if (p.left <= 0) k.pots = k.pots.filter((x) => x !== i);
+      if (k.pots.length) {
+        if (k.n % 2) KP.voice.say("냠냠!");
+        return setHint();
+      }
+      picking = null;
+      ctx.hint(null);
+      ctx.after(620, () => {
+        Promise.all([ctx.wait(1300), KP.voice.say("냠냠! 고마워요!")]).then(() => {
+          pal.classList.add("bye");
+          setTimeout(() => pal.remove(), 700);
+          k.res();
+        });
+      });
+    }
+    function clearPick() {
+      picking = null;
+      U.$$(".gr-pal", scene).forEach((e) => e.remove());
+    }
+
     /** 화분 k 가 물을 다 먹음 */
     function wetDone(k) {
       savePots();
       renderPot(k);
       A.note("C6", { inst: "bell", dur: 0.4, vol: 0.15 });
       A.note("G6", { inst: "bell", dur: 0.5, vol: 0.12, when: 0.1 });
+      if (picking) return; // 열매 따 주는 중에는 구름·안내 말이 끼어들지 않게 (물 준 것은 그대로 남음)
       // 돌봄 일 ☁️: 이번 꽃의 정해진 차례면 구름이 해님을 가림
       if (plan.cloud && !plan.cloudDone && !shade && pots[k].stage >= plan.cloudAt) {
         showShade();
@@ -477,7 +616,7 @@ KP.game({
       shade = catEl = null;
 
     }
-    ctx.growDbg = () => ({ plan, shade: !!shade, cat: !!catEl, pots: pots.map((p) => [p.stage, Math.floor(p.water * 100) / 100]) }); // 점검용
+    ctx.growDbg = () => ({ seeding: !!seeding, picking: picking ? picking.pots : null, kinds: pots.map((p) => (p.empty ? null : FLOWERS[p.kind][1])), plan, shade: !!shade, cat: !!catEl, pots: pots.map((p) => [p.stage, Math.floor(p.water * 100) / 100]) }); // 점검용
     ctx.clearShade = clearShade; // 점검용
 
     let idle = 0;
@@ -529,6 +668,7 @@ KP.game({
     /* ---------- 해님 ---------- */
     ctx.fast(sun, async () => {
       if (busy) return;
+      if (seeding) return seedTell();
       // 돌봄 일이 남았으면 해님이 아직 못 비춤
       if (shade) {
         U.replay(shade, "wig");
@@ -614,13 +754,16 @@ KP.game({
         U.replay(bGarden, "bump");
       }
       // 여러 송이가 함께 피어도 말은 한 번 (예전엔 송이마다 말해서 앞 말이 바로 끊김 — 2026-11-09 콜드 리뷰)
-      ctx.say(bloomMsg(FLOWERS[pots[bloomed[0]].kind][1]) + " 내 정원에 심었어요.");
+      const first = pots[bloomed[0]];
+      const grown = isFruit(first) ? FLOWERS[first.kind][1] + "! 열매가 열렸어요!" : bloomMsg(FLOWERS[first.kind][1]);
       // 내가 키운 꽃을 볼 시간 (꽃을 콕 누르면 이름을 말함)
-      await ctx.wait(3200);
+      await Promise.all([ctx.wait(3200), ctx.say(grown + " 내 정원에 심었어요.")]);
+      const fruits = bloomed.filter((i) => isFruit(pots[i]));
+      if (fruits.length) await harvest(fruits);
       ctx.round = (ctx.round || 0) + 1;
-      const ok = await ctx.win({ big: ctx.round % 3 === 0, msg: bloomMsg(FLOWERS[pots[bloomed[0]].kind][1]) });
+      const ok = await ctx.win({ big: ctx.round % 3 === 0, msg: grown });
       if (!ok) return;
-      // 핀 꽃은 정원으로 날아가고 새 씨앗
+      // 핀 꽃은 정원으로 날아가고 빈 화분 → 씨앗 고르기
       for (const i of bloomed) {
         const a = potEls[i].getBoundingClientRect(),
           b = bGarden.getBoundingClientRect();
@@ -631,16 +774,15 @@ KP.game({
         setTimeout(() => f.remove(), 950);
         potEls[i].classList.remove("bloom");
         pots[i] = newPot();
-        renderPot(i, true);
+        renderPot(i);
       }
       savePots();
       A.sfx("whoosh");
       // 다음 꽃은 다른 돌봄 일 (남은 돌봄 일은 정리)
       clearCare();
       newPlan();
-      ctx.say("새 씨앗을 심었어요! 물을 주세요!");
       busy = false;
-      setHint();
+      openSeeds("씨앗을 콕 심어 봐요!");
     });
     let busy = false;
 
@@ -651,7 +793,7 @@ KP.game({
       view.innerHTML = "";
       const top = U.el("div", "gr-vtop");
       const back = U.btn(KP.ui("undo", "↩️") + " 돌아가기", "btn");
-      top.append(back, U.el("div", "", KP.E("🌼") + " 내 정원 · 꽃 " + g.length + "송이"));
+      top.append(back, U.el("div", "", KP.E("🌼") + " 내 정원 · " + g.length + "개"));
       // 하늘·해님·나비가 있는 정원: 꽃은 아래 풀밭부터 크게 심음 (꽃이 많아지면 조금씩 작게, 넘치면 위로 스크롤)
       view.append(U.el("div", "gr-vsun", KP.E("☀️")), U.el("div", "gr-vgrass"));
       const nb = Math.min(4, 1 + Math.floor(g.length / 4));
@@ -688,7 +830,9 @@ KP.game({
     });
 
     function setHint() {
-      if (catEl) ctx.hint(() => catEl, "애벌레를 콕 눌러 봐요!");
+      if (picking) ctx.hint(() => (picking ? potEls[picking.pots[0]] : null), "열매를 톡 따 주세요!");
+      else if (seeding) ctx.hint(() => (seeding ? seeding.children[0] : null), "씨앗을 콕 심어 봐요!");
+      else if (catEl) ctx.hint(() => catEl, "애벌레를 콕 눌러 봐요!");
       else if (shade) ctx.hint(() => shade, "쓱쓱 치워 봐요!");
       else if (pots.some((p) => p.stage < 4 && p.water >= 1)) ctx.hint(() => sun, "해님을 눌러요!");
       else ctx.hint(() => can, "물뿌리개를 화분으로 끌어 와요!");
@@ -703,6 +847,8 @@ KP.game({
       view.classList.remove("show");
       potEls.forEach((el) => el.classList.remove("bloom"));
       clearCare();
+      clearPick();
+      closeSeeds();
       newPlan();
       // 이미 봉오리까지 자란 화분이 있으면 애벌레 차례는 지나간 것으로
       if (pots.some((p) => p.stage >= 3)) plan.bugDone = true;
@@ -716,6 +862,7 @@ KP.game({
         ctx.loop((dt) => step(dt));
       });
       const any = pots.some((p) => p.stage > 0);
+      if (pots.some((p) => p.empty)) return openSeeds("씨앗을 콕 심어 봐요!");
       ctx.say(any ? "꽃이 자라고 있어요! 물을 주고 해님을 눌러요." : "물뿌리개를 끌어서 화분에 물을 주세요!");
       setHint();
     };

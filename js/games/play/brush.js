@@ -5,6 +5,7 @@
    - 구역 4곳: 위 앞니 · 아래 앞니 · 위 안쪽 이 · 아래 안쪽 이 (구역마다 85% 닦으면 반짝) — 문지른 거리로 지워짐(톡 누르기로는 안 지워짐)
    - 흐름: 치약 꾹(장면 속 치약을 누름) → 칫솔로 치카치카 → 컵을 누르면 물을 머금고 볼이 부풀었다(웃는 하마 그림 + 살짝 늘이기) '퉤!' → 웃는 하마
    - 단계: 1 앞니 위·아래 두 구역(안내) → 2 세 구역을 차례로(안내) → 3 네 구역 안내 없이 골고루(멈추면 덜 닦인 곳이 반짝). 시간 제한 없음
+   - 판마다 다르게: 하마 색(보라 → 분홍·초록·갈색)·이에 낀 것(얼룩 → 초콜릿·브로콜리·딸기). 세균이 뿅 하면 "으악, 미끄러워!"
    - 아이가 칠한 인형 친구(정면 그림)가 옆에서 작은 칫솔로 따라 하며 응원
    공통 도우미: js/games/play/_care.js (KP.care) */
 "use strict";
@@ -23,6 +24,7 @@ KP.game({
       .br-scene{background:#acd5f0}
       .br-face{position:absolute;left:0;top:0;z-index:1;pointer-events:none;transform-origin:50% 72%;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
       .br-face img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;transition:opacity .25s}
+      .br-face canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;transition:opacity .25s}
       .br-face .smile{opacity:0}
       .br-face.closed .smile{opacity:1}
       .br-face.puff{animation:br-puff .5s ease-in-out infinite alternate}
@@ -169,7 +171,64 @@ KP.game({
       im.src = IMG + k + ".png";
       ctx.PIC[k] = im;
     }
+    // 이에 낀 것 (판마다) — ask 없음 = 세균 이야기
+    ctx.FOOD = [
+      { ask: "하마 이에 세균이 있어요!" },
+      { em: "🍫", ask: "하마가 초콜릿을 먹었어요!" },
+      { em: "🥦", ask: "하마가 브로콜리를 먹었어요!" },
+      { em: "🍓", ask: "하마가 딸기를 먹었어요!" },
+    ];
+    KP.loadE(ctx.FOOD.filter((f) => f.em).map((f) => f.em));
+    ctx.HUES = [null, 335, 135, 28]; // 하마 색 (null = 원래 보라)
+    ctx.tint = []; // 색을 바꾼 하마 그림: 원래 그림 바로 위에 겹치는 캔버스 두 장 (setHippo)
     ctx.token = 0;
+  },
+
+  /** 하마 색 바꾸기: 보라색 점만 골라 색상(hue)을 돌림 — 이·입안·하늘은 그대로. 조금씩 나눠 칠함(저가 기기) */
+  async paintHippo(ctx, hue, ok) {
+    const W = ctx.IW, H = ctx.IH, STEP = 47, out = [];
+    if (hue == null) return out;
+    try {
+      for (const cls of ["open", "smile"]) {
+        const im = ctx.face.querySelector("img." + cls), cv = KP.u.el("canvas", cls);
+        if (!im.naturalWidth) return [];
+        out.push(cv);
+        cv.width = W;
+        cv.height = H;
+        const g = cv.getContext("2d", { willReadFrequently: true });
+        g.drawImage(im, 0, 0, W, H);
+        for (let y = 0; y < H; y += STEP) {
+          const id = g.getImageData(0, y, W, Math.min(STEP, H - y)), d = id.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], gg = d[i + 1], b = d[i + 2], c = b - gg;
+            if (c < 14 || gg > r || r > b * 1.1) continue; // 보라 = 파랑이 가장 크고 초록이 가장 작음
+            const k = Math.min(1, (c - 14) / 16), mx = Math.max(r, b), mn = Math.max(0, gg - (mx - gg) * 0.45), cc = mx - mn; // 조금 더 알록달록하게
+            let h = (hue + 60 * ((r - gg) / c - 0.45) * 0.5) / 60; // 원래의 작은 색 차이는 조금 남김
+            h = (h + 6) % 6;
+            const x = cc * (1 - Math.abs((h % 2) - 1)), s = h | 0;
+            const R = s === 0 || s === 5 ? cc : s === 1 || s === 4 ? x : 0, G = s === 1 || s === 2 ? cc : s === 0 || s === 3 ? x : 0, B = s === 3 || s === 4 ? cc : s === 2 || s === 5 ? x : 0;
+            d[i] = r + (mn + R - r) * k;
+            d[i + 1] = gg + (mn + G - gg) * k;
+            d[i + 2] = b + (mn + B - b) * k;
+          }
+          g.putImageData(id, 0, y);
+          await ctx.wait(12);
+          if (!ok()) return [];
+        }
+      }
+      return out;
+    } catch (e) {
+      return []; // 못 칠하면 원래 보라 하마
+    }
+  },
+  /** 하마 색 바꿔 끼우기 ([] = 원래 보라) */
+  setHippo(ctx, list) {
+    for (const c of ctx.tint) {
+      c.remove();
+      c.width = c.height = 0; // 옛 기기에서 그림 메모리를 바로 돌려줌
+    }
+    ctx.tint = list || [];
+    for (const c of ctx.tint) ctx.face.querySelector("img." + c.className).after(c);
   },
 
   /** 자리 잡기: 하마 그림을 화면에 맞춰 놓고(입이 잘리지 않게, 가능하면 얼굴 전체), 입 틀 F 와 소품 자리 계산 */
@@ -242,6 +301,8 @@ KP.game({
 
   async start(ctx) {
     ctx.round = 0;
+    ctx.turn = KP.care.turn("brush"); // 지난번에 이어지는 차례 (음식·하마 색)
+    this.setHippo(ctx, []);
     const tok = ++ctx.token;
     const run = (ctx.runId = (ctx.runId || 0) + 1); // 이 화면에 들어온 한 번 (판마다 바뀌는 token 과 따로)
     const wait = KP.u.el("div", "br-load", KP.E("🪥"));
@@ -278,12 +339,16 @@ KP.game({
       ctx.pal.classList.toggle("go", ctx.S.toolEl.classList.contains("on"));
       ctx.rest.classList.toggle("off", ctx.S.toolEl.classList.contains("on") || !ctx.restOn);
     });
+    // 이어지는 차례의 하마 색: 놀이는 바로 시작하고, 다 칠해지면 갈아 끼움 (느린 기기에서 첫 화면이 늦지 않게)
+    const hue = ctx.HUES[ctx.turn % ctx.HUES.length], here = () => run === ctx.runId && ctx._active;
+    if (hue != null) this.paintHippo(ctx, hue, here).then((l) => here() && !ctx.round && this.setHippo(ctx, l));
     this.next(ctx);
   },
   stop(ctx) {
     ctx.token++;
     ctx.runId = (ctx.runId || 0) + 1;
     ctx.onTube = ctx.onCup = null;
+    this.setHippo(ctx, []);
     if (ctx.S) {
       ctx.S.reset();
       ctx.S.dropSkin();
@@ -347,6 +412,8 @@ KP.game({
     const tok = ++ctx.token;
     const live = () => tok === ctx.token && ctx._active;
     const lv = ctx.level;
+    KP.care.turnSeen("brush", ctx.turn);
+    const food = ctx.FOOD[ctx.turn % ctx.FOOD.length];
     const keys = Object.keys(ctx.ZONES);
     // 1단계: 앞니 위·아래 두 구역 (한 구역만이면 너무 금방 끝남) / 2단계: 세 구역 / 3단계: 네 구역
     const list = lv === 1 ? U.shuffle(keys.filter((k) => k.endsWith("f"))) : lv === 2 ? U.sample(keys, 3) : U.shuffle(keys);
@@ -415,7 +482,12 @@ KP.game({
       g.rotate(Math.sin(t * 2.4 + s.seed * 9) * 0.18 + (1 - life) * Math.sin(t * 30) * 0.3);
       g.drawImage(im, -w / 2, -h / 2, w, h);
     };
-    const drawGerm = charOf("germ"), drawStain = charOf("stain");
+    const drawGerm = charOf("germ"), drawStain = food.em
+      ? (g, x, y, r, life, t, s) => {
+          g.globalAlpha = Math.min(1, life * 1.6);
+          KP.drawE(g, food.em, x, y, r * 2 * (0.45 + 0.55 * life), Math.sin(t * 2 + s.seed * 9) * 0.12 + (1 - life) * Math.sin(t * 30) * 0.3);
+        }
+      : charOf("stain");
     let ci = 0;
     for (const k of list)
       for (const t of ctx.ZONES[k].teeth) {
@@ -429,7 +501,7 @@ KP.game({
         const kind = (ci++ + (lv === 3 ? 1 : 0)) % 3; // 0 세균 · 1 얼룩 · 2 없음(막만)
         if (kind < 2) {
           const c = t.at(0.5, 0.5);
-          pts.push(add({ x: c.x, y: c.y, r: t.w * (kind ? 0.55 : 0.62), need: 2.2, draw: kind ? drawStain : drawGerm }));
+          pts.push(add({ x: c.x, y: c.y, r: t.w * (kind ? 0.55 : 0.62), need: 2.2, germ: !kind, draw: kind ? drawStain : drawGerm }));
         }
         S.add(pts);
       }
@@ -468,8 +540,13 @@ KP.game({
           g.restore();
         });
     };
+    let yelled = false;
     let watch = ctx.every(120, () => {
       if (!live()) return ctx.cancel(watch);
+      if (!yelled && S.spots.some((s) => s.germ && s.life <= 0)) {
+        yelled = true;
+        KP.voice.say("으악, 미끄러워!", { queue: true });
+      }
       for (const t of dirty) if (!t.shine && t.spots.every((s) => s.life <= 0)) toothClean(t);
     });
 
@@ -511,8 +588,7 @@ KP.game({
       if (guided) {
         if (lv === 1) guide();
         else {
-          ctx.say("하마 이에 세균이 있어요! 치카치카 닦아 줘요! 🪥");
-          ctx.after(2200, () => live() && S.on && guide());
+          guide(); // 이야기는 치약 누를 때 이미 함 → 바로 닦기 안내
         }
       } else {
         ctx.say("구석구석 다 닦아 볼까요? 🪥");
@@ -534,7 +610,7 @@ KP.game({
       }
       S.onAll = () => this.rinse(ctx, tok, live);
     };
-    ctx.say("치약을 꾹 눌러요! 🪥");
+    ctx.say(food.ask + " 치약을 꾹 눌러요! 🪥");
     ctx.tube.classList.add("glow");
     ctx.hint(() => ctx.tube, "치약을 꾹 눌러요!");
     ctx.onTube = () => {
@@ -624,12 +700,18 @@ KP.game({
       if (!live()) return;
       ctx.score.add();
       ctx.round++;
+      ctx.turn++;
       const big = ctx.round % 4 === 0;
       const msg = big ? "이제 진짜로 치카치카 해 볼까?" : U.pick(["반짝반짝 깨끗한 이!", "치카치카 최고!", "{부름} 치카치카 박사!"]);
       // 말은 자연 음성이 있는 문장으로 (화면 글자는 그대로)
       const say = { "반짝반짝 깨끗한 이!": "반짝반짝! 깨끗해졌어요!", "치카치카 최고!": "최고예요!", "{부름} 치카치카 박사!": "{부름} 참 잘했어요!" }[msg] || msg;
       ctx.noStar(); // 닦기만 하면 끝나는 판(틀릴 수 없음) → 열쇠 별 없음
+      // 축하하는 동안 다음 하마 색 준비
+      const hue = ctx.HUES[ctx.turn % ctx.HUES.length];
+      const painted = this.paintHippo(ctx, hue, () => tok === ctx.token && ctx._active);
       const ok = await ctx.win({ big, msg, say });
+      const list = ok && live() ? await painted : [];
+      if (ok && live()) this.setHippo(ctx, list);
       if (ok && live()) this.next(ctx);
     };
   },

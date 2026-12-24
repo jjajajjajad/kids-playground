@@ -4,6 +4,9 @@
    4단계: 맛 두 가지 + 콘·컵, 토핑 주문 (예전 3단계 — 3~4세에 한 번에 오르면 벅차서 나눔, 2026-11-08)
    - 콘/컵 고르기, 스쿱 최대 5개 쌓기(뚝 떨어지는 연출), 토핑: 스프링클·체리·초코칩
    - 드리기 → 손님이 냠냠 먹고 하트 / 틀리면 무엇이 다른지 말해 줌
+   - (2026-12-24, 실제 사용 틀림 64% 원인 고침) 담는 대로 주문 그림에 ✓ / 잘못 담은 스쿱은 콕 눌러 바로 빼기(예전엔 맨 위부터만) /
+     손가락 힌트가 더 담은 스쿱을 두고 '드리기'를 가리켜 계속 틀리던 것 / 두 가지 맛일 때 개수를 '전체'로 세어 말하던 것 /
+     빈 콘에 토핑·드리기를 눌러 보거나 같은 것을 또 드린 것은 틀림으로 세지 않음
    - 📸 → 내 작품(kind "icecream") */
 "use strict";
 KP.game({
@@ -45,7 +48,17 @@ KP.game({
       .ic-cone.serve{opacity:0}
       .ic-cone .drop{animation:icDrop .45s cubic-bezier(.3,1.4,.5,1)}
       @keyframes icDrop{from{transform:translateY(-260px)}}
-      .ic-cone .wob{animation:wig .35s}
+      .ic-cone .sc{cursor:pointer}
+      .ic-cone .sc.bad{animation:icBad .5s ease-in-out 4}
+      @keyframes icBad{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+      /* 주문 그림: 담은 만큼 ✓ */
+      .ic-ord .pc{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;transition:background .2s}
+      .ic-ord .pc.ok{background:#d9f7e0}
+      .ic-ord .pc.ok::after{content:"✓";position:absolute;right:-3px;top:-7px;width:26px;height:26px;border-radius:50%;background:#2fb466;color:#fff;font-size:18px;line-height:26px;text-align:center;animation:popIn .3s}
+      .ic-ord .pc.ask{animation:icAsk .6s ease-in-out 3}
+      @keyframes icAsk{50%{transform:scale(1.22)}}
+      .ic-b.call{animation:icAsk .6s ease-in-out 3;box-shadow:0 0 0 5px var(--sun),0 5px 0 #d9a000}
+      .ic-b.serve.ready{box-shadow:0 0 0 5px var(--sun),0 5px 0 #1d7f45;animation:icAsk .9s ease-in-out 3}
       .ic-heart{position:absolute;font-size:44px;pointer-events:none;animation:icHeart 1.4s ease-out forwards}
       @keyframes icHeart{from{transform:translate(-50%,0) scale(.4);opacity:1}to{transform:translate(-50%,-180px) scale(1.3);opacity:0}}
       .ic-ctl{grid-area:ctl;display:flex;flex-direction:column;gap:10px;justify-content:center;width:clamp(260px,30vw,340px)}
@@ -144,8 +157,7 @@ KP.game({
       scoops.forEach((f, i) => {
         const cy = 166 - i * 36;
         const [, col, dark] = FLAVORS[f];
-        const cls = o.dropLast && i === scoops.length - 1 ? ' class="drop"' : "";
-        s += "<g" + cls + ">";
+        s += '<g class="sc' + (o.dropLast && i === scoops.length - 1 ? " drop" : "") + '" data-i="' + i + '">';
         s += '<path d="M54 ' + (cy + 10) + " C48 " + (cy - 44) + " 152 " + (cy - 44) + " 146 " + (cy + 10) +
           " Q138 " + (cy + 22) + " 128 " + (cy + 13) + " Q118 " + (cy + 28) + " 106 " + (cy + 15) + " Q96 " + (cy + 30) + " 86 " + (cy + 15) +
           " Q74 " + (cy + 26) + " 66 " + (cy + 13) + " Q58 " + (cy + 22) + " 54 " + (cy + 10) + 'Z" fill="' + col + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>';
@@ -187,11 +199,26 @@ KP.game({
     let st = { cont: "cone", scoops: [], sprinkle: false, cherry: false, chip: false };
     let order = null,
       who = null,
+      takes = 0, // 이번 손님에게 뺀 스쿱 수 (아무 맛이나 담았다 뺐다 하며 ✓ 를 찾으면 열쇠 별 없음)
+      lastBad = "", // 마지막으로 틀리게 드린 모양 (그대로 또 드리면 다시 세지 않음)
       busy = false,
       unsavedPic = false;
     function draw(dropLast) {
       cone.innerHTML = iceSVG(st, { dropLast });
       unsavedPic = true;
+    }
+    /** 아직 할 수 없는 것을 눌러 봄(빈 콘에 토핑·드리기, 가득 참, 같은 것 또 드리기) → 알려만 주고 틀림으로 세지 않음 */
+    function nudge(el, msg) {
+      U.replay(el, "wrong");
+      A.sfx("bad");
+      KP.voice.say(msg);
+    }
+    function call(el) {
+      if (!el) return;
+      el.classList.remove("call");
+      void el.offsetWidth;
+      el.classList.add("call");
+      ctx.after(2000, () => el.classList.remove("call"));
     }
 
     const flBtns = FLAVORS.map(([name], i) => {
@@ -199,7 +226,7 @@ KP.game({
       ctx.tap(b, () => {
         if (busy) return;
         if (st.scoops.length >= 5) {
-          ctx.miss(b, "아이스크림이 가득 찼어요!");
+          nudge(b, "아이스크림이 가득 찼어요!");
           return;
         }
         st.scoops.push(i);
@@ -208,7 +235,8 @@ KP.game({
         A.note(A.SCALE[st.scoops.length + 1], { inst: "marimba", dur: 0.3, vol: 0.26, when: 0.25 });
         A.tone(700, { to: 260, dur: 0.28, vol: 0.12, when: 0.0, type: "sine" });
         A.sfx("drop");
-        KP.voice.say(name + "! " + ["", "한", "두", "세", "네", "다섯"][st.scoops.length] + " 개");
+        // 그 맛이 몇 개째인지 (예전엔 전체 개수라 "바나나 하나"를 담아도 "바나나! 세 개"라고 말함)
+        KP.voice.say(name + "! " + ["", "한", "두", "세", "네", "다섯"][st.scoops.filter((f) => f === i).length] + " 개");
         afterChange();
       });
       rowFl.appendChild(b);
@@ -237,7 +265,7 @@ KP.game({
       ctx.tap(b, () => {
         if (busy) return;
         if (!st.scoops.length) {
-          ctx.miss(b, "먼저 아이스크림을 담아요!");
+          nudge(b, "먼저 아이스크림을 담아요!");
           return;
         }
         st[id] = !st[id];
@@ -268,13 +296,27 @@ KP.game({
         A.sfx("bad");
         return;
       }
-      st.scoops.pop();
+      takeOut(st.scoops.length - 1);
+      U.replay(bUndo, "wig");
+    });
+    /** 스쿱 하나 빼기 (빼기 단추 = 맨 위, 스쿱을 콕 = 그 스쿱) */
+    function takeOut(i) {
+      st.scoops.splice(i, 1);
+      takes++;
       if (!st.scoops.length) Object.assign(st, { sprinkle: false, cherry: false, chip: false });
       draw();
       markSel();
       A.sfx("slide");
-      U.replay(bUndo, "wig");
       afterChange();
+    }
+    let tookAt = 0;
+    ctx.tap(cone, (e) => {
+      const g = e.target.closest && e.target.closest(".sc");
+      if (!g || busy) return;
+      // 톡톡 두 번 누르면 내려온 옆 스쿱까지 빠지던 것 → 잠깐 쉬었다가 다음 것
+      if (performance.now() - tookAt < 450) return;
+      tookAt = performance.now();
+      takeOut(+g.dataset.i);
     });
 
     /* ---------- 손님 · 주문 ---------- */
@@ -322,10 +364,11 @@ KP.game({
       if (o.free) return "";
       // 묶음(같은 맛 스쿱들, 콘/컵, 토핑)끼리는 줄이 바뀌지 않게 → 좁은 화면에서 묶음 단위로 다음 줄
       const gs = [];
-      if (o.only != null) gs.push(scoopIcon(o.only));
-      else Object.entries(o.counts).forEach(([f, n]) => gs.push(Array.from({ length: n }, () => scoopIcon(+f)).join("")));
-      if (o.cont) gs.push('<span class="ct">' + CONTS[o.cont === "cone" ? 0 : 1][2] + "</span>");
-      if (o.top) gs.push(KP.E(TOPS.find((t) => t[0] === o.top)[2]));
+      const pc = (k, html, cls = "") => '<span class="pc ' + cls + '" data-k="' + k + '">' + html + "</span>";
+      if (o.only != null) gs.push(pc("f" + o.only, scoopIcon(o.only)));
+      else Object.entries(o.counts).forEach(([f, n]) => gs.push(Array.from({ length: n }, () => pc("f" + f, scoopIcon(+f))).join("")));
+      if (o.cont) gs.push(pc("cont", CONTS[o.cont === "cone" ? 0 : 1][2], "ct"));
+      if (o.top) gs.push(pc("top", KP.E(TOPS.find((t) => t[0] === o.top)[2])));
       return '<div class="ic-ord">' + gs.map((g, k) => '<span class="g">' + (k ? '<span class="plus">+</span>' : "") + g + "</span>").join("") + "</div>";
     }
     function newCustomer() {
@@ -339,6 +382,9 @@ KP.game({
       const pool = CUSTOMERS.filter((c) => !who || c[0] !== who[0]);
       who = U.pick(pool);
       order = makeOrder();
+      takes = 0;
+      lastBad = "";
+      bServe.classList.remove("ready");
       freeHint = null;
       animal.innerHTML = KP.E(who[0]);
       cust.classList.add("away");
@@ -355,22 +401,34 @@ KP.game({
         shop.classList.toggle("has-ord", !!row); // 주문 그림 줄로 말풍선이 커지면 손님은 바닥 쪽으로 (가려지지 않게)
         bub.style.display = "";
         U.replay(bub, "pop");
+        mark();
         ctx.say(who[1] + " 손님이 왔어요! " + (order.free ? "맛있는 아이스크림을 만들어 드려요." : txt));
         hint();
       });
     }
     let freeHint = null; // 자유 주문 힌트: 손님마다 한 단추만 가리킴 (부를 때마다 바뀌면 손가락이 왔다 갔다 함)
+    /** 더 담은 스쿱의 번호 (안 시킨 맛, 시킨 것보다 많은 맛의 나중 것) — 위에서부터 */
+    function extras() {
+      if (!order || order.free) return [];
+      const left = order.only != null ? { [order.only]: 9 } : Object.assign({}, order.counts);
+      const out = [];
+      st.scoops.forEach((f, i) => (left[f] > 0 ? left[f]-- : out.unshift(i)));
+      return out;
+    }
     function need() {
-      // 다음에 눌러야 할 맛 단추 (힌트용)
+      // 다음에 눌러야 할 것 (힌트용): 잘못 담은 스쿱 빼기 → 모자란 맛 → 콘/컵 → 토핑 → 드리기
       if (!order || order.free) {
         if (st.scoops.length) return bServe;
         if (!freeHint) freeHint = flBtns[U.rand(6)];
         return freeHint;
       }
-      if (order.only != null) {
-        if (st.scoops.some((f) => f !== order.only)) return bUndo;
-        return st.scoops.length ? bServe : flBtns[order.only];
+      const ex = extras();
+      if (ex.length) {
+        const g = cone.querySelector('.sc[data-i="' + ex[0] + '"]');
+        const r = g && g.getBoundingClientRect();
+        return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height * 0.4 } : bUndo;
       }
+      if (order.only != null) return st.scoops.length ? bServe : flBtns[order.only];
       const have = {};
       st.scoops.forEach((f) => (have[f] = (have[f] || 0) + 1));
       for (const [f, n] of Object.entries(order.counts)) if ((have[f] || 0) < n) return flBtns[f];
@@ -378,48 +436,76 @@ KP.game({
       if (order.top && !st[order.top]) return tpBtns[TOPS.findIndex((t) => t[0] === order.top)];
       return bServe;
     }
+    /** 주문 그림에 담은 만큼 ✓, 다 맞으면 드리기 단추가 반짝 */
+    function mark() {
+      if (!order) return;
+      const have = {};
+      st.scoops.forEach((f) => (have["f" + f] = (have["f" + f] || 0) + 1));
+      U.$$(".pc", bub).forEach((p) => {
+        const k = p.dataset.k;
+        const ok = k === "cont" ? st.cont === order.cont : k === "top" ? !!st[order.top] : have[k]-- > 0;
+        p.classList.toggle("ok", ok);
+        p.classList.remove("ask");
+      });
+      bServe.classList.toggle("ready", st.scoops.length > 0 && need() === bServe);
+    }
     function hint() {
       // 손가락이 다음에 누를 맛·콘/컵·토핑(정답)을 가리키면 그 판은 열쇠 별 없음. 다 맞게 만든 뒤 '드리기'를 가리키는 것은 괜찮음
       const answer = !!order && !order.free && need() !== bServe;
-      ctx.hint(need, order && !order.free ? orderText(order) : "맛을 골라 아이스크림을 만들어요!", { answer });
+      const txt = !order || order.free ? "맛을 골라 아이스크림을 만들어요!" : extras().length ? "톡 눌러서 빼요!" : orderText(order);
+      ctx.hint(need, txt, { answer });
     }
     function afterChange() {
       hint();
+      mark();
     }
     function check() {
       if (order.free) return null;
-      if (order.only != null) {
-        const bad = st.scoops.find((f) => f !== order.only);
-        return bad == null ? null : FLAVORS[bad][0] + "! 안 시켰어요!";
+      // 틀림 안내는 주문 문장·맛 이름 + 공용 조각으로만 (모두 자연 음성, 2026-11-09 — 예전 "딸기가 두 개 있어야 해요!" 류 47개는 기기 음성이었음)
+      // 더 담은 것부터 말함 (need 의 손가락·흔들리는 스쿱과 같은 순서)
+      const CN = ["", "하나", "두 개", "세 개"];
+      const ex = extras();
+      if (ex.length) {
+        const f = st.scoops[ex[0]];
+        return (order.counts && order.counts[f] ? "너무 많아요! " : FLAVORS[f][0] + "! 안 시켰어요! ") + "톡 눌러서 빼요!";
       }
+      if (order.only != null) return null;
       const have = {};
       st.scoops.forEach((f) => (have[f] = (have[f] || 0) + 1));
-      // 틀림 안내는 주문 문장·맛 이름 + 공용 조각으로만 (모두 자연 음성, 2026-11-09 — 예전 "딸기가 두 개 있어야 해요!" 류 47개는 기기 음성이었음)
-      const CN = ["", "하나", "두 개", "세 개"];
-      for (const [f, n] of Object.entries(order.counts)) {
-        const h = have[f] || 0,
-          nm = FLAVORS[f][0];
-        if (h < n) return nm + " " + CN[n] + " 주세요!";
-        if (h > n) return "너무 많아요! " + nm + " " + CN[n] + " 주세요!";
-      }
-      for (const f of Object.keys(have)) if (!(f in order.counts)) return FLAVORS[f][0] + "! 안 시켰어요!";
+      for (const [f, n] of Object.entries(order.counts)) if ((have[f] || 0) < n) return FLAVORS[f][0] + " " + CN[n] + " 주세요!";
       if (order.cont && st.cont !== order.cont) return (order.cont === "cup" ? "컵" : "콘") + "에 주세요!";
       if (order.top && !st[order.top]) return { cherry: "체리", sprinkle: "스프링클", chip: "초코칩" }[order.top] + " 주세요!";
       return null;
     }
+    /** 틀렸을 때 어디를 고칠지 바로 보여 줌: 더 담은 스쿱은 흔들흔들, 모자란 것은 주문 그림과 단추가 콩콩 */
+    function showFix() {
+      const ex = extras();
+      if (ex.length) return ex.forEach((i) => U.replay(cone.querySelector('.sc[data-i="' + i + '"]'), "bad"));
+      const p = bub.querySelector(".pc:not(.ok)");
+      if (p) U.replay(p, "ask");
+      const t = need();
+      if (t.classList) call(t);
+    }
     ctx.tap(bServe, async () => {
       if (busy) return;
       if (!st.scoops.length) {
-        ctx.miss(bServe, "먼저 아이스크림을 담아요!");
+        nudge(bServe, "먼저 아이스크림을 담아요!");
+        call(need()); // 어떤 단추를 눌러야 하는지
+        if (!order.free) ctx._hinted = true; // 정답 단추를 알려 줬으니 이 판은 열쇠 별 없음
         return;
       }
       const wrong = check();
       if (wrong) {
-        ctx.miss(animal, wrong);
-        U.replay(bub, "pop");
+        const sig = JSON.stringify(st);
+        if (sig === lastBad) nudge(animal, wrong); // 고치지 않고 또 드림 → 다시 알려만 줌
+        else ctx.miss(animal, wrong);
+        lastBad = sig;
+        hint();
+        showFix();
         return;
       }
       busy = true;
+      bServe.classList.remove("ready");
       ctx.hint(null);
       // 아이스크림이 손님에게
       const a = cone.getBoundingClientRect(),
@@ -446,7 +532,7 @@ KP.game({
       animal.classList.remove("nom");
       ctx.score.add();
       ctx.round = (ctx.round || 0) + 1;
-      if (order.free) ctx._fewChoice = true; // 아무거나 드려도 되는 판 → 축하만, 열쇠 별 없음
+      if (order.free || takes > (ctx.level === 1 ? 1 : 2)) ctx.noStar(); // 아무거나 드려도 되는 판·담았다 뺐다 하며 맞힌 판 → 축하만, 열쇠 별 없음
       const big = ctx.round % 5 === 0;
       const ok = await ctx.win({ big, msg: big ? "최고의 아이스크림 가게!" : U.pick(["손님이 좋아해요!", "맛있대요!", "잘 만들었어요!"]) });
       if (!ok) return;
@@ -459,7 +545,7 @@ KP.game({
     ctx.tap(bPic, async () => {
       if (busy || bPic.dataset.busy) return;
       if (!st.scoops.length) {
-        ctx.miss(bPic, "먼저 아이스크림을 만들어요!");
+        nudge(bPic, "먼저 아이스크림을 만들어요!");
         return;
       }
       if (!unsavedPic) {
@@ -472,8 +558,8 @@ KP.game({
       const img = await toJpeg(iceSVG(st));
       if (img) {
         const ok = await KP.db.put("art", { id: KP.newId(), kind: "icecream", img, t: Date.now(), date: KP.gate.monthDay() });
-        flyAway(img, cone);
         if (ok) {
+          flyAway(img, cone); // 저장됐을 때만 날아감
           unsavedPic = false;
           KP.toast("🖼️ 내 작품에 저장했어요!");
           KP.voice.say("찰칵! 내 작품에 저장했어요!");

@@ -1,7 +1,8 @@
 /* 다른 그림 찾기 — 똑같은 그림들 사이에서 하나만 다른 걸 찾아요.
    1단계: 4개, 확 다른 것(강아지 속 고양이)
    2단계: 6개, 비슷한 것(빨간 사과 속 초록 사과)
-   3단계: 9개, 혼자 반대쪽을 보거나 거꾸로 있거나 아주 비슷한 것 */
+   3단계: 9개, 혼자 반대쪽을 보거나 거꾸로 있거나 아주 비슷한 것
+   2·3단계 판 넷 중 하나는 '춤추는 친구들': 모두 같은 그림이 춤추는데 하나만 가만히 */
 "use strict";
 KP.game({
   id: "odd",
@@ -23,6 +24,8 @@ KP.game({
       .oddTurn .e{transform:rotate(180deg)}
       .oddBtn.right{animation:oddWin .6s 2}
       @keyframes oddWin{30%{transform:translateY(-20px) scale(1.12)}60%{transform:none}}
+      .oddDance .oddBtn:not(.oddStill):not(.right) .e{animation:oddDance .9s ease-in-out infinite}
+      @keyframes oddDance{0%,100%{transform:rotate(-13deg)}50%{transform:translateY(-9%) rotate(13deg)}}
       .oddLook{animation:wig .5s}
       .oddMag{position:absolute;font-size:.55em;right:-10px;bottom:-10px;animation:popIn .3s}
     `);
@@ -37,15 +40,16 @@ KP.game({
     ctx.SIMILAR = [
       ["🍎", "🍏", "빨간 사과", "초록 사과"], ["🚗", "🚙", "빨간 자동차", "파란 자동차"], ["🐟", "🐠", "파란 물고기", "노란 물고기"],
       ["🌻", "🌼", "해바라기", "작은 꽃"], ["🍊", "🍋", "귤", "레몬"], ["🐻", "🐼", "곰", "판다"], ["🐯", "🦁", "호랑이", "사자"],
-      ["💛", "🧡", "노란 하트", "주황 하트"], ["⚽", "🏀", "축구공", "농구공"], ["📘", "📗", "파란 책", "초록 책"], ["🐶", "🐺", "강아지", "늑대"],
+      ["💙", "💜", "파란 하트", "보라 하트"], ["⚽", "🏀", "축구공", "농구공"], ["📘", "📗", "파란 책", "초록 책"], ["🐶", "🐺", "강아지", "늑대"],
       ["🐮", "🐷", "소", "돼지"], ["🍓", "🍒", "딸기", "체리"], ["🐔", "🐤", "닭", "병아리"],
     ];
+    // (💛🧡 는 지금 그림에서 둘 다 주황, 🐤🐥 는 거의 같은 그림, 🐊 는 뒤집어도 차이가 안 보여 뺌)
     // 3단계: 방향이 보이는 그림 (좌우 반전·뒤집기)
     ctx.SIDE = [
-      ["🐕", "강아지"], ["🦆", "오리"], ["🐌", "달팽이"], ["🦒", "기린"], ["🚒", "소방차"], ["🐘", "코끼리"], ["🐢", "거북이"],
-      ["🐿️", "다람쥐"], ["🦖", "공룡"], ["🚂", "기차"], ["🚜", "트랙터"], ["🐊", "악어"], ["🦜", "앵무새"], ["🐬", "돌고래"], ["🍌", "바나나"], ["🚗", "자동차"],
+      ["🦆", "오리"], ["🐌", "달팽이"], ["🦒", "기린"], ["🚒", "소방차"], ["🐘", "코끼리"], ["🐢", "거북이"],
+      ["🐿️", "다람쥐"], ["🦖", "공룡"], ["🚂", "기차"], ["🚜", "트랙터"], ["🦜", "앵무새"], ["🐬", "돌고래"], ["🍌", "바나나"], ["🚗", "자동차"],
     ];
-    ctx.SUBTLE = [["🐤", "🐥", "병아리", "앞을 보는 병아리"], ["🌷", "🌸", "튤립", "벚꽃"], ["🐟", "🐡", "물고기", "복어"], ["🚗", "🚓", "자동차", "경찰차"], ["🍩", "🍪", "도넛", "쿠키"]];
+    ctx.SUBTLE = [["🌷", "🌸", "튤립", "벚꽃"], ["🐟", "🐡", "물고기", "복어"], ["🚗", "🚓", "자동차", "경찰차"], ["🍩", "🍪", "도넛", "쿠키"]];
     ctx.round = 0;
   },
   start(ctx) {
@@ -59,7 +63,14 @@ KP.game({
     const n = [4, 6, 9][lv - 1];
     let same, odd, sameName, oddName, mode = "pic",
       why;
-    if (lv === 1) {
+    // 기기의 '움직임 줄이기'가 켜져 있으면 춤이 멈춰 답을 알 수 없음 → 이 판은 건너뜀
+    if (lv > 1 && ctx.round % 4 === 2 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const p = U.pick(ctx.SIDE);
+      same = odd = p[0];
+      sameName = oddName = p[1];
+      mode = "still";
+      why = "혼자 가만히 있어요!";
+    } else if (lv === 1) {
       const [a, b] = U.sample(ctx.EASY, 2);
       [same, sameName, odd, oddName] = [a[0], a[1], b[0], b[1]];
       why = U.josa(oddName, "이/가") + " 숨어 있었어요!";
@@ -89,7 +100,7 @@ KP.game({
     ctx.grid.style.setProperty("--cl", cols[0]);
     ctx.grid.style.setProperty("--cp", cols[1]);
     ctx.grid.style.setProperty("--cs", cols[2]);
-    ctx.grid.style.setProperty("--szl", { 4: "clamp(80px,min(14vw,30vh),170px)", 6: "clamp(70px,min(13vw,22vh),150px)", 9: "clamp(60px,min(11vw,15vh),110px)" }[n]);
+    ctx.grid.style.setProperty("--szl", { 4: "clamp(80px,min(14vw,30vh),170px)", 6: "clamp(70px,min(13vw,22vh),150px)", 9: "clamp(60px,min(11vw,16vh),140px)" }[n]);
     ctx.grid.style.setProperty("--szs", { 4: "clamp(80px,min(14vw,30vh),170px)", 6: "clamp(60px,min(13vw,20vh),150px)", 9: "clamp(56px,min(11vw,22vh),110px)" }[n]);
     ctx.grid.style.setProperty("--szp", { 4: "clamp(80px,34vw,160px)", 6: "clamp(70px,min(32vw,16vh),140px)", 9: "clamp(60px,min(22vw,14vh),110px)" }[n]);
     const ask = "하나만 달라요! 다른 걸 찾아요!";
@@ -113,7 +124,8 @@ KP.game({
         if (ok) self.next(ctx);
       },
     });
-    if (mode !== "pic") btns.find((b) => b.dataset.right).classList.add(mode === "flip" ? "oddFlip" : "oddTurn");
+    if (mode !== "pic") btns.find((b) => b.dataset.right).classList.add({ flip: "oddFlip", turn: "oddTurn", still: "oddStill" }[mode]);
+    ctx.grid.classList.toggle("oddDance", mode === "still");
     ctx.hint(() => btns.find((b) => b.dataset.right), ask);
   },
 });

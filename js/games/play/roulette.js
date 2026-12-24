@@ -3,12 +3,23 @@
    - 칸 경계를 지날 때마다 딱딱 소리 + 화살표가 톡톡 튐, 점점 느려지다 멈춤
    - 멈춘 그림이 크게 튀어나와 춤추고 이름·소리를 말해 줌("짠! 사자! 어흥!") → 아래 앨범으로 쏙
    - 앨범: 판마다 8칸(아직 안 나온 건 그림자), 다 모으면 큰 축하 → 다음 판으로
-   - 판 4개(동물·간식·탈것·바다)는 언제든 골라 돌릴 수 있음, 다 모은 판은 👑
+   - 판 8개(동물·간식·탈것·바다·농장·음악·채소·하늘)는 언제든 골라 돌릴 수 있음, 다 모은 판은 👑
+   - 다 모은 판을 또 돌리면 '반짝이 모으기': 같은 그림이 금색으로 나와 앨범 칸이 금색으로 바뀜 → 8칸 다 금색이면 🏆
+   - 깜짝 선물: 4~6번에 한 번은 돌림판에 🎁 칸이 생겨 거기 멈춤 → 상자를 톡톡톡 열면 꼭 새 그림 (가만히 있어도 저절로 열림)
+   - 튀어나온 그림을 누르면 폴짝 뛰고 소리를 냄. 음악 판은 진짜 악기 소리(KP.sampler, 없으면 합성음)
+   - 저장: { b, got:[판별 모은 칸], gold:[판별 금색 칸], spins } — 판이 늘어도 예전 기록(got 4개)은 그대로 두고 뒤에 빈 판만 붙임
+     → 새 판은 꼭 BOARDS 맨 뒤에 추가할 것 (중간에 넣으면 모은 기록이 엉킴)
    - 안 나온 그림이 더 잘 나옴(가중치 3:1, 바로 앞 그림은 덜 나옴) → 3번 연달아 있던 것이면 다음엔 꼭 새 것 → 한 판 평균 약 11번, 최대 약 20번(tools/out/roulette/sim.js)
    - 운 놀이라 열쇠 별 없음: 판 완성 축하는 win({noLevel}) */
 "use strict";
 (function () {
-  // [이모지, 이름, 소리] — 소리 문장은 모두 이미 있는 자연 음성 조각으로 맞춤
+  // 음악 판 소리: 진짜 악기 녹음이 불러와졌으면 그걸로, 아니면 합성음
+  const A = KP.audio;
+  const SM = () => KP.sampler;
+  const ok = (k) => SM() && SM().ok(k);
+  const seq = (list, gap, fn) => list.forEach((n, i) => fn(n, i * gap));
+  const long = (list, inst, vol) => list.reduce((t, [n, d]) => (A.note(n, { inst, dur: d, vol, when: t }), t + d), 0);
+  // [이모지, 이름, 소리, (음악 판) 악기 소리 함수] — 소리 문장은 모두 이미 있는 자연 음성 조각으로 맞춤
   const BOARDS = [
     {
       k: "animal", icon: "🦁", name: "동물", done: "동물 친구 다 모았어요!",
@@ -34,6 +45,38 @@
       items: [["🐟", "물고기", "뻐끔뻐끔!"], ["🐙", "문어", "우와!"], ["🐳", "고래", "푸우!"], ["🐢", "거북이", "엉금엉금!"],
         ["🦀", "꽃게", "와아!"], ["🐬", "돌고래", "끼익끼익!"], ["🦈", "상어", "우와아!"], ["🐡", "복어", "푸우!"]],
     },
+    {
+      k: "farm", icon: "🐮", name: "농장", done: "농장 친구 다 모았어요!",
+      col: ["#bfe88a", "#ffe08a", "#9fdcb0", "#ffc89a", "#d6f0a0", "#a8dcff", "#ffd1e0", "#f7e6b0"],
+      items: [["🐮", "소", "음메!"], ["🐷", "돼지", "꿀꿀!"], ["🐴", "말", "히히힝!"], ["🐔", "닭", "꼬끼오!"],
+        ["🐑", "양", "메에에!"], ["🦆", "오리", "꽥꽥!"], ["🐥", "병아리", "삐약삐약!"], ["🐸", "개구리", "개굴개굴!"]],
+    },
+    {
+      k: "music", icon: "🎸", name: "음악", done: "신나는 악기 다 모았어요!",
+      col: ["#c7b0ff", "#ffb8d9", "#a8d8ff", "#ffe38a", "#b9f0c8", "#ffc4a0", "#d9c8ff", "#a0ebe6"],
+      items: [
+        ["🎹", "피아노", "", () => seq(["C4", "E4", "G4", "C5"], 0.2, (n, w) => (ok("piano") ? SM().note("piano", n, { when: w, vol: 0.3, dur: 0.9 }) : A.note(n, { inst: "marimba", dur: 0.6, vol: 0.25, when: w })))],
+        ["🥁", "북", "", () => seq([0, 1, 2, 3], 0.28, (n, w) => (ok("drums") ? SM().hit("drums", n % 2 ? "snare" : "kick", { when: w, vol: n % 2 ? 0.4 : 0.8 }) : A.kick({ vol: 0.6, when: w })))],
+        ["🎺", "나팔", "", () => long([["G4", 0.2], ["G4", 0.2], ["G4", 0.2], ["C5", 0.8]], "pad", 0.24)],
+        ["🎸", "기타", "", () => seq(["C3", "E3", "G3", "C4", "E4"], 0.05, (n, w) => (ok("guitar") ? SM().note("guitar", n, { when: w, vol: 0.32, dur: 1.4 }) : A.note(n, { inst: "pluck", dur: 1.4, vol: 0.22, when: w })))],
+        ["🎻", "바이올린", "", () => long([["E4", 0.45], ["G4", 0.45], ["C5", 0.9]], "pad", 0.22)],
+        ["🔔", "종", "", () => seq(["G4", "E4", "C4"], 0.4, (n, w) => A.note(n, { inst: "bell", dur: 1.3, vol: 0.3, when: w }))],
+        ["🪇", "마라카스", "", () => seq([0, 1, 2, 3, 4, 5], 0.17, (n, w) => (ok("shaker") ? SM().hit("shaker", n % 2 ? "up" : "down", { when: w, vol: 0.5 }) : A.noise({ dur: 0.1, vol: 0.13, hp: 4500, attack: 0.02, when: w })))],
+        ["🪈", "피리", "", () => long([["G5", 0.25], ["E5", 0.25], ["C5", 0.5], ["E5", 0.5]], "soft", 0.24)],
+      ],
+    },
+    {
+      k: "veg", icon: "🥕", name: "채소", done: "아삭아삭 채소 다 모았어요!",
+      col: ["#c9f0a8", "#fff0a0", "#ffc0a8", "#dcc8f7", "#a8e6c0", "#e2f5a8", "#ffd7a0", "#f2cfe0"],
+      items: [["🥕", "당근", "아삭아삭!"], ["🌽", "옥수수", "냠냠냠!"], ["🍅", "토마토", "맛있다!"], ["🍆", "가지", "냠냠!"],
+        ["🥒", "오이", "아삭아삭!"], ["🥦", "브로콜리", "냠냠!"], ["🎃", "호박", "우와!"], ["🍠", "고구마", "우와, 맛있다!"]],
+    },
+    {
+      k: "sky", icon: "🌈", name: "하늘", done: "하늘 친구 다 모았어요!",
+      col: ["#a8dcff", "#c8c0ff", "#ffe9a0", "#b8f0ea", "#ffcfe4", "#cfe6ff", "#ffdcb0", "#b0c8ff"],
+      items: [["☀️", "해님", "해님이 반짝!"], ["🌙", "달님", "반짝!"], ["⭐", "별", "반짝반짝!"], ["🌈", "무지개", "우와!"],
+        ["☁️", "구름", "둥실둥실!"], ["🌧️", "비", "주룩주룩!"], ["⛄", "눈사람", "와아!"], ["🎈", "풍선", "둥실둥실!"]],
+    },
   ];
   const N = 8,
     STEP = 360 / N;
@@ -49,14 +92,13 @@
       KP.css("roulette", `
         .rl{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:6px;padding:4px 12px 10px;position:relative}
         .rl.wide{flex-direction:row;justify-content:center;gap:clamp(10px,2vw,28px);padding:6px 12px}
-        .rl-tabs{flex:0 0 auto;display:flex;gap:8px;justify-content:center}
-        .rl.wide .rl-tabs{flex-direction:column}
+        .rl-tabs{flex:0 0 auto;display:grid;grid-template-columns:repeat(var(--tc,4),var(--ts));gap:8px 10px;justify-content:center}
         .rl-tab{position:relative;width:var(--ts);height:var(--ts);border-radius:30%;background:linear-gradient(#fff,#f3ece2);border:2.5px solid #fff;
           box-shadow:0 4px 0 #c9b49a;display:flex;align-items:center;justify-content:center;padding:0}
         .rl-tab .e{width:72%;height:72%}
         .rl-tab:active{transform:translateY(3px);box-shadow:0 1px 0 #c9b49a}
         .rl-tab.sel{background:linear-gradient(#fff8db,#fcd34d);box-shadow:0 5px 0 #b45309,0 0 0 3px #fde047}
-        .rl-tab .rl-crown{position:absolute;top:-30%;right:-18%;width:58%;height:58%;pointer-events:none}
+        .rl-tab .rl-crown{position:absolute;top:-22%;right:-14%;width:58%;height:58%;pointer-events:none}
         .rl-tab .rl-crown .e{width:100%;height:100%}
         .rl-main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
         .rl.wide .rl-main{flex:0 0 auto;width:auto}
@@ -107,6 +149,22 @@
         .rl-slot .e{width:76%;height:76%;display:block}
         .rl-slot:not(.got) .e{filter:brightness(0) opacity(.14)}
         .rl-slot.got{border:2.5px solid #fff;background:linear-gradient(#fffdf5,#ffeec2);box-shadow:0 3px 0 #e0c590}
+        /* 두 바퀴째 '반짝이 모으기': 금색 칸 */
+        .rl-slot.gold{border-color:#ffd23f;background:linear-gradient(#fff6c9,#ffc93a);box-shadow:0 3px 0 #c98a00,0 0 0 2px #fff2a8}
+        .rl-slot.gold::after{content:"";position:absolute;right:4%;top:4%;width:30%;height:30%;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+        .rl-pop.gold .rl-big .e{filter:drop-shadow(0 0 10px #ffd23f) drop-shadow(0 0 4px #fff) drop-shadow(0 6px 4px rgba(0,0,0,.2))}
+        .rl-pop.gold .rl-rays{background:radial-gradient(circle,#fffbe0 0 30%,rgba(255,251,224,0) 46%),repeating-conic-gradient(#ffe25a 0 12deg,#ffb300 12deg 24deg)}
+        .rl-pop.gold .rl-name{-webkit-text-stroke-color:#d08300;text-shadow:0 4px 0 #a86200}
+        /* 튀어나온 그림은 눌러서 놀 수 있음 (폴짝) */
+        .rl-pop.show .rl-big{pointer-events:auto;cursor:pointer;touch-action:none}
+        .rl-pop.show .rl-big.hop{animation:rl-hop .45s ease-out}
+        @keyframes rl-hop{30%{transform:translateY(-16%) scale(1.12) rotate(-8deg)}60%{transform:translateY(0) scale(1.08,.9)}}
+        /* 깜짝 선물 상자 */
+        .rl-pop.gift .rl-big{animation:popBig .45s cubic-bezier(.2,1.6,.4,1),rl-gift .9s .45s ease-in-out infinite}
+        .rl-pop.gift .rl-big.hop{animation:rl-tap .28s ease-out,rl-gift .9s .28s ease-in-out infinite}
+        @keyframes rl-gift{0%,55%,100%{transform:none}65%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}85%{transform:rotate(-4deg)}}
+        @keyframes rl-tap{40%{transform:scale(1.18,.82)}}
+        .rl-it.gift .e{animation:rl-glad .6s ease-in-out infinite}
         .rl-slot.in{animation:popBig .45s cubic-bezier(.2,1.6,.4,1)}
         .rl-fly{position:fixed;z-index:80;pointer-events:none;left:0;top:0}
         .rl-fly .e{width:100%;height:100%;display:block}
@@ -146,13 +204,16 @@
         root.classList.toggle("wide", wide);
         let ts, ss, ws;
         if (wide) {
-          ts = U.clamp(Math.round(H / 4 - 14), 40, 76);
+          ts = U.clamp(Math.round(H / 4 - 14), 40, 84);
           ss = U.clamp(Math.round((H - 40) / 4 - 8), 36, 104);
-          ws = Math.min(H - 24, W - ts - 2 * ss - 110);
+          root.style.setProperty("--tc", 2);
+          ws = Math.min(H - 24, W - 2 * ts - 2 * ss - 120);
         } else {
           ts = U.clamp(Math.round(Math.min(W / 6, H / 11)), 44, 76);
           ss = U.clamp(Math.round(Math.min((W - 64) / 4 - 8, H * 0.11)), 40, 96);
-          ws = Math.min(W - 24, H - ts - 2 * ss - 60);
+          const one = W >= 8 * ts + 110; // 태블릿 세로: 한 줄, 폰 세로: 4개씩 두 줄
+          root.style.setProperty("--tc", one ? 8 : 4);
+          ws = Math.min(W - 24, H - (one ? ts + 30 : 2 * ts + 8) - 2 * ss - 60);
         }
         ws = Math.max(150, Math.round(ws));
         root.style.setProperty("--ts", ts + "px");
@@ -206,11 +267,26 @@
       wheel.addEventListener("pointerup", up);
       wheel.addEventListener("pointercancel", (e) => drag && e.pointerId === drag.id && (drag = null));
       ctx.fast(hub, () => !ctx.rlBusy && this.spin(ctx, 1, 0.75));
+      // 튀어나온 그림·선물 상자 누르기
+      ctx.fast(U.$(".rl-big", pop), () => ctx.rlPopTap && ctx.rlPopTap());
+      SM() && SM().load && SM().load(["drums", "piano", "guitar", "shaker"]).catch(() => {});
     },
 
     start(ctx) {
       const st = KP.store.get("roulette", null);
-      ctx.rlSt = st && Array.isArray(st.got) && st.got.length === BOARDS.length ? st : { b: 0, got: BOARDS.map(() => []), spins: 0 };
+      // 예전 기록(판 4개, gold 없음)도 그대로 이어 씀: 모자란 판만 빈 칸으로 채움
+      const okSt = st && typeof st === "object" && Array.isArray(st.got) ? st : { b: 0, got: [], spins: 0 };
+      const fill = (a) => BOARDS.map((_, i) => (Array.isArray(a) && Array.isArray(a[i]) ? [...new Set(a[i].filter((x) => x >= 0 && x < N))] : []));
+      const grew = okSt.got.length > 0 && okSt.got.length < BOARDS.length; // 판이 늘어난 뒤 처음 엶
+      okSt.got = fill(okSt.got);
+      okSt.gold = fill(okSt.gold);
+      if (!BOARDS[okSt.b]) okSt.b = 0;
+      // 보던 판을 이미 다 모았으면 금색 모으기보다 새로 생긴(덜 모은) 판을 먼저 보여 줌
+      if (grew && okSt.got[okSt.b].length >= N) okSt.b = okSt.got.findIndex((g) => g.length < N);
+      ctx.rlSt = okSt;
+      ctx.rlPopTap = null;
+      ctx.rlDry = 0;
+      ctx.rlGiftIn = 3; // 이번에 열고 네 번째 돌릴 때 첫 선물
       ctx.rlBusy = false;
       ctx.rlRot = 0;
       ctx.rlLast = -1;
@@ -238,13 +314,19 @@
       ctx.hint(() => ctx.rlHub, "가운데를 콕 눌러도 돌아가요!");
     },
 
-    /* 위쪽 판 단추 4개 (다 모은 판은 👑) */
+    /* 이 판에서 지금 모으는 목록: 첫 바퀴는 got, 다 모았으면 금색(gold) */
+    lap(ctx) {
+      const b = ctx.rlSt.b;
+      return ctx.rlSt.got[b].length < N ? ctx.rlSt.got[b] : ctx.rlSt.gold[b];
+    },
+
+    /* 판 단추 8개 (다 모은 판은 👑, 금색까지 다 모으면 🏆) */
     tabs(ctx) {
       const U = KP.u;
       ctx.rlTabs.innerHTML = "";
       ctx.rlTabBtns = BOARDS.map((B, i) => {
         const b = U.el("button", "rl-tab", KP.E(B.icon));
-        if (ctx.rlSt.got[i].length >= N) b.insertAdjacentHTML("beforeend", '<span class="rl-crown">' + KP.E("👑") + "</span>");
+        if (ctx.rlSt.got[i].length >= N) b.insertAdjacentHTML("beforeend", '<span class="rl-crown">' + KP.E(ctx.rlSt.gold[i].length >= N ? "🏆" : "👑") + "</span>");
         ctx.tap(b, () => {
           if (ctx.rlBusy || i === ctx.rlSt.b) return;
           KP.audio.sfx("select");
@@ -312,8 +394,12 @@
     },
 
     paintAlbum(ctx) {
-      const got = ctx.rlSt.got[ctx.rlSt.b];
-      ctx.rlSlots.forEach((sl, i) => sl.classList.toggle("got", got.includes(i)));
+      const got = ctx.rlSt.got[ctx.rlSt.b],
+        gold = ctx.rlSt.gold[ctx.rlSt.b];
+      ctx.rlSlots.forEach((sl, i) => {
+        sl.classList.toggle("got", got.includes(i));
+        sl.classList.toggle("gold", gold.includes(i));
+      });
     },
 
     slotTap(ctx, i) {
@@ -323,12 +409,19 @@
       if (ctx.rlSt.got[ctx.rlSt.b].includes(i)) {
         U.replay(sl, "jump");
         KP.audio.sfx("pop");
-        if (!ctx.rlBusy) KP.voice.say(it[1] + "! " + it[2]);
+        if (!ctx.rlBusy) this.sound(ctx, it, it[1] + "! " + it[2]);
       } else {
         U.replay(sl, "wig");
         KP.audio.sfx("boing");
         if (!ctx.rlBusy) KP.voice.say("뭐가 나올까? 휙 돌려 봐요!");
       }
+    },
+
+    /* 이름을 말하고, 음악 판이면 이어서 악기 소리 */
+    sound(ctx, it, text) {
+      const tok = (ctx.rlSnd = {});
+      const p = KP.voice.say(text.trim());
+      return it[3] ? p.then(() => ctx._active && ctx.rlSnd === tok && it[3]()) : p;
     },
 
     setRot(ctx, r) {
@@ -348,10 +441,10 @@
     },
 
     /* 무엇이 나올지 먼저 고르고(안 나온 것 3배), 거기서 멈추게 돌림 */
-    pick(ctx) {
-      const got = ctx.rlSt.got[ctx.rlSt.b];
-      // 이미 있는 것만 3번 연달아 나왔으면 이번엔 꼭 새 그림 (마지막 한 칸이 안 나와 30번 넘게 돌리는 일 방지)
-      const dry = (ctx.rlDry || 0) >= 3 && got.length < N;
+    pick(ctx, sure) {
+      const got = this.lap(ctx);
+      // 이미 있는 것만 3번 연달아 나왔으면 이번엔 꼭 새 그림 (마지막 한 칸이 안 나와 30번 넘게 돌리는 일 방지). 선물 칸도 꼭 새 그림
+      const dry = (sure || (ctx.rlDry || 0) >= 3) && got.length < N;
       const w = [];
       for (let i = 0; i < N; i++) w.push(dry && got.includes(i) ? 0 : (got.includes(i) ? 1 : 3) * (i === ctx.rlLast ? 0.25 : 1));
       let r = Math.random() * w.reduce((a, b) => a + b, 0);
@@ -360,8 +453,7 @@
     },
 
     spin(ctx, dir, power) {
-      const U = KP.u,
-        A = KP.audio;
+      const U = KP.u;
       if (ctx.rlBusy || !ctx._active) return;
       ctx.rlBusy = true;
       ctx.hint(null);
@@ -369,7 +461,15 @@
       ctx.rlItems.forEach((d) => d.classList.remove("win"));
       ctx.rlWrap.classList.add("spin");
       A.sfx("whoosh");
-      const target = this.pick(ctx);
+      // 깜짝 선물 차례면 멈출 칸을 🎁 로 바꿔 두고 돌림 (다 모은 금색 판에는 없음 — 새 그림을 줄 수 없어서)
+      const gift = ctx.rlGiftIn <= 0 && this.lap(ctx).length < N;
+      if (!gift) ctx.rlGiftIn--;
+      const target = this.pick(ctx, gift);
+      if (gift) {
+        ctx.rlGiftIn = 3 + U.rand(3);
+        ctx.rlItems[target].innerHTML = KP.E("🎁");
+        ctx.rlItems[target].classList.add("gift");
+      }
       // 화살표(위, 0도)에 칸 target 이 오려면 회전 ≡ -target*45 (칸 안에서 살짝 어긋나게 ±14도)
       const want = -target * STEP + U.randf(-14, 14);
       const turns = Math.round(2 + power * 3); // 3~5바퀴
@@ -386,19 +486,53 @@
           ctx.rlRot = mod(ctx.rlRot, 360);
           ctx.rlTick = Math.floor((ctx.rlRot + STEP / 2) / STEP);
           ctx.rlWheel.style.transform = "rotate(" + ctx.rlRot + "deg)";
-          this.reveal(ctx, target);
+          this.reveal(ctx, target, gift);
           return false;
         }
       });
     },
 
-    async reveal(ctx, i) {
-      const U = KP.u,
-        A = KP.audio;
+    /* 🎁 상자: 톡톡톡 세 번이면 열림. 4초쯤 안 누르면 저절로 한 번씩 톡 → 아이가 몰라도 막히지 않음 */
+    openGift(ctx) {
+      const U = KP.u;
+      const pop = ctx.rlPop,
+        big = U.$(".rl-big", pop);
+      big.innerHTML = KP.E("🎁");
+      big.classList.remove("hop");
+      U.$(".rl-name", pop).textContent = "톡톡톡!";
+      pop.className = "rl-pop show gift";
+      A.sfx("sparkle");
+      ctx.say("🎁 깜짝 선물! 톡톡톡 열어 봐요!");
+      return new Promise((res) => {
+        let k = 0,
+          last = performance.now();
+        const tap = () => {
+          if (k >= 3) return;
+          k++;
+          last = performance.now();
+          U.replay(big, "hop");
+          A.note(["C5", "E5", "G5"][k - 1], { inst: "marimba", dur: 0.25, vol: 0.3 });
+          A.sfx("pop");
+          if (k === 3) {
+            ctx.rlPopTap = null;
+            ctx.after(260, res);
+          }
+        };
+        ctx.rlPopTap = tap;
+        const auto = ctx.every(500, () => {
+          if (k >= 3) return ctx.cancel(auto);
+          if (performance.now() - last > (k ? 2200 : 4500)) tap();
+        });
+      });
+    },
+
+    async reveal(ctx, i, gift) {
+      const U = KP.u;
       const bi = ctx.rlSt.b,
         B = BOARDS[bi],
         it = B.items[i];
-      const got = ctx.rlSt.got[bi];
+      const got = this.lap(ctx);
+      const gold = got === ctx.rlSt.gold[bi]; // 두 바퀴째: 반짝이 모으기
       const isNew = !got.includes(i);
       ctx.rlLast = i;
       ctx.rlWrap.classList.remove("spin");
@@ -407,10 +541,29 @@
       await ctx.wait(380);
       if (!ctx._active) return;
       // 짠! 크게 튀어나와 춤
-      const pop = ctx.rlPop;
-      U.$(".rl-big", pop).innerHTML = KP.E(it[0]);
+      const pop = ctx.rlPop,
+        big = U.$(".rl-big", pop);
+      if (gift) {
+        await this.openGift(ctx);
+        if (!ctx._active) return;
+        ctx.rlItems[i].innerHTML = KP.E(it[0]);
+        ctx.rlItems[i].classList.remove("gift");
+        pop.className = "rl-pop";
+        void pop.offsetWidth; // 튀어나오는 움직임을 처음부터
+      }
+      big.innerHTML = KP.E(it[0]);
+      big.classList.remove("hop");
       U.$(".rl-name", pop).textContent = it[1] + "!";
-      pop.className = "rl-pop show" + (isNew ? " isnew" : "");
+      pop.className = "rl-pop show" + (isNew ? " isnew" : "") + (gold && isNew ? " gold" : "");
+      // 눌러서 놀기: 폴짝 + 뽁 (말은 끊지 않음)
+      let hops = 0;
+      ctx.rlPopTap = () => {
+        U.replay(big, "hop");
+        A.sfx("boing");
+        A.note(A.SCALE[Math.min(7 + hops++, 11)], { inst: "bell", dur: 0.25, vol: 0.18 });
+        const q = big.getBoundingClientRect();
+        if (hops <= 6) KP.confetti(14, q.left + q.width / 2, q.top + q.height * 0.3);
+      };
       A.sfx("sparkle");
       if (isNew) A.melody([["C5", 1], ["E5", 1], ["G5", 1], ["C6", 2]], { beat: 0.09, inst: "bell", vol: 0.22 });
       const r = ctx.rlWrap.getBoundingClientRect();
@@ -419,16 +572,21 @@
       if (isNew) got.push(i);
       ctx.rlDry = isNew ? 0 : (ctx.rlDry || 0) + 1;
       this.save(ctx);
-      const said = ctx.say("짠! " + it[0] + " " + it[1] + "! " + it[2]);
+      const hi = gold && isNew ? "반짝반짝! " : "짠! ";
+      ctx.say(hi + it[0] + " " + it[1] + "! " + it[2], false);
+      ctx.instr = (hi + it[1] + "! " + it[2]).trim();
+      const said = this.sound(ctx, it, ctx.instr);
       await Promise.all([ctx.wait(2300), said]);
+      if (it[3]) await ctx.wait(1300); // 악기 소리를 듣는 시간
       if (!ctx._active) return;
+      ctx.rlPopTap = null;
       // 앨범으로 쏙 (새 그림은 날아가 붙고, 있던 그림은 앨범 칸이 콩)
       await this.toAlbum(ctx, i, isNew);
       if (!ctx._active) return;
       ctx.rlItems[i].classList.remove("win");
       // 시간이 끝나 '마지막 판'을 기다리면 한 번 돌린 것으로 마무리
       if (KP.lastRoundWaiting && KP.lastRoundWaiting()) return KP.lastRoundNow();
-      if (isNew && got.length >= N) return this.complete(ctx, bi);
+      if (isNew && got.length >= N) return this.complete(ctx, bi, gold);
       ctx.rlBusy = false;
       ctx.say(U.pick(["🎡 또 돌려 볼까?", "🎡 휙 돌려 봐요!", "🎡 한 번 더!"]), false);
       this.idleHint(ctx);
@@ -475,27 +633,27 @@
     },
 
     /* 한 판 다 모음 → 큰 축하 → 다음 안 모은 판으로 */
-    async complete(ctx, bi) {
+    async complete(ctx, bi, gold) {
       const B = BOARDS[bi];
       this.tabs(ctx);
       ctx.rlTabBtns.forEach((b, i) => b.classList.toggle("sel", i === bi));
       ctx.rlSlots.forEach((s, k) => ctx.after(k * 90, () => KP.u.replay(s, "jump")));
       await ctx.wait(900);
       if (!ctx._active) return;
-      const ok = await ctx.win({ big: true, noLevel: true, msg: B.done, say: B.done });
+      const ok = await ctx.win({ big: true, noLevel: true, msg: (gold ? "🏆 " : "") + B.done, say: B.done });
       if (!ok || !ctx._active) return;
-      let next = -1;
-      for (let k = 1; k <= BOARDS.length; k++) {
-        const j = (bi + k) % BOARDS.length;
-        if (ctx.rlSt.got[j].length < N) {
-          next = j;
-          break;
-        }
-      }
+      // 다음 판: 아직 다 못 모은 판 → 없으면 금색을 덜 모은 판
+      const order = BOARDS.map((_, k) => (bi + 1 + k) % BOARDS.length);
+      let next = order.find((j) => ctx.rlSt.got[j].length < N);
+      const lap2 = next === undefined;
+      if (lap2) next = order.find((j) => ctx.rlSt.gold[j].length < N);
       ctx.rlBusy = false;
-      if (next < 0) {
-        // 4판 다 모음: 그대로 계속 돌릴 수 있음
-        ctx.say("👑 다 모았어요! 또 돌려 볼까?");
+      if (next === undefined) {
+        // 금색까지 전부 모음: 그대로 계속 돌릴 수 있음
+        ctx.say("🏆 다 모았어요! 또 돌려 볼까?");
+      } else if (lap2) {
+        this.board(ctx, next, true);
+        ctx.say("✨ 이번엔 반짝이를 모아요! " + BOARDS[next].icon + " " + BOARDS[next].name + "!");
       } else {
         this.board(ctx, next, true);
         ctx.say("🎡 다음 돌림판! " + BOARDS[next].icon + " " + BOARDS[next].name + "!");

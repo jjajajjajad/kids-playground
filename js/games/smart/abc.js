@@ -4,6 +4,7 @@
    퀴즈 1단계: "Find A!" 글자 3개 (닮지 않은 글자만 — 쉬움은 그대로, 찍어 맞히기 방지)
    퀴즈 2단계(보기 3개): 글자 이름 듣고 찾기 · 그림 보고 첫 글자(낱말의 첫 글자를 ?로 가림) · 소문자 보고 짝꿍 대문자
    퀴즈 3단계(보기 4개): 위 세 가지 + 모양이 닮은 글자(E·F·H, O·Q·C·G …)
+   (2026-12-24) 다섯 판 중 세 번째는 '모두 찾기'(KP.letterHunt), 틀린 보기는 흐려지고 두 번 틀리면 답 글자·그림을 카드에 보여 줌
    안내는 영어 + 한국어("에이를 찾아요!") 함께
    ── 2026-11-28 보강 (검토.md D·E) ──
    소리 탭(모든 단계): A~Z 글자 '소리'(파닉스) 카드 — "A는 애 소리! 애! 애! Apple!" (한국어 목소리 + 한국어식 소리 표기, ctx.PH)
@@ -12,6 +13,68 @@
    4단계(형님): 퀴즈에 '소리 듣고 글자 찾기'(헷갈리는 소리끼리는 같은 판에 안 냄, 처음 8번은 쉬운 글자 10개·보기 3개)
      단어 만들기는 CVC 낱말 14개 — 글자를 고르면 소리로 읽고, 다 만들면 "크! 애! 트! Cat!" 칸이 차례로 반짝 */
 "use strict";
+/* ---------- 모두 찾기 판 (ABC·한글·숫자 배우기 퀴즈가 함께 씀, 2026-12-24) ----------
+   흩어진 동그라미 8~12개 중 같은 글자 3~4개를 모두 찾기 — 보기 하나 고르기만 이어지던 퀴즈에 다섯 판에 한 번 섞음.
+   KP.letterHunt(ctx, box, {targets:[글자…], others:[다른 글자…], color, big(위 카드 HTML), onAsk(), onHit(글자, 남은 수), wrongMsg(글자), onDone(big)})
+   → 아직 못 찾은 정답 하나를 돌려주는 함수(힌트용). 틀림은 한 판에 2번까지만 진짜로 셈 */
+KP.letterHunt = function (ctx, box, o) {
+  const U = KP.u;
+  KP.css("letterHunt", `
+    .lhWrap{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2.2vh,20px);width:100%;--s:clamp(66px,min(11vw,17vh),124px);--g:clamp(8px,2vmin,22px);--n:var(--cl)}
+    .lhAsk{display:flex;align-items:center;gap:clamp(8px,1.4vw,16px);background:#fff;border-radius:28px;padding:6px clamp(14px,2vw,26px);min-height:72px;box-shadow:var(--shadow);font-size:clamp(40px,min(6vw,9vh),66px);line-height:1;color:var(--c)}
+    .lhSlots{display:flex;gap:8px}
+    .lhSlots i{font-style:normal;width:1.15em;height:1.15em;font-size:.72em;border-radius:50%;box-shadow:inset 0 0 0 4px #e3e7f2;display:flex;align-items:center;justify-content:center;color:#fff}
+    .lhSlots i.on{background:var(--c);box-shadow:none;animation:popIn .4s}
+    .lhGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g);max-width:calc(var(--n) * (var(--s) + var(--g)))}
+    .lhO{position:relative;width:var(--s);height:var(--s);border-radius:50%;background:#fff;color:var(--ink);font-size:calc(var(--s) * .56);line-height:1;display:flex;align-items:center;justify-content:center;
+      box-shadow:0 6px 0 rgba(47,58,102,.12);transform:translate(var(--dx),var(--dy));animation:itemIn .35s backwards;animation-delay:calc(var(--i) * 35ms)}
+    .lhO:active{transform:translate(var(--dx),calc(var(--dy) + 4px))}
+    .lhO.hit{background:var(--c);color:#fff;box-shadow:0 0 0 5px rgba(255,210,63,.85);pointer-events:none}
+    .lhO.hit span{display:block;animation:jumpA .5s}
+    .lhO.out{opacity:.32;pointer-events:none}
+    @media (max-aspect-ratio:1/1){.lhWrap{--n:4;--s:clamp(66px,min(20vw,11vh),130px)}}
+    @media (max-height:500px){.lhWrap{gap:6px;--s:clamp(64px,17vh,84px);--g:7px}.lhAsk{min-height:64px;padding:2px 16px;font-size:36px}}
+  `);
+  const wrap = U.el("div", "lhWrap");
+  wrap.style.setProperty("--c", o.color);
+  const ask = U.btn("<span>" + o.big + "</span>" + '<span class="lhSlots">' + "<i></i>".repeat(o.targets.length) + "</span>", "lhAsk");
+  ctx.tap(ask, () => left && o.onAsk());
+  const grid = U.el("div", "lhGrid");
+  const all = U.shuffle(o.targets.map((v) => [v, 1]).concat(o.others.map((v) => [v, 0])));
+  wrap.style.setProperty("--cl", Math.ceil(all.length / 2)); // 가로 화면은 두 줄, 세로는 네 개씩
+  let left = o.targets.length,
+    slips = 0;
+  const els = all.map(([v, right], i) => {
+    const b = U.btn("<span>" + v + "</span>", "lhO");
+    b.style.setProperty("--i", i);
+    b.style.setProperty("--dx", U.randf(-5, 5).toFixed(1) + "px");
+    b.style.setProperty("--dy", U.randf(-4, 4).toFixed(1) + "px");
+    if (right) b.dataset.right = "1";
+    ctx.tap(b, () => {
+      if (!left || b.classList.contains("hit") || b.classList.contains("out")) return;
+      if (!right) {
+        ctx.miss(b, o.wrongMsg(v), { soft: slips++ >= 2 });
+        ctx.after(500, () => b.classList.add("out")); // 틀린 것은 흐려져 남은 것이 점점 줄어듦
+        return;
+      }
+      b.classList.add("hit");
+      delete b.dataset.right;
+      const k = o.targets.length - left;
+      left--;
+      const s = ask.querySelectorAll(".lhSlots i")[k];
+      s.textContent = v;
+      s.classList.add("on");
+      KP.audio.note(KP.audio.SCALE[(k * 2) % 8], { inst: "bell", dur: 0.5, vol: 0.28 });
+      o.onHit(v, left);
+      if (!left) o.onDone(ask);
+    });
+    grid.appendChild(b);
+    return b;
+  });
+  wrap.append(ask, grid);
+  box.appendChild(wrap);
+  return () => els.find((b) => b.dataset.right) || null;
+};
 KP.game({
   id: "abc",
   icon: "🔤",
@@ -28,6 +91,7 @@ KP.game({
       .abMode .e{font-size:1.4em}
       .abMode.sel{background:#fff;border-bottom-color:var(--cat);color:var(--cat);box-shadow:var(--shadow)}
       @media (orientation:portrait) and (max-width:480px){.abModes{flex-wrap:wrap;gap:6px;padding:6px 4px 4px}.abMode{font-size:16px !important;padding:4px 12px !important;min-height:64px !important;flex:1 1 auto;justify-content:center}}
+      @media (orientation:portrait) and (min-width:381px) and (max-width:480px){.abModes{gap:4px 3px}.abMode{min-width:64px;padding:4px 5px !important}}
       .abMode.glow{animation:glow 1s ease-in-out 3}
       .abView{flex:1;min-height:0;display:none;flex-direction:column;position:relative}
       .abView.on{display:flex}
@@ -71,6 +135,7 @@ KP.game({
       .abAns{--sz:var(--szl);display:grid;grid-template-columns:repeat(var(--cl),auto);gap:clamp(12px,2.4vw,26px)}
       @media (max-aspect-ratio:1/1){.abAns{--sz:var(--szp);grid-template-columns:repeat(var(--cp),auto)}}
       .abOpt{font-size:var(--sz);border-radius:28px;color:var(--c);min-width:calc(var(--sz) * 1.5)}
+      .choice.abOpt.abOut{opacity:.38;pointer-events:none;transition:opacity .3s .5s}
       /* 단어 만들기 */
       .abSp{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,28px);padding:6px 12px 18px}
       .abSpPic{font-size:clamp(90px,min(16vw,22vh),170px);line-height:1;background:#fff;border-radius:34px;padding:10px 28px;box-shadow:var(--shadow);cursor:pointer}
@@ -160,7 +225,7 @@ KP.game({
     ctx.tap(ctx.bWrite, () => {
       KP.audio.sfx("open");
       // 마지막으로 본 알파벳이 있으면 쓰기 공책에서 그 글자로 바로
-      if (ctx.lastSeen != null) KP.nbWant = { id: "awrite", ch: ctx.L[ctx.lastSeen][0] };
+      KP.nbWant = { id: "awrite", ch: ctx.lastSeen != null ? ctx.L[ctx.lastSeen][0] : null, from: { id: "abc", mode: ctx.m, name: "ABC 놀이" } };
       KP.open("awrite");
     });
     ctx.tap(ctx.bLearn, () => this.mode(ctx, "learn"));
@@ -251,6 +316,10 @@ KP.game({
       ctx.wantLetter = want.letter ? String(want.letter).toLowerCase() : null;
       return this.mode(ctx, "spell", true);
     }
+    // 쓰기 공책에서 [↩ ABC 놀이]로 돌아옴 → 하던 화면으로
+    const back = KP.nbBack;
+    KP.nbBack = null;
+    if (back && back.id === "abc" && Date.now() - back.at < 10000 && back.mode) return this.mode(ctx, back.mode, true);
     this.mode(ctx, ctx.level === 1 ? "learn" : "quiz", true);
   },
   mode(ctx, m, first) {
@@ -316,7 +385,7 @@ KP.game({
     ctx.tap(bNext, () => this.learn(ctx, i, card));
     ctx.tap(bWrite, () => {
       KP.audio.sfx("open");
-      KP.nbWant = { id: "awrite", ch: c }; // ABC 쓰기 공책에서 이 글자로 바로
+      KP.nbWant = { id: "awrite", ch: c, from: { id: "abc", mode: ctx.m, name: "ABC 놀이" } }; // ABC 쓰기 공책에서 이 글자로 바로 (돌아오는 단추도)
       KP.open("awrite");
     });
     KP.voice.en(c + "! " + w + "!");
@@ -376,7 +445,7 @@ KP.game({
     ctx.tap(bNext, () => this.learnSound(ctx, i, card));
     ctx.tap(bWrite, () => {
       KP.audio.sfx("open");
-      KP.nbWant = { id: "awrite", ch: c };
+      KP.nbWant = { id: "awrite", ch: c, from: { id: "abc", mode: ctx.m, name: "ABC 놀이" } };
       KP.open("awrite");
     });
     speak();
@@ -714,7 +783,18 @@ KP.game({
     });
     ctx.hint(() => tileEls.find((x) => !x.classList.contains("used") && x.textContent === word[pos]), "첫 소리를 잘 들어 봐요!", { answer: true });
   },
+  /** 틀린 보기는 흐려져 다시 못 누름(같은 것을 여러 번 눌러 단계가 내려가지 않게), 두 번째 틀리면 help() */
+  wrongHelp(ctx, btns, help) {
+    let n = 0;
+    btns.forEach((b) => !b.dataset.right && b.addEventListener("click", () => {
+      if (b.classList.contains("abOut")) return;
+      b.classList.add("abOut");
+      if (++n === 2) ctx.after(700, help);
+    }));
+  },
   quiz(ctx) {
+    // 다섯 판 중 세 번째: 글자 모두 찾기 (한 글자 고르기만 이어지지 않게)
+    if (ctx.round % 5 === 2 && KP.letterHunt) return this.quizHunt(ctx);
     // 4단계: 셋에 둘쯤은 '소리 듣고 글자 찾기', 나머지는 3단계 문제(닮은 글자 포함)
     if (ctx.level >= 4 && Math.random() < 0.6) return this.quizSound(ctx);
     const U = KP.u;
@@ -754,7 +834,7 @@ KP.game({
     while (others.length < n - 1) others.push(rest.pop());
     const list = U.shuffle([c, ...others]);
     const koOf = (x) => ctx.L.find((l) => l[0] === x)[1];
-    let ask, en, sayRight;
+    let ask, en, sayRight, help;
     let wrongTail;
     if (kind === "find") {
       big.innerHTML = KP.E("🔊") + '<span class="abSay">Find!</span>';
@@ -762,6 +842,8 @@ KP.game({
       ask = U.josa(ko, "을/를") + " 찾아요!";
       wrongTail = ask;
       sayRight = () => KP.voice.en(c + "! Great job!");
+      // 두 번 틀리면 찾을 글자를 카드에 보여 줌 (소리만으로 못 찾는 아이도 모양을 보고 끝까지)
+      help = () => (big.innerHTML = KP.E("🔊") + "<span>" + c + "</span>");
     } else if (reverse) {
       const t = U.pick(ws);
       // 낱말의 첫 글자만 ? 로 가려 보여 줌 (그림 + "?pple")
@@ -769,6 +851,10 @@ KP.game({
       en = t[0] + "!";
       ask = "이 그림은 무슨 글자로 시작할까요?";
       wrongTail = "첫 소리를 잘 들어 봐요!";
+      help = () => {
+        const hw = big.querySelector(".abHintW b");
+        if (hw) (hw.textContent = t[0][0]), U.replay(hw, "pop");
+      };
       sayRight = () => {
         KP.voice.en(c + "! " + t[0] + "!");
         const hw = big.querySelector(".abHintW b");
@@ -781,6 +867,7 @@ KP.game({
       en = c + "!"; // 글자 이름은 대문자·소문자가 같음 — 대문자 "E!" 는 26개 모두 자연 음성(소문자 "e!" 는 기기 목소리)
       ask = "짝꿍 글자를 찾아요!";
       wrongTail = ask;
+      help = () => (big.innerHTML = '<span class="abLow">' + c + c.toLowerCase() + "</span>");
       sayRight = () => {
         big.innerHTML = '<span class="abLow">' + c + c.toLowerCase() + "</span>";
         KP.voice.en(c + "! " + ws[0][0] + "!");
@@ -824,6 +911,7 @@ KP.game({
       },
     });
     btns.forEach((b, i) => b.style.setProperty("--c", ctx.CC[(ti + i * 2) % ctx.CC.length]));
+    this.wrongHelp(ctx, btns, () => !solved && qk === ctx.qk && help());
     // 틀리면 영어로 다시 들려주기 — 틀림 안내 뒤에 이어서(자르지 않게), 연달아 틀려도 한 번만.
     // 그새 정답을 눌렀거나 물음·탭이 바뀌었으면 말하지 않음
     let reT = 0;
@@ -835,6 +923,67 @@ KP.game({
       });
     }));
     ctx.hint(() => btns.find((b) => b.dataset.right), ask);
+  },
+  /* ---------- 모두 찾기: "에이! 모두 찾아요!" ----------
+     1단계 8개 중 3개 · 2단계 10개 중 3개(닮지 않은 글자만) · 3단계부터 12개 중 4개(닮은 글자 + 대문자·소문자 섞어서) */
+  quizHunt(ctx) {
+    const U = KP.u;
+    const self = this;
+    const lv = ctx.level;
+    const tk = ctx.spTok;
+    ctx.qk = (ctx.qk || 0) + 1;
+    ctx.q.innerHTML = "";
+    let ti = U.rand(ctx.L.length);
+    if (ti === ctx.lastI) ti = (ti + 1) % ctx.L.length;
+    ctx.lastI = ti;
+    ctx.lastKind = "hunt";
+    const [c, ko] = ctx.L[ti];
+    const nT = lv >= 3 ? 4 : 3,
+      nO = lv === 1 ? 5 : lv === 2 ? 7 : 8;
+    // 소문자를 섞는 글자: 대문자와 모양이 다른 것만. l·i 는 대문자 I 와 헷갈려 뺌
+    const mix = lv >= 3 && !"COSVWXZIL".includes(c);
+    const like = [...new Set(ctx.LIKE.filter((g) => g.includes(c)).join(""))].filter((x) => x !== c);
+    const far = U.shuffle(ctx.L.map((l) => l[0]).filter((x) => x !== c && !like.includes(x) && !(c === "I" && x === "L") && !(c === "L" && x === "I")));
+    const pick = lv >= 3 ? U.shuffle(like).slice(0, 3).concat(far).slice(0, nO) : far.slice(0, nO);
+    const others = pick.map((x, i) => (mix && i % 2 && !"IL".includes(x) ? x.toLowerCase() : x));
+    const targets = Array.from({ length: nT }, (_, i) => (mix && i % 2 ? c.toLowerCase() : c));
+    this.prog(ctx, ctx.round % 5);
+    const koOf = (x) => ctx.L.find((l) => l[0] === x.toUpperCase())[1];
+    const nat = (a, b) => (KP.voice._natUrls && KP.voice._natUrls(a) ? a : b);
+    const ask = nat(ko + "! 모두 찾아요!", U.josa(ko, "을/를") + " 찾아요!");
+    ctx.say("🔎 " + ask, false);
+    ctx.instr = ask;
+    const speak = () => {
+      KP.voice.en(c + "!");
+      KP.voice.say(ask, { queue: true });
+    };
+    speak();
+    const color = ctx.CC[ti % ctx.CC.length];
+    const next = KP.letterHunt(ctx, ctx.q, {
+      targets,
+      others,
+      color,
+      big: KP.E("🔊"),
+      onAsk: speak,
+      onHit: (v) => KP.voice.en(c + "!"),
+      wrongMsg: (v) => "이건 " + koOf(v) + "! " + U.josa(ko, "을/를") + " 찾아요!",
+      onDone: async (big) => {
+        ctx.hint(null);
+        const [w, em] = ctx.L[ti][2][0];
+        U.replay(big, "pop");
+        KP.audio.sfx("good");
+        big.firstElementChild.innerHTML = KP.E(em);
+        ctx.score.add();
+        ctx.round++;
+        self.prog(ctx, ((ctx.round - 1) % 5) + 1, true);
+        const said = KP.voice.en(c + "! " + w + "!");
+        await Promise.all([ctx.wait(1400), said]);
+        if (!ctx._active || tk !== ctx.spTok) return;
+        const ok = await ctx.win({ msg: "다 찾았어요!", quiet: true });
+        if (ok && ctx.m === "quiz" && tk === ctx.spTok) self.quiz(ctx);
+      },
+    });
+    ctx.hint(next, U.josa(ko, "을/를") + " 찾아요!");
   },
   /* ---------- 4단계 퀴즈: 소리 듣고 글자 찾기 ----------
      "애! 애! 이 소리가 나는 글자를 찾아요!" → A. 보기끼리 소리가 헷갈리는 글자(confuse)는 같이 안 냄.
@@ -902,6 +1051,10 @@ KP.game({
       },
     });
     btns.forEach((b, i) => b.style.setProperty("--c", ctx.CC[(ti + i * 2) % ctx.CC.length]));
+    this.wrongHelp(ctx, btns, () => {
+      // 소리만으로 못 찾으면 그 소리로 시작하는 그림을 보여 줌
+      if (!solved && qk === ctx.qk) big.innerHTML = KP.E(ctx.PH[c][1][0][1]) + '<span class="abSay">' + s + "</span>";
+    });
     // 틀리면 고른 글자 소리를 알려 준 뒤 정답 소리를 한 번 더 (앞 말 뒤에 이어서 — 겹치지 않게)
     let reT = 0; // 연달아 틀려도 다시 듣기는 한 번만
     btns.forEach((b) => !b.dataset.right && b.addEventListener("click", () => {

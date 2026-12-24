@@ -10,7 +10,10 @@
    - 소리: 실제 녹음 샘플(KP.sampler, assets/sounds — CC0·MIT, LICENSES.md). 못 불러오면 예전 합성음으로 대신
    - 빠르기 🐢🚶🐇, 분위기 🎉 신나게 / 🌙 잔잔하게
    1단계: 자리 2개 / 2단계: 자리 4개 (자유 합주 — 2명 이상이 몇 마디 함께 연주하면 칭찬, 자주 부르지 않음)
-   3단계: 따라 해 봐요 — 들려준 조합(2~3명)을 듣고 똑같이 무대에 올리기 (보기는 늘 6명)
+   3단계: 따라 해 봐요 — 들려준 연주자를 듣고 똑같이 무대에 올리기 (보기는 늘 6명)
+     첫 판은 1명("누구 소리일까요?") → 2명 → 2~3명 (도움을 많이 받은 판 다음은 다시 적게)
+     여럿이면 한 명씩 차례로 들려준 뒤 다 같이 — 무대 물음표가 지금 연주하는 자리에서 폴짝
+     틀리면 누른 악기 소리를 들려주고 문제를 저절로 다시 들려줌. 두 번 틀리면 보기를 줄이고, 세 번이면 정답 카드가 반짝
    🎶 마음대로(어느 단계든): 자리 6개, 문제·칭찬·재촉·단계 넘김 없이 넣고 빼며 계속 듣기 (켜 둔 상태 기억 band:free)
    공용: _shared/clay-stage.js · doll-actor.js · doll-follow.js · sampler.js · play-feedback.js */
 "use strict";
@@ -50,6 +53,8 @@ KP.game({
       .bnSpot.dropHover i{border-color:#ffd23f;border-style:solid;background:radial-gradient(ellipse,rgba(255,215,90,.6),rgba(255,215,90,0) 72%)}
       .bnSpot.ask i{animation:bnAsk .55s ease-out}
       @keyframes bnAsk{30%{border-color:#ffd23f;scale:1.15}}
+      .bnSpot.ask b{animation:bnAskQ .5s ease-out}
+      @keyframes bnAskQ{35%{translate:0 -28%;scale:1.35}}
       .bnHit{pointer-events:auto!important;touch-action:none;border-radius:30%;z-index:5}
       .bnHit img{width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none}
       .bnHit.dragging img{opacity:.9}
@@ -81,6 +86,10 @@ KP.game({
       .bnCard.on{opacity:.38}
       .bnCard.dragging{z-index:60;opacity:1;background:transparent;box-shadow:none}
       .bnCard.locked{filter:saturate(.7)}
+      /* 3단계 도움: 아닌 카드는 흐리게(못 누름), 정답 카드는 반짝 */
+      .bnCard.nope{opacity:.22;pointer-events:none}
+      .bnCard.want::after{content:"";position:absolute;inset:-4px;border-radius:30px;pointer-events:none;box-shadow:0 0 0 6px #ffd23f,0 0 24px 8px rgba(255,215,90,.9);animation:bnWant 1s ease-in-out infinite}
+      @keyframes bnWant{0%,100%{opacity:.35}50%{opacity:1}}
       @media (orientation:portrait){
         .bnCard{width:clamp(70px,19vw,104px);height:clamp(70px,19vw,104px)}
         .bnBench{max-width:calc(3 * clamp(70px,19vw,104px) + 2 * 12px + 30px);gap:10px 12px}
@@ -275,8 +284,8 @@ KP.game({
     // 공연장 그림(1600×900): 지평선·화각·잘릴 때 남길 곳(무대 가운데)·조명(위)
     ctx.BG = { file: IMG + "bg.jpg", img: [1600, 900], vh: 0.5, near: 0.2, fov: 30, focus: [0.5, 0.56], focusP: [0.5, 0.6], sun: [0.1, 1, 0.9], sunCol: "#fff0d6" };
 
-    // 셋째 칸: 말할 문장 ('신나게'는 녹음이 없어 녹음된 "신나게 놀아요!"로, '잔잔하게'는 녹음 대기 — tools/out/new-voice/band.txt)
-    const MOODS = [["fun", "🎉", "신나게 놀아요!"], ["calm", "🌙", "잔잔하게"]];
+    // 셋째 칸: 말할 문장
+    const MOODS = [["fun", "🎉", "신나게"], ["calm", "🌙", "잔잔하게"]];
     const TEMPOS = [["🐢", 84, "느리게"], ["🚶", 104, "보통"], ["🐇", 126, "빠르게"]];
     let mood = KP.store.get("band:mood", "fun");
     if (!MOODS.some((m) => m[0] === mood)) mood = "fun";
@@ -334,10 +343,10 @@ KP.game({
       if (jam || ctx.level < 3) sayStart(); // 3단계로 돌아가면 문제 문구는 nextCopy 가 말함
     });
     ctl.append(gMood, gTempo, gJam);
-    /** 첫 안내 — 말풍선 글자는 그대로, 말은 자연 음성이 있는 문장으로 (카드를 콕 누르면 무대에 올라감) */
+    /** 첫 안내 (카드를 콕 누르면 무대에 올라감) */
     function sayStart() {
-      if (jam) ctx.say("마음대로 연주해요!", "동물 친구들을 콕 눌러 보세요!");
-      else ctx.say("동물 친구를 무대에 올려 봐요!", "동물 친구를 눌러 봐요!");
+      if (jam) ctx.say("마음대로 연주해요!");
+      else ctx.say("동물 친구를 무대에 올려 봐요!");
     }
     const bEar = U.btn(KP.ui("listen", "👂"), "bnEar");
     paintSel();
@@ -403,6 +412,8 @@ KP.game({
       target = [],
       roundId = 0,
       copyRound = 0,
+      tries = 0, // 3단계 이번 판에서 틀린 횟수
+      lastTries = 0, // 지난 판에서 틀린 횟수 (많으면 다음 판은 적은 수로)
       earWait = false, // 들려주기를 기다리는 중(다시 듣기 연타로 안내가 겹치지 않게)
       done = false;
     const occupant = (i) => PLAYERS.find((p) => where[p.id] === i);
@@ -421,9 +432,34 @@ KP.game({
       place(id, free);
     }
     function wrongPick(id, el) {
+      if (done || preview || earWait) return;
       U.replay(cards[id], "wrong");
-      ctx.miss(el, "다시 들어 볼까요?");
-      checkLevel();
+      ctx.miss(el, "다시 들어 볼까요?", tries >= 2 ? { soft: true } : {}); // 도움을 받는 중엔 단계 계산에 안 넣음
+      tries++;
+      ctx._stuck = 0; // 도움은 아래 순서(다시 들려주기 → 보기 줄이기 → 반짝)로 — 공용 '빠른 힌트'가 듣기 단추를 또 가리키지 않게
+      if (ctx.level !== curLevel) {
+        // 단계가 내려가 자유 합주로 바뀜 → 무엇을 하는지 다시 말해 줌
+        checkLevel();
+        ctx.after(1500, () => mode === "free" && sayStart());
+        return;
+      }
+      // 누른 악기는 이런 소리 → 문제를 다시 들려줌 (비교해서 듣게)
+      if (T.on || A.ctx()) tasteOf(id);
+      paintHelp();
+      earWait = true;
+      lockAll(true);
+      const my = roundId;
+      ctx.after(1700, () => my === roundId && startPreview());
+    }
+    /** 3단계 도움: 두 번 틀리면 보기를 정답 + 1명으로 줄이고, 세 번이면 정답 카드가 반짝 */
+    function paintHelp() {
+      const extra = tries >= 2 ? PLAYERS.map((p) => p.id).filter((id) => !target.includes(id) && where[id] == null) : [];
+      const keep = extra[copyRound % Math.max(1, extra.length)];
+      PLAYERS.forEach((p) => {
+        const yes = target.includes(p.id);
+        cards[p.id].classList.toggle("nope", mode === "copy" && tries >= 2 && !yes && (tries >= 3 || p.id !== keep));
+        cards[p.id].classList.toggle("want", mode === "copy" && tries >= 3 && yes && where[p.id] == null);
+      });
     }
     function place(id, i) {
       const prev = where[id];
@@ -463,7 +499,16 @@ KP.game({
       if (mode === "free") {
         if (!any) ctx.hint(() => benchFirst(), "동물 친구를 무대에 올려 봐요!");
         else ctx.hint(null);
-      } else if (!done && !preview) checkCopy();
+      } else if (!done && !preview) {
+        paintHelp();
+        checkCopy();
+        if (!done) copyHint();
+      }
+    }
+    /** 3단계 힌트: 보통은 다시 듣기 단추, 세 번 틀린 뒤엔 정답 카드 */
+    function copyHint() {
+      if (tries >= 3) ctx.hint(() => { const id = target.find((x) => where[x] == null); return id ? cards[id] : bEar; }, "동물 친구를 눌러 봐요!", { answer: true });
+      else ctx.hint(() => bEar, "다시 들어 볼까요?");
     }
     function benchFirst() {
       const p = PLAYERS.find((x) => where[x.id] == null);
@@ -906,9 +951,10 @@ KP.game({
     function beatVis(b) {
       const n = bulbs.length;
       bulbs.forEach((el, i) => el.classList.toggle("on", b.down ? i % 2 === 0 : (i + b.beat) % 4 === 0));
-      cones.forEach((c) => c.classList.toggle("on", b.down || (b.live && b.live.includes(c.dataset.id) && b.beat % 2 === 0)));
-      if (preview) {
-        spots.forEach((s) => U.replay(s.el, "ask"));
+      cones.forEach((c) => c.classList.toggle("on", b.down || (!b.pv && b.live && b.live.includes(c.dataset.id) && b.beat % 2 === 0)));
+      if (b.pv) {
+        // 들려주기: 지금 연주하는 사람의 자리 물음표만 폴짝
+        b.live.forEach((id) => spots[target.indexOf(id)] && U.replay(spots[target.indexOf(id)].el, "ask"));
         return;
       }
       for (const id of b.live || []) {
@@ -972,11 +1018,11 @@ KP.game({
         const src = preview || players;
         const live = [];
         src.forEach((p, id) => {
-          if (s < p.start) return;
+          if (s < p.start || (p.bars && !p.bars.includes(bar))) return;
           live.push(id);
           if (!muted) byId[id].play(mood, sb, bar, w, d, preview ? () => {} : queueHit(id));
         });
-        if (sb % 2 === 0 && !muted) beats.push({ t: now + w, beat: sb / 2, down: sb === 0, live: preview ? [] : live });
+        if (sb % 2 === 0 && !muted) beats.push({ t: now + w, beat: sb / 2, down: sb === 0, live, pv: !!preview });
         T.step++;
         T.nextT += d;
       }
@@ -1036,6 +1082,7 @@ KP.game({
         if (where[p.id] != null) killDoll(p.id);
         where[p.id] = null;
         cards[p.id].classList.remove("on");
+        cards[p.id].classList.remove("nope", "want");
         cards[p.id].style.transform = "";
         drags[p.id].unlock();
       });
@@ -1049,6 +1096,7 @@ KP.game({
         resetAll();
         bEar.style.display = "";
         copyRound = 0;
+        tries = lastTries = 0;
         nextCopy();
         return;
       }
@@ -1079,14 +1127,16 @@ KP.game({
       resetAll();
       done = false;
       const my = roundId;
-      const k = copyRound < 2 ? 2 : U.pick([2, 3]);
+      lastTries = tries;
+      tries = 0;
+      const k = copyRound === 0 ? 1 : copyRound < 3 || lastTries >= 2 ? (lastTries >= 3 ? 1 : 2) : U.pick([2, 3]);
       target = U.sample(PLAYERS.map((p) => p.id), k);
       makeSpots(k, true);
       bEar.classList.remove("go");
       lockAll(true);
       ctx.hint(null);
       earWait = true; // 첫 들려주기 전에는 다시 듣기 단추를 막음
-      await Promise.race([ctx.say("잘 들어 보세요!"), ctx.wait(3000)]);
+      await Promise.race([ctx.say(k === 1 ? "잘 들어 보세요! 누구 소리일까요?" : "잘 들어 보세요!"), ctx.wait(4000)]);
       if (my !== roundId || !ctx._active) return;
       startPreview();
     }
@@ -1094,19 +1144,15 @@ KP.game({
       earWait = false;
       if (!ctx._active || mode !== "copy" || done || preview) return;
       lockAll(true);
+      ctx.hint(null); // 들려주는 동안 힌트 말이 악기 소리를 덮지 않게
       bEar.classList.remove("go");
-      const was = T.on;
+      // 무대에 이미 있는 친구 소리는 잠깐 쉬고 들려주기: 한 명이면 2마디, 여럿이면 한 명씩 1마디 → 다 같이 1마디
+      const b0 = T.on ? Math.ceil(T.step / 8) : 0,
+        k = target.length;
       preview = new Map();
-      // 무대에 이미 있는 친구 소리는 잠깐 쉬고, 들려줄 조합만 2마디
-      if (was) {
-        const s0 = Math.ceil(T.step / 8) * 8;
-        target.forEach((id) => preview.set(id, { start: s0 }));
-        preview.endBar = s0 / 8 + 2;
-      } else {
-        startT();
-        target.forEach((id) => preview.set(id, { start: 0 }));
-        preview.endBar = 2;
-      }
+      target.forEach((id, i) => preview.set(id, { start: b0 * 8, bars: k === 1 ? [b0, b0 + 1] : [b0 + i, b0 + k] }));
+      preview.endBar = b0 + (k === 1 ? 2 : k + 1);
+      if (!T.on) startT();
     }
     function endPreview() {
       preview = null;
@@ -1116,8 +1162,9 @@ KP.game({
       } else stopT();
       lockAll(false);
       bEar.classList.add("go");
-      ctx.say("똑같이 꾸며 봐요!", "이제 똑같이 눌러 봐요!");
-      ctx.hint(() => bEar, "다시 들어 볼까요?");
+      paintHelp();
+      ctx.say(tries ? "이제 똑같이 눌러 봐요!" : "똑같이 꾸며 봐요!");
+      copyHint();
       checkCopy();
     }
     function checkCopy() {
@@ -1138,7 +1185,10 @@ KP.game({
         muted = false;
         if (!ok || my !== roundId) return;
         copyRound++;
-        if (ctx.level < 3) return checkLevel();
+        if (ctx.level < 3) {
+          checkLevel(); // 힘든 판이 이어져 자유 합주로 내려감
+          return sayStart();
+        }
         nextCopy();
       });
     }
@@ -1302,6 +1352,8 @@ KP.game({
       }
     `);
     const K = "#4a3a50";
+    /** 진짜 악기 녹음 (못 불러왔으면 false → 합성음) — 큰북·작은북·심벌즈·탬버린·트라이앵글·마라카스 */
+    const real = (kit, name, o) => !!KP.sampler && KP.sampler.hit(kit, name, o);
     const PADS = [
       {
         id: "kick", name: "큰북", bg: "#ffd4d9",
@@ -1309,6 +1361,7 @@ KP.game({
           [0, 45, 90, 135, 180, 225, 270, 315].map((a) => '<circle cx="' + (50 + Math.cos((a * Math.PI) / 180) * 39) + '" cy="' + (50 + Math.sin((a * Math.PI) / 180) * 39) + '" r="3" fill="#f4f4f4"/>').join("") +
           '<path d="M50 36 L54 46 L65 46 L56 53 L60 64 L50 57 L40 64 L44 53 L35 46 L46 46Z" fill="#ffc531" stroke="' + K + '" stroke-width="2.5" stroke-linejoin="round"/></svg>',
         snd: () => {
+          if (real("drums", "kick", { vol: 0.9 }) && real("drums", "kick2", { vol: 0.5 })) return;
           A.kick({ vol: 0.85 });
           A.noise({ dur: 0.1, vol: 0.07, lp: 500 });
         },
@@ -1318,6 +1371,7 @@ KP.game({
         svg: '<svg viewBox="0 0 100 100"><path d="M14 40 V70 Q50 84 86 70 V40" fill="#3f7de0" stroke="' + K + '" stroke-width="4"/><path d="M14 46 L26 66 L38 48 L50 70 L62 48 L74 66 L86 46" fill="none" stroke="#e6eefc" stroke-width="3"/><ellipse cx="50" cy="40" rx="36" ry="12" fill="#fff8ea" stroke="' + K + '" stroke-width="4"/>' +
           '<path d="M30 6 L56 36 M74 8 L46 36" stroke="#c98a4a" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="6" r="4" fill="#e6b47a"/><circle cx="74" cy="8" r="4" fill="#e6b47a"/></svg>',
         snd: () => {
+          if (real("drums", "snare", { vol: 0.7 })) return;
           A.noise({ dur: 0.2, vol: 0.24, bp: 1900, q: 0.7 });
           A.tone(200, { to: 150, dur: 0.11, vol: 0.2, type: "triangle" });
         },
@@ -1326,6 +1380,7 @@ KP.game({
         id: "cymbal", name: "심벌즈", bg: "#fff1c2",
         svg: '<svg viewBox="0 0 100 100"><path d="M50 40 V96 M50 96 L32 100 M50 96 L68 100" stroke="' + K + '" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="38" rx="46" ry="13" fill="#f7c843" stroke="' + K + '" stroke-width="4"/><ellipse cx="50" cy="38" rx="30" ry="8" fill="none" stroke="#e0a91c" stroke-width="3"/><ellipse cx="50" cy="38" rx="14" ry="4" fill="none" stroke="#e0a91c" stroke-width="3"/><ellipse cx="50" cy="35" rx="6" ry="3" fill="#fff4c4"/></svg>',
         snd: () => {
+          if (real("drums", "crash", { vol: 0.55 })) return;
           A.noise({ dur: 1.5, vol: 0.12, hp: 5500 });
           A.noise({ dur: 0.5, vol: 0.06, bp: 3400, q: 2 });
         },
@@ -1336,6 +1391,7 @@ KP.game({
           [20, 80, 140, 200, 260, 320].map((a) => '<ellipse cx="' + (50 + Math.cos((a * Math.PI) / 180) * 38) + '" cy="' + (50 + Math.sin((a * Math.PI) / 180) * 38) + '" rx="7" ry="5" fill="#ffd23f" stroke="' + K + '" stroke-width="2.5"/>').join("") +
           '<path d="M40 44 Q50 34 60 44 Q50 62 40 44Z" fill="#ff7aa8"/></svg>',
         snd: () => {
+          if (real("tamb", "hit", { vol: 0.6 })) return;
           for (let k = 0; k < 4; k++) A.noise({ dur: 0.1, vol: 0.09, hp: 6500, when: k * 0.028 });
           A.tone(5600, { dur: 0.15, vol: 0.018 });
           A.noise({ dur: 0.05, vol: 0.06, bp: 900, q: 1 });
@@ -1345,6 +1401,7 @@ KP.game({
         id: "tri", name: "트라이앵글", bg: "#e4f7ff",
         svg: '<svg viewBox="0 0 100 100"><path d="M50 4 V16" stroke="' + K + '" stroke-width="3"/><path d="M42 18 L12 84 H88 L56 18" fill="none" stroke="#9fb0c8" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M42 18 L12 84 H88 L56 18" fill="none" stroke="#e6edf7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 40 L96 22" stroke="#9fb0c8" stroke-width="5" stroke-linecap="round"/></svg>',
         snd: () => {
+          if (real("tri", "hit", { vol: 0.6 })) return;
           const f = A.hz("E6");
           A.note(f, { inst: "bell", dur: 1.8, vol: 0.12 });
           A.tone(f * 2.76, { dur: 1.3, vol: 0.03 });
@@ -1374,6 +1431,7 @@ KP.game({
         svg: '<svg viewBox="0 0 100 100"><path d="M40 60 L22 96 M60 60 L78 96" stroke="#a46a35" stroke-width="7" stroke-linecap="round"/><ellipse cx="38" cy="38" rx="20" ry="26" fill="#ff8a3d" stroke="' + K + '" stroke-width="4" transform="rotate(20 38 38)"/><ellipse cx="64" cy="36" rx="20" ry="26" fill="#3cc45a" stroke="' + K + '" stroke-width="4" transform="rotate(-20 64 36)"/>' +
           '<circle cx="34" cy="30" r="4" fill="#ffe14d"/><circle cx="42" cy="44" r="4" fill="#ffe14d"/><circle cx="66" cy="28" r="4" fill="#fff"/><circle cx="60" cy="44" r="4" fill="#fff"/></svg>',
         snd: () => {
+          if (real("shaker", "down", { vol: 0.6 }) && real("shaker", "up", { vol: 0.5, when: 0.12 })) return;
           A.noise({ dur: 0.12, vol: 0.13, hp: 4500, attack: 0.02 });
           A.noise({ dur: 0.08, vol: 0.08, hp: 5000, when: 0.09 });
         },
@@ -1633,6 +1691,7 @@ KP.game({
     ctx.stopAcc = stopAcc;
   },
   start(ctx) {
+    if (KP.sampler) KP.sampler.load(["drums", "tamb", "shaker", "tri"]); // 기다리지 않음 — 그사이엔 합성음
     ctx.stopAcc();
     ctx.bgmWas = KP.audio.bgm.on;
     if (ctx.bgmWas) KP.audio.bgm.stop();
@@ -1650,8 +1709,8 @@ KP.game({
 /* ==== js/games/music/inst.js ==== */
 /* 악기 소리 맞추기 — 소리를 듣고 어떤 악기인지 그림 고르기
    - 악기 11가지: 북·피아노·나팔·기타·종·바이올린·피리·마라카스·실로폰·트라이앵글·탬버린
-     (모두 Web Audio 합성으로 악기 특징을 살림 — 나팔은 부드러운 금관 느낌)
-   - 진짜 악기 녹음(KP.sampler: 북·피아노·실로폰·기타·탬버린·마라카스)을 불러오면 그 소리로, 못 불러오면 합성음
+   - 11가지 모두 진짜 악기 녹음(KP.sampler, 출처 assets/sounds/LICENSES.md)으로 들려주고, 못 불러온 악기만 Web Audio 합성음
+     (피리 = 리코더, 종 = 교회 종 소리가 나는 튜블러 벨 '딩~동~')
    - 🔊 다시 듣기, 단계: 보기 3 / 3 / 4개
      (1·2단계는 소리가 비슷한 악기끼리 — 종·트라이앵글·실로폰 / 마라카스·탬버린 / 나팔·피리·바이올린 — 같이 나오지 않게,
       3단계는 같은 묶음 최대 2개까지 — 비슷한 소리 셋이 한 문제에 몰리지 않게)
@@ -1729,14 +1788,14 @@ KP.game({
         A.kick({ vol: 0.75, when: w }); if (i > 1) A.noise({ dur: 0.15, vol: 0.12, bp: 1600, when: w });
       }), len: 1.6 },
       { id: "piano", g: "keys", name: "피아노", pic: KP.E("🎹"), snd: () => ["C4", "E4", "G4", "C5", "G4", "C5"].forEach((n, i) => (ok("piano") ? SM.note("piano", n, { when: i * 0.22, vol: 0.3, dur: 0.9 }) : piano(n, i * 0.22))), len: 2 },
-      { id: "trumpet", g: "long", name: "나팔", pic: KP.E("🎺"), snd: () => [["G4", 0.16], ["G4", 0.16], ["G4", 0.16], ["C5", 0.8]].reduce((t, [n, d]) => (brass(n, d, t), t + d + 0.06), 0), len: 1.8 },
+      { id: "trumpet", g: "long", name: "나팔", pic: KP.E("🎺"), snd: () => [["G4", 0.16], ["G4", 0.16], ["G4", 0.16], ["C5", 0.8]].reduce((t, [n, d]) => (ok("trumpet") ? SM.note("trumpet", n, { when: t, vol: 0.55, dur: d }) : brass(n, d, t), t + d + 0.06), 0), len: 1.8 },
       { id: "guitar", g: "pluck", name: "기타", pic: KP.E("🎸"), snd: () => [0, 0.6].forEach((w) => ["C3", "E3", "G3", "C4", "E4"].forEach((n, i) => (ok("guitar") ? SM.note("guitar", n, { when: w + i * 0.035, vol: 0.3, dur: 1.3 }) : A.note(n, { inst: "pluck", dur: 1.4, vol: 0.2, when: w + i * 0.035 })))), len: 2 },
-      { id: "bell", g: "metal", name: "종", pic: KP.E("🔔"), snd: () => { A.note("G4", { inst: "bell", dur: 1.6, vol: 0.32 }); A.note("E4", { inst: "bell", dur: 1.8, vol: 0.32, when: 0.7 }); }, len: 2.2 },
-      { id: "violin", g: "long", name: "바이올린", pic: KP.E("🎻"), snd: () => [["E4", 0.6], ["G4", 0.6], ["C5", 1.1]].reduce((t, [n, d]) => { const f = A.hz(n); A.note(f, { inst: "pad", dur: d, vol: 0.2, when: t }); A.tone(f * 2, { type: "triangle", attack: 0.15, dur: d + 0.2, vol: 0.05, when: t }); A.tone(f * 3, { attack: 0.2, dur: d, vol: 0.02, when: t }); return t + d; }, 0), len: 2.4 },
-      { id: "flute", g: "long", name: "피리", pic: KP.E("🪈"), snd: () => [["G5", 0.3], ["E5", 0.3], ["C5", 0.6], ["D5", 0.3], ["E5", 0.6]].reduce((t, [n, d]) => { A.note(n, { inst: "soft", dur: d + 0.15, vol: 0.24, when: t }); A.noise({ dur: d, vol: 0.02, bp: A.hz(n), q: 4, when: t }); return t + d; }, 0), len: 2.1 },
+      { id: "bell", g: "metal", name: "종", pic: KP.E("🔔"), snd: () => { if (ok("bell")) { SM.note("bell", "C5", { vol: 0.5 }); SM.note("bell", "G#4", { when: 0.8, vol: 0.45 }); return; } A.note("G4", { inst: "bell", dur: 1.6, vol: 0.32 }); A.note("E4", { inst: "bell", dur: 1.8, vol: 0.32, when: 0.7 }); }, len: 2.6 },
+      { id: "violin", g: "long", name: "바이올린", pic: KP.E("🎻"), snd: () => [["E4", 0.6], ["G4", 0.6], ["C5", 1.1]].reduce((t, [n, d]) => { if (ok("violin")) { SM.note("violin", n, { when: t, vol: 0.5, dur: d }); return t + d; } const f = A.hz(n); A.note(f, { inst: "pad", dur: d, vol: 0.2, when: t }); A.tone(f * 2, { type: "triangle", attack: 0.15, dur: d + 0.2, vol: 0.05, when: t }); A.tone(f * 3, { attack: 0.2, dur: d, vol: 0.02, when: t }); return t + d; }, 0), len: 2.4 },
+      { id: "flute", g: "long", name: "피리", pic: KP.E("🪈"), snd: () => [["G5", 0.3], ["E5", 0.3], ["C5", 0.6], ["D5", 0.3], ["E5", 0.6]].reduce((t, [n, d]) => { if (ok("recorder")) { SM.note("recorder", n, { when: t, vol: 0.4, dur: d - 0.04 }); return t + d; } A.note(n, { inst: "soft", dur: d + 0.15, vol: 0.24, when: t }); A.noise({ dur: d, vol: 0.02, bp: A.hz(n), q: 4, when: t }); return t + d; }, 0), len: 2.1 },
       { id: "maraca", g: "shake", name: "마라카스", pic: KP.E("🪇"), snd: () => [0, 0.2, 0.4, 0.5, 0.8, 1.0, 1.2, 1.3].forEach((w, i) => (ok("shaker") ? SM.hit("shaker", i % 2 ? "up" : "down", { when: w, vol: 0.5 }) : A.noise({ dur: 0.1, vol: 0.13, hp: 4500, attack: 0.02, when: w }))), len: 1.6 },
       { id: "xylo", g: "metal", name: "실로폰", pic: SVG.xylo, snd: () => ["C5", "D5", "E5", "F5", "G5", "A5", "B5", "C6"].forEach((n, i) => { if (ok("xylo")) return void SM.note("xylo", n, { when: i * 0.11, vol: 0.45 }); const f = A.hz(n); A.note(f, { inst: "marimba", dur: 0.5, vol: 0.28, when: i * 0.11 }); A.tone(f * 4.1, { dur: 0.06, vol: 0.03, when: i * 0.11 }); }), len: 1.4 },
-      { id: "tri", g: "metal", name: "트라이앵글", pic: SVG.tri, snd: () => [0, 0.8].forEach((w) => { const f = A.hz("E6"); A.note(f, { inst: "bell", dur: 1.6, vol: 0.14, when: w }); A.tone(f * 2.76, { dur: 1.2, vol: 0.035, when: w }); }), len: 2.2 },
+      { id: "tri", g: "metal", name: "트라이앵글", pic: SVG.tri, snd: () => [0, 0.8].forEach((w) => { if (ok("tri")) return void SM.hit("tri", "hit", { when: w, vol: 0.75 }); const f = A.hz("E6"); A.note(f, { inst: "bell", dur: 1.6, vol: 0.14, when: w }); A.tone(f * 2.76, { dur: 1.2, vol: 0.035, when: w }); }), len: 2.2 },
       { id: "tamb", g: "shake", name: "탬버린", pic: SVG.tamb, snd: () => [0, 0.3, 0.6, 0.75, 0.9].forEach((w) => { if (ok("tamb")) return void SM.hit("tamb", "hit", { when: w, vol: 0.5 }); for (let k = 0; k < 4; k++) A.noise({ dur: 0.1, vol: 0.09, hp: 6500, when: w + k * 0.025 }); A.noise({ dur: 0.05, vol: 0.06, bp: 900, when: w }); }), len: 1.5 },
     ];
 
@@ -1823,7 +1882,7 @@ KP.game({
   },
   start(ctx) {
     // 진짜 악기 녹음 미리 불러오기 (기다리지 않음 — 그사이엔 합성음)
-    if (KP.sampler) KP.sampler.load(["drums", "piano", "xylo", "guitar", "tamb", "shaker"]);
+    if (KP.sampler) KP.sampler.load(["drums", "piano", "xylo", "guitar", "tamb", "shaker", "trumpet", "violin", "recorder", "bell", "tri"]);
     ctx.bgmWas = KP.audio.bgm.on;
     if (ctx.bgmWas) KP.audio.bgm.stop();
     ctx.round = 0;
@@ -1837,7 +1896,7 @@ KP.game({
 ;
 
 /* ==== js/games/music/musicbox.js ==== */
-/* 동요 오르골 — 노래 카드 6곡(반짝반짝 작은 별·비행기·나비야·학교종·곰 세 마리·생일 축하합니다)
+/* 동요 오르골 — 노래 카드 9곡(반짝반짝 작은 별·비행기·나비야·학교종·곰 세 마리·생일 축하합니다·징글벨·기쁨의 노래·런던 다리)
    - 🎧 듣기: 오르골 손잡이가 돌고 음표가 톡톡 튀어나오며 동물 밴드가 춤춤
    - 👆 내가 연주: 화면 아무 데나 누를 때마다 다음 음이 나옴 → 리듬대로 눌러 한 곡 완성하면 축하
      단계: 음 개수 기준 1단계 약 6~10음 → 2단계 약 절반 → 3단계 끝까지. 한 소절 칠 때마다 밴드가 다 같이 춤추며 칭찬
@@ -1857,7 +1916,7 @@ KP.game({
       A = KP.audio;
     KP.css("musicbox", `
       .mb{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}
-      .mb-songs{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+      .mb-songs{flex:0 0 auto;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
       .mb-card{background:#fff;border-radius:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:clamp(14px,1.8vw,18px);line-height:1.15;text-align:center;word-break:keep-all}
       .mb-card .e{font-size:clamp(34px,5.4vh,48px)}
       .mb-card.sel{background:#fff3bf;box-shadow:0 0 0 4px var(--sun),0 6px 0 #d9a000}
@@ -1909,7 +1968,7 @@ KP.game({
         .mb-band span{font-size:54px}
       }
     `);
-    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"], ["birthday", "🎂"]];
+    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"], ["birthday", "🎂"], ["jingle", "🛷"], ["joy", "🌻"], ["london", "🌉"]]; // 뒤 3곡은 piano.js 에 있음
     const BAND = ["🐰", "🐻", "🐱", "🐸"];
 
     const wrap = U.el("div", "mb");
@@ -2242,7 +2301,7 @@ KP.game({
 
 /* ==== js/games/music/piano.js ==== */
 /* 피아노 — 도~도 무지개 건반 8개 (+ 작은 검은 건반, 켜고 끄기)
-   - 악기: 피아노 / 오르골 / 마림바
+   - 악기: 피아노(진짜 피아노 녹음, 아직 안 불러왔으면 합성음) / 오르골 / 마림바
    - 누르면 건반 위로 음표가 날아오르고 동물 합창단이 들썩
    - 손가락을 건반 위로 쓸면 주르륵(글리산도), 여러 손가락 동시에 OK
    - 🌟 따라 치기: 동요를 고르면 다음에 칠 건반이 반짝 → 누르면 다음 음 → 한 곡 완성 시 축하
@@ -2251,6 +2310,28 @@ KP.game({
      (쓸어서 정답을 지나가는 것 방지) — 따라 치기는 콕 눌러야 다음으로. 틀린 횟수가 많으면 열쇠 별 없음
    - 폰 세로 따라 치기: 노래에 필요한 건반까지만 보여 넓게(비행기·나비야·곰 세 마리 5개, 반짝반짝·학교종 6개). 마음대로 칠 땐 8개 */
 "use strict";
+/* 새 노래 3곡 (2026-12-24) — piano·xylo·realpiano·musicbox 가 같이 씀. 저작권이 끝난 곡의 멜로디만(가사 없음)
+   - 징글벨: 제임스 피어폰트 1857년 발표, 1893년 사망 (후렴 뒷절)
+   - 기쁨의 노래: 베토벤 9번 교향곡 '환희의 송가', 1824년 초연, 1827년 사망
+   - 런던 다리: 작곡자 미상 영국 전래 동요, 19세기에 악보로 출판됨
+   모두 도~라 안의 음만 씀 → 건반 8개로 칠 수 있음 */
+Object.assign(KP.audio.SONGS, {
+  jingle: {
+    name: "징글벨",
+    notes: [["E4",1],["E4",1],["E4",2],["E4",1],["E4",1],["E4",2],["E4",1],["G4",1],["C4",1.5],["D4",0.5],["E4",4],
+            ["F4",1],["F4",1],["F4",1.5],["F4",0.5],["F4",1],["E4",1],["E4",1],["E4",1],["G4",1],["G4",1],["F4",1],["D4",1],["C4",4]],
+  },
+  joy: {
+    name: "기쁨의 노래",
+    notes: [["E4",1],["E4",1],["F4",1],["G4",1],["G4",1],["F4",1],["E4",1],["D4",1],["C4",1],["C4",1],["D4",1],["E4",1],["E4",1.5],["D4",0.5],["D4",2],
+            ["E4",1],["E4",1],["F4",1],["G4",1],["G4",1],["F4",1],["E4",1],["D4",1],["C4",1],["C4",1],["D4",1],["E4",1],["D4",1.5],["C4",0.5],["C4",2]],
+  },
+  london: {
+    name: "런던 다리",
+    notes: [["G4",1.5],["A4",0.5],["G4",1],["F4",1],["E4",1],["F4",1],["G4",2],["D4",1],["E4",1],["F4",2],["E4",1],["F4",1],["G4",2],
+            ["G4",1.5],["A4",0.5],["G4",1],["F4",1],["E4",1],["F4",1],["G4",2],["D4",2],["G4",2],["E4",1],["C4",3]],
+  },
+});
 KP.game({
   id: "piano",
   icon: "🎹",
@@ -2259,7 +2340,8 @@ KP.game({
   levels: 3,
   setup(ctx) {
     const U = KP.u,
-      A = KP.audio;
+      A = KP.audio,
+      SM = KP.sampler;
     KP.css("piano", `
       .pn{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 12px 12px}
       .pn-top{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;flex:0 0 auto}
@@ -2296,7 +2378,7 @@ KP.game({
       .pn-pick{position:absolute;inset:0;z-index:20;background:rgba(244,238,255,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
       .pn-pick.show{display:flex;animation:enter .3s}
       .pn-pick h3{font-weight:400;font-size:clamp(22px,3.4vw,32px)}
-      .pn-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(860px,100%)}
+      .pn-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(960px,100%)}
       .pn-card{background:#fff;border-radius:24px;padding:14px 8px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(17px,2.4vw,24px);animation:cardIn .4s backwards;animation-delay:calc(var(--i) * 50ms)}
       .pn-card .e{font-size:clamp(48px,8vw,80px)}
       .pn-card:active{transform:scale(.96)}
@@ -2313,6 +2395,18 @@ KP.game({
         .pn-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
         .pn-choir{font-size:min(8.5vh,14vw);gap:clamp(4px,1.6vw,14px)}
       }
+      @media (max-width:560px) and (max-aspect-ratio:1/1){
+        .pn-cards{gap:10px}
+        .pn-card{padding:8px 6px}
+      }
+      /* 폰 가로: 제목과 '돌아가기'가 잘리던 것 → 카드를 낮게 */
+      @media (orientation:landscape) and (max-height:500px){
+        .pn-pick{gap:8px;padding:6px 10px}
+        .pn-pick h3{font-size:20px}
+        .pn-cards{gap:8px}
+        .pn-card{padding:6px 4px;font-size:15px;gap:2px}
+        .pn-card .e{font-size:40px}
+      }
     `);
 
     const KEYS = [
@@ -2322,7 +2416,7 @@ KP.game({
     const BLACKS = [["C#4", 1], ["D#4", 2], ["F#4", 4], ["G#4", 5], ["A#4", 6]];
     const CHOIR = ["🐻", "🐰", "🐱", "🐶", "🐸"];
     const INSTS = [["piano", "🎹", "피아노"], ["bell", "🔔", "오르골"], ["marimba", "🪵", "마림바"]];
-    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"]];
+    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"], ["jingle", "🛷"], ["joy", "🌻"], ["london", "🌉"]];
     const pref = Object.assign({ inst: "piano", black: false }, KP.store.get("piano:prefs", {}));
     const savePref = () => KP.store.set("piano:prefs", pref);
 
@@ -2330,6 +2424,7 @@ KP.game({
     function play(n) {
       const f = A.hz(n);
       if (pref.inst === "piano") {
+        if (SM && SM.note("piano", n, { vol: 0.5, dur: 1.5 })) return;
         A.tone(f, { type: "triangle", dur: 1.7, vol: 0.2, attack: 0.004 });
         A.tone(f * 2, { dur: 1.0, vol: 0.07, attack: 0.004 });
         A.tone(f * 3, { dur: 0.55, vol: 0.035, attack: 0.003 });
@@ -2640,6 +2735,7 @@ KP.game({
     ctx.stopFollow = stopFollow;
   },
   start(ctx) {
+    if (KP.sampler) KP.sampler.load(["piano"]); // 진짜 피아노 소리 (기다리지 않음 — 그사이엔 합성음)
     ctx.init();
     // 피아노 칠 때는 배경음악 잠시 끄기
     ctx.bgmWas = KP.audio.bgm.on;
@@ -2665,6 +2761,8 @@ KP.game({
      · 피아노 음정이 조금 어긋나 있어도 맞추도록 평균 어긋남을 천천히 학습
      · 앱이 말하거나 소리 내는 동안은 듣지 않음(앱 소리를 아이 소리로 착각하지 않게)
    마이크를 못 쓰면 화면 건반을 눌러서 똑같이 놀 수 있음
+   첫 화면은 그림 카드 2장(👆 화면 건반 / 🎤 진짜 피아노). 화면 건반으로 놀았으면 다음부터는 바로 놀이 고르기로
+     (KP.store "rp:nomic", 아이 혼자 열면 마이크 설명 글에서 막히던 것) — 놀이 고르기의 🎤 단추로 언제든 마이크
    단계는 놀이마다 따로 셈(KP.store "rp:lvl:<놀이>") — 쉬운 놀이에서 오른 단계로 메아리가 갑자기 어려워지지 않게
    틀린 건반: 부드러운 '톡' + 칠 건반이 들썩(따라 치기·노래 게임), 메아리는 살짝 흔들림. 오래 멈추면 손가락이 칠 건반을 가리킴
    폰 세로: 칠 음이 도~솔 안이면 건반 5개, 라까지면 6개, 시까지면 7개만 크게
@@ -2931,6 +3029,9 @@ KP.game({
     { id: "bears", em: "🐻", name: "곰 세 마리", song: "bears" },
     { id: "twinkle", em: "⭐", name: "반짝반짝 작은 별", song: "twinkle" },
     { id: "schoolbell", em: "🔔", name: "학교종", song: "schoolbell" },
+    // 저작권이 끝난 곡 — 음은 piano.js 에 있음
+    { id: "jingle", em: "🛷", name: "징글벨", song: "jingle" },
+    { id: "joy", em: "🌻", name: "기쁨의 노래", song: "joy" },
   ];
 
   KP.game({
@@ -2939,6 +3040,7 @@ KP.game({
     name: "진짜 피아노",
     cat: "music",
     levels: 3,
+    hardMiss: 3, // 메아리는 한 판에 여러 음을 침 — 3번 이상 틀린 판만 '힘든 판'으로 (ui.js)
     setup(ctx) {
       const U = KP.u,
         A = KP.audio,
@@ -2986,7 +3088,7 @@ KP.game({
         .rp-card .e{font-size:clamp(46px,8vh,72px);line-height:1}
         .rp-card small{font-size:.7em;color:#7a809c}
         .rp-card:active{transform:scale(.96)}
-        .rp-cards.songs{grid-template-columns:repeat(3,minmax(0,1fr))}
+        .rp-cards.songs{grid-template-columns:repeat(4,minmax(0,1fr))}
         .rp-cards.four{grid-template-columns:repeat(4,minmax(0,1fr))}
         /* 마이크 없이: 화면 건반으로 더 재미있는 노래 게임·메아리를 앞에 + 노란 테두리·추천 표시 */
         .rp-card .tag{display:none;white-space:nowrap;font-size:.62em;background:#ffd23f;color:#5a4300;border-radius:999px;padding:2px 10px}
@@ -2995,6 +3097,11 @@ KP.game({
         .rp-cards.nomic .rp-card:not(.rec){opacity:.85}
         .rp-ov .rp-tip{display:none}
         .rp-ov.nomic .rp-tip{display:block}
+        .rp-ov .rp-tomic{display:none;min-height:64px}
+        .rp-ov.nomic .rp-tomic{display:inline-flex}
+        .rp-cards.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
+        .rp-cards.two .rp-card{min-height:clamp(140px,34vh,260px);font-size:clamp(20px,2.8vw,28px)}
+        .rp-cards.two .rp-card .e{font-size:clamp(60px,14vh,110px)}
         .rp-diag{font-size:13px;color:#9aa0bb;min-height:1.2em}
         .rp.game .rp-mid{display:none}
         .rp.game .rp-kb{grid-template-rows:0 1fr;height:clamp(110px,22vh,200px);row-gap:0}
@@ -3038,6 +3145,14 @@ KP.game({
           .rp.game .rp-kb{height:max(80px,21vh)}
           .rp.game .rp-lanes{gap:4px}
           .rp.game{gap:6px}
+          /* 고르기 화면: 제목·아래 줄이 잘리지 않게 낮게 */
+          .rp-ov{gap:6px;padding:6px 12px}
+          .rp-ov h3{font-size:20px}
+          .rp-ov p{font-size:14px;line-height:1.3;max-width:none}
+          .rp-ov.nomic .rp-tip{display:none}
+          .rp-cards.songs{gap:8px}
+          .rp-cards.songs .rp-card{min-height:0;padding:6px 4px;font-size:15px;gap:2px}
+          .rp-cards.songs .rp-card .e{font-size:40px}
         }
         @media (max-aspect-ratio:1/1){
           .rp-cards,.rp-cards.songs,.rp-cards.four{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3045,6 +3160,8 @@ KP.game({
           .rp-kb{height:clamp(170px,30vh,260px);column-gap:4px}
           .rp-key{font-size:clamp(15px,4.4vw,22px);border-radius:0 0 12px 12px}
           .rp-mini{position:static}
+          .rp-cards.songs{gap:10px}
+          .rp-cards.songs .rp-card{min-height:0;padding:10px 6px}
         }
       `);
 
@@ -3104,6 +3221,7 @@ KP.game({
       Object.assign(ctx, { wrap, ear, big, sub, dots, diag, kb, keyEls, fingEls, ovStart, ovMenu, ovSong, lanes, field, laneEls, track, scoreEl: score, bListen });
 
       function playTone(n) {
+        if (KP.sampler && KP.sampler.note("piano", n, { vol: 0.5, dur: 0.9 })) return; // 진짜 피아노 녹음 (마이크가 오래 듣지 않게 짧게)
         const f = A.hz(n);
         A.tone(f, { type: "triangle", dur: 1.4, vol: 0.2, attack: 0.004 });
         A.tone(f * 2, { dur: 0.8, vol: 0.06, attack: 0.004 });
@@ -3209,15 +3327,20 @@ KP.game({
       }
 
       /* ---------- 시작(마이크 켜기) 화면 ---------- */
-      ovStart.innerHTML =
-        "<h3>" + KP.E("🎹") + " 진짜 피아노를 쳐 볼까요?</h3>" +
-        "<p>피아노(키보드·실로폰) 바로 옆에 아이패드를 세워 두고 아래 단추를 눌러 주세요.<br>마이크를 허용하면 아이가 친 음을 알아들어요. 주변이 조용할수록 잘 들어요.</p>";
-      const sRow = U.el("div", "rp-row");
-      const bMic = U.btn(KP.ui("mic", "🎤") + " 피아노 소리 듣기 시작", "btn big primary");
-      const bNoMic = U.btn(KP.ui("tap", "👆") + " 마이크 없이 화면 건반으로", "btn");
-      sRow.append(bMic, bNoMic);
+      ovStart.innerHTML = "<h3>" + KP.E("🎹") + " 어떻게 칠까요?</h3>";
+      const sRow = U.el("div", "rp-cards two");
+      const bNoMic = U.btn('<span class="e">' + KP.E("👆") + "</span>화면 건반<small>손가락으로 눌러요</small>", "rp-card");
+      const bMic = U.btn('<span class="e">' + KP.E("🎤") + "</span>진짜 피아노<small>어른과 함께 마이크를 켜요</small>", "rp-card");
+      sRow.append(bNoMic, bMic);
       const sMsg = U.el("p", "", "");
+      const sHow = "진짜 피아노(키보드·실로폰) 바로 옆에 기기를 세워 두고 마이크를 허용하면, 친 음을 알아들어요. 주변이 조용할수록 잘 들어요.";
       ovStart.append(sRow, sMsg);
+      ctx.askStart = () => {
+        sMsg.textContent = sHow;
+        ovStart.classList.add("show");
+        ctx.talk("어떻게 칠까요?", true, KP.voice._natUrls("어떻게 칠까요?") ? "" : "무엇을 할까요? 골라 보세요!");
+        ctx.hint(() => bNoMic, "화면 건반을 눌러 보세요!");
+      };
       ctx.tap(bMic, async () => {
         if (bMic.disabled) return;
         bMic.disabled = true;
@@ -3226,12 +3349,14 @@ KP.game({
         bMic.disabled = false;
         if (r === "ok") {
           sMsg.textContent = "";
+          KP.store.set("rp:nomic", false);
           ovStart.classList.remove("show");
           self.menu(ctx);
-        } else if (r === "denied") sMsg.textContent = "마이크가 허용되지 않았어요. 아이패드 설정 › Safari › 마이크(또는 이 앱)에서 허용한 뒤 다시 눌러 주세요. 화면 건반으로도 놀 수 있어요.";
+        } else if (r === "denied") sMsg.textContent = "마이크가 허용되지 않았어요. 기기 설정에서 이 앱(또는 인터넷 앱)의 마이크를 허용한 뒤 다시 눌러 주세요. 화면 건반으로도 놀 수 있어요.";
         else if (r !== "left") sMsg.textContent = "이 기기에서는 마이크를 쓸 수 없어요. 화면 건반으로 놀아요.";
       });
       ctx.tap(bNoMic, () => {
+        KP.store.set("rp:nomic", true);
         ovStart.classList.remove("show");
         self.menu(ctx);
       });
@@ -3242,6 +3367,12 @@ KP.game({
 
       /* ---------- 놀이 고르기 ---------- */
       ovMenu.innerHTML = "<h3>" + KP.E("🎼") + " 무엇을 할까요?</h3><p class='rp-tip'>화면 건반으로는 " + KP.E("🎮") + " 노래 게임과 " + KP.E("🦜") + " 메아리 놀이가 특히 재미있어요. 진짜 피아노가 있으면 마이크를 켜 보세요!</p>";
+      const bToMic = U.btn(KP.ui("mic", "🎤") + " 진짜 피아노로 치기", "btn rp-tomic");
+      ctx.tap(bToMic, () => {
+        A.sfx("open");
+        ovMenu.classList.remove("show");
+        ctx.askStart();
+      });
       const cards = (ctx.menuCards = U.el("div", "rp-cards four"));
       [
         ["free", "🎵", "마음대로 쳐요", "친 음이 화면에 반짝"],
@@ -3260,7 +3391,7 @@ KP.game({
         });
         cards.appendChild(c);
       });
-      ovMenu.appendChild(cards);
+      ovMenu.append(cards, bToMic);
 
       /* ---------- 노래 고르기 ---------- */
       ovSong.innerHTML = "<h3>" + KP.E("✋") + " 어떤 노래를 칠까요?</h3><p>오른손 엄지(1번)를 도에 올려요. 손가락 번호와 건반 색이 같아요.</p>";
@@ -3287,11 +3418,10 @@ KP.game({
       ctx.sub.textContent = "";
       ctx.dots.innerHTML = "";
       [ctx.ovMenu, ctx.ovSong].forEach((o) => o.classList.remove("show"));
-      if (ctx.mic.on) this.menu(ctx);
-      else {
-        ctx.ovStart.classList.add("show");
-        ctx.say("진짜 피아노를 치면 아이패드가 들어요! 엄마 아빠, 아래 단추를 눌러 주세요.");
-      }
+      if (KP.sampler) KP.sampler.load(["piano"]); // 진짜 피아노 소리 (기다리지 않음)
+      ctx.ovStart.classList.remove("show");
+      if (ctx.mic.on || KP.store.get("rp:nomic", false) === true) this.menu(ctx);
+      else ctx.askStart();
     },
     stop(ctx) {
       ctx.micOff();
@@ -3311,11 +3441,13 @@ KP.game({
       ctx.ovMenu.classList.toggle("nomic", !ctx.mic.on);
       ctx.ovMenu.classList.add("show");
       ctx.talk("무엇을 할까요? 골라 보세요!");
+      ctx.hint(() => ctx.menuCards.querySelector(ctx.mic.on ? ".rp-card" : ".rp-card.rec"), "무엇을 할까요? 골라 보세요!");
     },
     songMenu(ctx, target) {
       ctx.songFor = target || "follow";
       ctx.ovSong.querySelector("h3").innerHTML = KP.E(ctx.songFor === "game" ? "🎮" : "✋") + (ctx.songFor === "game" ? " 어떤 노래로 게임할까요?" : " 어떤 노래를 칠까요?");
       ctx.ovSong.classList.add("show");
+      ctx.hint(() => ctx.ovSong.querySelector(".rp-card"), "어떤 노래를 칠까요?");
       ctx.talk("어떤 노래를 칠까요?");
     },
     clearMarks(ctx) {
@@ -3336,7 +3468,7 @@ KP.game({
       const prev = KP.store.get("rp:lvMode", null);
       if (prev === mode) return;
       const lv = KP.level.get("realpiano");
-      if (prev) KP.store.set("rp:lvl:" + prev, { lvl: lv.lvl, streak: lv.streak, miss: lv.miss });
+      if (prev) KP.store.set("rp:lvl:" + prev, { lvl: lv.lvl, streak: lv.streak, miss: lv.miss, rough: lv.rough });
       else if (!RP_MODES.some((k) => KP.store.get("rp:lvl:" + k, null))) {
         // 놀이별 단계 이전(처음 한 번): 예전 공용 단계(lv:realpiano)를 네 놀이 모두의 시작 단계로 옮겨 담음 → 기존 사용자가 1단계로 돌아가지 않게
         const old = Math.max(1, Math.min(3, Math.round(+lv.lvl) || 1));
@@ -3346,6 +3478,7 @@ KP.game({
       lv.lvl = Math.max(1, Math.min(3, Math.round(+m.lvl) || 1));
       lv.streak = +m.streak || 0;
       lv.miss = +m.miss || 0;
+      lv.rough = +m.rough || 0; // '힘든 판' 쌓임도 놀이마다 따로
       KP.level.save("realpiano", lv);
       KP.store.set("rp:lvMode", mode);
       ctx._updateLevel();
@@ -3783,9 +3916,13 @@ KP.game({
 ;
 
 /* ==== js/games/music/simon.js ==== */
-/* 순서 기억하기 — 동물 친구 4명이 차례로 노래하면 같은 순서로 눌러요
-   - 하나씩 늘어나서 목표 길이(1단계 3 / 2단계 5 / 3단계 6 — 7개는 한 판이 1분 30초를 넘어 6으로)까지 가면 성공
-   - 틀려도 "다시 잘 보세요!" 하고 같은 순서를 다시 보여 줌 (처음부터 아님) */
+/* 순서 기억하기 — 동물 친구들이 차례로 노래하면 같은 순서로 눌러요
+   - 하나씩 늘어나서 목표 길이까지 가면 성공. 첫 두 판은 짧게, 그다음 한 개 더:
+     1단계 친구 3명 2→3개 / 2단계 친구 4명 4→5개 / 3단계 친구 4명 5→6개 (도움을 많이 받은 판 다음은 다시 짧게)
+   - 말이 다 끝난 뒤에 노래(말과 겹치면 첫 친구를 놓침). 노래하는 친구만 밝고 나머지는 어둡게
+   - 틀리면 같은 순서를 천천히 다시 보여 줌(처음부터 아님). 같은 길이에서 두 번 틀리면 누를 친구가 반짝 → 막히지 않음
+   - 틀림으로 안 세는 것: 같은 친구를 톡톡 두 번, 두 손가락이 함께 닿음, 차례가 막 바뀐 순간(0.35초)
+   - 👀 단추: 언제든 다시 보기 (틀림 아님) */
 "use strict";
 KP.game({
   id: "simon",
@@ -3793,26 +3930,42 @@ KP.game({
   name: "순서 기억하기",
   cat: "music",
   levels: 3,
+  hardMiss: 3, // 한 판에 여러 번 답하는 놀이 — 3번 이상 틀린 판만 '힘든 판'으로 (ui.js)
   score: "⭐",
   setup(ctx) {
     const U = KP.u,
       A = KP.audio;
     KP.css("simon", `
       .sm{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 14px 14px}
-      .sm-prog{flex:0 0 auto;display:flex;gap:10px;align-items:center;justify-content:center;min-height:44px}
-      .sm-pdot{width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #d6dcef;display:flex;align-items:center;justify-content:center;font-size:18px;transition:transform .2s}
+      .sm-prog{flex:0 0 auto;display:flex;gap:10px;align-items:center;justify-content:center;min-height:64px}
+      .sm-dots{display:flex;gap:clamp(5px,1vw,10px);align-items:center}
+      .sm-pdot{width:clamp(34px,5vh,44px);height:clamp(34px,5vh,44px);border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #d6dcef;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,3.3vh,30px);transition:transform .2s}
       .sm-pdot.have{background:#ffe9a8;box-shadow:inset 0 0 0 3px #f1c84a}
-      .sm-pdot.ok{background:var(--grass);box-shadow:none;transform:scale(1.15)}
-      .sm-eye{font-size:clamp(26px,4vh,36px);margin-left:6px;transition:opacity .2s}
+      .sm-pdot.ok{background:#fff;box-shadow:inset 0 0 0 4px var(--grass);transform:scale(1.1)}
+      .sm-eye{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 5px 0 #d6dcef;font-size:34px;margin-left:8px;display:flex;align-items:center;justify-content:center;transition:opacity .2s,transform .1s}
+      .sm-eye:active{transform:translateY(4px)}
+      .sm-eye.off{opacity:.35;box-shadow:none}
       .sm-grid{flex:1;min-height:0;aspect-ratio:1;max-width:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:clamp(12px,2.4vh,22px)}
+      /* 친구 3명(1단계): 가로 화면은 한 줄, 세로 화면은 위에서 아래로 */
+      .sm-grid.three{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;aspect-ratio:2.7;width:100%;max-width:1080px;flex:0 1 auto;margin:auto}
+      .sm-grid.three .sm-pad{font-size:clamp(86px,24vh,190px)}
+      .sm-grid.three .sm-pad:nth-child(4){display:none}
+      @media (max-aspect-ratio:1/1){.sm-grid.three{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr);aspect-ratio:auto;max-width:460px;flex:1;margin:0}.sm-grid.three .sm-pad{font-size:clamp(80px,15vh,180px)}}
       .sm-pad{position:relative;border-radius:34px;background:var(--c);box-shadow:0 10px 0 color-mix(in srgb,var(--c) 60%,#000),inset 0 6px 0 rgba(255,255,255,.35);
-        display:flex;align-items:center;justify-content:center;font-size:clamp(70px,13vh,130px);line-height:1;transition:filter .15s,transform .1s;filter:saturate(.75) brightness(.92);touch-action:none}
+        display:flex;align-items:center;justify-content:center;font-size:clamp(70px,13vh,130px);line-height:1;transition:opacity .15s,transform .1s;touch-action:none}
       .sm-pad .e{transition:transform .2s}
-      .sm-pad.lit{filter:saturate(1.15) brightness(1.18);transform:scale(1.05);box-shadow:0 10px 0 color-mix(in srgb,var(--c) 60%,#000),0 0 0 8px #fff,0 0 40px 14px color-mix(in srgb,var(--c) 70%,#fff)}
+      .sm-pad.lit{opacity:1!important;transform:scale(1.05);z-index:2;box-shadow:0 10px 0 color-mix(in srgb,var(--c) 60%,#000),0 0 0 8px #fff,0 0 40px 14px color-mix(in srgb,var(--c) 70%,#fff)}
       .sm-pad.lit .e{transform:translateY(-10%) scale(1.15) rotate(-6deg)}
       .sm-pad:active{transform:translateY(5px)}
-      .sm-grid.watch .sm-pad{pointer-events:none}
-      .sm-grid.watch{cursor:wait}
+      .sm-grid.watch .sm-pad{opacity:.5}
+      .sm-pad.hop{animation:smHop .4s ease-out}
+      @keyframes smHop{40%{transform:translateY(-7%)}}
+      /* 두 번 틀린 뒤 도움: 누를 친구가 반짝 (빛 한 장의 밝기만 바꿈 — 저가 태블릿) */
+      .sm-pad::after{content:"";position:absolute;inset:-6px;border-radius:40px;pointer-events:none;opacity:0;box-shadow:0 0 0 8px #fff36b,0 0 34px 12px rgba(255,225,77,.9)}
+      .sm-pad.want::after{animation:smWant 1s ease-in-out infinite}
+      @keyframes smWant{0%,100%{opacity:.35}50%{opacity:1}}
+      .sm-note{position:absolute;left:50%;top:14%;font-size:.42em;line-height:1;pointer-events:none;animation:smNote .9s ease-out forwards}
+      @keyframes smNote{from{transform:translate(-50%,0) scale(.5);opacity:0}25%{opacity:1}to{transform:translate(30%,-90%) scale(1.15);opacity:0}}
     `);
     const PADS = [
       ["🐶", "강아지", "#ff6b6b", "C4"], ["🐱", "고양이", "#4dabf7", "E4"],
@@ -3821,21 +3974,34 @@ KP.game({
     const wrap = U.el("div", "sm");
     const prog = U.el("div", "sm-prog");
     const grid = U.el("div", "sm-grid");
+    const dotsEl = U.el("div", "sm-dots");
+    const bEye = U.btn(KP.E("👀"), "sm-eye off");
+    bEye.setAttribute("aria-label", "다시 보기");
+    prog.append(dotsEl, bEye);
     wrap.append(prog, grid);
     ctx.body.appendChild(wrap);
 
     let seq = [],
       pos = 0,
-      target = 3,
+      target = 2,
+      nPad = 3, // 이번 판 친구 수
       busy = true,
-      gen = 0;
+      gen = 0,
+      tries = 0, // 이번 길이에서 틀린 횟수 (2번부터 도움)
+      helped = false, // 이번 판에 도움(반짝)을 받았나
+      easy = 0, // 이 단계에서 짧은 판을 몇 번 했나 (2번 하면 한 개 더)
+      easyLv = 0,
+      openAt = 0,
+      lastI = -1,
+      lastAt = 0,
+      slips = 0; // 이번 판에 봐준 '다른 친구' 누름 (마구 두드리기 구별)
     const pads = PADS.map(([em, name, col, note], i) => {
       const p = U.el("div", "sm-pad", KP.E(em));
       p.style.setProperty("--c", col);
       p.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         A.unlock();
-        if (busy) return;
+        if (busy) return void U.replay(p, "hop"); // 아직 보는 중 — 폴짝만 (소리·틀림 없음)
         input(i);
       });
       grid.appendChild(p);
@@ -3846,96 +4012,141 @@ KP.game({
       p.classList.add("lit");
       A.note(PADS[i][3], { inst: "bell", dur: 0.55, vol: 0.28 });
       A.note(PADS[i][3], { inst: "marimba", dur: 0.4, vol: 0.18 });
+      const n = U.el("span", "sm-note", KP.E("🎵"));
+      p.appendChild(n);
+      ctx.after(900, () => n.remove());
       ctx.after(ms, () => p.classList.remove("lit"));
     }
+    /** 위 점: 이번 판 목표 길이. 맞힌 만큼 그 친구 얼굴이 들어감 */
     function renderProg(okUpTo) {
-      prog.innerHTML = "";
-      for (let k = 0; k < target; k++) {
-        const d = U.el("span", "sm-pdot" + (k < seq.length ? " have" : "") + (k < okUpTo ? " ok" : ""));
-        prog.appendChild(d);
-      }
-      prog.appendChild(U.el("span", "sm-eye", KP.E(busy ? "👀" : "👆")));
+      dotsEl.innerHTML = "";
+      for (let k = 0; k < target; k++) dotsEl.appendChild(U.el("span", "sm-pdot" + (k < seq.length ? " have" : "") + (k < okUpTo ? " ok" : ""), k < okUpTo ? KP.E(PADS[seq[k]][0]) : ""));
+      bEye.classList.toggle("off", busy);
     }
+    function lock(on) {
+      busy = on;
+      grid.classList.toggle("watch", on);
+      if (on) pads.forEach((p) => p.classList.remove("want"));
+    }
+    /** 말이 끝날 때까지(최대 ms) — 말과 노래가 겹치지 않게 */
+    const spoken = (p, ms) => Promise.race([p, ctx.wait(ms)]);
     async function show(again) {
-      busy = true;
-      grid.classList.add("watch");
+      lock(true);
       const g = ++gen;
       pos = 0;
       renderProg(0);
       ctx.hint(null);
-      if (again) {
-        ctx.say("다시 잘 보세요! 👀");
-        await ctx.wait(1500);
-      } else {
-        // 말은 자연 음성이 있는 고정 문장으로 (숫자 섞인 문장은 기기 목소리라) — 몇 번인지는 말풍선 글자와 위 점으로
-        ctx.say(seq.length === 1 ? "잘 보세요! 누가 노래할까요? 👀" : "잘 보세요! " + seq.length + "번 노래해요 👀", seq.length === 1 ? true : "잘 보세요!");
-        await ctx.wait(seq.length === 1 ? 1600 : 1200);
-      }
+      if (again) await spoken(ctx.say("다시 잘 보세요! 👀"), 3000);
+      // 말은 자연 음성이 있는 고정 문장으로 (숫자 섞인 문장은 기기 목소리라) — 몇 번인지는 말풍선 글자와 위 점으로
+      else if (seq.length === 1) await spoken(ctx.say("잘 보세요! 누가 노래할까요? 👀"), 3500);
+      else ctx.say("잘 보세요! " + seq.length + "번 노래해요 👀", false); // 바로 앞에 "하나 더!" 라고 말했음
       if (g !== gen) return;
-      const lv = ctx.level,
-        step = [720, 620, 540][lv - 1];
+      await ctx.wait(250);
+      if (g !== gen) return;
+      const step = [900, 720, 600][ctx.level - 1] * (tries ? 1.25 : 1); // 틀린 뒤엔 더 천천히
       for (let k = 0; k < seq.length; k++) {
         const i = seq[k];
         if (g !== gen || !ctx._active) return;
-        light(i, step * (seq[k + 1] === i ? 0.55 : 0.7)); // 같은 친구가 또 노래하면 불을 일찍 꺼서 '두 번'으로 보이게
+        light(i, step * (seq[k + 1] === i ? 0.55 : 0.75)); // 같은 친구가 또 노래하면 불을 일찍 꺼서 '두 번'으로 보이게
         await ctx.wait(step);
       }
       if (g !== gen) return;
-      busy = false;
-      grid.classList.remove("watch");
+      lock(false);
+      openAt = performance.now();
+      lastI = -1;
       renderProg(0);
+      pads.forEach((p) => U.replay(p, "hop")); // "이제 네 차례"
       ctx.say("이제 똑같이 눌러 봐요! 👆");
       setHint();
     }
     function setHint() {
-      ctx.hint(() => pads[seq[pos]], "아까 누가 노래했지? 눌러 봐요!", { answer: true }); // 정답 패드를 가리킴 → 그 판은 열쇠 별 없음
+      const help = tries >= 2;
+      pads.forEach((p, i) => p.classList.toggle("want", help && i === seq[pos]));
+      ctx.hint(() => pads[seq[pos]], help ? "반짝이는 친구를 눌러요!" : "아까 누가 노래했지? 눌러 봐요!", { answer: true }); // 정답 패드를 가리킴 → 그 판은 열쇠 별 없음
     }
     async function input(i) {
+      const now = performance.now(),
+        gap = now - lastAt;
+      if (i !== seq[pos] && (now - openAt < 350 || gap < 150 || (i === lastI && gap < 600))) {
+        // 다른 친구를 자꾸 스치면 마구 두드리는 것 → 놀이는 그대로, 그 판만 열쇠 별 없음 (톡톡 두 번은 안 셈)
+        if (i !== lastI && ++slips >= 3) ctx.noStar();
+        U.replay(pads[i], "hop"); // 톡톡 두 번·두 손가락·차례 바뀌는 순간 — 틀림 아님
+        return;
+      }
+      lastI = i;
+      lastAt = now;
       light(i, 260);
+      const g = gen;
       if (i !== seq[pos]) {
-        busy = true;
-        grid.classList.add("watch");
-        ctx.miss(pads[i]);
+        const soft = tries >= 2; // 도움을 받는 중엔 단계 계산에 안 넣음
+        tries++;
+        if (tries >= 2) helped = true;
+        lock(true);
+        ctx.hint(null);
+        ctx.miss(pads[i], null, soft ? { soft: true } : {});
         await ctx.wait(700);
-        show(true);
+        if (g === gen) show(true);
         return;
       }
       pos++;
       renderProg(pos);
       if (pos < seq.length) return setHint();
-      busy = true;
-      grid.classList.add("watch");
+      lock(true);
+      bEye.classList.add("off");
       ctx.hint(null);
       if (seq.length >= target) {
+        if (helped) easy = 0;
+        else easy++;
         ctx.score.add();
         ctx.round = (ctx.round || 0) + 1;
         await ctx.wait(400);
+        if (g !== gen) return;
         const big = ctx.round % 4 === 0;
         const ok = await ctx.win({ big, msg: big ? "기억력 대장!" : seq.length + "개 다 기억했어요!", say: big ? "" : "순서대로 척척!" });
-        if (ok) newRound();
+        if (ok && g === gen) newRound();
         return;
       }
       A.sfx("good");
-      KP.voice.say(U.pick(["잘했어요! 하나 더!", "딩동댕! 이번엔 하나 더!", "좋아요! 더 길어져요!"]));
-      await ctx.wait(1300);
+      tries = 0;
+      ctx._stuck = 0; // 지난 길이에서 틀린 것 때문에 새 길이에서 정답 손가락이 바로 나오지 않게
+      await spoken(KP.voice.say(U.pick(["잘했어요! 하나 더!", "딩동댕! 이번엔 하나 더!", "좋아요! 더 길어져요!"])), 3000);
+      if (g !== gen) return;
       seq.push(nextPad());
       show(false);
     }
+    ctx.tap(bEye, () => {
+      if (busy) return;
+      A.sfx("tap");
+      show(true);
+    });
     /** 다음 패드: 1단계는 바로 앞과 다른 친구만 (같은 친구가 연달아 노래하면 3~4세는 한 번으로 봄),
         2·3단계도 같은 친구는 최대 2번 연속 */
     function nextPad() {
-      if (!seq.length) return U.rand(4);
+      if (!seq.length) return U.rand(nPad);
       const prev = seq[seq.length - 1];
-      if (ctx.level > 1 && !(seq.length >= 2 && seq[seq.length - 2] === prev)) return U.rand(4);
-      return U.pick([0, 1, 2, 3].filter((i) => i !== prev));
+      if (ctx.level > 1 && !(seq.length >= 2 && seq[seq.length - 2] === prev)) return U.rand(nPad);
+      return U.pick([0, 1, 2, 3].filter((i) => i < nPad && i !== prev));
     }
     function newRound() {
-      target = [3, 5, 6][ctx.level - 1];
+      const lv = ctx.level;
+      if (lv !== easyLv) {
+        easyLv = lv;
+        easy = 0;
+      }
+      nPad = lv === 1 ? 3 : 4;
+      target = [2, 4, 5][lv - 1] + (easy >= 2 ? 1 : 0);
+      grid.classList.toggle("three", nPad === 3);
+      tries = 0;
+      helped = false;
+      slips = 0;
       seq = [];
       seq.push(nextPad());
       show(false);
     }
-    ctx.newRound = newRound;
+    ctx.newRound = () => {
+      easyLv = 0; // 새로 열면 짧은 판부터
+      newRound();
+    };
     ctx.stopAll = () => gen++;
   },
   start(ctx) {
@@ -3994,7 +4205,7 @@ KP.game({
       .xy-pick{position:absolute;inset:0;z-index:20;background:rgba(255,246,232,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
       .xy-pick.show{display:flex;animation:enter .3s}
       .xy-pick h3{font-weight:400;font-size:clamp(22px,3.4vw,32px)}
-      .xy-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(860px,100%)}
+      .xy-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(960px,100%)}
       .xy-card{background:#fff;border-radius:24px;padding:14px 8px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(17px,2.4vw,24px);min-height:90px;justify-content:center;animation:cardIn .4s backwards;animation-delay:calc(var(--i) * 50ms)}
       .xy-card .e{font-size:clamp(48px,8vw,80px)}
       .xy-card:active{transform:scale(.96)}
@@ -4034,7 +4245,9 @@ KP.game({
       @media (orientation:landscape) and (max-height:500px){
         .xy-b{min-height:64px;padding:6px 14px;font-size:16px}
         .xy-bar{align-items:center;padding-bottom:0} /* 막대가 낮아 글자가 위 못에 겹침 → 가운데로 */
-        .xy-cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+        .xy-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+        .xy-pick{gap:8px;padding:6px 10px}
+        .xy-pick h3{font-size:20px}
         .xy-card{padding:8px 4px;font-size:15px}
         .xy-card .e{font-size:40px}
       }
@@ -4100,6 +4313,7 @@ KP.game({
 
     /* ---------- 치기 ---------- */
     function sound(i) {
+      if (KP.sampler && KP.sampler.note("xylo", BARS[i][0], { vol: 0.5 })) return; // 진짜 실로폰 녹음
       const f = A.hz(BARS[i][0]);
       A.note(f, { inst: "marimba", dur: 0.8, vol: 0.3 });
       A.tone(f * 3, { dur: 0.16, vol: 0.04 });
@@ -4266,7 +4480,7 @@ KP.game({
     }
 
     /* ---------- 따라 치기 (piano.js 의 따라 치기와 같은 방식) ---------- */
-    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"]];
+    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"], ["jingle", "🛷"], ["joy", "🌻"], ["london", "🌉"]]; // 뒤 3곡은 piano.js 에 있음
     /** 실로폰은 '막대' — 새 문장(tools/out/new-voice/xylo.txt). 녹음 전에는 기기 목소리로 말함 */
     const TAP_LIT = "반짝이는 막대를 쳐요!";
     let follow = null; // {key, seq:[막대 번호], len:[박], idx, wrong}
@@ -4433,6 +4647,7 @@ KP.game({
     };
   },
   start(ctx) {
+    if (KP.sampler) KP.sampler.load(["xylo"]); // 기다리지 않음 — 그사이엔 합성음
     ctx.bgmWas = KP.audio.bgm.on;
     if (ctx.bgmWas) KP.audio.bgm.stop();
     ctx.init();

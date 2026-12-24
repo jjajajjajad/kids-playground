@@ -102,6 +102,7 @@
       cone: new THREE.ConeGeometry(1, 1, 14),
       cyl: new THREE.CylinderGeometry(1, 1, 1, 14),
       cap: new THREE.CapsuleGeometry(0.13, 0.29, 4, 10),
+      ban: new THREE.TorusGeometry(0.3, 0.085, 7, 12, 2.6),
       plane: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     };
     return G;
@@ -144,6 +145,9 @@
     r.toneMapping = THREE.NoToneMapping;
     r.setClearColor(0x000000, 0);
     r.domElement.className = "z3Canvas";
+    // three.js 가 캔버스에 style="display:block" 을 직접 적어, 그림 동물원으로 바꿔도 멈춘 3D 동물이 겹쳐 보이고
+    // 빈 땅을 누르면 그 '유령' 동물이 눌리던 것 → 지워서 CSS(.mode3d 일 때만 보임)를 따르게 (2026-12-24)
+    r.domElement.style.display = "";
     this.bgEl = U.el("div", "z3Bg");
     host.appendChild(this.bgEl);
     host.appendChild(r.domElement);
@@ -796,8 +800,11 @@
       if (f !== a.face && a.turn === 0) (a.face = f), (a.turn = 1);
       return;
     }
+    // 부탁하는 친구·찾는 친구(zoo.js 가 a.hold 를 켬)는 그 자리에서 기다림 → 아이가 누르기 쉽게
+    const hold = a.hold && !busy && !a.isNew;
     if (a.swim) {
-      a.wait -= dt;
+      a.wait = hold ? 0.5 : a.wait - dt;
+      if (hold) a.state = "idle";
       if (a.state === "idle" && a.wait <= 0) {
         const p = this.pondPick(a);
         a.tx = p[0];
@@ -821,6 +828,11 @@
     }
     // 땅
     if (a.react >= 0 && a.react < 0.9 && a.type === "clay") return; // 누르면 그 자리에서 반응
+    if (hold) {
+      a.state = "idle";
+      a.wait = 0.5;
+      a.look = 1; // 이쪽을 봄
+    }
     if (a.state === "idle") {
       a.speed = Math.max(0, a.speed - dt * 3);
       a.wait -= dt;
@@ -992,9 +1004,9 @@
   };
 
   /* ---------- 간식 ---------- */
-  W3.makeTreat = function () {
+  W3.makeTreat = function (kind) {
     const g = new THREE.Group();
-    const kind = U.pick(["apple", "carrot", "corn", "apple"]);
+    kind = kind || U.pick(["apple", "carrot", "corn", "banana", "berry"]);
     if (kind === "apple") {
       const a = new THREE.Mesh(G.sph, treatMat("#ff4d5e", 0.35));
       a.scale.set(0.32, 0.29, 0.32);
@@ -1019,6 +1031,29 @@
         g.add(l);
       }
       g.userData.rest = 0.16;
+    } else if (kind === "banana") {
+      const b = new THREE.Mesh(G.ban, treatMat("#ffd83d", 0.4));
+      const t = new THREE.Mesh(G.sphLo, treatMat("#6b4226", 0.7));
+      t.position.set(0.3, 0, 0);
+      t.scale.setScalar(0.07);
+      const t2 = t.clone();
+      t2.position.set(0.3 * Math.cos(2.6), 0.3 * Math.sin(2.6), 0);
+      g.add(b, t, t2);
+      b.position.y = t.position.y = -0.1;
+      t2.position.y -= 0.1;
+      g.userData.rest = 0.12;
+    } else if (kind === "berry") {
+      const b = new THREE.Mesh(G.sph, treatMat("#f2304a", 0.35));
+      b.scale.set(0.25, 0.27, 0.25);
+      const t = new THREE.Mesh(G.cone, treatMat("#f2304a", 0.35));
+      t.rotation.x = Math.PI;
+      t.position.y = -0.17;
+      t.scale.set(0.215, 0.32, 0.215);
+      const l = new THREE.Mesh(G.cone, treatMat("#4fae45", 0.7));
+      l.position.y = 0.27;
+      l.scale.set(0.2, 0.12, 0.2);
+      g.add(b, t, l);
+      g.userData.rest = 0.33;
     } else {
       const c = new THREE.Mesh(G.cap, treatMat("#ffd54a", 0.35));
       c.rotation.z = Math.PI / 2;
@@ -1041,19 +1076,22 @@
     }
     return this.bc.pick(probe);
   };
-  W3.dropTreat = function (x, z) {
+  /** o.kind 간식 종류 · o.to 이 친구에게만 · o.done 다 먹으면 부름 (부탁 들어주기, zoo.js) */
+  W3.dropTreat = function (x, z, o = {}) {
     const p = this.toGrass(x, z);
     if (!p) return;
     [x, z] = p;
-    const obj = this.makeTreat(), k = 0.75 * this.sk;
+    const obj = this.makeTreat(o.kind), k = 0.75 * this.sk;
     obj.scale.setScalar(k);
     obj.position.set(x, 4, z);
     obj.rotation.y = Math.random() * 6;
     this.scene.add(obj);
-    const tr = { x, z, obj, vy: 0, rest: obj.userData.rest * k, bounce: 2, taken: false, k };
+    const tr = { x, z, obj, vy: 0, rest: obj.userData.rest * k, bounce: 2, taken: false, k, done: o.done };
     this.treats.push(tr);
     KP.audio.sfx("drop");
-    const land = this.animals.filter((a) => !a.fly && !a.swim && !a.treat && !a.isNew);
+    const free = this.animals.filter((a) => !a.fly && !a.swim && !a.treat && !a.isNew), rest = free.filter((a) => !a.hold);
+    const land = o.to ? [o.to] : rest.length ? rest : free; // 기다리는 친구밖에 없으면 그 친구라도 먹음
+    if (o.to && o.to.treat) this.removeTreat(o.to.treat); // 먹으러 가던 다른 간식은 치움
     land.sort((p, q) => Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z));
     const a = land[0];
     if (a) {
@@ -1067,6 +1105,18 @@
       a.state = "idle";
       a.wait = 0;
     } else this.ctx.after(4000, () => this.removeTreat(tr));
+    return tr;
+  };
+  /** 부탁한 친구 바로 옆에 간식을 떨어뜨려 줌 */
+  W3.feed = function (a, kind, done) {
+    const c = this.bc.ground((this.bc.vis.u0 + this.bc.vis.u1) / 2, 0.7) || [a.x, a.z];
+    return !!this.dropTreat(a.x + (c[0] >= a.x ? 1 : -1) * a.w * 1.1, a.z + 0.2 * a.h, { kind, to: a, done });
+  };
+  /** 화면에서 동물이 차지하는 네모 (동물원 화면 기준, 누르기 판정과 같은 크기) */
+  W3.boxOf = function (a) {
+    const y0 = a.fly ? a.y : 0, b = this.project(a.x, y0, a.z), x = b.x, by = b.y, tp = this.project(a.x, y0 + a.h * 1.05, a.z).y;
+    const hh = Math.max(40, by - tp), hw = Math.max(34, hh * (a.w / a.h) * 0.55);
+    return { x0: x - hw, x1: x + hw, y0: a.swim ? by - hh * 1.3 : tp - 8, y1: a.swim ? by + hh * 0.5 : by + 10 };
   };
   W3.tickTreats = function (dt) {
     for (const t of this.treats) {
@@ -1108,6 +1158,7 @@
     this.cheer(a);
     this.hearts(a, 3);
     KP.audio.sfx("bubble");
+    if (tr.done) return tr.done(); // 부탁 들어주기: 말은 zoo.js 가
     KP.voice.say(U.pick(["냠냠! 맛있다!", "고마워요!", "냠냠냠!"]));
   };
   W3.treatTime = function () {

@@ -39,6 +39,24 @@ const VOICE_CACHE = "kp-voice-1";
 const CORE = ["kp", "GEN:emoji-map", "GEN:version", "art", "store", "settings", "audio", "voice", "GEN:clips", "ui", "drag", "paint", "notebook", "celebrate", "home", "earn", "perfmon", "stats", "pages", "catalog"];
 
 const srcFiles = [...walk(P("js"), [".js"]).filter((f) => !f.includes(path.join("js", "gen"))), ...walk(P("css"), [".css"])];
+// 문법 검사: 깨진 파일이 하나라도 있으면 아무것도 바꾸지 않고 멈춤 (예전엔 그대로 묶여서 그 묶음의 놀이가 통째로 안 열렸음)
+{
+  const vm = require("vm");
+  const broken = [];
+  for (const f of srcFiles.filter((x) => x.endsWith(".js"))) {
+    const code = fs.readFileSync(f, "utf8");
+    if (/^\s*(import|export)\s/m.test(code)) continue; // 모듈 파일은 이 방법으로 검사할 수 없음
+    try {
+      new vm.Script(code, { filename: f });
+    } catch (e) {
+      broken.push(path.relative(ROOT, f) + " — " + e.message + " (" + ((/:(\d+)\n/.exec(e.stack || "") || [])[1] || "?") + "번째 줄)");
+    }
+  }
+  if (broken.length) {
+    console.error("✗ 문법 오류로 빌드를 멈췄습니다 (바뀐 것 없음):\n  " + broken.join("\n  "));
+    process.exit(1);
+  }
+}
 const RE = /(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|⃣|[\u{1F3FB}-\u{1F3FF}]|‍(?:\p{Extended_Pictographic}|[♀♂])️?)*|[#*0-9]️⃣/gu;
 const used = new Set();
 for (const f of srcFiles) for (const m of fs.readFileSync(f, "utf8").match(RE) || []) used.add(m);
@@ -60,7 +78,8 @@ function svgOf(slug) {
     h = ic.height || icons.height || 32;
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + " " + h + '">' + ic.body + "</svg>";
 }
-fs.rmSync(P("assets", "e"), { recursive: true, force: true });
+// 통째로 지우고 다시 쓰면 그 사이 열려 있는 앱에서 그림이 깨짐(404) → 바뀐 것만 쓰고, 안 쓰는 것만 지움
+const eKeep = new Set(["LICENSE.txt"]);
 fs.mkdirSync(P("assets", "e"), { recursive: true });
 const map = {},
   missing = [];
@@ -74,8 +93,11 @@ for (const e of [...used].sort()) {
   map[e] = slug;
   const noVs = e.replace(/️/g, "");
   if (noVs !== e) map[noVs] = slug;
-  fs.writeFileSync(P("assets", "e", slug + ".svg"), svg);
+  const ef = P("assets", "e", slug + ".svg");
+  eKeep.add(slug + ".svg");
+  if (!fs.existsSync(ef) || fs.readFileSync(ef, "utf8") !== svg) fs.writeFileSync(ef, svg);
 }
+for (const f of fs.readdirSync(P("assets", "e"))) if (!eKeep.has(f)) fs.rmSync(P("assets", "e", f));
 // 일러스트 라이선스(MIT) 동봉 — 패키지에 LICENSE 파일이 없어 info.json(저작자·라이선스) + MIT 원문으로 작성
 {
   const info = require("@iconify-json/fluent-emoji/info.json");

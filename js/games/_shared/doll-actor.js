@@ -368,7 +368,7 @@ varying float vAO; varying float vFront; varying float vSide; varying float vBac
   DA.painted = async function () {
     const D = KP.DOLL;
     try {
-      return (await KP.db.all("art")).filter((x) => x && x.kind === "zoo" && x.tid === "doll" && D && D.ok(x.species) && KP.safeImg(x.img));
+      return (await KP.works.ofKind("zoo")).filter((x) => x && x.tid === "doll" && D && D.ok(x.species) && KP.safeImg(x.img));
     } catch (e) {
       return [];
     }

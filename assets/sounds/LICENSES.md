@@ -21,6 +21,22 @@
   - `xylo/*.mp3` ← Idiophones/Struck Idiophones/Xylophone/Medium Mallets/Xylo_Medium_<음>_ff_01_far.wav (G4·C5·G5·C6·G6)
   - `piano/*.mp3` ← Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_<음>_v3_rr1_Player.wav (C3·F#3·C4·F#4·C5·F#5)
 
+- 피아노·실로폰 원본은 이름이 실제 음보다 한 옥타브 낮게 적혀 있음(주파수로 잼: C4.mp3 = 실제 C5). 실제 음은 sampler.js 의 KITS 표 참고
+- 2026-12-24 추가: `piano/low-C3.mp3`, `piano/low-Fs3.mp3` ← 같은 Kawai 폴더 GPiano_sus_C2_v3_rr1_Player.wav, GPiano_sus_F#2_v3_rr1_Player.wav (실제 음 C3·F#3)
+- 2026-12-24 추가('악기 소리 맞추기'용, 처리: 자르기·페이드·모노·크기 맞춤)
+  - `recorder/*.mp3` ← Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_<C4·D4·E4·G#4>_rr1_Main.wav (실제 울리는 음은 한 옥타브 위 C5·D5·E5·G#5)
+  - `bell/C5.mp3`, `bell/Gs4.mp3` ← Idiophones/Struck Idiophones/Tubular Bells 1/chimes_C4_ff_rr2.wav, chimes_G#3_ff_rr1.wav
+  - `tri/hit.mp3` ← Idiophones/Struck Idiophones/Triangles/Triangle1_Hit_v2_rr1_Mid.wav
+  - 저장소 README 원문: "you can do whatever you want with these sounds (even make commercial software), no royalties, no credit, no special terms." (확인일 2026-12-24)
+
+## 1-2. VSCO 2 CE — VS Chamber Orchestra: Community Edition (CC0 1.0, 퍼블릭 도메인)
+
+- 저장소: https://github.com/sgossner/VSCO-2-CE — 라이선스 파일: https://github.com/sgossner/VSCO-2-CE/blob/master/LICENSE ("CC0 1.0 Universal")
+- 제작자 안내 페이지: https://versilian-studios.com/vsco-community/ — "Licensed under CC0 (Creative Commons Zero) you can do whatever you want with these samples." (확인일 2026-12-24)
+- 사용한 소리
+  - `trumpet/G4.mp3`, `trumpet/D5.mp3` ← Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v3_rr1.wav, …_D4_v3_rr1.wav (실제 울리는 음은 한 옥타브 위)
+  - `violin/*.mp3` ← Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_<E4·G4·C5>_f.wav
+
 ## 2. FluidR3_GM 사운드폰트 (MIT)
 
 - 원작자: Frank Wen (2000-2002, 2008), Toby Smithe (2008)
