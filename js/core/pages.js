@@ -103,7 +103,7 @@
     },
   });
   // 작품 종류 → 만든 놀이 (단추 그림·이름)
-  const GAL_KIND = { draw: "draw", paint: "paintbook", decal: "decal", face: "face", icecream: "icecream", myname: "myname" };
+  const GAL_KIND = { draw: "draw", paint: "paintbook", decal: "decal", face: "face", icecream: "icecream", pizza: "pizza", myname: "myname" };
   /** 작은 그림 칸: 화면 가까이 왔을 때만 그림을 채움 */
   let galIO = null;
   function thumbCell(m) {

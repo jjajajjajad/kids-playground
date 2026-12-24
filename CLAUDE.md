@@ -18,7 +18,7 @@ npm install                      # 최초 1회
 npx playwright install chromium  # 최초 1회 (로컬 PC)
 node tools/build.js              # 필수: js/css 바꾼 뒤 항상 실행
 node tools/serve.js              # 로컬 서버 (기기에서 같은 와이파이로 접속 가능)
-node tools/test.js               # 전체 84개 놀이 자동 점검 (태블릿+폰)
+node tools/test.js               # 전체 86개 놀이 자동 점검 (태블릿+폰)
 node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 예외)
 ```
 - `build.js`가 생성: `index.html`, `sw.js`, `js/gen/{clips,version,emoji-map}.js`, `js/gen/*.bundle.js`, `assets/e/`, `fonts/`, `css/fonts.css`.
@@ -58,6 +58,9 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
   - 🧸 3D 인형 친구 8종(`doll-bake.js` 종 설정·도안 굽기, `doll.js` 불러오기·칠하기): 저장 `{kind:"zoo", tid:"doll", species, img(3D 텍스처 JPEG 768), thumb(정면 그림 PNG)}`.
     도안은 미리 구워 둠(`assets/doll/<종>.bin·-map.png·-lines.png`) — 모델·종 설정을 바꾸면 `node tools/doll-bake.js` 다시 실행.
   - 도안 동물은 Clay 2.0(`zoo-clay.js`: 저장 SVG → 점토 조각, 11종 관절 RIG). 시험판은 `lab/doll`, `lab/zoo`.
+- `js/games/make/pizza.js` — 피자 가게(반죽→소스→치즈→재료→굽기→자르기→먹이기→사진). 그림 `assets/pizza`. 만 3세가 톡톡만 해도 느리게라도 다음 단계로 가야 함(막힘 금지).
+- `js/games/make/blocks.js` — 블록 와르르. 물리 엔진 matter-js 0.20.0(`vendor/matter.min.js`), 그림 `assets/blocks`. 꾸미기는 40개까지. 느린 기기 화질 낮추기는 카메라가 멈춘 뒤에만(겹치면 화면이 튐).
+- **점토 화풍**(2026-12-24 차장 결정: 모든 놀이를 점토 디오라마로): 기준은 `docs/CLAY_STYLE.md`, 함께 쓰는 소품은 `assets/clay`. 소품 색이 이모지와 다른 것이 있어 색깔 문제에는 쓰지 말 것.
 - `js/games/make/robot.js` — 변신 로봇(2026-11-14, 아이와 만듦). 친구 일곱(하송 h·삐뽀 p·소방이 f·두두 c·쿵쿵이 d·어흥이 l·깡총이 r), 도구 9가지, 시키기(집)·출동 임무.
   그림은 힉스필드(gpt_image_2_6, 투명 배경)로 뽑아 `assets/robot/*.webp`(약 12MB) — `<친구>-robot/-veh/-eat/-brush/-hello/-t-<도구>` 낱장, `<친구>-tf-veh`·`<친구>-dance` 는 3×2 시트(칸을 넘겨 움직임), `bg-*` 배경.
   원본 PNG·주문서·굽기 스크립트는 `tools/out/robot/hf/`(gitignore: `raw/`, `GEN-BRIEF*.md`, `bake.js`). 새 친구를 넣으려면 같은 이름 규칙으로 그림을 만들고 `ctx.CH`·`ctx.SITS` 에 추가 — 그림이 없는 친구·임무는 자동으로 빠짐.
@@ -145,6 +148,7 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
 - 전체 점검은 놀이 id 를 5묶음으로 나눠 `test.js` 를 동시에 돌리면 빠름. 빈 화면·밤 배경에서 글자가 읽히는지도 볼 것.
 - 기능 변경 후: build → test.js → 필요 시 Playwright 스크린샷(태블릿 1180×820, 폰 390×844)으로 눈 확인.
 - 임시 점검 스크립트는 `tools/out/`(gitignore)에 두기.
+- 말이 서로 잘리는지는 진짜 음성을 틀어 놓고 잴 것. 점검 도구는 일부러 말을 끊어 보고 잡히는지부터 확인(2026-12-25: 끊김을 못 잡는 도구로 "없음"이 나왔음).
 
 ## 보류 중인 아이디어 (사용자가 요청하면)
 - Higgsfield 3D 소품(동물원 2단계), 서버 기능(가족 동기화 등), 앱스토어 준비(학교종·곰 세 마리 곡 교체, 라이선스 고지, 음성 자체 호스팅, 부모 확인 묶기 — `tools/out/ai-review/` 의 Gemini·Codex 판매 검토 참고).
