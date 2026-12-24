@@ -15,136 +15,178 @@ KP.game({
   cat: "play",
   levels: 3,
   score: "🥕",
+  art: "clay",
   setup(ctx) {
     const U = KP.u;
     KP.css("light", `
-      .lt-scene{flex:1;min-height:0;position:relative;margin:0 12px 8px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);touch-action:none;
-        background:linear-gradient(180deg,#bfe8ff 0%,#e6f7ff 44%,#9ddc86 44%,#74c262 100%)}
-      .lt-hill{position:absolute;bottom:56%;border-radius:50% 50% 0 0;background:#b6e6a2;pointer-events:none}
-      .lt-path{position:absolute;left:0;right:0;top:62%;height:clamp(54px,11%,96px);background:linear-gradient(#e9c88f,#d9b072);box-shadow:inset 0 5px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.08)}
-      .lt-path::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 3px);height:6px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 26px,transparent 26px 52px)}
-      .lt-deco{position:absolute;font-size:clamp(24px,3.6vw,38px);pointer-events:none}
-      .lt-signal{position:absolute;left:50%;top:5%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:2}
-      .lt-box{display:flex;flex-direction:column;gap:clamp(6px,1vh,10px);background:#2d3142;padding:clamp(8px,1.4vh,14px);border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.25),inset 0 3px 0 rgba(255,255,255,.12)}
-      .lt-lamp{width:var(--ls);height:var(--ls);border-radius:50%;background:#4a4f63;box-shadow:inset 0 4px 6px rgba(0,0,0,.4);transition:background .15s,box-shadow .15s;position:relative}
+      .lt-scene{flex:1;min-height:0;position:relative;margin:0 12px 8px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);touch-action:none;background:#93b665}
+      .lt-scene img{-webkit-user-drag:none;user-select:none}
+      .lt-bg{position:absolute;max-width:none;transform:scaleX(-1);pointer-events:none}
+      .lt-haze{position:absolute;inset:0;background:linear-gradient(rgba(255,250,228,.3),rgba(255,250,228,.1) 60%,rgba(255,250,228,0));pointer-events:none}
+      /* 점토 흙길: 배경의 모랫길처럼 돌 테두리·풀포기가 있는 그림 (굽기 tools/out/newgames4/rev-A/bake-path.py) */
+      .lt-path{position:absolute;pointer-events:none;background:url(assets/light/path-h.webp) 0 0/auto 100% repeat-x}
+      .lt-scene.vert .lt-path{background:url(assets/light/path-v.webp) 0 0/100% auto no-repeat}
+      .lt-signal{position:absolute;left:50%;top:3%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:2}
+      .lt-box{position:relative;z-index:1;display:flex;flex-direction:column;gap:clamp(5px,1vh,10px);background:linear-gradient(120deg,#4d5570,#343a50 55%,#2b3044);padding:clamp(7px,1.3vh,13px);border-radius:26px;
+        box-shadow:inset 4px 5px 4px rgba(255,255,255,.2),inset -4px -5px 5px rgba(0,0,0,.28),0 7px 0 #1e2232,0 13px 12px rgba(40,50,20,.3)}
+      .lt-lamp{width:var(--ls);height:var(--ls);border-radius:50%;background:#1f2333;box-shadow:inset 0 5px 7px rgba(0,0,0,.55),0 2px 0 rgba(255,255,255,.13);transition:background .15s,box-shadow .15s;position:relative}
+      .lt-lamp.r{background:#5a2a33}.lt-lamp.y{background:#5b4a26}.lt-lamp.g{background:#234b38}
       .lt-lamp .face{position:absolute;inset:18%;display:none;font-size:calc(var(--ls)*.6);line-height:1;align-items:center;justify-content:center}
       .lt-lamp.on .face{display:flex}
-      .lt-lamp.r.on{background:radial-gradient(circle at 40% 35%,#ffb3b3,#ff3b3b 60%);box-shadow:0 0 26px 8px rgba(255,60,60,.7)}
-      .lt-lamp.y.on{background:radial-gradient(circle at 40% 35%,#fff3b0,#ffc531 60%);box-shadow:0 0 26px 8px rgba(255,197,49,.7)}
-      .lt-lamp.g.on{background:radial-gradient(circle at 40% 35%,#c8ffd6,#2fd46a 60%);box-shadow:0 0 26px 8px rgba(47,212,106,.7)}
-      .lt-pole{width:12px;height:clamp(20px,6vh,60px);background:linear-gradient(90deg,#666b80,#8a90a6,#666b80)}
-      .lt-rab{position:absolute;left:0;top:0;width:var(--rs);height:var(--rs);z-index:3;transition:left .45s cubic-bezier(.3,.9,.5,1)}
-      .lt-rab.hintGlow{position:absolute;border-radius:50%}
-      .lt-rabi{width:100%;height:100%;transform:scaleX(-1);font-size:var(--rs);line-height:1}
-      .lt-rabi .e{width:100%;height:100%;display:block}
+      .lt-lamp.r.on{background:radial-gradient(circle at 36% 30%,#ffc4c0,#ff3b3b 58%);box-shadow:0 0 0 4px rgba(255,190,180,.75),0 0 30px 12px rgba(255,50,50,.8)}
+      .lt-lamp.y.on{background:radial-gradient(circle at 36% 30%,#fff6c4,#ffc21f 58%);box-shadow:0 0 0 4px rgba(255,240,180,.8),0 0 30px 12px rgba(255,197,49,.8)}
+      .lt-lamp.g.on{background:radial-gradient(circle at 36% 30%,#d6ffe0,#22d162 58%);box-shadow:0 0 0 4px rgba(200,255,215,.8),0 0 30px 12px rgba(40,225,110,.8)}
+      .lt-pole{width:clamp(12px,calc(var(--ls)*.26),20px);height:var(--ph,50px);margin-top:-4px;background:linear-gradient(90deg,#7b829a,#a9b0c5 35%,#5d647c)}
+      .lt-base{width:calc(var(--ls)*1.05);height:calc(var(--ls)*.3);margin-top:calc(var(--ls)*-.12);border-radius:50%;background:radial-gradient(ellipse at 40% 25%,#a9b0c5,#666d86);box-shadow:0 5px 0 #474d63,5px 11px 8px rgba(50,60,20,.35)}
+      .lt-rab{position:absolute;left:0;top:0;width:calc(var(--rh)*.771);height:var(--rh);z-index:4;transition:left .42s cubic-bezier(.3,.9,.5,1)}
+      .lt-sh{position:absolute;left:14%;width:76%;bottom:-3%;height:12%;border-radius:50%;background:radial-gradient(ellipse,rgba(70,45,15,.5) 35%,rgba(70,45,15,0) 70%)}
+      .lt-rabi{position:absolute;inset:0;transform-origin:50% 98%}
+      .lt-rabi img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+      .lt-rab[data-p=stand] .p-stand,.lt-rab[data-p=hop] .p-hop,.lt-rab[data-p=stop] .p-stop,.lt-rab[data-p=wobble] .p-wobble,.lt-rab[data-p=eat] .p-eat,.lt-rab[data-p=cheer] .p-cheer{opacity:1}
       .lt-rab.hop .lt-rabi{animation:lt-hop .45s ease-out}
-      @keyframes lt-hop{0%{transform:scaleX(-1) scale(1,.85)}40%{transform:scaleX(-1) translateY(-45%) scale(.95,1.08)}80%{transform:scaleX(-1) translateY(0) scale(1.06,.9)}100%{transform:scaleX(-1)}}
-      .lt-rab.idle .lt-rabi{animation:lt-idle 1.6s ease-in-out infinite}
-      @keyframes lt-idle{50%{transform:scaleX(-1) scale(1.03,.97)}}
-      .lt-rab.oops .lt-rabi{animation:lt-oops .5s}
-      @keyframes lt-oops{0%{transform:scaleX(-1)}30%{transform:scaleX(-1) translateY(-20%) rotate(8deg)}60%{transform:scaleX(-1) rotate(-6deg)}100%{transform:scaleX(-1)}}
-      .lt-bang{position:absolute;left:50%;bottom:95%;transform:translateX(-50%);font-size:calc(var(--rs)*.5);pointer-events:none;animation:popBig .35s cubic-bezier(.2,1.6,.4,1)}
-      .lt-carrot{position:absolute;width:var(--rs);height:var(--rs);font-size:var(--rs);line-height:1;z-index:2;transform:rotate(-20deg);animation:lt-car 1.2s ease-in-out infinite alternate;pointer-events:none}
-      .lt-carrot .e{width:100%;height:100%;display:block}
-      @keyframes lt-car{to{transform:rotate(-8deg) scale(1.06)}}
-      .lt-carrot.eat{animation:lt-eat .9s forwards}
-      @keyframes lt-eat{30%{transform:scale(.8) rotate(10deg)}60%{transform:scale(.5) rotate(-10deg)}100%{transform:scale(0);opacity:0}}
-      .lt-print{position:absolute;font-size:calc(var(--rs)*.28);opacity:.5;pointer-events:none;animation:lt-print 2.5s forwards}
-      @keyframes lt-print{to{opacity:0}}
-      .lt-dot{position:absolute;width:calc(var(--rs)*.22);height:calc(var(--rs)*.22);border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none;transform:translate(-50%,-50%)}
-      .lt-dot.done{background:#ffc531;box-shadow:0 0 0 3px #fff}
-      .lt-heart{position:absolute;font-size:clamp(24px,3.4vw,34px);pointer-events:none;z-index:5;animation:lt-heart 1.2s ease-out forwards}
-      @keyframes lt-heart{to{transform:translate(var(--dx),-100px) scale(1.3);opacity:0}}
-      .lt-go{flex:0 0 auto;align-self:center;margin:0 0 12px;font-size:clamp(26px,3.8vw,36px);display:flex;align-items:center;gap:10px;padding:12px 34px;border-radius:999px;color:#fff;
-        background:#2fb466;box-shadow:0 7px 0 #1d8a49;transition:background .2s,box-shadow .2s;min-height:76px}
-      .lt-go:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
-      .lt-go.r{background:#ff5b5b;box-shadow:0 7px 0 #c93a3a}.lt-go.y{background:#ffb020;box-shadow:0 7px 0 #c98600}
+      @keyframes lt-hop{0%{transform:scale(1.08,.86)}40%{transform:translateY(-20%) scale(.96,1.05)}80%{transform:scale(1.07,.9)}}
+      .lt-rab.hop .lt-sh{animation:lt-shs .45s ease-out}
+      @keyframes lt-shs{40%{transform:scale(.62);opacity:.5}}
+      .lt-rab.idle .lt-rabi{animation:lt-idle 1.6s ease-in-out infinite alternate}
+      @keyframes lt-idle{to{transform:scale(1.02,.975)}}
+      .lt-rab.oops .lt-rabi{animation:lt-oops .55s}
+      @keyframes lt-oops{0%{transform:scale(1.08,.9)}30%{transform:translateX(5%) rotate(11deg)}60%{transform:rotate(-8deg)}}
+      .lt-rab.yay .lt-rabi{animation:lt-yay .5s ease-out}
+      @keyframes lt-yay{0%{transform:scale(1.1,.82)}45%{transform:translateY(-16%) scale(.96,1.06)}80%{transform:scale(1.06,.93)}}
+      /* 웃긴 순간: 냠냠할 때마다 볼록볼록 뚱뚱해졌다가 '뿅' 하고 홀쭉해지며 만세 */
+      .lt-rab.fat .lt-rabi{animation:lt-fat 1.15s ease-in-out forwards}
+      @keyframes lt-fat{0%{transform:scale(.95,1.04)}18%{transform:scale(1.14,.95)}30%{transform:scale(1.07,1)}50%{transform:scale(1.28,.97)}62%{transform:scale(1.2,1.02)}84%,100%{transform:scale(1.46,1.02)}}
+      .lt-rab.pyong .lt-rabi{animation:lt-pyong .6s ease-out}
+      @keyframes lt-pyong{0%{transform:scale(1.46,1)}25%{transform:translateY(-14%) scale(.72,1.18)}55%{transform:scale(1.14,.88)}78%{transform:scale(.96,1.04)}}
+      .lt-crumb{position:absolute;width:calc(var(--rh)*.07);height:calc(var(--rh)*.06);border-radius:45%;background:radial-gradient(circle at 35% 30%,#ffb463,#ef7d22);z-index:5;pointer-events:none;animation:lt-crumb .7s ease-in forwards}
+      @keyframes lt-crumb{40%{transform:translate(calc(var(--dx)*.6),-46px) rotate(120deg)}100%{transform:translate(var(--dx),50px) rotate(300deg);opacity:0}}
+      .lt-bang{position:absolute;left:50%;bottom:97%;width:calc(var(--rh)*.36);height:calc(var(--rh)*.36);min-width:44px;min-height:44px;margin-left:calc(var(--rh)*-.18);border-radius:50%;background:#fff7e3;box-shadow:0 4px 0 #dcbf90,0 8px 8px rgba(50,60,20,.25);display:flex;align-items:center;justify-content:center;font-size:calc(var(--rh)*.24);line-height:1;pointer-events:none;animation:popBig .3s cubic-bezier(.2,1.6,.4,1)}
+      .lt-carrot{position:absolute;width:var(--cs);height:var(--cs);font-size:var(--cs);line-height:1;z-index:3;pointer-events:none}
+      .lt-carrot .e{position:relative;width:100%;height:100%;display:block;transform-origin:50% 50%;animation:lt-car 1.2s ease-in-out infinite alternate}
+      .lt-carrot::before{content:"";position:absolute;left:12%;right:12%;bottom:-6%;height:20%;border-radius:50%;background:radial-gradient(ellipse,rgba(70,45,15,.5) 35%,rgba(70,45,15,0) 70%)}
+      @keyframes lt-car{from{transform:translateY(-11%) rotate(-47deg)}to{transform:translateY(-11%) rotate(-35deg) scale(1.04)}}
+      /* 흙무더기에 심긴 당근 */
+      .lt-carrot::after{content:"";position:absolute;left:22%;right:22%;bottom:-3%;height:24%;border-radius:50% 50% 46% 46%;background:radial-gradient(ellipse at 38% 22%,#b9824c,#87572c);box-shadow:0 4px 0 #6b431f}
+      .lt-carrot.eat{opacity:0;transform:scale(.6);transition:transform .15s,opacity .15s}
+      .lt-print{position:absolute;width:calc(var(--rh)*.5);height:calc(var(--rh)*.2);pointer-events:none;z-index:3;animation:lt-print .6s ease-out forwards;
+        background:radial-gradient(circle at 18% 65%,#f3dfb8 0 16%,transparent 18%),radial-gradient(circle at 50% 50%,#f8e8c8 0 22%,transparent 24%),radial-gradient(circle at 82% 68%,#f3dfb8 0 14%,transparent 16%)}
+      @keyframes lt-print{from{transform:scale(.5);opacity:.95}to{transform:scale(1.35) translateY(-20%);opacity:0}}
+      /* 디딤돌 */
+      .lt-dot{position:absolute;width:var(--dw);height:calc(var(--dw)*.46);border-radius:50%;background:radial-gradient(ellipse at 38% 28%,#fffaf0,#d8cbb4);box-shadow:0 5px 0 #a8946f,2px 9px 5px rgba(80,55,20,.28);pointer-events:none;transform:translate(-50%,-50%)}
+      .lt-dot.done{background:radial-gradient(ellipse at 38% 28%,#fff0ac,#f7c02f);box-shadow:0 5px 0 #c98f1b,2px 9px 5px rgba(80,55,20,.28)}
+      .lt-heart{position:absolute;font-size:clamp(34px,4.6vw,54px);line-height:1;pointer-events:none;z-index:5;animation:lt-heart 1.2s ease-out both}
+      @keyframes lt-heart{0%{transform:scale(.2);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),-100px) rotate(40deg) scale(1.1);opacity:0}}
+      .lt-go{flex:0 0 auto;align-self:center;margin:0 0 12px;font-size:clamp(26px,3.8vw,36px);display:flex;align-items:center;gap:10px;padding:12px 34px;border-radius:30px;color:#fff;
+        background:linear-gradient(160deg,#52cb82,#2aa75c);box-shadow:inset 3px 4px 3px rgba(255,255,255,.35),0 7px 0 #1d8a49;transition:transform .09s;min-height:76px}
+      .lt-go:active{transform:translateY(5px) scale(1.02,.94)}
+      .lt-go.r{background:linear-gradient(160deg,#ff7d74,#ee4a4a);box-shadow:inset 3px 4px 3px rgba(255,255,255,.35),0 7px 0 #b93434}
+      .lt-go.y{background:linear-gradient(160deg,#ffc84a,#f5a313);box-shadow:inset 3px 4px 3px rgba(255,255,255,.4),0 7px 0 #b97c08}
       .lt-go .e{font-size:1.2em}
       .lt-go.g{animation:lt-gogo .7s ease-in-out infinite alternate}
       @keyframes lt-gogo{to{transform:scale(1.06)}}
       .lt-go.r,.lt-go.y{transform:scale(.92)}
+      /* 폰 가로: 높이가 낮아 신호등을 눕힘 (토끼가 불빛을 가리지 않게) */
+      .lt-scene.low .lt-box{flex-direction:row}
       /* 세로 길 (아래 → 위) */
-      .lt-scene.vert{background:linear-gradient(180deg,#bfe8ff 0%,#e6f7ff 9%,#9ddc86 9%,#74c262 100%)}
-      .lt-scene.vert .lt-hill{display:none}
-      .lt-scene.vert .lt-path{right:auto;box-shadow:inset 5px 0 0 rgba(255,255,255,.35),inset -5px 0 0 rgba(0,0,0,.08);border-radius:18px}
-      .lt-scene.vert .lt-path::after{left:calc(50% - 3px);right:auto;top:0;bottom:0;width:6px;height:auto;background:repeating-linear-gradient(180deg,rgba(255,255,255,.7) 0 26px,transparent 26px 52px)}
-      .lt-scene.vert .lt-signal{left:27%;top:12%}
-      .lt-scene.vert .lt-rab{transition:top .45s cubic-bezier(.3,.9,.5,1)}
+      .lt-scene.vert .lt-signal{left:26%;top:12%}
+      .lt-scene.vert .lt-rab{transition:top .42s cubic-bezier(.3,.9,.5,1)}
     `);
     const scene = U.el("div", "lt-scene");
     scene.dataset.tap = "1";
+    const im = (f, cls) => '<img class="' + cls + '" src="' + f + '" alt="" draggable="false">';
     scene.innerHTML =
-      '<div class="lt-hill" style="left:-8%;width:46%;height:16%"></div><div class="lt-hill" style="right:-10%;width:55%;height:12%;background:#a6dd90"></div>' +
-      '<div class="lt-path"></div>' +
-      '<div class="lt-deco" style="left:4%;top:50%">' + KP.E("🌷") + '</div><div class="lt-deco" style="left:30%;top:84%">' + KP.E("🌼") + "</div>" +
-      '<div class="lt-deco" style="left:62%;top:86%">' + KP.E("🍄") + '</div><div class="lt-deco" style="right:6%;top:50%">' + KP.E("🌸") + "</div>" +
-      '<div class="lt-deco" style="left:14%;top:10%;font-size:clamp(30px,5vw,54px)">' + KP.E("☁️") + "</div>" +
-      '<div class="lt-signal"><div class="lt-box"><div class="lt-lamp r"><span class="face">' + KP.E("✋") + '</span></div><div class="lt-lamp y"><span class="face">' + KP.E("✋") + '</span></div><div class="lt-lamp g"><span class="face">' + KP.E("🐾") + "</span></div></div>" +
-      '<div class="lt-pole"></div></div>';
+      im("assets/zoo-bg/bg-F-park.jpg", "lt-bg") + '<div class="lt-path"></div><div class="lt-haze"></div>' +
+      '<div class="lt-signal"><div class="lt-box"><div class="lt-lamp r"><span class="face">' + KP.E("✋", "flat") + '</span></div><div class="lt-lamp y"><span class="face">' + KP.E("✋", "flat") + '</span></div><div class="lt-lamp g"><span class="face">' + KP.E("🐾", "flat") + "</span></div></div>" +
+      '<div class="lt-pole"></div><div class="lt-base"></div></div>';
     const carrot = U.el("div", "lt-carrot", KP.E("🥕"));
-    const rab = U.el("div", "lt-rab idle", '<div class="lt-rabi">' + KP.E("🐇") + "</div>");
+    // 점토 토끼 6자세를 겹쳐 두고 data-p 로 하나만 보임 (그림이 오른쪽을 보므로 뒤집지 않음)
+    const rab = U.el("div", "lt-rab idle", '<div class="lt-sh"></div><div class="lt-rabi">' + ["stand", "hop", "stop", "wobble", "eat", "cheer"].map((p) => im("assets/light/rabbit-" + p + ".webp", "p-" + p)).join("") + "</div>");
+    rab.dataset.p = "stand";
     scene.append(carrot, rab);
-    const go = U.btn(KP.E("🐾") + "<span>깡총!</span>", "lt-go");
+    const go = U.btn(KP.E("🐾", "flat") + "<span>깡총!</span>", "lt-go");
     ctx.body.append(scene, go);
     Object.assign(ctx, { scene, carrot, rab, go, lamps: U.$$(".lt-lamp", scene), signalEl: U.$(".lt-box", scene) });
+    // 자세 바꾸기: ms 뒤 기본 자세(초록불 = 서기, 멈춤 신호 = 손 내밀고 멈춤)로 돌아감
+    ctx.pose = (p, ms, cls) => {
+      const k = (ctx.poseK = (ctx.poseK || 0) + 1);
+      rab.classList.remove("idle", "hop", "oops", "yay", "fat", "pyong");
+      rab.dataset.p = p;
+      if (cls) U.replay(rab, cls);
+      if (ms)
+        ctx.after(ms, () => {
+          if (k !== ctx.poseK) return;
+          rab.classList.remove("hop", "oops", "yay", "pyong");
+          rab.dataset.p = ctx.basePose || "stand";
+          rab.classList.add("idle");
+        });
+    };
 
     ctx.size = () => {
       const W = scene.clientWidth,
         H = scene.clientHeight;
-      const vert = (ctx.vert = H > W * 1.15);
+      if (!W || !H) return;
+      const vert = (ctx.vert = H > W * 1.15),
+        low = !vert && H < 300;
       scene.classList.toggle("vert", vert);
-      const path = U.$(".lt-path", scene);
+      scene.classList.toggle("low", low);
+      const path = U.$(".lt-path", scene),
+        bg = U.$(".lt-bg", scene),
+        css = (k, v) => scene.style.setProperty(k, Math.round(v) + "px");
+      // 배경: 그림 속 풀밭 시작(위에서 1/3)을 화면의 정한 높이에 맞춤
+      const gy = H * (vert ? 0.13 : 0.3),
+        s = Math.max(W / 1600, (H - gy) / 600, gy / 300);
+      bg.style.cssText = "width:" + 1600 * s + "px;height:" + 900 * s + "px;left:" + (W - 1600 * s) / 2 + "px;top:" + (gy - 300 * s) + "px";
+      const rh = Math.round(vert ? U.clamp(Math.min(W * 0.42, H * 0.23), 84, 270) : U.clamp(Math.min(H * (low ? 0.52 : 0.42), W * 0.2), 84, 250)),
+        rw = rh * 0.771,
+        cs = rh * 0.62;
+      const ls = Math.round(vert ? U.clamp(Math.min(H * (ctx.yellow ? 0.09 : 0.11), W * 0.2), 40, 90) : low ? U.clamp(H * 0.24, 36, 60) : U.clamp(H * (ctx.yellow ? 0.095 : 0.13), 36, 92));
+      ctx.rh = rh;
+      ctx.rw = rw;
+      css("--rh", rh);
+      css("--ls", ls);
+      css("--cs", cs);
+      let at; // i 번째 디딤돌 가운데 [x, y]
       if (vert) {
-        const rs = Math.round(U.clamp(Math.min(W * 0.24, H * 0.14), 60, 130));
-        scene.style.setProperty("--rs", rs + "px");
-        scene.style.setProperty("--ls", Math.round(U.clamp(Math.min(H * (ctx.yellow ? 0.09 : 0.11), W * 0.2), 40, 90)) + "px");
-        ctx.rs = rs;
-        // 길: 오른쪽 세로 띠 (신호등은 왼쪽 위)
-        const pw = Math.round(U.clamp(W * 0.22, 54, 110)),
-          pcx = W * 0.7;
-        path.style.cssText = "left:" + (pcx - pw / 2) + "px;width:" + pw + "px;top:" + Math.round(rs * 0.5) + "px;height:" + Math.round(H - rs * 0.5 - 6) + "px";
-        ctx.y0 = H - rs - 10; // 출발(맨 아래) 토끼 top
-        ctx.y1 = rs * 1.2; // 도착(당근 바로 아래)
-        rab.style.left = pcx - rs / 2 + "px";
-        carrot.style.left = pcx - rs * 0.45 + "px";
-        carrot.style.top = "4px";
-        ctx.placeRab();
-        scene.querySelectorAll(".lt-dot").forEach((d) => d.remove());
-        for (let i = 1; i <= ctx.steps; i++) {
-          const d = U.el("div", "lt-dot" + (i <= ctx.pos ? " done" : ""));
-          d.style.left = pcx + "px";
-          d.style.top = ctx.y0 + rs / 2 + ((ctx.y1 - ctx.y0) * i) / ctx.steps + "px";
-          scene.insertBefore(d, carrot);
-        }
-        return;
+        const pw = Math.round(U.clamp(W * 0.31, 90, 210)),
+          pcx = W * 0.7,
+          y0 = H - rh * 0.14 - 8,
+          y1 = cs * 1.1 + rh * 0.55;
+        // 그림에서 모래는 가운데 2/3, 나머지는 돌 테두리
+        path.style.cssText = "left:" + Math.round(pcx - pw * 0.75) + "px;width:" + Math.round(pw * 1.5) + "px;top:" + Math.round(cs * 0.4) + "px;height:" + Math.round(H) + "px";
+        at = (i) => [pcx, y0 + ((y1 - y0) * i) / ctx.steps];
+        css("--dw", Math.min(pw * 0.5, ((y0 - y1) / ctx.steps) * 1.25));
+        css("--ph", H * 0.12);
+        carrot.style.left = pcx - cs / 2 + "px";
+        carrot.style.top = 6 + cs * 0.14 + "px";
+      } else {
+        const fy = H * (low ? 0.85 : 0.84),
+          ph = rh * (low ? 0.36 : 0.44),
+          x0 = rw * 0.5 + 6,
+          x1 = W - rw * 1.28;
+        // 그림에서 모래는 높이의 20~80%, 위아래는 돌 테두리
+        path.style.cssText = "left:0;right:0;top:" + Math.round(fy - ph * 0.833) + "px;height:" + Math.round(ph * 1.667) + "px";
+        at = (i) => [x0 + ((x1 - x0) * i) / ctx.steps, fy];
+        css("--dw", Math.min(((x1 - x0) / ctx.steps) * 0.7, rh * 0.5));
+        // 기둥은 길 테두리 돌 바로 뒤 풀밭까지
+        css("--ph", Math.max(10, fy - ph * 0.66 - ls * 0.1 - H * 0.03 - U.$(".lt-box", scene).offsetHeight));
+        carrot.style.left = W - rw * 0.44 - cs / 2 + "px";
+        carrot.style.top = fy - cs * 0.93 + "px";
       }
-      path.style.cssText = "";
-      rab.style.top = "";
-      const rs = Math.round(U.clamp(Math.min(W / (ctx.steps + 3), H * 0.2), 60, 130));
-      scene.style.setProperty("--rs", rs + "px");
-      scene.style.setProperty("--ls", Math.round(U.clamp(H * (ctx.yellow ? 0.1 : 0.13), 36, 84)) + "px");
-      ctx.rs = rs;
-      const pathTop = H * 0.62,
-        pathH = U.clamp(H * 0.11, 54, 96);
-      const y = pathTop + pathH / 2 - rs * 0.82;
-      rab.style.top = y + "px";
-      carrot.style.top = pathTop + pathH / 2 - rs * 0.7 + "px";
-      ctx.x0 = 10;
-      ctx.x1 = W - rs * 1.9;
-      carrot.style.left = W - rs * 1.15 + "px";
-      ctx.placeRab();
-      // 발자국 자리 점
+      ctx.at = at;
       scene.querySelectorAll(".lt-dot").forEach((d) => d.remove());
       for (let i = 1; i <= ctx.steps; i++) {
-        const d = U.el("div", "lt-dot" + (i <= ctx.pos ? " done" : ""));
-        d.style.left = ctx.x0 + rs / 2 + ((ctx.x1 - ctx.x0) * i) / ctx.steps + "px";
-        d.style.top = pathTop + pathH / 2 + "px";
+        const d = U.el("div", "lt-dot" + (i <= ctx.pos ? " done" : "")),
+          q = at(i);
+        d.style.left = q[0] + "px";
+        d.style.top = q[1] + "px";
         scene.insertBefore(d, carrot);
       }
+      ctx.placeRab();
     };
     ctx.placeRab = () => {
-      if (ctx.vert) rab.style.top = ctx.y0 + ((ctx.y1 - ctx.y0) * Math.max(0, ctx.pos)) / ctx.steps + "px";
-      else rab.style.left = ctx.x0 + ((ctx.x1 - ctx.x0) * Math.max(0, ctx.pos)) / ctx.steps + "px";
+      const q = ctx.at(Math.max(0, ctx.pos));
+      rab.style.left = q[0] - ctx.rw / 2 + "px";
+      rab.style.top = q[1] - ctx.rh * 0.98 + "px";
       U.$$(".lt-dot", scene).forEach((d, i) => d.classList.toggle("done", i < Math.floor(ctx.pos)));
     };
     addEventListener("resize", () => ctx._active && ctx.size());
@@ -163,8 +205,11 @@ KP.game({
     ctx.lamps[1].style.display = ctx.yellow ? "" : "none";
     ctx.lamps[2].style.display = ""; // 1·2단계 노란불 예고(초록불 자리) 도중 나갔을 때 되돌리기
     ctx.carrot.classList.remove("eat");
+    ctx.basePose = "stand";
+    ctx.poseK = (ctx.poseK || 0) + 1;
     ctx.rab.className = "lt-rab idle";
-    ctx.scene.querySelectorAll(".lt-bang,.lt-print,.lt-heart").forEach((e) => e.remove()); // 도중에 나가면 👍·✋ 가 토끼 머리 위에 남던 것
+    ctx.rab.dataset.p = "stand";
+    ctx.scene.querySelectorAll(".lt-bang,.lt-print,.lt-heart,.lt-crumb").forEach((e) => e.remove()); // 도중에 나가면 👍·✋ 가 토끼 머리 위에 남던 것
     ctx.size();
     let sig = "r",
       done = false,
@@ -184,12 +229,15 @@ KP.game({
       } else if (s === "g" && started && sawRed && !badStop) waited();
       sig = s;
       if (s === "r" && started) sawRed = true;
+      // 멈춤 신호면 토끼도 두 손 내밀고 멈춤 (뛰거나 휘청이는 중이면 끝난 뒤)
+      ctx.basePose = s === "g" || !started ? "stand" : "stop";
+      if (ctx.rab.classList.contains("idle")) ctx.rab.dataset.p = ctx.basePose;
       ctx.lamps.forEach((l) => l.classList.toggle("on", l.classList.contains(s)));
       ctx.go.className = "lt-go " + s;
       const ic = s === "g" ? "🐾" : "✋"; // 글자를 못 읽어도 알게 그림도 바꿈
       if (ctx.goIc !== ic) {
         ctx.goIc = ic;
-        ctx.go.firstElementChild.outerHTML = KP.E(ic);
+        ctx.go.firstElementChild.outerHTML = KP.E(ic, "flat");
       }
       ctx.go.querySelector("span").textContent = s === "g" ? "깡총!" : s === "y" ? "기다려" : "멈춰!";
       if (!speak) return;
@@ -199,7 +247,7 @@ KP.game({
         KP.voice.say("초록불! 깡총깡총!");
       } else if (s === "y") {
         A.note("E5", { inst: "bell", dur: 0.3, vol: 0.16 });
-        KP.voice.say("노란불! 기다려요");
+        KP.voice.say("노란불!"); // 노란불은 1.3초뿐이라 "기다려요"까지 말하면 늘 중간에 잘렸음 (글자는 단추에 "기다려")
       } else {
         A.note("G4", { inst: "bell", dur: 0.3, vol: 0.18 });
         A.note("C4", { inst: "bell", dur: 0.4, vol: 0.18, when: 0.12 });
@@ -208,7 +256,8 @@ KP.game({
     };
     // 멈춤 신호 동안 잘 참았어요 → 👍 (말은 '초록불!'과 겹치지 않게 소리만)
     const waited = () => {
-      const b = U.el("div", "lt-bang", KP.E("👍"));
+      const b = U.el("div", "lt-bang", KP.E("👍", "flat"));
+      ctx.pose("cheer", 800, "yay");
       ctx.rab.appendChild(b);
       ctx.after(1100, () => b.remove());
       A.note("E6", { inst: "bell", dur: 0.3, vol: 0.14, when: 0.24 });
@@ -236,17 +285,17 @@ KP.game({
       if (sig === "g") {
         lastHop = now0;
         ctx.pos = Math.min(ctx.steps, Math.floor(ctx.pos) + 1);
-        rab.classList.remove("idle", "oops");
-        U.replay(rab, "hop");
+        ctx.pose("hop", 430, "hop");
         ctx.placeRab();
         A.tone(380 + ctx.pos * 40, { to: 760 + ctx.pos * 50, dur: 0.16, vol: 0.12, type: "triangle" });
         A.note(A.SCALE[Math.min(ctx.pos - 1, 11)], { inst: "marimba", dur: 0.3, vol: 0.18, when: 0.12 });
-        // 발자국
-        const pr = U.el("div", "lt-print", KP.E("🐾"));
-        pr.style.left = parseFloat(rab.style.left) + "px";
-        pr.style.top = parseFloat(rab.style.top) + ctx.rs * 0.95 + "px";
+        // 폴짝 뛴 자리에 흙먼지
+        const pr = U.el("div", "lt-print"),
+          q = ctx.at(ctx.pos - 1);
+        pr.style.left = q[0] - ctx.rh * 0.25 + "px";
+        pr.style.top = q[1] - ctx.rh * 0.14 + "px";
         ctx.scene.insertBefore(pr, ctx.carrot);
-        ctx.after(2600, () => pr.remove());
+        ctx.after(650, () => pr.remove());
         if (ctx.pos >= ctx.steps) arrive();
         // 빨간불을 한 번도 못 보고 도착할 것 같으면, 당근 두 칸 앞에서 신호를 바꿔 '멈추기'를 꼭 한 번 겪게
         else if (!sawRed && ctx.pos >= ctx.steps - 2) {
@@ -275,8 +324,7 @@ KP.game({
         }
       } else if (!started) {
         // 시작 전 빨간불: 틀림 아님 — 살짝 멈칫하고 "초록불 기다려요"만
-        rab.classList.remove("hop", "idle");
-        U.replay(rab, "oops");
+        ctx.pose("wobble", 560, "oops");
         A.note("E5", { inst: "soft", dur: 0.12, vol: 0.12 });
         const now = Date.now();
         if (now - lastTalk > 2200) {
@@ -286,15 +334,13 @@ KP.game({
       } else if (badStop || now0 - offAt < LATE) {
         // 손이 신호보다 늦었을 뿐이거나, 이번 멈춤에서 이미 알려 줌 → 멈칫만 (틀림·말·뒤로 밀림 없음)
         if (badStop) ctx.noStar(); // 알려 줬는데도 계속 누름 = 안 멈추고 연타 → 이번 판 열쇠 별만 없음
-        rab.classList.remove("hop", "idle");
-        U.replay(rab, "oops");
+        ctx.pose("wobble", 560, "oops");
         A.note("E5", { inst: "soft", dur: 0.12, vol: 0.12 });
       } else {
         // 빨간불/노란불에 계속 누름 — 깜짝 멈칫
         badStop = true;
-        rab.classList.remove("hop", "idle");
-        U.replay(rab, "oops");
-        const b = U.el("div", "lt-bang", KP.E("✋"));
+        ctx.pose("wobble", 560, "oops");
+        const b = U.el("div", "lt-bang", KP.E("✋", "flat"));
         rab.appendChild(b);
         ctx.after(1100, () => b.remove());
         A.tone(700, { to: 500, dur: 0.15, vol: 0.1, type: "triangle" });
@@ -323,15 +369,31 @@ KP.game({
       ctx.hint(null);
       ctx.carrot.classList.add("eat");
       KP.voice.say("당근 도착! 냠냠냠!");
+      // 마지막 폴짝이 끝나면 당근을 안고 냠냠 (한 입마다 볼록) → 뿅! 홀쭉해지며 만세
+      const q = ctx.at(ctx.steps);
+      ctx.after(330, () => ctx.pose("eat", 0, "fat"));
       for (let i = 0; i < 3; i++) {
-        A.noise({ dur: 0.08, vol: 0.12, hp: 1800, when: 0.2 + i * 0.25 });
-        const h = U.el("div", "lt-heart", KP.E("💖"));
-        h.style.cssText = "left:" + (parseFloat(ctx.carrot.style.left) + 10) + "px;top:" + ctx.carrot.style.top + ";--dx:" + (i - 1) * 40 + "px;animation-delay:" + i * 0.2 + "s";
+        A.noise({ dur: 0.08, vol: 0.12, hp: 1800, when: 0.45 + i * 0.34 });
+        ctx.after(450 + i * 340, () => {
+          for (let k = 0; k < 2; k++) {
+            const c = U.el("div", "lt-crumb");
+            c.style.cssText = "left:" + (q[0] + ctx.rw * 0.05) + "px;top:" + (q[1] - ctx.rh * 0.42) + "px;--dx:" + (k ? 1 : -1) * U.randf(40, 90) + "px";
+            ctx.scene.appendChild(c);
+            ctx.after(720, () => c.remove());
+          }
+        });
+        const h = U.el("div", "lt-heart", KP.E("⭐"));
+        h.style.cssText = "left:" + (q[0] + (i - 1) * ctx.rw * 0.3 - 20) + "px;top:" + (q[1] - ctx.rh * 0.9) + "px;--dx:" + (i - 1) * 60 + "px;animation-delay:" + (1.5 + i * 0.08) + "s";
         ctx.scene.appendChild(h);
-        ctx.after(1700, () => h.remove());
+        ctx.after(2900, () => h.remove());
       }
+      ctx.after(1480, () => {
+        A.sfx("boing");
+        ctx.pose("cheer", 0, "pyong");
+      });
       ctx.score.add();
-      await ctx.wait(1300);
+      await ctx.wait(2050);
+      for (let i = 0; i < 12 && KP.voice.busy(); i++) await ctx.wait(80); // "냠냠냠!" 을 다 말한 뒤에 축하
       ctx.round++;
       const big = ctx.round % 4 === 0;
       const ok = await ctx.win({ big, msg: big ? "{부름} 신호등 박사!" : "잘 기다렸어요!" });

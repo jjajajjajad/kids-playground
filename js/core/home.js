@@ -117,7 +117,7 @@
     pad = U.el("div", "gatePad" + (opt.adultOnly ? " top" : ""));
     const box = U.el("div", "gateBox keypad"); // keypad: 폰 가로에서 안내(왼쪽)·숫자판(오른쪽) 두 칸
     box.innerHTML =
-      '<div class="gateTitle">' + KP.E("🔒") + " 어른이 열어 주세요</div>" +
+      '<div class="gateTitle">' + KP.Ef("🔒") + " 어른이 열어 주세요</div>" +
       (usePin
         ? '<div class="gateSub">부모 비밀번호 4자리를 눌러 주세요</div>'
         : '<div class="gateSub">오늘 날짜 8자리를 눌러 주세요 <small>(예: 2026년 1월 5일 → 20260105)</small></div>');
@@ -170,10 +170,10 @@
           }
           // 어른: 오늘 계속 열기 / 30분만 열기
           box.classList.remove("keypad");
-          box.innerHTML = '<div class="gateTitle">' + KP.E("🔓") + " 얼마나 열까요?</div>";
+          box.innerHTML = '<div class="gateTitle">' + KP.Ef("🔓") + " 얼마나 열까요?</div>";
           const row = U.el("div", "gateChoice");
-          const bAll = U.btn(KP.E("☀️") + " 오늘 계속", "gateKid");
-          const b30 = U.btn(KP.E("⏰") + " 30분만", "gateKid");
+          const bAll = U.btn(KP.Ef("☀️") + " 오늘 계속", "gateKid");
+          const b30 = U.btn(KP.Ef("⏰") + " 30분만", "gateKid");
           row.append(b30, bAll);
           box.appendChild(row);
           const done = (min) => {
@@ -214,7 +214,7 @@
       const es = KP.earn.state();
       const need = Math.max(0, st.earnStars - es.stars);
       const go = U.btn(
-        KP.earn.capDone() ? KP.E("💤") + " 오늘은 문을 다 열었어요" : need ? KP.E("⭐") + " 별 " + need + "개 더 모으러 가기" : KP.E("🚪") + " 별을 다 모았어요! 문 열기",
+        KP.earn.capDone() ? KP.Ef("💤") + " 오늘은 문을 다 열었어요" : need ? KP.Ef("⭐") + " 별 " + need + "개 더 모으러 가기" : KP.Ef("🚪") + " 별을 다 모았어요! 문 열기",
         "gateKid gateEarn"
       );
       go.addEventListener("click", () => {
@@ -231,9 +231,9 @@
     }
     const quiz = KP.store.get("gate:quiz", {});
     const quizLeft = quiz.d === todayKST() ? Math.max(0, st.kidQuizMax - (quiz.n || 0)) : st.kidQuizMax;
-    if (st.kidGate && !opt.adultOnly && quizLeft <= 0) box.appendChild(U.el("div", "gateSub", KP.E("🐻") + " 문지기 퀴즈는 오늘 다 했어요"));
+    if (st.kidGate && !opt.adultOnly && quizLeft <= 0) box.appendChild(U.el("div", "gateSub", KP.Ef("🐻") + " 문지기 퀴즈는 오늘 다 했어요"));
     if (st.kidGate && !opt.adultOnly && quizLeft > 0) {
-      const kid = U.btn(KP.E("🐻") + " " + (KP.kid.nick() ? KP.kid.nick() + ": " : "") + "문제 " + st.kidQ + "개 맞히고 열기", "gateKid");
+      const kid = U.btn(KP.Ef("🐻") + " " + (KP.kid.nick() ? KP.kid.nick() + ": " : "") + "문제 " + st.kidQ + "개 맞히고 열기", "gateKid");
       kid.addEventListener("click", () => {
         KP.audio.sfx("open");
         kidQuiz(box, then, close);
@@ -285,7 +285,7 @@
       q = null;
     box.classList.remove("keypad");
     box.innerHTML = "";
-    const title = U.el("div", "gateTitle", KP.E("🐻") + " 문제를 맞히면 문이 열려요!");
+    const title = U.el("div", "gateTitle", KP.Ef("🐻") + " 문제를 맞히면 문이 열려요!");
     const dots = U.el("div", "gateDots");
     const ask = U.btn("", "gateAsk");
     const opts = U.el("div", "gateOpts");
@@ -306,7 +306,7 @@
     ask.addEventListener("click", () => speak());
     const next = () => {
       q = gate.cur = makeQ(); // gate.cur: 자동 점검용
-      ask.innerHTML = KP.E(q.show);
+      ask.innerHTML = KP.Ef(q.show);
       opts.innerHTML = "";
       let tried = false,
         busy = false;
@@ -382,13 +382,13 @@
     if (KP.current()) KP.home();
     const ov = U.el("div", "doorOv");
     const earnOn = KP.earn && KP.earn.active();
-    ov.innerHTML = '<div class="doorBox"><div class="doorEm">' + KP.E("🐻") + KP.E("🚪") + '</div><div class="doorTxt">문이 닫혔어요<br><small>' + (earnOn ? "별을 모으면 또 열려요" : "공부 놀이를 하고 또 열어요") + "</small></div></div>";
+    ov.innerHTML = '<div class="doorBox"><div class="doorEm">' + KP.Ef("🐻") + KP.Ef("🚪") + '</div><div class="doorTxt">문이 닫혔어요<br><small>' + (earnOn ? "별을 모으면 또 열려요" : "공부 놀이를 하고 또 열어요") + "</small></div></div>";
     const box = ov.firstChild;
     const row = U.el("div", "doorBtns");
-    const bGo = U.btn(KP.E("📚") + (earnOn ? " 별 모으러 가기" : " 공부 놀이로"), "btn big primary");
+    const bGo = U.btn(KP.Ef("📚") + (earnOn ? " 별 모으러 가기" : " 공부 놀이로"), "btn big primary");
     row.appendChild(bGo);
     if (KP.earn && KP.earn.canOneMore()) {
-      const bOne = U.btn(KP.E("☝️") + " 한 번만 더", "btn big");
+      const bOne = U.btn(KP.Ef("☝️") + " 한 번만 더", "btn big");
       bOne.addEventListener("click", () => {
         if (!KP.earn.useOneMore()) return;
         gate.unlockFor(2, "quiz");
@@ -449,7 +449,7 @@
     home.innerHTML = "";
     const top = U.el("header", "homeTop");
     const brand = U.el("div", "brand");
-    const mascot = U.el("button", "homeMascot", KP.E(KP.MASCOT, "", true));
+    const mascot = U.el("button", "homeMascot", KP.Ef(KP.MASCOT, "", true));
     mascot.setAttribute("aria-label", "곰돌이");
     brand.append(U.el("h1", "", "아이 놀이터"));
     const acts = U.el("div", "homeActs");
@@ -469,7 +469,7 @@
     const bSt = U.btn(KP.art("stickers", "📒") + "<b>0</b>", "act stickerBtn");
     const bGal = U.btn(KP.art("gallery", "🖼️"), "act galBtn");
     const bMusic = U.btn(KP.art("TOP-music", "🎵"), "act musicBtn");
-    const bSet = U.btn(KP.E("⚙️", "", true), "act setBtn");
+    const bSet = U.btn(KP.Ef("⚙️", "", true), "act setBtn");
     acts.append(bKey, bSt, bGal, bMusic, bSet); // 전체 화면(📺)은 아이가 잘못 눌러 풀지 않게 설정 화면으로 옮김
     top.append(brand, acts);
 
@@ -575,7 +575,7 @@
       const isHero = id === hero;
       const card = U.btn(
         isHero
-          ? '<span class="hTag">오늘의 도전</span><span class="cIco">' + (KP.ICON_ART && KP.ICON_ART.includes(id) ? KP.art(id, g.icon) : KP.E(g.icon)) + '</span><span class="cName">' + g.name + '</span><span class="hGo">시작!</span>'
+          ? '<span class="hTag">오늘의 도전</span><span class="cIco">' + (KP.ICON_ART && KP.ICON_ART.includes(id) ? KP.art(id, g.icon) : KP.Ef(g.icon)) + '</span><span class="cName">' + g.name + '</span><span class="hGo">시작!</span>'
           : '<span class="cIco">' + KP.art(id, g.icon) + '</span><span class="cName">' + g.name + "</span>",
         "card" + (isHero ? " hero" : "")
       );
@@ -585,7 +585,7 @@
       // 방금 한 놀이: 테두리가 은은하게 반짝 (자리는 그대로 — 아이가 다시 찾기 쉽게)
       if (id === lastId && !isHero) card.classList.add("last");
       const lv = KP.level.get(id);
-      if (g.levels > 1 && lv.lvl > 1) card.appendChild(U.el("span", "cLv", KP.E("🏅", "", true) + Math.min(lv.lvl, g.levels)));
+      if (g.levels > 1 && lv.lvl > 1) card.appendChild(U.el("span", "cLv", KP.Ef("🏅", "", true) + Math.min(lv.lvl, g.levels)));
       card.addEventListener("click", () => {
         if (card.dataset.busy) return; // 연타 시 두 번 열리지 않게
         card.dataset.busy = "1";
@@ -609,7 +609,7 @@
         .concat([[{ id: "etc", name: "그 밖에", icon: "✏️", color: "#d9e6f5" }, rest.filter((g) => !subs.some((sb) => sb.games.includes(g)))]])
         .forEach(([sb, list]) => {
           if (!list.length) return;
-          const h = U.btn('<span class="sIco">' + (sb.txt ? "<b>" + sb.txt + "</b>" : KP.E(sb.icon, "", true)) + '</span><span class="sName">' + sb.name + "</span>", "secHead");
+          const h = U.btn('<span class="sIco">' + (sb.txt ? "<b>" + sb.txt + "</b>" : KP.Ef(sb.icon, "", true)) + '</span><span class="sName">' + sb.name + "</span>", "secHead");
           h.style.setProperty("--sec", sb.color);
           h.dataset.sub = sb.id;
           h.addEventListener("click", () => KP.voice.say(sb.name)); // 제목을 누르면 읽어 줌
@@ -652,7 +652,7 @@
       toastEl = U.el("div", "toast");
       document.body.appendChild(toastEl);
     }
-    toastEl.innerHTML = KP.E(msg);
+    toastEl.innerHTML = KP.Ef(msg);
     toastEl.classList.add("show");
     clearTimeout(toastT);
     toastT = setTimeout(() => toastEl.classList.remove("show"), 2200);
@@ -727,13 +727,13 @@
     const sess = why === "session";
     bed = U.el("div", "bedtime");
     bed.innerHTML =
-      '<div class="bedSky"><div class="bedMoon">' + KP.E("🌙") + '</div><div class="bedBear">' + KP.E("🐻") +
+      '<div class="bedSky"><div class="bedMoon">' + KP.Ef("🌙") + '</div><div class="bedBear">' + KP.Ef("🐻") +
       '<span class="zzz">Z z z</span></div><div class="bedTxt">' + (sess ? "놀이 시간 끝!<br>눈을 쉬고 또 놀아요" : "오늘은 여기까지!<br>내일 또 놀자") + "</div></div>";
-    const unlock = U.btn(KP.E("🔒") + " 어른 확인", "bedUnlock");
+    const unlock = U.btn(KP.Ef("🔒") + " 어른 확인", "bedUnlock");
     bed.appendChild(unlock);
     // 아이: 하루 한 번만 "한 번만 더" (2분)
     if (KP.earn && KP.earn.canOneMore()) {
-      const one = U.btn(KP.E("☝️") + " 한 번만 더", "bedUnlock bedOne");
+      const one = U.btn(KP.Ef("☝️") + " 한 번만 더", "bedUnlock bedOne");
       one.addEventListener("click", () => {
         if (!KP.earn.useOneMore()) return;
         KP.voice.say("딱 한 번만 더!");
@@ -756,9 +756,9 @@
           b.addEventListener("click", () => extend(min));
           row.appendChild(b);
         };
-        add(KP.E("⏰") + " 10분 더", 10);
-        add(KP.E("⏰") + " 30분 더", 30);
-        add(KP.E("🔓") + " 오늘은 제한 없이", -1);
+        add(KP.Ef("⏰") + " 10분 더", 10);
+        add(KP.Ef("⏰") + " 30분 더", 30);
+        add(KP.Ef("🔓") + " 오늘은 제한 없이", -1);
         bed.appendChild(row);
       });
     });
@@ -793,7 +793,7 @@
     }
     if (left <= 0) {
       pill.classList.toggle("show", bedWait);
-      if (bedWait) pill.innerHTML = KP.E("⏳") + " 마지막 판";
+      if (bedWait) pill.innerHTML = KP.Ef("⏳") + " 마지막 판";
       showBedtime(why);
       return;
     }
@@ -805,7 +805,7 @@
     // 홈에서는 늘 보이고, 놀이 중에는 마지막 5분만 보임
     pill.classList.toggle("show", !bed && (!inGame || left <= 300));
     pill.classList.toggle("soon", left <= 60);
-    pill.innerHTML = KP.E("⏳") + " " + (left <= 60 ? Math.ceil(left) + "초" : m + "분");
+    pill.innerHTML = KP.Ef("⏳") + " " + (left <= 60 ? Math.ceil(left) + "초" : m + "분");
     if (left <= 300 && left > 240 && !warned[5]) {
       warned[5] = 1;
       KP.toast("⏳ 5분 남았어요");

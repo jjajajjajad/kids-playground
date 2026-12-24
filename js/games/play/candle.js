@@ -1,11 +1,12 @@
 /* 생일 촛불 끄기 — 오늘의 주인공 동물 친구 생일! 케이크 위 촛불을 콕 눌러 후~
    - 일렁이는 불꽃, 끄면 바람 소리 + 연기 모락모락
-   - 다 끄면 생일 축하 노래 + "○○야 생일 축하해!"
+   - 다 끄면 방이 환해지고 생일 축하 노래 + "○○야 생일 축하해!", 노래 끝에 케이크 크림이 주인공 코에 철퍼덕(웃긴 순간)
+   - 점토 잔칫상(2026-12-25): 배경·케이크 5맛·초 5색은 assets/candle (굽기 tools/out/newgames4/b1-party-bake.py), 친구는 점토 인형 assets/clay/pose 8종
    - 판마다 케이크 맛(색)이 바뀌고, 놀이도 바뀜(round % 3): 그냥 촛불 → 케이크 꾸미기(동그라미를 콕) 먼저 → 노래 뒤 선물 상자 열기
    1단계: 촛불 3~5개, 끌 때마다 같이 세기 (아무거나) / 2단계: 4개 + '숫자 촛불' — 촛불마다 1~4 숫자(자리는 섞임), 1부터 차례로 후~
    3단계: 5개 숫자 촛불 + 장난꾸러기 촛불 2개가 한 번씩 다시 켜짐(다시 켜진 건 아무 때나 후~)
    - 차례가 아닌 촛불은 흔들흔들 + "다음은 둘!"(가벼운 틀림, 1번은 봐줌) → 2·3단계는 열쇠 별 대상
-   - 촛불은 한 개당 76px 간격 이상(유아 손가락) — 넓은 화면은 케이크를 옆으로 길게, 좁은 폰은 2층(아래층 앞줄·위층 뒷줄)에 엇갈려 꽂음
+   - 촛불은 한 개당 76px 간격 이상(유아 손가락) — 가로 화면은 넓은 케이크에 한 줄, 세로 화면은 2단 케이크(아래단 앞줄·위단 뒷줄)에 엇갈려 꽂음
    - 노래는 2판에 한 번 전곡, 나머지는 앞 두 소절만(판 사이 기다림 줄이기) */
 "use strict";
 KP.game({
@@ -15,144 +16,256 @@ KP.game({
   cat: "play",
   levels: 3,
   score: "🎂",
+  art: "clay",
   setup(ctx) {
     const U = KP.u;
+    const DIR = "assets/candle/";
+    const im = (f, cls) => '<img class="' + cls + '" src="' + f + '" alt="" draggable="false">';
     KP.css("candle", `
-      .cd-room{flex:1;min-height:0;position:relative;margin:0 12px 12px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);
-        background:radial-gradient(circle at 50% 40%,#fff6e8,#ffe2ec 70%,#f7cde0);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:filter .8s}
-      .cd-room.dark{filter:brightness(.82) saturate(.9)}
-      .cd-flags{position:absolute;left:0;right:0;top:0;height:clamp(40px,8vh,64px);display:flex;justify-content:space-around;pointer-events:none}
-      .cd-flags::before{content:"";position:absolute;left:-5%;right:-5%;top:6px;height:30px;border-bottom:3px solid #c98ab0;border-radius:0 0 50% 50%}
-      .cd-flags i{width:clamp(22px,3.4vw,38px);height:clamp(28px,4.4vw,48px);clip-path:polygon(0 0,100% 0,50% 100%);margin-top:clamp(10px,2vh,18px);background:var(--c)}
-      .cd-banner{position:absolute;top:clamp(46px,9vh,74px);left:14px;font-size:clamp(22px,3.6vw,36px);color:#fff;background:#ff6fb5;padding:4px 22px;border-radius:999px;
-        box-shadow:0 5px 0 #d0377f;white-space:nowrap;z-index:2}
-      .cd-wrap{position:relative;width:var(--cw,var(--ck));margin-bottom:clamp(10px,3vh,30px)}
-      .cd-hero{position:absolute;left:50%;bottom:calc(var(--ck)*.8);width:calc(var(--ck)*.5);height:calc(var(--ck)*.5);margin-left:calc(var(--ck)*-.25);font-size:calc(var(--ck)*.5);line-height:1;z-index:0}
-      .cd-hero .e{width:100%;height:100%;display:block}
-      .cd-hero.happy{animation:cd-happy .5s ease-in-out infinite alternate}
-      @keyframes cd-happy{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(-8px)}}
-      .cd-hat{position:absolute;left:58%;top:-26%;width:30%;height:40%;transform:rotate(18deg);z-index:1;
-        background:repeating-linear-gradient(135deg,#ffd84a 0 10px,#ff6fb5 10px 20px);clip-path:polygon(50% 0,100% 100%,0 100%)}
-      .cd-hat::after{content:"";position:absolute}
-      .cd-pom{position:absolute;left:calc(58% + 15% - 9%);top:-34%;width:18%;height:18%;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffd84a;transform:rotate(18deg);z-index:2}
-      .cd-cake{position:relative;z-index:1;width:100%;height:calc(var(--ck)*.62)}
-      .cd-plate{position:absolute;left:-6%;right:-6%;bottom:-4%;height:16%;border-radius:50%;background:linear-gradient(#fff,#dfe3ef);box-shadow:0 6px 0 rgba(0,0,0,.08)}
-      .cd-t1{position:absolute;left:4%;right:4%;bottom:4%;height:46%;border-radius:18px;background:linear-gradient(90deg,var(--k1,#f39ac0),var(--k2,#ffc3dc) 40%,var(--k1,#f39ac0))}
-      .cd-t2{position:absolute;left:12%;right:12%;bottom:47%;height:34%;border-radius:16px;background:linear-gradient(90deg,var(--k3,#fff1d6),var(--k4,#fffaf0) 40%,var(--k3,#f6e2bd))}
-      .cd-drip{position:absolute;left:0;right:0;top:0;height:42%;border-radius:16px 16px 0 0;
-        background:radial-gradient(circle at 10% 100%,var(--f) 0 9%,transparent 9.5%) 0 0/20% 100% repeat-x,linear-gradient(var(--f),var(--f)) 0 0/100% 62% no-repeat}
-      .cd-t1 .cd-drip{--f:var(--d1,#fff)}
-      .cd-t2 .cd-drip{--f:var(--d2,#ff8ac0)}
-      /* 케이크 꾸미기: 아래층 동그라미 자리 3개 */
-      .cd-tops{position:absolute;left:4%;right:4%;bottom:4%;height:46%;display:flex;justify-content:space-evenly;align-items:center;z-index:4;pointer-events:none}
-      .cd-top{position:relative;width:clamp(56px,calc(var(--ck)*.2),88px);aspect-ratio:1;border-radius:50%;border:4px dashed #fff;background:rgba(255,255,255,.45);box-sizing:border-box;pointer-events:auto;cursor:pointer;font-size:clamp(40px,calc(var(--ck)*.15),66px);line-height:1;display:flex;align-items:center;justify-content:center}
+      .cd-room{flex:1;min-height:0;position:relative;margin:0 12px 12px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);background:#eeb393}
+      .cd-room img{-webkit-user-drag:none;user-select:none}
+      .cd-bg{position:absolute;max-width:none;pointer-events:none}
+      /* 촛불 켜는 동안은 방을 살짝 어둑하게 → 다 끄면 환해짐 (필터 대신 덮개의 투명도만) */
+      .cd-dim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(74,30,58,.08) 0 24%,rgba(84,34,50,.36) 88%);transition:opacity .9s;pointer-events:none}
+      .cd-room.party .cd-dim{opacity:0}
+      .cd-gar{position:absolute;top:-4px;pointer-events:none;display:none}
+      .cd-room.tall .cd-gar{display:block;width:56%}
+      .cd-gar.a{left:-4%}.cd-gar.b{right:-4%}
+      .cd-banner{position:absolute;top:clamp(6px,1.8vh,16px);left:50%;transform:translateX(-50%);font-size:clamp(20px,3.2vw,34px);color:#7a4326;background:#fff3dc;padding:5px 22px;border-radius:20px;
+        box-shadow:inset 0 3px 0 rgba(255,255,255,.9),0 5px 0 #dcb58a,0 9px 10px rgba(90,40,20,.22);white-space:nowrap;z-index:1}
+      .cd-room.tall .cd-banner{left:10px;transform:none;top:clamp(46px,8.5vh,112px)}
+      /* 식탁 뒤 친구들: 식탁 끝선에서 잘림 */
+      .cd-back{position:absolute;left:0;right:0;top:0;overflow:hidden;pointer-events:none}
+      .cd-pal{position:absolute;transform-origin:50% 90%}
+      .cd-pal .br{position:absolute;inset:0;transform-origin:50% 90%;animation:cd-br 3.4s ease-in-out infinite alternate}
+      .cd-pal:nth-child(2) .br{animation-delay:-1.3s}.cd-pal:nth-child(3) .br{animation-delay:-2.2s}
+      @keyframes cd-br{to{transform:scale(1.012,.985)}}
+      .cd-pal .p0,.cd-pal .p1{position:absolute;inset:0;width:100%;height:100%}
+      .cd-pal .p1{opacity:0}.cd-pal.yay .p1{opacity:1}.cd-pal.yay .p0{opacity:0}
+      .cd-pal.dance{animation:cd-dance .42s ease-in-out infinite alternate}
+      .cd-pal.dance:nth-child(2){animation-delay:-.2s}.cd-pal.dance:nth-child(3){animation-delay:-.4s}
+      @keyframes cd-dance{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-4%)}}
+      .cd-pal.hoo{animation:cd-puff .5s}
+      @keyframes cd-puff{25%{transform:scale(1.05,.94)}55%{transform:rotate(var(--lean,5deg)) scale(.97,1.03)}}
+      .cd-pal.hee{animation:cd-hee .5s}
+      @keyframes cd-hee{30%{transform:translateY(-6%) scale(.98,1.03)}70%{transform:scale(1.04,.95)}}
+      .cd-pal.bonk{animation:cd-bonk .7s}
+      @keyframes cd-bonk{20%{transform:rotate(-9deg) scale(1.06,.92)}50%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}}
+      .cd-pal .cd-hat{position:absolute;left:41%;width:20%;top:calc(var(--ht)*100% - 21.5%);transform:rotate(7deg);transform-origin:50% 100%;transition:top .12s}
+      .cd-pal.yay .cd-hat{top:calc(var(--ht)*100% - 26.5%)}
+      .cd-pal.bonk .cd-hat{animation:cd-hatup .7s}
+      @keyframes cd-hatup{35%{transform:translateY(-55%) rotate(-16deg)}70%{transform:rotate(12deg)}}
+      /* 웃긴 순간: 케이크 크림이 날아와 코에 철퍼덕 */
+      .cd-splat{position:absolute;left:43%;width:14%;top:calc(var(--ns)*100% - 9.5%);z-index:3;animation:cd-fly .5s linear}
+      .cd-splat img{width:100%;display:block;animation:cd-flat .3s .5s ease-out}
+      @keyframes cd-fly{0%{transform:translate(var(--dx),var(--dy)) rotate(0) scale(.5)}50%{transform:translate(calc(var(--dx)*.5),calc(var(--dy)*.5 - 130%)) rotate(200deg) scale(1.1)}100%{transform:none}}
+      @keyframes cd-flat{35%{transform:scale(1.6,.6)}70%{transform:scale(.9,1.12)}}
+      /* 케이크 */
+      .cd-wrap{position:absolute;left:0;right:0;bottom:0;top:0;pointer-events:none;z-index:2}
+      .cd-wrap>*{position:absolute}
+      .cd-sh{border-radius:50%;background:radial-gradient(ellipse,rgba(80,35,20,.42) 40%,rgba(80,35,20,0) 70%)}
+      .cd-plate{overflow:hidden}.cd-plate img{position:absolute;left:0;top:0;width:100%}
+      .cd-c1,.cd-c2{max-width:none}
+      .cd-wrap.boing .cd-c1{animation:cd-squash .35s;transform-origin:50% 100%}
+      @keyframes cd-squash{35%{transform:scale(1.03,.94)}70%{transform:scale(.99,1.02)}}
+      .cd-trim img{position:absolute;transform:translate(-50%,-100%)}
+      /* 케이크 꾸미기: 옆면 동그라미 자리 3개 */
+      .cd-tops{display:flex;justify-content:space-evenly;align-items:center;z-index:4}
+      .cd-top{position:relative;width:var(--ts);aspect-ratio:1;border-radius:50%;border:4px dashed #fff;background:rgba(255,246,226,.5);box-shadow:inset 0 4px 6px rgba(90,40,20,.25);box-sizing:border-box;pointer-events:auto;cursor:pointer;font-size:calc(var(--ts)*.95);line-height:1;display:flex;align-items:center;justify-content:center}
       .cd-top::before{content:"";position:absolute;inset:-12px}
-      .cd-top.on{border-color:transparent;background:none;pointer-events:none}
-      .cd-top.on .e{animation:popBig .4s cubic-bezier(.2,1.6,.4,1)}
+      .cd-top.on{border-color:transparent;background:none;box-shadow:none;pointer-events:none}
+      .cd-top.on .e{animation:cd-stamp .34s ease-out;flex:none;width:1em;height:1em}
+      @keyframes cd-stamp{0%{transform:scale(1.5)}45%{transform:scale(1.16,.84)}75%{transform:scale(.95,1.05)}}
       /* 선물 상자 */
-      .cd-gift{position:absolute;left:76%;top:46%;width:clamp(130px,30vmin,230px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:8;cursor:pointer;font-size:clamp(110px,26vmin,200px);line-height:1;display:flex;align-items:center;justify-content:center}
-      .cd-gift>span{display:block;animation:cd-happy .5s ease-in-out infinite alternate}
-      .cd-gift.open>span{animation:popBig .5s cubic-bezier(.2,1.6,.4,1)}
-      .cd-gift.open::before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,#fff 0 45%,rgba(255,240,170,0) 70%);z-index:-1}
-      .cd-dots{position:absolute;left:6%;right:6%;bottom:14%;height:30%;background:radial-gradient(circle,#ff5b6e 0 3px,transparent 4px) 0 0/24px 20px,radial-gradient(circle,#3aa0ff 0 3px,transparent 4px) 12px 10px/24px 20px}
-      .cd-berry{position:absolute;bottom:72%;font-size:calc(var(--ck)*.09);line-height:1;z-index:3}
-      .cd-candles{position:absolute;inset:0;z-index:2;pointer-events:none}
-      .cd-c{position:absolute;bottom:78%;height:calc(var(--ck)*.42);min-width:64px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer;pointer-events:auto;z-index:2}
-      .cd-c.front{bottom:50%;height:calc(var(--ck)*.3);z-index:3}
+      .cd-gift{position:absolute;aspect-ratio:1;z-index:8;cursor:pointer;animation:cd-drop .45s ease-in}
+      @keyframes cd-drop{0%{transform:translateY(-160%)}62%{transform:none}78%{transform:scale(1.08,.9)}}
+      .cd-gift>*{position:absolute}
+      .cd-gift .sh{left:-6%;right:-6%;bottom:-9%;height:24%}
+      .cd-gift .gb{left:4%;width:92%;bottom:0}
+      .cd-gift .gf{clip-path:inset(27% 0 0 0)}
+      .cd-gift .gl{left:0;width:100%;bottom:44%;transform-origin:50% 90%;animation:cd-peek .7s ease-in-out infinite alternate}
+      @keyframes cd-peek{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-7%)}}
+      .cd-gift .gt{left:16%;width:68%;bottom:24%;font-size:0;opacity:0}
+      .cd-gift .gt .e{width:100%;height:auto;display:block}
+      .cd-gift .gg{inset:-45%;border-radius:50%;background:radial-gradient(circle,rgba(255,250,214,.95) 0 28%,rgba(255,236,150,0) 68%);opacity:0;transition:opacity .3s}
+      .cd-gift.open .gg{opacity:1}
+      .cd-gift.open .gl{animation:cd-lid .7s ease-out forwards}
+      @keyframes cd-lid{0%{transform:scale(1.06,.85)}40%{transform:translate(45%,-120%) rotate(50deg)}100%{transform:translate(105%,10%) rotate(112deg);opacity:0}}
+      .cd-gift.open .gt{opacity:1;animation:cd-toy .75s cubic-bezier(.3,1.5,.5,1) forwards}
+      @keyframes cd-toy{from{transform:translateY(20%) scale(.5)}to{transform:translateY(-62%) scale(1.22)}}
+      /* 촛불 */
+      .cd-candles{inset:0;z-index:3}
+      .cd-c{position:absolute;height:calc(var(--kh) + var(--fh)*.94);cursor:pointer;pointer-events:auto;z-index:2;transform-origin:50% 100%}
+      .cd-c.front{z-index:3}
+      .cd-c>*{pointer-events:none} /* 옆 촛불의 넓은 불빛이 손가락을 가로채지 않게 */
       .cd-c::before{content:"";position:absolute;left:0;right:0;top:-12px;bottom:0}
       .cd-c.hintGlow{border-radius:20px}
-      .cd-stick{width:calc(var(--ck)*.055);height:48%;border-radius:5px 5px 2px 2px;background:repeating-linear-gradient(160deg,var(--c1) 0 7px,#fff 7px 12px);box-shadow:inset -3px 0 0 rgba(0,0,0,.08)}
-      .cd-wick{width:3px;height:6%;background:#4a3a2a;border-radius:2px}
-      .cd-fl{position:absolute;left:50%;bottom:52%;width:calc(var(--ck)*.06);height:34%;margin-left:calc(var(--ck)*-.03);transform-origin:50% 100%;transition:transform .35s,opacity .35s}
-      .cd-glow{position:absolute;left:50%;top:50%;width:260%;height:220%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,220,120,.6),rgba(255,200,80,0) 65%);animation:cd-glow 1.2s ease-in-out infinite alternate}
-      .cd-flame{position:absolute;inset:0;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(ellipse at 50% 72%,#fff 0 18%,#fff2a0 30%,#ffb020 60%,#ff6a2e 85%);
-        animation:cd-flick .18s ease-in-out infinite alternate;transform-origin:50% 100%}
-      @keyframes cd-flick{from{transform:scale(1,1) skewX(-3deg)}to{transform:scale(.92,1.08) skewX(4deg)}}
-      @keyframes cd-glow{to{opacity:.6;transform:translate(-50%,-50%) scale(.9)}}
+      .cd-stick{position:absolute;left:50%;bottom:0;height:var(--kh);width:calc(var(--kh)*.39);margin-left:calc(var(--kh)*-.195);transform-origin:50% 100%}
+      .cd-foot{position:absolute;left:50%;bottom:calc(var(--kh)*-.05);width:calc(var(--kh)*.62);height:calc(var(--kh)*.16);margin-left:calc(var(--kh)*-.31);border-radius:50%;background:rgba(90,45,20,.22)}
+      .cd-c.blow .cd-stick{animation:cd-press .22s}
+      @keyframes cd-press{40%{transform:scale(1.12,.88)}}
+      .cd-fl{position:absolute;left:50%;bottom:calc(var(--kh)*.94);height:var(--fh);width:calc(var(--fh)*.72);margin-left:calc(var(--fh)*-.36);transform-origin:50% 100%;transition:transform .2s,opacity .25s}
+      .cd-glow{position:absolute;left:50%;top:55%;width:calc(var(--fh)*2.9);height:calc(var(--fh)*2.9);margin:calc(var(--fh)*-1.45) 0 0 calc(var(--fh)*-1.45);border-radius:50%;background:radial-gradient(circle,rgba(255,236,150,.85) 0 12%,rgba(255,206,96,.36) 38%,rgba(255,190,80,0) 68%);animation:cd-glow 1.2s ease-in-out infinite alternate}
+      .cd-flame{position:absolute;inset:0;width:100%;height:100%;animation:cd-flick .34s ease-in-out infinite alternate;transform-origin:50% 100%}
+      .cd-c:nth-child(2n) .cd-flame{animation-delay:-.2s}.cd-c:nth-child(3n) .cd-flame{animation-delay:-.11s}
+      @keyframes cd-flick{from{transform:scale(1.03,.97) rotate(-3deg)}to{transform:scale(.93,1.08) rotate(3deg)}}
+      @keyframes cd-glow{to{opacity:.65;transform:scale(.92)}}
       .cd-c.out .cd-fl{transform:scale(.1,0);opacity:0}
-      .cd-c.blow .cd-fl{transform:skewX(-35deg) scale(.7,.8)}
-      .cd-smoke{position:absolute;left:50%;bottom:58%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:rgba(150,150,165,.55);pointer-events:none;filter:blur(2px);
-        animation:cd-smoke 1.6s ease-out forwards;animation-delay:var(--dl)}
-      @keyframes cd-smoke{0%{transform:translate(0,0) scale(.4);opacity:.8}50%{transform:translate(var(--dx),-50px) scale(1.2)}100%{transform:translate(calc(var(--dx)*-1),-110px) scale(1.8);opacity:0}}
-      .cd-num{position:absolute;left:50%;bottom:6%;width:clamp(30px,calc(var(--ck)*.11),44px);height:clamp(30px,calc(var(--ck)*.11),44px);margin-left:calc(clamp(30px,calc(var(--ck)*.11),44px)*-.5);
-        border-radius:50%;background:#fff;color:#c2185b;box-shadow:0 0 0 3px var(--c1),0 3px 0 rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;
-        font-size:clamp(20px,calc(var(--ck)*.08),30px);line-height:1;pointer-events:none;z-index:4}
-      .cd-c.out .cd-num{opacity:.45}
+      .cd-c.out .cd-glow,.cd-c.out .cd-flame{animation:none}
+      .cd-c.blow .cd-fl{transform:rotate(calc(var(--wd,1)*42deg)) scale(.7,.85)}
+      .cd-smoke{position:absolute;left:50%;bottom:var(--kh);width:calc(var(--kh)*.32);margin-left:calc(var(--kh)*-.16);opacity:0;pointer-events:none;animation:cd-smoke 1.6s ease-out forwards;animation-delay:var(--dl)}
+      @keyframes cd-smoke{0%{transform:scale(.35);opacity:.9}100%{transform:translate(var(--dx),-85%) scale(1.25,1.4);opacity:0}}
+      /* 숫자는 점토가 아니라 또렷한 글자로 */
+      .cd-num{position:absolute;left:50%;bottom:calc(var(--kh)*.2);width:var(--nb);height:var(--nb);margin-left:calc(var(--nb)*-.5);
+        border-radius:50%;background:#fffdf6;color:#8c1d4a;box-shadow:0 0 0 3px var(--c1),0 4px 0 2px rgba(80,35,20,.28);display:flex;align-items:center;justify-content:center;
+        font-size:calc(var(--nb)*.76);line-height:1;pointer-events:none;z-index:4}
+      .cd-c.out .cd-num{opacity:.5}
       .cd-c.nope{animation:cd-nope .4s}
       @keyframes cd-nope{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
-      .cd-hoo{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:clamp(20px,3vw,30px);color:#4a7ab8;text-shadow:0 0 6px #fff,0 0 3px #fff;white-space:nowrap;pointer-events:none;z-index:5;animation:cd-hoo .8s ease-out forwards}
-      @keyframes cd-hoo{from{opacity:0;transform:translate(10%,10px)}30%{opacity:1}to{opacity:0;transform:translate(-90%,-10px)}}
-      .cd-note{position:absolute;font-size:clamp(26px,4vw,42px);pointer-events:none;animation:cd-note 2s ease-out forwards;z-index:4}
-      @keyframes cd-note{to{transform:translate(var(--dx),-160px) rotate(20deg);opacity:0}}
+      .cd-hoo{position:absolute;left:50%;bottom:96%;font-size:clamp(22px,3vw,32px);color:#7a4326;background:#fff3dc;border-radius:16px;padding:1px 12px;box-shadow:0 3px 0 #dcb58a;white-space:nowrap;pointer-events:none;z-index:5;animation:cd-hoo .8s ease-out forwards}
+      @keyframes cd-hoo{from{opacity:0;transform:translate(-50%,10px)}30%{opacity:1}to{opacity:0;transform:translate(calc(-50% + var(--wd,1)*46px),-10px)}}
+      /* 폰 가로: 높이가 낮아 이름판·"후~"를 줄여 서로 겹치지 않게 */
+      .cd-room.low .cd-banner{font-size:18px;padding:3px 16px;top:4px}
+      .cd-room.low .cd-hoo{font-size:18px;padding:0 9px;animation-name:cd-hoo2}
+      @keyframes cd-hoo2{from{opacity:0;transform:translate(-50%,8px)}30%{opacity:1}to{opacity:0;transform:translate(calc(-50% + var(--wd,1)*46px),0)}}
+      .cd-note{position:absolute;font-size:clamp(34px,5vw,58px);line-height:1;pointer-events:none;animation:cd-note 2.2s ease-out forwards;z-index:4}
+      @keyframes cd-note{0%{transform:scale(.4);opacity:0}15%{transform:none;opacity:1}75%{opacity:1}100%{transform:translate(var(--dx),-200px) rotate(18deg);opacity:0}}
     `);
     const room = U.el("div", "cd-room");
-    const COLS = ["#ff5b6e", "#ffc531", "#3fd17a", "#33b7ff", "#8a63ee", "#ff7ac6"];
-    room.innerHTML = '<div class="cd-flags">' + Array.from({ length: 12 }, (_, i) => '<i style="--c:' + COLS[i % COLS.length] + '"></i>').join("") + '</div><div class="cd-banner"></div>';
+    room.innerHTML =
+      im(DIR + "bg.webp", "cd-bg") + '<div class="cd-dim"></div>' + im(DIR + "garland.webp", "cd-gar a") + im(DIR + "garland.webp", "cd-gar b") +
+      '<div class="cd-back"></div><div class="cd-banner"></div>';
     const wrap = U.el("div", "cd-wrap");
     wrap.innerHTML =
-      '<div class="cd-hero"><span class="hero"></span><div class="cd-hat"></div><div class="cd-pom"></div></div>' +
-      '<div class="cd-cake"><div class="cd-plate"></div><div class="cd-t1"><div class="cd-drip"></div><div class="cd-dots"></div></div>' +
-      '<div class="cd-t2"><div class="cd-drip"></div></div>' +
-      '<div class="cd-berry" style="left:22%">' + KP.E("🍓") + '</div><div class="cd-berry" style="right:22%">' + KP.E("🍓") + "</div>" +
-      '<div class="cd-candles"></div></div>';
+      '<div class="cd-sh"></div><div class="cd-plate">' + im(DIR + "plate.webp", "") + "</div>" + im(DIR + "big-straw.webp", "cd-c1") + im(DIR + "small-mango.webp", "cd-c2") +
+      '<div class="cd-trim"></div><div class="cd-candles"></div>';
     room.appendChild(wrap);
     ctx.body.appendChild(room);
-    Object.assign(ctx, { room, wrap, hero: U.$(".cd-hero", wrap), heroImg: U.$(".hero", wrap), candlesEl: U.$(".cd-candles", wrap), banner: U.$(".cd-banner", room) });
+    Object.assign(ctx, { room, wrap, back: U.$(".cd-back", room), candlesEl: U.$(".cd-candles", wrap), banner: U.$(".cd-banner", room) });
+    // 점토 인형: [이름, 그림, 머리 꼭대기 자리(고깔), 코 자리(크림)] — 자리는 그림 높이에 대한 비율
     ctx.HEROES = [
-      ["🐶", "강아지"], ["🐱", "고양이"], ["🐰", "토끼"], ["🐻", "곰돌이"], ["🐼", "판다"], ["🦁", "사자"], ["🐯", "호랑이"],
-      ["🐨", "코알라"], ["🐷", "돼지"], ["🐵", "원숭이"], ["🦊", "여우"], ["🐸", "개구리"], ["🦄", "유니콘"],
+      ["강아지", "dog", 0.225, 0.49], ["고양이", "cat", 0.24, 0.51], ["토끼", "rabbit", 0.37, 0.54], ["곰돌이", "bear", 0.225, 0.44],
+      ["사자", "lion", 0.25, 0.49], ["돼지", "pig", 0.235, 0.5], ["코끼리", "elephant", 0.35, 0.52], ["공룡", "dino", 0.27, 0.5],
     ];
-    // 케이크 맛: [아래층 진한색, 밝은색, 위층 진한색, 밝은색, 아래 크림, 위 크림]
-    ctx.CAKES = [
-      ["#f39ac0", "#ffc3dc", "#f6e2bd", "#fffaf0", "#fff", "#ff8ac0"], // 딸기
-      ["#8a5636", "#b57a50", "#f1d9b5", "#fff3dd", "#fff3dd", "#6d3f25"], // 초코
-      ["#8fc56a", "#c3e6a4", "#f5efcf", "#fffdf0", "#fff", "#79b356"], // 멜론
-      ["#7ea6ee", "#b9d2ff", "#efe6ff", "#fbf8ff", "#fff", "#8a7be0"], // 블루베리
-      ["#f7b53c", "#ffdc87", "#fff0cf", "#fffaf0", "#fff", "#ff9c2e"], // 망고
-    ];
-    ctx.TOPS = ["🍓", "🍒", "🍫", "🍪", "🍬", "🥝", "🍊", "🍇"];
-    ctx.GIFTS = [["🚂", "기차!"], ["🧸", "곰 인형!"], ["⚽", "공!"], ["🎈", "풍선!"], ["🚗", "자동차!"], ["🤖", "로봇!"], ["✈️", "비행기!"], ["🦖", "공룡!"]];
+    // 케이크 맛: 딸기 · 초코 · 멜론 · 블루베리 · 망고 (아래층 = 이번 맛, 위층 = 두 칸 뒤 맛)
+    ctx.CAKES = ["straw", "choco", "melon", "blue", "mango"];
+    ctx.TOPS = ["🍓", "🍒", "🍩", "🍪", "🍬", "🥝", "🍊", "🍇"]; // 모두 점토 그림 있음 (초콜릿은 점토가 없어 도넛으로)
+    ctx.GIFTS = [["🚂", "기차!"], ["🧸", "곰 인형!"], ["⚽", "공!"], ["🎈", "풍선!"], ["🚗", "자동차!"], ["🚀", "로켓!"], ["✈️", "비행기!"], ["🦖", "공룡!"]];
     ctx.CCOL = ["#ff5b6e", "#3aa0ff", "#3fd17a", "#ffb020", "#8a63ee"];
+    const px = (el, o) => {
+      for (const k in o) el.style[k] = Math.round(o[k] * 10) / 10 + "px";
+    };
+    /* 자리 잡기 (방 크기 W×H 기준, 위에서부터 px)
+       가로 화면: 케이크 가운데 한 단에 촛불 한 줄, 주인공은 왼쪽·친구 둘은 오른쪽
+       세로 화면: 2단 케이크에 촛불을 앞뒤로 엇갈려 꽂고, 주인공은 케이크 바로 뒤 */
     ctx.size = () => {
       const W = room.clientWidth,
         H = room.clientHeight;
-      const ck = Math.round(U.clamp(Math.min(W * 0.8, (H - 130) / 1.36), 200, 460));
-      // 촛불 간격(가운데~가운데) SP 이상 — 한 줄에 다 안 들어가면 케이크를 옆으로 늘리고, 그래도 안 되면 2층에 나눠 꽂기
+      if (!W || !H) return;
       const n = ctx.nC || 3,
-        SP = 76,
-        maxW = W * 0.94;
-      let rows = 1,
-        cw = Math.max(ck, (n * SP) / 0.72);
-      if (cw > maxW) {
-        rows = 2;
-        cw = Math.max(ck, ((n - 1) * SP) / 2 / 0.76); // 엇갈려 꽂으면 옆 촛불(다른 줄)과 SP/2, 같은 줄끼리 SP
+        SP = 76; // 촛불 간격(가운데~가운데)
+      const tall = H > W * 1.05;
+      room.classList.toggle("tall", tall);
+      room.classList.toggle("low", !tall && H < 340);
+      // 케이크·접시
+      let cw, ch;
+      if (tall) {
+        cw = Math.min(W * 0.9, H * 0.52, 620);
+        ch = cw * 0.58;
+      } else {
+        cw = Math.min(Math.max((n * SP) / 0.8, Math.min(W * 0.42, H * 0.8)), W * 0.64);
+        ch = Math.min(cw * 0.6, H * 0.4);
       }
-      cw = Math.round(Math.min(Math.max(cw, ck), Math.max(maxW, ck)));
-      wrap.style.setProperty("--ck", ck + "px");
-      wrap.style.setProperty("--cw", cw + "px");
-      // 자리 잡기: 1줄 = 위층(14~86%)에 고르게
-      //   2줄 = 12~88% 에 고르게 놓고 앞줄(아래층)·뒷줄(위층)을 엇갈리게 — 5개: 앞 0·2·4 / 뒤 1·3, 4개: 앞 0·3 / 뒤 1·2
-      //   (앞뒤가 겹쳐 서지 않게. 뒷줄 촛불은 앞줄 위로 솟은 윗부분을 누름)
+      const pw = cw * 1.2,
+        ph = pw * 0.61 * Math.min(1, (ch / (cw * 0.697)) * 0.95); // 접시(납작하게 누름)
+      const below = ph * 0.355 - ch * 0.16; // 케이크 밑변보다 접시가 더 내려오는 만큼
+      const base = H - Math.max(8, H * (tall ? 0.05 : 0.025)) - below;
+      const top = base - ch,
+        cx = W / 2,
+        L = cx - cw / 2;
+      px(U.$(".cd-c1", wrap), { left: L, top, width: cw, height: ch });
+      const pc = base - ch * 0.16; // 접시 가운데
+      px(U.$(".cd-plate", wrap), { left: cx - pw / 2, top: pc - ph * 0.225, width: pw, height: ph * 0.58 });
+      U.$(".cd-plate img", wrap).style.height = ph + "px";
+      px(U.$(".cd-sh", wrap), { left: cx - pw * 0.56, top: pc - ph * 0.1, width: pw * 1.18, height: ph * 0.62 });
+      const c2 = U.$(".cd-c2", wrap);
+      c2.style.display = tall ? "" : "none";
+      const sw = cw * 0.56,
+        sh = sw * 0.78,
+        sTop = top + ch * 0.2 - sh;
+      if (tall) px(c2, { left: cx - sw / 2, top: sTop, width: sw, height: sh });
+      // 크림 두르기: 밑변 앞쪽 둥근 선을 따라 (크림·딸기 번갈아)
+      const tr = U.$(".cd-trim", wrap),
+        N = 9;
+      if (!tr.firstChild) tr.innerHTML = Array.from({ length: N }, (_, i) => (i % 2 ? KP.E("🍓") : im(DIR + "cream.webp", ""))).join("");
+      Array.from(tr.children).forEach((e, i) => {
+        const u = ((i + 0.5) / N) * 2 - 1,
+          w = cw * (i % 2 ? 0.075 : 0.105);
+        px(e, { left: cx + u * cw * 0.5, top: base - ch * 0.16 * (1 - Math.sqrt(1 - u * u)) + cw * 0.018, width: w, height: w * (i % 2 ? 1 : 0.92) });
+      });
+      // 꾸미기 자리
+      const box = U.$(".cd-tops", wrap);
+      wrap.style.setProperty("--ts", Math.round(U.clamp(ch * 0.36, 56, 104)) + "px");
+      if (box) px(box, { left: L + cw * 0.06, top: top + ch * 0.36, width: cw * 0.88, height: ch * 0.48 });
+      // 촛불
+      const surf = top + ch * 0.15,
+        kh = tall ? U.clamp(H * 0.13, 72, 150) : U.clamp(H * 0.23, 62, 150),
+        fh = kh * 0.52;
+      wrap.style.setProperty("--kh", Math.round(kh) + "px");
+      wrap.style.setProperty("--fh", Math.round(fh) + "px");
+      wrap.style.setProperty("--nb", Math.round(U.clamp(kh * 0.38, 30, 54)) + "px");
       const cs = Array.from(ctx.candlesEl.children),
         m = cs.length;
+      const step = tall ? (cw * 0.78) / Math.max(1, m - 1) : Math.max(SP, Math.min((cw * 0.8) / m, 120));
       cs.forEach((c, i) => {
-        let x, w, front;
-        if (rows === 1) {
-          front = false;
-          x = 14 + ((i + 0.5) * 72) / m;
-          w = (cw * 0.72) / m;
+        // 세로: 5개 앞 0·2·4 / 뒤 1·3, 4개 앞 0·3 / 뒤 1·2, 3개 앞 0·2 / 뒤 1
+        const front = tall && (m === 4 ? i === 0 || i === 3 : i % 2 === 0);
+        let x, y, w;
+        if (tall) {
+          x = m === 4 ? [-0.39, -0.135, 0.135, 0.39][i] * cw : (i - (m - 1) / 2) * step;
+          if (!front && m === 5) x *= 0.72;
+          y = !front ? sTop + sh * 0.14 : Math.abs(x) < 2 ? top + ch * 0.27 : surf + ch * 0.02;
+          w = front ? Math.min(cw * 0.36, 150) : m === 3 ? sw * 0.8 : cw * 0.27;
         } else {
-          front = m === 4 ? i === 0 || i === 3 : i % 2 === 0;
-          const step = 76 / Math.max(1, m - 1);
-          x = m === 4 ? [12, 35, 65, 88][i] : 12 + i * step; // 4개: 뒷줄 둘 사이를 조금 더 벌림
-          w = (cw * step * 2) / 100;
+          x = (i - (m - 1) / 2) * step;
+          y = surf + (i % 2 ? -1 : 1) * ch * 0.025;
+          w = step;
         }
-        w = Math.round(Math.min(w, Math.max(ck * 0.34, 80)));
         c.classList.toggle("front", front);
-        c.style.left = x + "%";
-        c.style.width = w + "px";
-        c.style.marginLeft = -w / 2 + "px";
+        px(c, { left: cx + x - w / 2, width: w, top: y - kh - fh * 0.94 });
       });
+      // 식탁 뒤 끝선: 세로 화면은 손님 얼굴이 앞줄 불꽃 위로 보이게 맞춤
+      const S2t = W * 0.62,
+        fTop = surf - kh - fh;
+      const tableY = tall ? U.clamp(fTop + S2t * 0.27, H * 0.42, H * 0.62) : H * 0.76;
+      // 배경: 식탁 뒤 끝선(그림의 69.5%)을 tableY 에 맞춤
+      const s = Math.max(W / 1024, tableY / 478, (H - tableY) / 210);
+      px(U.$(".cd-bg", room), { width: 1024 * s, height: 688 * s, left: (W - 1024 * s) / 2, top: tableY - 478 * s });
+      // 식탁 뒤 친구들: 발은 식탁에 가려짐
+      ctx.back.style.height = tableY + "px";
+      // headY = 머리 꼭대기 자리. 다리가 짧은 인형(토끼·코끼리)도 발이 보이지 않게 floor 아래까지 내림
+      const place = (e, x, headY, S, floor) => e && px(e, { left: x - S / 2, top: Math.max(headY - S * +e.dataset.ht, floor - S * 0.82), width: S, height: S });
+      const [h, a, b] = ctx.back.children;
+      const side = (W - cw * 1.1) / 2;
+      if (tall) {
+        const hy = Math.max(H * 0.135, 84),
+          cut = Math.min(sTop + sh * 0.12, tableY); // 케이크 위층에 발이 가려짐
+        place(h, cx, hy, U.clamp((cut - hy) / 0.575, W * 0.5, W * 1.05), cut);
+        place(a, W * 0.11, fTop - S2t * 0.3, S2t, tableY);
+        place(b, W * 0.89, fTop - S2t * 0.3, S2t, tableY);
+      } else {
+        const S = Math.min((tableY * 0.72) / 0.62, side * 1.6);
+        const S2 = Math.min(S * 0.86, side * 1.6);
+        place(h, side * 0.54, tableY - S * 0.62, S, tableY);
+        place(a, W - side * 0.8, tableY - S2 * 0.58, S2, tableY);
+        place(b, W - side * 0.3, tableY - S2 * 0.5, S2, tableY);
+      }
+      // 선물 상자
+      const g = U.$(".cd-gift", room);
+      if (g) {
+        const gs = tall ? Math.min(W * 0.46, H * 0.26) : Math.min(H * 0.42, side * 0.8, 250);
+        px(g, { width: gs, left: tall ? cx - gs / 2 : W - side * 0.55 - gs / 2, top: H - gs * 1.12 });
+      }
     };
     addEventListener("resize", () => ctx._active && ctx.size());
   },
@@ -167,15 +280,24 @@ KP.game({
     const lv = ctx.level;
     const n = lv === 1 ? 3 + (ctx.round % 3) : [3, 4, 5][lv - 1]; // 1단계도 3→4→5개로 바뀜 (같이 세기)
     const kind = ctx.round % 3; // 0 그냥 / 1 케이크 꾸미기 먼저 / 2 노래 뒤 선물
-    const cake = ctx.CAKES[ctx.round % ctx.CAKES.length];
-    ["--k1", "--k2", "--k3", "--k4", "--d1", "--d2"].forEach((v, i) => ctx.wrap.style.setProperty(v, cake[i]));
+    const k5 = ctx.CAKES.length;
+    U.$(".cd-c1", ctx.wrap).src = "assets/candle/big-" + ctx.CAKES[ctx.round % k5] + ".webp";
+    U.$(".cd-c2", ctx.wrap).src = "assets/candle/small-" + ctx.CAKES[(ctx.round + 2) % k5] + ".webp";
     U.$$(".cd-tops,.cd-gift,.cd-note", ctx.room).forEach((e) => e.remove());
     const hero = U.pick(ctx.HEROES.filter((h) => h !== ctx.lastHero));
     ctx.lastHero = hero;
-    ctx.heroImg.innerHTML = KP.E(hero[0]);
-    ctx.hero.classList.remove("happy");
-    ctx.room.classList.remove("dark");
-    ctx.banner.textContent = hero[1] + " 생일";
+    // 주인공(고깔) + 손님 둘 — 자세 두 장(기다림·만세)을 겹쳐 두고 바꿔 보임
+    const pals = [hero].concat(U.sample(ctx.HEROES.filter((h) => h !== hero), 2)).map((h, i) => {
+      const p = (k, c) => '<img class="' + c + '" src="assets/clay/pose/' + h[1] + "-" + k + '.webp" alt="" draggable="false">';
+      const e = U.el("div", "cd-pal", '<div class="br">' + p(i ? "wave" : "stand", "p0") + p("happy", "p1") + (i ? "" : '<img class="cd-hat" src="assets/candle/hat.webp" alt="" draggable="false">') + "</div>");
+      e.dataset.ht = h[2];
+      e.style.setProperty("--ht", h[2]);
+      e.style.setProperty("--ns", h[3] - 0.045); // 만세 그림은 조금 위
+      return e;
+    });
+    ctx.back.replaceChildren(...pals);
+    ctx.room.classList.remove("party");
+    ctx.banner.textContent = hero[0] + " 생일";
     ctx.candlesEl.innerHTML = "";
     ctx.candlesEl.style.display = ""; // 케이크 꾸미기 도중 나갔다 들어왔을 때
     ctx.nC = n;
@@ -190,14 +312,14 @@ KP.game({
     const relit = new Set(); // 다시 켜진 장난꾸러기 촛불 (아무 때나 끄기)
     const ORDER_TXT = "1부터 차례로 후~ 불어 줘요!"; // 새 문장 new-voice/candle.txt — 녹음 전에는 기기 목소리
     const intro = () => {
-      if (numbered) ctx.say("오늘은 " + hero[1] + " 생일! 숫자 " + ORDER_TXT + " 🎂", "오늘은 " + hero[1] + " 생일! " + ORDER_TXT);
-      else ctx.say("오늘은 " + hero[1] + " 생일! 촛불을 콕 눌러서 후~ 불어 줘요 🎂");
+      if (numbered) ctx.say("오늘은 " + hero[0] + " 생일! 숫자 " + ORDER_TXT + " 🎂", "오늘은 " + hero[0] + " 생일! " + ORDER_TXT);
+      else ctx.say("오늘은 " + hero[0] + " 생일! 촛불을 콕 눌러서 후~ 불어 줘요 🎂");
     };
     const candles = Array.from({ length: n }, (_, i) => {
       const c = U.el("div", "cd-c");
       c.style.setProperty("--c1", ctx.CCOL[i % ctx.CCOL.length]);
       c.dataset.tap = "1";
-      c.innerHTML = '<div class="cd-fl"><div class="cd-glow"></div><div class="cd-flame"></div></div><div class="cd-wick"></div><div class="cd-stick"></div>' + (numbered ? '<div class="cd-num">' + nums[i] + "</div>" : "");
+      c.innerHTML = '<div class="cd-foot"></div><img class="cd-stick" src="assets/candle/candle' + (i % 5) + '.webp" alt="" draggable="false"><div class="cd-fl"><div class="cd-glow"></div><img class="cd-flame" src="assets/candle/flame.webp" alt="" draggable="false"></div>' + (numbered ? '<div class="cd-num">' + nums[i] + "</div>" : "");
       ctx.candlesEl.appendChild(c);
       ctx.fast(c, () => blow(c, i));
       return c;
@@ -219,6 +341,12 @@ KP.game({
       }
       if (!numbered) KP.voice.say(U.NAT[n - left + 1] + "!"); // 1단계도 같이 세기
       relit.delete(i);
+      // 주인공이 볼을 부풀려 후~ (바람은 주인공 반대쪽으로), 손님은 폴짝
+      const tall = ctx.room.classList.contains("tall");
+      c.style.setProperty("--wd", tall ? (i % 2 ? -1 : 1) : 1);
+      pals[0].style.setProperty("--lean", tall ? "0deg" : "6deg");
+      U.replay(pals[0], "hoo");
+      U.replay(pals[1 + (left % 2)], "hee");
       c.classList.add("blow");
       // 후~ 바람 소리
       A.noise({ dur: 0.55, vol: 0.2, bp: 700, bpTo: 1500, q: 0.7, attack: 0.05 });
@@ -229,11 +357,13 @@ KP.game({
         c.classList.remove("blow");
         c.classList.add("out");
         A.note(A.SCALE[7 - left] || "C5", { inst: "bell", dur: 0.4, vol: 0.14 });
-        for (let s = 0; s < 3; s++) {
-          const sm = U.el("div", "cd-smoke");
-          sm.style.cssText = "--dl:" + s * 0.18 + "s;--dx:" + U.randf(-14, 14) + "px";
+        for (let s = 0; s < 2; s++) {
+          const sm = U.el("img", "cd-smoke");
+          sm.src = "assets/candle/smoke.webp";
+          sm.alt = "";
+          sm.style.cssText = "--dl:" + s * 0.35 + "s;--dx:" + U.randf(-14, 14) + "px";
           c.appendChild(sm);
-          ctx.after(2000, () => sm.remove());
+          ctx.after(2100, () => sm.remove());
         }
       });
       left--;
@@ -273,6 +403,8 @@ KP.game({
           t.classList.add("on");
           t.innerHTML = KP.E(em);
           put++;
+          U.replay(ctx.wrap, "boing");
+          U.replay(pals[put % 3], "hee");
           A.sfx("pop");
           A.note(A.SCALE[put * 2], { inst: "marimba", dur: 0.3, vol: 0.22 });
           KP.voice.say(U.NAT[put] + "!");
@@ -290,7 +422,8 @@ KP.game({
         box.appendChild(t);
         return t;
       });
-      U.$(".cd-cake", ctx.wrap).appendChild(box);
+      ctx.wrap.appendChild(box);
+      ctx.size();
       ctx.say("케이크를 꾸며요! 동그라미를 콕 눌러요! 🍓", "케이크를 꾸며요! 동그라미를 콕 눌러요!");
       ctx.hint(() => spots.find((t) => !t.classList.contains("on")), "동그라미를 콕 눌러요!");
     };
@@ -304,16 +437,20 @@ KP.game({
       new Promise((done) => {
         const gift = U.pick(ctx.GIFTS.filter((g) => g !== ctx.lastGift));
         ctx.lastGift = gift;
-        const g = U.el("div", "cd-gift", "<span>" + KP.E("🎁") + "</span>");
+        const gi = (f, c) => '<img class="' + c + '" src="assets/candle/' + f + '.webp" alt="" draggable="false">';
+        // 상자 뒤 → 장난감 → 상자 앞면 → 뚜껑 순서로 겹쳐서 안에서 솟아오르게
+        const g = U.el("div", "cd-gift", '<div class="cd-sh sh"></div><div class="gg"></div>' + gi("gift-box", "gb") + '<div class="gt">' + KP.E(gift[0]) + "</div>" + gi("gift-box", "gb gf") + gi("gift-lid", "gl"));
         g.dataset.tap = "1";
         ctx.room.appendChild(g);
+        ctx.size();
+        ctx.after(280, () => A.sfx("drop"));
         ctx.say("선물이다! 선물을 열어 봐요! 🎁", "선물이다! 선물을 열어 봐요!");
         ctx.hint(() => g, "선물을 열어 봐요!");
         ctx.fast(g, () => {
           if (g.classList.contains("open")) return;
           ctx.hint(null);
           g.classList.add("open");
-          g.innerHTML = "<span>" + KP.E(gift[0]) + "</span>";
+          pals.forEach((p) => U.replay(p, "hee"));
           A.sfx("sparkle");
           KP.voice.say("짜잔! " + gift[1]);
           ctx.after(2000, () => {
@@ -326,30 +463,48 @@ KP.game({
       if (busy) return;
       busy = true;
       ctx.hint(null);
-      ctx.room.classList.add("dark");
-      ctx.hero.classList.add("happy");
+      ctx.room.classList.add("party");
+      pals.forEach((p) => {
+        p.classList.remove("hoo", "hee");
+        p.classList.add("yay", "dance");
+      });
       KP.voice.say("다 껐다! 다 같이 노래해요!");
       await ctx.wait(1500);
       // 2판에 한 번은 전곡, 나머지는 앞 두 소절만 (판 사이 기다림 줄이기)
       const song = A.SONGS.birthday.notes;
       const len = A.melody(ctx.round % 2 === 1 ? song : song.slice(0, 12), /* 첫 판은 짧게(열 때마다 9초 전곡 대기였음), 2·4번째 판에 전곡 */ { beat: 0.36, inst: "bell", vol: 0.22 }) || 1;
-      // 음표가 둥실둥실
-      const notes = ["🎵", "🎶", "🎈", "🎉"];
-      for (let k = 0; k < 10; k++)
-        ctx.after(k * len * 100, () => {
+      // 풍선·별·사탕이 둥실둥실
+      const notes = ["🎈", "⭐", "🍬", "🎈"];
+      for (let k = 0; k < 8; k++)
+        ctx.after(k * len * 125, () => {
           const e = U.el("div", "cd-note", KP.E(U.pick(notes)));
           e.style.cssText = "left:" + U.randf(10, 85) + "%;top:" + U.randf(45, 75) + "%;--dx:" + U.randf(-40, 40) + "px";
           ctx.room.appendChild(e);
-          ctx.after(2100, () => e.remove());
+          ctx.after(2300, () => e.remove());
         });
       await ctx.wait(len * 1000 + 300);
-      ctx.room.classList.remove("dark");
+      // 웃긴 순간: 케이크 크림이 날아와 주인공 코에 철퍼덕 → 고깔이 들썩, 손님은 까르르
+      pals.forEach((p) => p.classList.remove("dance"));
+      const hr = pals[0].getBoundingClientRect(),
+        kr = U.$(".cd-c1", ctx.wrap).getBoundingClientRect();
+      const sp = U.el("div", "cd-splat", '<img src="assets/candle/cream.webp" alt="" draggable="false">');
+      sp.style.setProperty("--dx", Math.round(kr.left + kr.width * 0.3 - (hr.left + hr.width / 2)) + "px");
+      sp.style.setProperty("--dy", Math.round(kr.top - (hr.top + hr.height * (hero[3] - 0.045))) + "px");
+      U.$(".br", pals[0]).appendChild(sp);
+      A.sfx("whoosh");
+      ctx.after(500, () => {
+        A.sfx("boing");
+        U.replay(pals[0], "bonk");
+        U.replay(pals[1], "hee");
+        U.replay(pals[2], "hee");
+      });
+      await ctx.wait(1250);
       if (kind === 2) await openGift();
       ctx.score.add();
       ctx.round++;
       const big = ctx.round % 4 === 0;
       if (!numbered) ctx.noStar(); // 1단계: 누르기만 하면 꺼지는 촛불(틀릴 수 없음) → 열쇠 별 없음 (2·3단계는 숫자 차례)
-      const ok = await ctx.win({ big, msg: U.josa(hero[1], "아/야") + " 생일 축하해!", say: "생일 축하해!" });
+      const ok = await ctx.win({ big, msg: U.josa(hero[0], "아/야") + " 생일 축하해!", say: "생일 축하해!" });
       if (ok) this.next(ctx);
     };
   },

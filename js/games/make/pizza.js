@@ -920,7 +920,7 @@ void main(){
       this.placed++;
       this.noGain = 0;
       if (this.placed >= 3 && !this.go.classList.contains("on")) {
-        this.go.classList.add("on");
+        this.show(this.go);
         this.ctx.after(600, () => this.phase === "tops" && this.guide("오븐에 쏙 넣어요!"));
       }
       if (this.tops.length >= 34) this.toCarry();
@@ -1011,7 +1011,7 @@ void main(){
       this.ctx.after(2200, () => {
         this.rot = 0;
         this.snap = this.photo();
-        this.cam.classList.add("on");
+        this.show(this.cam);
         this.an.forEach((a, i) => (a.set("wow", 2), this.ctx.after(i * 150, () => a.hop(1.5))));
         const f = this.findFace();
         if (f) {
@@ -1412,8 +1412,9 @@ void main(){
       im.alt = "";
       card.append(im, U.el("i", "", this.saved ? KP.ui("check", "✅") : KP.ui("camera", "📸")));
       this.host.appendChild(card);
+      this.show(card);
       A.sfx("whoosh");
-      this.ctx.tap(card, () => this.save(card));
+      this.ctx.tap(card, (e) => this.meant(e, card) && this.save(card));
       if (!this.saved) this.guide("사진을 찰칵!");
       this.ctx.after(this.saved ? 1800 : 6500, () => this.finish());
     }
@@ -1509,8 +1510,17 @@ void main(){
         this.move(ox, oy, x, y);
       });
       ["pointerup", "pointercancel", "lostpointercapture"].forEach((n) => this.cv.addEventListener(n, (e) => this.finger && this.finger.id === e.pointerId && this.up()));
-      this.ctx.tap(this.go, () => this.toCarry());
-      this.ctx.tap(this.cam, () => this.save(this.cam));
+      this.host.addEventListener("pointerdown", () => (this.pressAt = performance.now()), true);
+      this.ctx.tap(this.go, (e) => this.meant(e, this.go) && this.toCarry());
+      this.ctx.tap(this.cam, (e) => this.meant(e, this.cam) && this.save(this.cam));
+    }
+    show(btn) {
+      btn.shownAt = performance.now();
+      btn.classList.add("on");
+    }
+    /** 단추가 나타나기 전부터 누르고 있던 손가락이면 무시 (손을 뗄 때의 click 이 막 나타난 단추에 닿음) */
+    meant(e, btn) {
+      return !e.isTrusted || e.pointerType === "" || (this.pressAt || 0) >= btn.shownAt;
     }
     /** 손님을 누르면 언제든 까르르 */
     tickle(x, y) {

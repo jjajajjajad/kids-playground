@@ -1,4 +1,7 @@
-/* 풍선 터뜨리기 — CSS로 그린 진짜 풍선이 흔들흔들 올라온다. 콕! 누르면 팡!
+/* 풍선 터뜨리기 — 점토 공원에서 점토 풍선이 흔들흔들 올라온다. 콕! 누르면 팡!
+   - 점토 풍선 한 장(assets/balloon)을 색마다 한 번 물들여 씀(KP.toy, _toy.js)
+   - 10개째 풍선은 안 터지고 바람이 빠져 푸슈슈~ 온 하늘을 휘젓다가 강아지 머리에 모자처럼 털썩 (이 놀이만의 웃긴 순간)
+   - 강아지는 풍선보다 앞에 앉음(풍선은 강아지 뒤에서 떠오름, 누르기는 그대로 통과)
    - 풍선 크기에 따라 터지는 소리 높이가 다름 (큰 풍선 = 낮은 소리)
    - 특별 풍선: 🎁 선물 풍선(동물 친구가 튀어나와 이름을 말함), ⭐ 별 풍선(+3)
    - 10개마다 축하 / 1단계: 느리고 적게 → 3단계: 빠르고 많이
@@ -12,78 +15,80 @@ KP.game({
   cat: "play",
   levels: 3,
   score: "🎈",
+  art: "clay",
   setup(ctx) {
     const U = KP.u,
       A = KP.audio;
     KP.css("balloon", `
       .bl-field{flex:1;min-height:0;position:relative;margin:0 12px 12px;border-radius:24px;overflow:hidden;touch-action:none;
-        background:linear-gradient(180deg,#7cc8ff 0%,#b5e2ff 55%,#e3f6ff 100%);box-shadow:var(--shadow)}
-      .bl-sun{position:absolute;right:6%;top:7%;width:clamp(60px,9vw,110px);aspect-ratio:1;border-radius:50%;
-        background:radial-gradient(circle,#fff6b0 0 45%,#ffd84a 70%,rgba(255,216,74,0) 72%);box-shadow:0 0 60px 20px rgba(255,236,140,.55);animation:bl-sun 6s ease-in-out infinite}
-      @keyframes bl-sun{50%{transform:scale(1.07)}}
-      .bl-cloud{position:absolute;height:clamp(26px,4vw,44px);width:clamp(90px,14vw,170px);border-radius:999px;background:#fff;opacity:.9;
-        box-shadow:clamp(20px,3vw,40px) calc(clamp(10px,1.6vw,20px)*-1) 0 4px #fff;animation:bl-cloud linear infinite}
+        background:#a9d8ee url(assets/balloon/bg-sky.webp) 50% 100%/cover no-repeat;box-shadow:var(--shadow)}
+      .bl-sun{position:absolute;left:4%;top:5%;width:clamp(70px,17vmin,130px);aspect-ratio:1;pointer-events:none;animation:bl-sun 6s ease-in-out infinite}
+      .bl-sun .e,.bl-cloud .e{width:100%;height:100%;display:block}
+      @keyframes bl-sun{50%{transform:scale(1.06) rotate(8deg)}}
+      .bl-cloud{position:absolute;left:0;width:clamp(80px,19vmin,150px);aspect-ratio:1;pointer-events:none;animation:bl-cloud linear infinite}
       @keyframes bl-cloud{from{transform:translateX(-30vw)}to{transform:translateX(120vw)}}
-      .bl-hill{position:absolute;bottom:-60px;border-radius:50%;background:linear-gradient(#8fdc7a,#5fbf5a)}
+      .bl-tuft{position:absolute;bottom:-1.5%;width:clamp(90px,24vmin,190px);z-index:4;pointer-events:none}
+      .bl-dog{--fs:clamp(104px,31vmin,235px);left:7%;bottom:3%;z-index:3}
       .bl-b{position:absolute;left:0;top:0;width:var(--w);height:calc(var(--w)*1.2);cursor:pointer;z-index:2;will-change:translate,rotate}
       .bl-b.hintGlow{position:absolute;border-radius:50%}
-      .bl-body{position:absolute;inset:0;border-radius:50% 50% 46% 46%/56% 56% 44% 44%;
-        background:radial-gradient(circle at 33% 27%,var(--l) 0 7%,var(--c) 45%,var(--d) 100%);
-        box-shadow:inset -7px -10px 16px rgba(0,0,0,.16),0 8px 16px rgba(30,60,120,.15)}
-      .bl-body::before{content:"";position:absolute;left:17%;top:11%;width:21%;height:30%;border-radius:50%;background:rgba(255,255,255,.72);transform:rotate(26deg);filter:blur(1px)}
-      .bl-body::after{content:"";position:absolute;left:41%;top:12%;width:7%;height:7%;border-radius:50%;background:rgba(255,255,255,.75)}
-      .bl-knot{position:absolute;left:50%;bottom:-6%;width:16%;height:9%;margin-left:-8%;background:var(--d);clip-path:polygon(50% 0,92% 100%,8% 100%);border-radius:3px}
-      .bl-str{position:absolute;left:50%;top:102%;width:30px;margin-left:-15px;height:calc(var(--w)*.95);pointer-events:none;transform-origin:50% 0;animation:bl-sway 1.6s ease-in-out infinite alternate}
-      .bl-str path{fill:none;stroke:rgba(80,90,130,.55);stroke-width:2;stroke-linecap:round}
+      .bl-body{position:absolute;inset:0;transform-origin:50% 45%}
       @keyframes bl-sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
-      .bl-gift{position:absolute;left:50%;top:calc(102% + var(--w)*.8);font-size:calc(var(--w)*.48);margin-left:calc(var(--w)*-.24);line-height:1;pointer-events:none;animation:bl-sway 1.6s ease-in-out infinite alternate-reverse}
-      .bl-star{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*.5);pointer-events:none;animation:bl-twk 1s ease-in-out infinite}
-      .bl-b.star .bl-body{box-shadow:inset -7px -10px 16px rgba(0,0,0,.12),0 0 26px 6px rgba(255,220,80,.7)}
+      .bl-gift{position:absolute;left:50%;top:calc(var(--w)*1.5);width:calc(var(--w)*.62);height:calc(var(--w)*.62);margin-left:calc(var(--w)*-.36);transform-origin:50% 0;pointer-events:none;animation:bl-sway 1.6s ease-in-out infinite alternate-reverse}
+      .bl-gift .e,.bl-star .e{width:100%;height:100%;display:block}
+      .bl-star{position:absolute;left:21%;top:19%;width:58%;aspect-ratio:1;pointer-events:none;animation:bl-twk 1s ease-in-out infinite}
+      .bl-b.star::before{content:"";position:absolute;inset:-22% -28%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,232,130,.85),rgba(255,226,110,.35) 72%,transparent)}
       @keyframes bl-twk{50%{transform:scale(1.15) rotate(10deg)}}
-      .bl-shard{position:absolute;width:var(--s);height:var(--s);background:var(--c);clip-path:polygon(50% 0,100% 70%,20% 100%);pointer-events:none;z-index:4;
-        animation:bl-shard .7s cubic-bezier(.2,.7,.4,1) forwards}
-      @keyframes bl-shard{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
-      .bl-ring{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:4px solid var(--c);pointer-events:none;z-index:4;animation:bl-ring .45s ease-out forwards}
-      @keyframes bl-ring{to{transform:scale(var(--k));opacity:0}}
+      .bl-shard{position:absolute;width:var(--s);height:calc(var(--s)*.8);border-radius:58% 42% 50% 50%/55% 60% 40% 45%;background:linear-gradient(150deg,var(--l),var(--c) 38%,var(--d));pointer-events:none;z-index:4;
+        animation:bl-shard .75s cubic-bezier(.2,.7,.4,1) forwards}
+      @keyframes bl-shard{70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rt)) scale(.6);opacity:0}}
+      .bl-fly{position:absolute;left:0;top:0;width:var(--w);height:calc(var(--w)*1.2);z-index:5;pointer-events:none;transform-origin:50% 50%}
       .bl-pang{position:absolute;font-size:clamp(28px,4.4vw,46px);color:#fff;-webkit-text-stroke:2px var(--d);paint-order:stroke;text-shadow:0 3px 0 var(--d);pointer-events:none;z-index:5;
         transform:translate(-50%,-50%);animation:bl-pang .7s cubic-bezier(.2,1.6,.4,1) forwards}
       @keyframes bl-pang{0%{transform:translate(-50%,-50%) scale(.3)}40%{transform:translate(-50%,-80%) scale(1.15)}100%{transform:translate(-50%,-120%) scale(1);opacity:0}}
-      .bl-order{position:absolute;left:10px;top:10px;z-index:7;display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:6px 18px 6px 10px;
-        box-shadow:0 5px 0 rgba(31,111,208,.25);font-size:clamp(20px,3vw,28px);color:var(--ink);pointer-events:none}
-      .bl-order i{display:block;width:clamp(26px,3.6vw,36px);height:clamp(32px,4.4vw,44px);border-radius:50% 50% 46% 46%/56% 56% 44% 44%;
-        background:radial-gradient(circle at 33% 27%,var(--l) 0 7%,var(--c) 45%,var(--d) 100%)}
+      .bl-order{position:absolute;left:50%;top:10px;translate:-50% 0;z-index:7;display:flex;align-items:center;gap:10px;background:linear-gradient(#fffaf0,#fbeccd);border-radius:22px;padding:6px 20px 8px 12px;
+        box-shadow:0 5px 0 #d9b98a,0 9px 12px rgba(60,35,15,.22);font-size:clamp(20px,3vw,28px);color:var(--ink);white-space:nowrap;pointer-events:none}
+      .bl-order[hidden]{display:none}
+      .bl-order i{display:block;position:relative;width:clamp(30px,3.9vw,40px);aspect-ratio:1/1.5}
       .bl-order.pop{animation:popBig .4s cubic-bezier(.2,1.6,.4,1)}
       .bl-b.no .bl-body{animation:bl-no .45s}
       @keyframes bl-no{25%{transform:translateX(-10%) rotate(-8deg)}75%{transform:translateX(10%) rotate(8deg)}}
-      .bl-friend{position:absolute;font-size:clamp(90px,15vw,150px);line-height:1;z-index:6;pointer-events:none;transform:translate(-50%,-50%);
-        animation:bl-friend 2.3s cubic-bezier(.2,1.4,.4,1) forwards;filter:drop-shadow(0 8px 6px rgba(0,0,0,.18))}
-      .bl-friend b{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:.26em;font-weight:400;color:#fff;background:var(--coral);padding:2px 12px;border-radius:999px;white-space:nowrap}
+      .bl-friend .e{display:block;width:1em;height:1em;object-fit:contain}
+      .bl-friend{position:absolute;font-size:clamp(110px,30vmin,210px);line-height:1;z-index:6;pointer-events:none;transform:translate(-50%,-50%);
+        animation:bl-friend 2.3s cubic-bezier(.2,1.4,.4,1) forwards}
+      .bl-friend b{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:max(20px,.17em);font-weight:400;color:var(--ink);background:#fff7e3;box-shadow:0 4px 0 #d9b98a;padding:3px 16px;border-radius:999px;white-space:nowrap}
       @keyframes bl-friend{0%{transform:translate(-50%,-50%) scale(.1) rotate(-30deg)}25%{transform:translate(-50%,-70%) scale(1.15) rotate(6deg)}35%{transform:translate(-50%,-62%) scale(1) rotate(0)}
         80%{transform:translate(-50%,-62%) scale(1);opacity:1}100%{transform:translate(-50%,-130%) scale(.7);opacity:0}}
     `);
     const field = U.el("div", "bl-field");
     field.innerHTML =
-      '<div class="bl-sun"></div>' +
-      '<div class="bl-cloud" style="top:12%;animation-duration:70s;animation-delay:-20s"></div>' +
-      '<div class="bl-cloud" style="top:32%;animation-duration:95s;animation-delay:-70s;transform:scale(.7)"></div>' +
-      '<div class="bl-hill" style="left:-10%;width:70%;height:150px"></div>' +
-      '<div class="bl-hill" style="right:-15%;width:75%;height:130px;background:linear-gradient(#a6e58f,#6cc764)"></div>';
+      '<div class="bl-sun">' + KP.E("☀️") + "</div>" +
+      '<div class="bl-cloud" style="top:3%;animation-duration:70s;animation-delay:-34s">' + KP.E("☁️") + "</div>" +
+      '<div class="bl-cloud" style="top:19%;animation-duration:95s;animation-delay:-80s;scale:.7">' + KP.E("☁️") + "</div>" +
+      [["31%", 1], ["58%", -1], ["84%", 1]].map((t) => '<img class="bl-tuft" alt="" draggable="false" src="assets/fruit/grass.webp" style="left:' + t[0] + ";scale:" + t[1] + ' 1">').join("");
+    const dog = KP.toy.friend("dog", "bl-dog");
+    field.appendChild(dog);
     const order = U.el("div", "bl-order");
     order.hidden = true;
     field.appendChild(order);
     ctx.body.appendChild(field);
     ctx.field = field;
     ctx.orderEl = order;
+    ctx.dog = dog;
 
     // [색, 밝은색, 어두운색, 이름(꾸밈), 이름(색)] — 이름은 3단계 '색 주문'용 (같은 색 풍선 colorpop 과 같은 말)
     ctx.COLORS = [
-      ["#ff4d5e", "#ffb3ba", "#c81e3a", "빨간", "빨간색"], ["#ff9a2e", "#ffd6a3", "#d06a00", "주황", "주황색"], ["#ffd23f", "#fff3b0", "#d6a400", "노란", "노란색"],
+      ["#f5363f", "#ffaaa6", "#b8182a", "빨간", "빨간색"], ["#ff9a2e", "#ffd6a3", "#d06a00", "주황", "주황색"], ["#ffd23f", "#fff3b0", "#d6a400", "노란", "노란색"],
       ["#3ccf6e", "#b9f5cd", "#1f9a4c", "초록", "초록색"], ["#3aa0ff", "#bfe0ff", "#1f6fd0", "파란", "파란색"], ["#9a6bff", "#ddd0ff", "#6a3fd4", "보라", "보라색"], ["#ff6fb5", "#ffd0e7", "#d33f8a", "분홍", "분홍색"],
     ];
     ctx.FRIENDS = [
       ["🐶", "강아지"], ["🐱", "고양이"], ["🐰", "토끼"], ["🐻", "곰돌이"], ["🐼", "판다"], ["🦁", "사자"], ["🐯", "호랑이"],
-      ["🐵", "원숭이"], ["🐷", "돼지"], ["🦊", "여우"], ["🐨", "코알라"], ["🐸", "개구리"], ["🐧", "펭귄"], ["🦄", "유니콘"], ["🦖", "공룡"],
+      ["🐵", "원숭이"], ["🐷", "돼지"], ["🦊", "여우"], ["🐨", "코알라"], ["🐸", "개구리"], ["🐧", "펭귄"], ["🦖", "공룡"], ["🦆", "오리"],
     ];
+    // 온몸 그림이 있는 친구는 만세하는 점토 인형으로, 나머지는 점토 얼굴
+    const BODY = { "🐶": "dog", "🐱": "cat", "🐰": "rabbit", "🐻": "bear", "🦁": "lion", "🐷": "pig" };
+    // 별 풍선: 밤하늘색 풍선에 노란 별 (노란 풍선과 헷갈리지 않게)
+    const NIGHT = ["#3f4fae", "#a9b6f5", "#27307a"];
+    ctx.COLORS.concat([NIGHT]).forEach((c) => KP.toy.tint(c).catch(() => {})); // 색마다 한 번 미리 만들어 둠
 
     /* ---------- 소리 ---------- */
     const PENTA = ["C6", "A5", "G5", "E5", "D5", "C5", "A4", "G4"];
@@ -105,15 +110,15 @@ KP.game({
       const base = U.clamp(Math.min(W, H) * 0.2, 78, 140);
       const w = Math.max(78, Math.round(base * U.randf(lv === 3 ? 0.8 : 0.9, 1.15) * (kind ? 1.08 : 1))); // 폰 가로 3단계도 78px 이상
       // 색 주문 중에는 부르는 색이 절반쯤
-      const col = kind === "star" ? ["#ffcf33", "#fff6c4", "#e09a00"] : ctx.order && Math.random() < 0.45 ? ctx.order : U.pick(ctx.COLORS);
+      const col = kind === "star" ? NIGHT : ctx.order && Math.random() < 0.45 ? ctx.order : U.pick(ctx.COLORS);
       const el = U.el("div", "bl-b" + (kind ? " " + kind : ""));
       el.dataset.tap = "1";
       el.style.cssText = "--w:" + w + "px;--c:" + col[0] + ";--l:" + col[1] + ";--d:" + col[2];
       el.innerHTML =
-        '<div class="bl-body"></div><div class="bl-knot"></div>' +
-        '<svg class="bl-str" viewBox="0 0 30 100" preserveAspectRatio="none"><path d="M15 0 C 4 20, 26 40, 15 60 S 6 85, 15 100"/></svg>' +
+        '<div class="bl-body">' +
         (kind === "gift" ? '<div class="bl-gift">' + KP.E("🎁") + "</div>" : "") +
-        (kind === "star" ? '<div class="bl-star">' + KP.E("⭐") + "</div>" : "");
+        (kind === "star" ? '<div class="bl-star">' + KP.E("⭐") + "</div>" : "") + "</div>";
+      el.firstChild.prepend(KP.toy.ball(col));
       const speed = [55, 78, 105][lv - 1] * U.randf(0.85, 1.2) * (H / 650 + 0.4);
       const b = { id: ++uid, el, w, h: w * 1.2, col, kind, x0: U.randf(w * 0.6, W - w * 0.6), y: H + 20, speed, ph: Math.random() * 6.28, amp: U.randf(8, 26), fq: U.randf(0.7, 1.3), x: 0, dead: false };
       ctx.fast(el, (e) => {
@@ -130,6 +135,7 @@ KP.game({
       b.el.style.setProperty("--c", col[0]);
       b.el.style.setProperty("--l", col[1]);
       b.el.style.setProperty("--d", col[2]);
+      KP.toy.paint(U.$(".ty-ball", b.el), col);
     };
     ctx.burst = (b, cx, cy) => {
       const n = 10;
@@ -137,21 +143,42 @@ KP.game({
         const a = (i / n) * 6.28 + Math.random() * 0.4,
           d = b.w * U.randf(0.6, 1.1);
         const s = U.el("div", "bl-shard");
-        s.style.cssText = "left:" + cx + "px;top:" + cy + "px;--s:" + Math.round(b.w * U.randf(0.12, 0.2)) + "px;--c:" + b.col[0] +
-          ";--dx:" + Math.cos(a) * d + "px;--dy:" + (Math.sin(a) * d + 30) + "px;--r:" + U.rand(540) + "deg";
+        s.style.cssText = "left:" + cx + "px;top:" + cy + "px;--s:" + Math.round(b.w * U.randf(0.12, 0.2)) + "px;--c:" + b.col[0] + ";--l:" + b.col[1] + ";--d:" + b.col[2] +
+          ";--dx:" + Math.cos(a) * d + "px;--dy:" + (Math.sin(a) * d + 30) + "px;--rt:" + U.rand(540) + "deg";
         field.appendChild(s);
         ctx.after(750, () => s.remove());
       }
-      const r = U.el("div", "bl-ring");
-      r.style.cssText = "left:" + cx + "px;top:" + cy + "px;--c:" + b.col[1] + ";--k:" + b.w / 9;
-      field.appendChild(r);
       const t = U.el("div", "bl-pang", U.pick(["팡!", "펑!", "빵!", "팡!"]));
       t.style.cssText = "left:" + cx + "px;top:" + cy + "px;--d:" + b.col[2];
       field.appendChild(t);
-      ctx.after(800, () => {
-        r.remove();
-        t.remove();
+      ctx.after(800, () => t.remove());
+    };
+    /* 10개째: 바람 빠진 풍선이 푸슈슈~ 휘젓고 다니다 강아지 머리에 털썩 */
+    ctx.fart = (b, cx, cy) => {
+      const W = field.clientWidth,
+        H = field.clientHeight,
+        w = b.w;
+      const el = U.el("div", "bl-fly");
+      el.style.setProperty("--w", w + "px");
+      el.appendChild(KP.toy.ball(b.col));
+      field.appendChild(el);
+      const dw = dog.offsetWidth;
+      const hx = dog.offsetLeft + dw * 0.5,
+        hy = dog.offsetTop + dw * 0.05;
+      const side = cx < W / 2 ? 1 : -1;
+      const P = [[cx, cy, 0, 1], [U.clamp(cx + side * W * 0.3, w, W - w), H * 0.2, 150, 0.92], [U.clamp(cx - side * W * 0.25, w, W - w), H * 0.42, 330, 0.78],
+        [U.clamp(cx + side * W * 0.36, w, W - w), H * 0.55, 560, 0.64], [W * 0.42, H * 0.16, 790, 0.52], [hx, hy - 60, 900, 0.44], [hx, hy, 900, 0.44]];
+      const T = [0, 0.18, 0.36, 0.55, 0.76, 0.93, 1];
+      const kf = P.map((q, i) => ({ transform: "translate(" + (q[0] - w / 2) + "px," + (q[1] - w * 0.6) + "px) rotate(" + q[2] + "deg) scale(" + q[3] + "," + (i === 6 ? 0.3 : q[3]) + ")", offset: T[i], easing: "ease-in-out" }));
+      if (el.animate) el.animate(kf, { duration: 1350, fill: "forwards" });
+      else el.style.transform = kf[6].transform;
+      for (let i = 0; i < 9; i++) A.tone(520 - i * 42 + (i % 2) * 70, { to: 300 - i * 24, dur: 0.13, vol: 0.14, when: i * 0.135 });
+      A.noise({ dur: 1.2, vol: 0.1, hp: 1800 });
+      ctx.after(1350, () => {
+        A.sfx("boing");
+        dog.cheer(ctx, 1900);
       });
+      ctx.after(3300, () => el.remove());
     };
 
     ctx.pop = (b) => {
@@ -171,19 +198,21 @@ KP.game({
         cy = b.y + b.h / 2;
       b.el.remove();
       ctx.popSound(b.w);
-      ctx.burst(b, cx, cy);
-      let add = 1;
+      const add = b.kind === "star" ? 3 : 1;
+      const full = Math.floor((ctx.count + add) / 10) > Math.floor(ctx.count / 10); // 이번에 10개가 참
+      if (full && b.kind !== "gift") ctx.fart(b, cx, cy);
+      else ctx.burst(b, cx, cy);
+      if (!full && Math.random() < 0.34) dog.cheer(ctx, 700);
       if (b.kind === "star") {
-        add = 3;
         A.sfx("sparkle");
         const t = U.el("div", "bl-pang", "+3");
-        t.style.cssText = "left:" + cx + "px;top:" + (cy - b.w * 0.5) + "px;--d:#e09a00;font-size:clamp(40px,6vw,64px)";
+        t.style.cssText = "left:" + cx + "px;top:" + (cy - b.w * 0.5) + "px;--d:#c98500;font-size:clamp(40px,6vw,64px)";
         field.appendChild(t);
         ctx.after(800, () => t.remove());
         KP.voice.say("반짝 별 풍선! 세 개!");
       } else if (b.kind === "gift") {
         const [em, name] = U.pick(ctx.FRIENDS);
-        const f = U.el("div", "bl-friend", KP.E(em) + "<b>" + name + "</b>");
+        const f = U.el("div", "bl-friend", (BODY[em] ? '<img class="e" alt="" draggable="false" src="assets/blocks/f-' + BODY[em] + '-cheer.webp">' : KP.E(em)) + "<b>" + name + "</b>");
         const fx = U.clamp(cx, 80, field.clientWidth - 80),
           fy = U.clamp(cy + b.w * 0.6, 110, field.clientHeight - 80);
         f.style.left = fx + "px";
@@ -193,17 +222,18 @@ KP.game({
         ctx.after(120, () => A.sfx("levelup"));
         KP.voice.say("짠! " + name + "!");
       }
-      const prev = ctx.count;
       ctx.count += add;
       ctx.score.add(add);
-      if (Math.floor(ctx.count / 10) > Math.floor(prev / 10)) {
+      if (full) {
         ctx.ms++;
         const big = ctx.ms % 3 === 0;
         // 열쇠 별: 1·2단계는 누르기만 하는 판 → 없음. 3단계는 색 주문에서 3개 이상 골라 터뜨린 판만
         const judged = ctx.orderPops >= 3;
         ctx.setOrder(null);
-        ctx.after(b.kind === "gift" ? 1300 : 250, () => (judged || ctx.noStar(), ctx.win({ big, msg: big ? "{부름} 풍선 대장!" : ctx.count + "개 팡팡!", say: big ? "" : ctx.count <= 100 ? KP.u.numSino(ctx.count) + "! 우와!" : "우와아!" })));
-      } else if (ctx.level === 3 && !ctx.order && ctx.count % 10 >= 5) ctx.setOrder(U.pick(ctx.COLORS.filter((c) => c !== ctx.lastOrder)));
+        ctx.full = true; // 축하가 끝나기 전에는 색 주문을 새로 내지 않음 (주문 말이 축하 말에 잘림)
+        const n = ctx.count; // 축하를 기다리는 사이 더 터뜨려도 말은 이때 수로
+        ctx.after(b.kind === "gift" ? 1300 : 1750, () => (judged || ctx.noStar(), ctx.win({ big, msg: big ? "{부름} 풍선 대장!" : n + "개 팡팡!", say: big ? "" : n <= 100 ? KP.u.numSino(n) + "! 우와!" : "우와아!" }).then(() => (ctx.full = false))));
+      } else if (ctx.level === 3 && !ctx.order && !ctx.full && ctx.count % 10 >= 5) ctx.setOrder(U.pick(ctx.COLORS.filter((c) => c !== ctx.lastOrder)));
     };
     // 힌트: 가장 아래 풍선 (색 주문 중에는 부르는 색만 — 정답을 가리키는 셈이라 answer, 가리킨 판은 열쇠 별 없음)
     // answer 는 색 주문 중에만: 늘 answer 면 3단계 앞 5개(마구 터뜨리기)에서 가리킨 손가락이 뒤 색 주문 판의 별까지 막았음
@@ -226,6 +256,7 @@ KP.game({
       if (!c) return;
       ctx.lastOrder = c;
       ctx.orderEl.innerHTML = '<i style="--c:' + c[0] + ";--l:" + c[1] + ";--d:" + c[2] + '"></i><span>' + c[3] + " 풍선만!</span>";
+      ctx.orderEl.firstChild.appendChild(KP.toy.ball(c));
       U.replay(ctx.orderEl, "pop");
       A.sfx("sparkle");
       ctx.say(c[3] + " 풍선만 콕! 터뜨려요! 🎈");
@@ -235,6 +266,9 @@ KP.game({
       const t = now / 1000;
       const W = field.clientWidth,
         H = field.clientHeight;
+      // 화면을 돌리면 풍선 자리를 새 폭에 맞게 (예전엔 모두 오른쪽 끝에 겹쳐 몰림)
+      if (ctx.fw && ctx.fw !== W) ctx.balloons.forEach((b) => (b.x0 *= W / ctx.fw));
+      ctx.fw = W;
       const lv = ctx.level;
       const maxN = [5, 7, 9][lv - 1];
       ctx.spawnT -= dt;
@@ -266,8 +300,11 @@ KP.game({
     };
   },
   start(ctx) {
-    ctx.field.querySelectorAll(".bl-b,.bl-shard,.bl-ring,.bl-pang,.bl-friend").forEach((e) => e.remove());
+    ctx.field.querySelectorAll(".bl-b,.bl-shard,.bl-fly,.bl-pang,.bl-friend").forEach((e) => e.remove());
+    ctx.dog.calm();
+    ctx.full = false;
     ctx.balloons = [];
+    ctx.fw = 0;
     ctx.count = 0;
     ctx.ms = 0;
     ctx.lastOrder = null;
@@ -280,6 +317,7 @@ KP.game({
       [0.35, 0.6, 0.85].forEach((p, i) => {
         const b = ctx.make(i === 1 ? "gift" : null);
         b.y = H * p;
+        b.x0 = KP.toy.beside(ctx.dog, b.x0, b.w, ctx.field.clientWidth);
       });
       ctx.loop((dt, now) => ctx.frame(dt, now));
     });

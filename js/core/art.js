@@ -43,26 +43,61 @@
     const m = MAP();
     return m[g] || m[g.replace(/️/g, "")] || null;
   }
-  /** 그림 파일 경로 (없으면 null) */
-  KP.esrc = (ch) => {
+  /* ---- 점토 그림 스위치 (놀이별, 2026-12-25) — 사용법 docs/CLAY_STYLE.md 13장 ----
+     KP.game({ art: "clay" }) 인 놀이가 열려 있는 동안만 KP.E·KP.Eel·KP.esrc·KP.eImage·KP.drawE·KP.loadE 가
+     assets/clay/<슬러그>.webp 를 씀(목록 KP.ECLAY 는 빌드가 넣음). 없는 그림은 SVG.
+     - 클래스 칸에 "flat" 이 들어 있으면 늘 SVG (단추·그림자·색 가면)
+     - 놀이 틀(말풍선·축하·문지기·설정 등 js/core)은 늘 SVG 인 KP.Ef 를 씀
+     - 켜고 끄는 곳은 ui.js 의 KP.open·leave 뿐. 열 때 한 번 정하므로 한 판 도중에 화풍이 바뀌지 않음 */
+  let clay = false,
+    claySet = null;
+  const isFlat = (cls) => /(^|\s)flat(\s|$)/.test(cls || "");
+  const clayHas = (f) => (claySet = claySet || new Set(KP.ECLAY || [])).has(f);
+  const fileOf = (f, cls) => (clay && !isFlat(cls) && clayHas(f) ? "assets/clay/" + f + ".webp" : "assets/e/" + f + ".svg");
+  KP._clay = (on) => (clay = !!on && hasWebp());
+  /** 지금 점토 그림을 쓰는 놀이이고, 준 그림이 모두 점토로 있나 — 배열 또는 문자열 */
+  KP.clayAll = (list) => {
+    const gs = [].concat(list).reduce((a, s) => a.concat(graphemes(String(s))), []).filter((g) => lookup(g) || /\p{Extended_Pictographic}/u.test(g));
+    return clay && gs.length > 0 && gs.every((g) => clayHas(lookup(g)));
+  };
+  /** 한 문제의 그림을 한 화풍으로: 모두 점토로 있으면 "", 하나라도 없으면 "flat" → KP.E(그림, KP.clayCls(이 문제의 그림들)) */
+  KP.clayCls = (list) => (KP.clayAll(list) ? "" : "flat");
+  /** 화면에 남은 점토 그림을 SVG 로 되돌림 (점토를 안 쓰는 놀이를 열 때 ui.js 가 부름 — 늦게 끝난 옛 동작이 섞어 놓은 것까지) */
+  const unclay = (im) => {
+    const f = im.getAttribute("data-clay");
+    im.removeAttribute("data-clay");
+    im.src = "assets/e/" + f + ".svg";
+  };
+  KP._unclay = (root) => root.querySelectorAll("img[data-clay]").forEach(unclay);
+  // 점토 그림을 못 읽으면(오프라인 저장 실패 등) SVG 로
+  document.addEventListener("error", (e) => e.target && e.target.matches && e.target.matches("img[data-clay]") && unclay(e.target), true);
+
+  /** 그림 파일 경로 (없으면 null). cls 에 "flat" → 늘 SVG */
+  KP.esrc = (ch, cls) => {
     const f = lookup(ch);
-    return f ? "assets/e/" + f + ".svg" : null;
+    return f ? fileOf(f, cls) : null;
   };
   /** 이모지가 섞인 문자열 → HTML (이모지는 <img>, 나머지는 글자 그대로)
    *  pre: 홈 화면용 — 미리 구운 그림(assets/ep/*.webp, 192px)이 있으면 그걸 씀. SVG 는 흐림 효과가 많아 켤 때마다 그리는 비용이 큼.
-   *  크게 보이는 곳(큰 카드 hero 등)에는 쓰지 말 것(192px 라 흐려짐) */
+   *  크게 보이는 곳(큰 카드 hero 등)에는 쓰지 말 것(192px 라 흐려짐)
+   *  점토 놀이 안에서는 점토 그림 — 늘 SVG 여야 하면 cls 에 "flat" */
   KP.E = (str, cls = "", pre = false) => {
     if (str == null) return "";
     let out = "";
     const P = pre && webp && KP.EPRE;
     for (const g of graphemes(String(str))) {
       const f = lookup(g);
-      if (f) out += '<img class="e ' + cls + '" src="' + (P && P[f] ? "assets/ep/" + f + ".webp" : "assets/e/" + f + ".svg") + '" alt="" draggable="false">';
+      if (f) {
+        const src = P && P[f] ? "assets/ep/" + f + ".webp" : fileOf(f, pre ? "flat" : cls);
+        out += '<img class="e ' + cls + '"' + (src.startsWith("assets/clay/") ? ' data-clay="' + f + '"' : "") + ' src="' + src + '" alt="" draggable="false">';
+      }
       else if (/\p{Extended_Pictographic}/u.test(g)) out += '<span class="e et ' + cls + '">' + g + "</span>";
       else out += g.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
     }
     return out;
   };
+  /** 늘 SVG — 놀이 틀·단추·안내처럼 점토로 바뀌면 안 되는 곳 (js/core 는 이것을 씀) */
+  KP.Ef = (str, cls = "", pre = false) => KP.E(str, cls + " flat", pre);
   /** 홈 버튼 그림(2026-11-28, 힉스필드 스티커 그림 assets/icons/<key>.webp) — 없으면 이모지(KP.E pre)로.
    *  key: 놀이 id · "TAB-<탭 id>" · "stickers" · "gallery" · "TOP-music". 목록은 빌드가 KP.ICON_ART 로 넣음 */
   KP.art = (key, emoji, cls = "") =>
@@ -74,12 +109,12 @@
   KP.ui = (key, emoji, cls = "") =>
     KP.UI_ICONS && KP.UI_ICONS.includes(key)
       ? '<img class="e eui ' + cls + '" src="assets/ui/' + key + '.svg" alt="" draggable="false">'
-      : KP.E(emoji, cls);
+      : KP.Ef(emoji, cls);
   /** 이모지 하나를 담은 요소 */
   KP.Eel = (ch, cls = "") => {
     const span = document.createElement("span");
     span.className = "eb " + cls;
-    span.innerHTML = KP.E(ch);
+    span.innerHTML = KP.E(ch, isFlat(cls) ? "flat" : "");
     return span;
   };
 
@@ -115,8 +150,8 @@
 
   /* ---- 캔버스용 이미지 캐시 ---- */
   const cache = new Map();
-  KP.eImage = (ch) => {
-    const src = KP.esrc(ch);
+  KP.eImage = (ch, cls) => {
+    const src = KP.esrc(ch, cls);
     if (!src) return null;
     if (cache.has(src)) return cache.get(src);
     const im = new Image();
@@ -126,12 +161,12 @@
     return im;
   };
   /** 여러 그림을 미리 불러오기 → Promise */
-  KP.loadE = (chars) =>
+  KP.loadE = (chars, cls) =>
     Promise.all(
       chars.map(
         (ch) =>
           new Promise((res) => {
-            const im = KP.eImage(ch);
+            const im = KP.eImage(ch, cls);
             if (!im) return res();
             if (im.complete && im.naturalWidth) return res();
             im.addEventListener("load", res, { once: true });
@@ -163,9 +198,9 @@
     if (bmp.size > 240) bmp.delete(bmp.keys().next().value);
     return c;
   }
-  /** 캔버스에 그림 그리기 (가운데 기준) */
-  KP.drawE = (ctx, ch, x, y, size, rot = 0) => {
-    const im = KP.eImage(ch);
+  /** 캔버스에 그림 그리기 (가운데 기준). cls 에 "flat" → 늘 SVG */
+  KP.drawE = (ctx, ch, x, y, size, rot = 0, cls = "") => {
+    const im = KP.eImage(ch, cls);
     ctx.save();
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot);

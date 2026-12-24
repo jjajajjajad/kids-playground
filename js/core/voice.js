@@ -78,7 +78,12 @@
     return p;
   };
   const holding = () => holdP && performance.now() < holdUntil;
+  /** V.last: 가장 최근 말이 끝나면 resolve 되는 Promise (축하 화면이 앞 말을 자르지 않고 기다릴 때 씀) */
+  V.last = Promise.resolve();
   V.say = function (text, o = {}) {
+    return (V.last = say(text, o));
+  };
+  function say(text, o) {
     if (KP.who) text = KP.who(text); // "{부름}" → "동훈아," (아이 이름)
     if (holding()) {
       // 이름을 읽는 중: 보통 말은 이름 뒤에, 줄 서기 말은 미뤄 둔 말 뒤에 차례로
@@ -88,7 +93,7 @@
       return p;
     }
     return sayNow(text, o);
-  };
+  }
   function sayNow(text, o = {}) {
     // 말이 끝나면 resolve 되는 Promise (음성이 없어도 글자 수로 대략 기다림)
     return new Promise((resolve) => {

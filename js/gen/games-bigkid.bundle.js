@@ -4478,11 +4478,13 @@ KP.game({
    2단계: 4개 (두 종류 2개씩, 빈자리는 그대로, 점선 없음) · 보기 4개(남아 있는 것 1개 섞임)
    3단계: 6개 (남은 것들 자리도 섞임) · 보기 4개(같은 종류끼리)
    - 처음 안내가 끝나면 하나씩 통통 튀며 이름을 불러 줌 → 커튼 닫힘 "눈 감아요! 하나, 둘, 셋!" → 열림
-   - 보는 동안 그림을 누르면 통통 튀며 소리가 나고, 커튼이 닫혔을 때 누르면 🙈 가 "하나, 둘, 셋!"
+   - 보는 동안 그림을 누르면 통통 튀며 소리가 나고, 커튼이 닫혔을 때 누르면 인형이 폴짝
    - 3차 보강: 처음 안내도 짧게 "잘 봐요!"(기다리다 나간 기록이 있어 첫 문제까지 약 3초 줄임), 닫힌 커튼을 콕 누르면 바로 열림
      틀리면 고른 보기는 흐려지고, 두 번째 틀리면 빈자리에 사라진 것의 그림자
    - 보는 시간 줄이기(2차 보강): 열고 둘째 판부터 안내는 짧게 "잘 봐요!", 1·2단계는 이름 대신 통통+소리만 빠르게(3단계는 이름 그대로)
-   - 좁은 세로 화면 1단계(3개): 2+1 로 그림을 크게 */
+   - 좁은 세로 화면 1단계(3개): 2+1 로 그림을 크게
+   - 점토 장면(2026-12-25): 무대 위 나무 인형 극장(선반 + 점토 커튼). 커튼이 닫히면 인형이 눈을 감고 기다리고,
+     맞히면 물건을 숨긴 인형이 빈자리 뒤에서 쏙 올라오며 돌려줌. 한 판의 그림은 모두 한 화풍(KP.clayCls) */
 "use strict";
 KP.game({
   id: "missing",
@@ -4491,35 +4493,111 @@ KP.game({
   cat: "smart",
   levels: 3,
   score: "⭐",
+  art: "clay",
   setup(ctx) {
     const U = KP.u;
+    /** 그림의 발밑: 아래 빈칸 비율(fb)과 바닥에 닿는 자리(cx)·폭(w) — 선반에 뜨지 않게 놓고 그림자를 발에 맞춤 */
+    const feet = {};
+    ctx.foot = (src) =>
+      (feet[src] = feet[src] || new Promise((res) => {
+        const im = new Image(), no = { fb: 0.04, cx: 0.5, w: 0.6 };
+        im.onerror = () => res(no);
+        im.onload = () => {
+          try {
+            const S = 96, c = document.createElement("canvas"), g = c.getContext("2d");
+            c.width = c.height = S;
+            g.drawImage(im, 0, 0, S, S);
+            const a = g.getImageData(0, 0, S, S).data, on = (x, y) => a[(y * S + x) * 4 + 3] > 90;
+            let b = S - 1, l = S, r = 0;
+            const line = (y) => { for (let x = 0; x < S; x++) if (on(x, y)) return true; };
+            while (b > 0 && !line(b)) b--;
+            for (let y = b; y > b - 9 && y >= 0; y--) for (let x = 0; x < S; x++) if (on(x, y)) (l = Math.min(l, x)), (r = Math.max(r, x));
+            res(r > l ? { fb: (S - 1 - b) / S, cx: (l + r) / 2 / S, w: Math.max(0.2, (r - l) / S) } : no);
+          } catch (e) { res(no); }
+        };
+        im.src = src;
+      }));
+    ctx.stand = (el, em, cls) => ctx.foot(KP.esrc(em, cls)).then((f) => {
+      el.style.setProperty("--fb", f.fb.toFixed(3));
+      el.style.setProperty("--fx", (f.cx * 100).toFixed(1) + "%");
+      el.style.setProperty("--fw", (f.w * 100 + 14).toFixed(1) + "%");
+    });
     KP.css("missing", `
-      .msWrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:4px 12px 14px;gap:10px}
-      .msStage{position:relative;overflow:hidden;border-radius:30px;padding:clamp(14px,2.4vw,26px) clamp(14px,2.4vw,30px) clamp(26px,3.6vw,40px);background:linear-gradient(180deg,#fff9ea,#ffe9bf);box-shadow:0 10px 0 #d9a65a,0 14px 24px rgba(47,58,102,.12);max-width:100%}
-      .msStage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(16px,2.4vw,24px);background:linear-gradient(180deg,#c98a3c,#a96d26)}
-      .msRow{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--mg,14px)}
-      .msSpot{width:var(--ms,120px);height:var(--ms,120px);display:flex;align-items:center;justify-content:center;font-size:calc(var(--ms,120px)*.8);line-height:1;border-radius:24px;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
-      .msSpot.gap{border:4px dashed rgba(169,109,38,.45)}
-      .msSpot .eb{animation:itemIn .4s backwards cubic-bezier(.2,1.4,.4,1);animation-delay:calc(var(--i,0)*90ms)}
-      .msCur{position:absolute;top:0;bottom:0;width:51%;z-index:3;transition:transform .7s cubic-bezier(.5,0,.3,1);background:repeating-linear-gradient(90deg,#d2344a 0 18px,#b8213a 18px 30px,#e0485c 30px 40px);box-shadow:inset 0 -12px 0 #8e1529}
-      .msCur.l{left:0;transform:translateX(-102%);border-right:3px solid #8e1529}
-      .msCur.r{right:0;transform:translateX(102%);border-left:3px solid #8e1529}
+      .msWrap{--wood:url(assets/pizza/board.webp);--clay:url(assets/play-clay/table/clay-tile.webp);flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 12px 14px;gap:8px;
+        background:linear-gradient(180deg,rgba(255,226,180,.1),rgba(255,226,180,.24)),url(assets/play-clay/band/bg.jpg) 50% 78%/cover}
+      /* 나무 극장: 두꺼운 틀 + 안쪽 벽 + 선반 + 커튼 */
+      .msStage{--f:clamp(9px,1.5vw,18px);--v:clamp(16px,3.4vh,30px);position:relative;padding:calc(var(--f) + var(--v) * .35) var(--f) var(--f);border-radius:28px;max-width:100%;
+        background:linear-gradient(135deg,rgba(255,226,172,.8),rgba(240,170,92,.5) 35%,rgba(206,126,58,.5) 75%,rgba(120,60,20,.6)),var(--wood) 50% 42%/170%;
+        box-shadow:inset 4px 5px 5px rgba(255,240,210,.6),inset -6px -8px 9px rgba(96,46,12,.45),0 9px 0 #8a4f20,8px 22px 20px rgba(60,20,4,.4)}
+      .msIn{position:relative;overflow:hidden;border-radius:16px;padding:calc(var(--v) * .8 + 6px) clamp(18px,3.2vw,42px) 0;
+        background:var(--clay),radial-gradient(90% 100% at 40% 12%,#ffeec6,#f8d797 60%,#e6b46c)}
+      .msIn::after{content:"";position:absolute;inset:0;border-radius:16px;box-shadow:inset 9px 12px 14px rgba(110,54,12,.42),inset -4px 0 8px rgba(110,54,12,.25);pointer-events:none;z-index:1}
+      .msBack,.msPl{position:absolute;inset:0;pointer-events:none}
+      .msBack{z-index:0}
+      .msPl{z-index:1}
+      .msPl i{position:absolute;left:0;right:0;height:var(--pl,30px);
+        background:linear-gradient(180deg,rgba(255,232,184,.9) 0,rgba(255,220,164,.72) 38%,rgba(255,240,208,.95) 40%,rgba(240,172,94,.55) 50%,rgba(214,134,64,.55) 86%,rgba(120,58,18,.6)),var(--wood) 50% 42%/170%;box-shadow:0 9px 9px -2px rgba(96,44,8,.34)}
+      .msRow{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--rg,30px) var(--mg,14px);padding-bottom:var(--pl,30px)}
+      .msSpot{position:relative;width:var(--ms,120px);height:var(--ms,120px);display:flex;align-items:flex-end;justify-content:center;font-size:calc(var(--ms,120px)*.86);line-height:1;border-radius:24px}
+      .msSpot .eb{position:relative;display:block;width:1em;height:1em;margin-bottom:calc(var(--fb,.04) * -1em - var(--pl,30px) * .2);animation:itemIn .4s backwards cubic-bezier(.2,1.4,.4,1);animation-delay:calc(var(--i,0)*90ms)}
+      .msSpot .eb::before{content:"";position:absolute;left:var(--fx,50%);bottom:calc(var(--fb,.04) * 100%);width:var(--fw,70%);height:.12em;transform:translate(-44%,44%);border-radius:50%;background:radial-gradient(closest-side,rgba(80,36,6,.6),rgba(80,36,6,.32) 55%,rgba(80,36,6,0))}
+      .msSpot .e{position:relative;display:block;width:1em;height:1em}
+      .msSpot.jump{animation:none}
+      .msSpot.jump .e{animation:msJump .5s;transform-origin:50% 92%}
+      @keyframes msJump{12%{transform:scale(1.12,.84)}42%{transform:translateY(-15%) scale(.96,1.08)}70%{transform:scale(1.1,.88)}86%{transform:scale(.98,1.03)}}
+      .msSpot:active .e{transform:scale(1.1,.86)}
+      .msSpot.gap::after{content:"";position:absolute;inset:8% 6% 4%;border:4px dashed rgba(150,84,28,.6);border-radius:24px;background:rgba(255,248,226,.35)}
+      .msSpot.back .eb{animation:none}
+      .msSpot.back .e{animation:msGive 1s cubic-bezier(.4,0,.5,1) backwards;transform-origin:50% 92%}
+      @keyframes msGive{0%{transform:translateY(-46%) scale(.2) rotate(-40deg);opacity:0}25%{transform:translateY(-72%) scale(.8) rotate(12deg);opacity:1}45%{transform:translateY(-66%) scale(.85) rotate(-8deg)}66%{transform:translateY(0) scale(1.2,.76)}80%{transform:scale(.94,1.08)}90%{transform:scale(1.04,.97)}}
+      /* 빈자리 뒤에서 올라오는 숨긴 친구 — 칸 아래(선반)에서 잘림 */
+      .msThief{position:absolute;overflow:hidden}
+      .msThief img{position:absolute;left:50%;bottom:-20%;width:112%;margin-left:-56%;transform:translateY(105%);animation:msPeek 1.5s cubic-bezier(.3,1.3,.5,1) forwards}
+      @keyframes msPeek{22%{transform:translateY(0)}40%{transform:translateY(4%) rotate(-7deg)}58%{transform:translateY(0) rotate(7deg)}76%,100%{transform:translateY(3%) rotate(0)}}
+      /* 점토 커튼: 열려 있을 때는 양쪽에 주름져 모여 있음 */
+      .msCur{position:absolute;top:0;bottom:0;width:51%;z-index:3;transition:transform .7s cubic-bezier(.5,0,.3,1);
+        background:linear-gradient(180deg,rgba(80,6,18,.4),rgba(80,6,18,0) 22%,rgba(80,6,18,0) 80%,rgba(80,6,18,.3)),repeating-linear-gradient(90deg,#a81c30 0,#e2465a 14px,#f0697a 22px,#d53a4e 34px,#a81c30 46px)}
+      .msCur::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(9px,1.6vh,15px);background:linear-gradient(180deg,#ffe9a8,#f2b63e 50%,#c47d1c)}
+      .msCur.l{left:0;transform-origin:0 0;transform:scaleX(.07)}
+      .msCur.r{right:0;transform-origin:100% 0;transform:scaleX(.07)}
       .msStage.closed .msCur{transform:none}
-      .msEyes{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;font-size:calc(var(--ms,120px)*.9);opacity:0;transition:opacity .3s;pointer-events:none}
-      .msEyes .eb.jump{animation:jumpA .5s}
-      .msStage.closed .msEyes{opacity:1}
-      .msEyes .eb{animation:bob 1.2s ease-in-out infinite}
+      .msVal{position:absolute;z-index:4;left:-8px;right:-8px;top:-5px;height:calc(var(--f) + var(--v) * 1.25);pointer-events:none;filter:drop-shadow(3px 5px 3px rgba(80,20,4,.4))}
+      .msVal::before,.msVal::after{content:"";position:absolute;left:0;right:0}
+      .msVal::before{top:0;height:62%;border-radius:18px 18px 0 0;background:var(--clay),linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%,rgba(120,20,20,.12)),linear-gradient(90deg,#ee5c5c 50%,#fff3dc 50%) 0 0/80px 100% round}
+      .msVal::after{top:60%;height:40%;background:radial-gradient(ellipse 25% 100% at 25% 0,#ee5c5c 0 94%,rgba(238,92,92,0) 98%) 0 0/80px 100% round,radial-gradient(ellipse 25% 100% at 75% 0,#fff3dc 0 94%,rgba(255,243,220,0) 98%) 0 0/80px 100% round}
+      /* 커튼 앞에서 눈 감고 기다리는 인형 */
+      .msEyes{position:absolute;inset:0;z-index:4;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;overflow:hidden;border-radius:16px}
+      .msEyes span{display:block;width:calc(var(--ms,120px) * 1.2);height:calc(var(--ms,120px) * 1.2);margin-bottom:-4%;transform:translateY(110%);transition:transform .35s cubic-bezier(.5,0,.8,.5)}
+      .msStage.closed .msEyes span{transform:none;transition:transform .5s .45s cubic-bezier(.3,1.5,.5,1)}
+      .msEyes img{display:block;width:100%;height:100%;transform-origin:50% 92%;animation:msSway 1.1s ease-in-out infinite alternate}
+      .msEyes .jump{animation:none}
+      .msEyes .jump img{animation:msJump .5s}
+      @keyframes msSway{from{transform:rotate(-4deg) scale(1.01,.98)}to{transform:rotate(4deg) scale(.99,1.02)}}
       .msShade .e{filter:brightness(0) opacity(.35)}
-      .msAns .choice.off{opacity:.35;pointer-events:none;filter:grayscale(.6)}
-      .msAns{display:flex;gap:clamp(12px,2.4vw,26px);justify-content:center;flex-wrap:wrap;min-height:clamp(90px,13vw,140px);transition:opacity .3s}
+      .msSpot .msShade.eb::before{display:none}
+      .msAns{display:flex;gap:clamp(12px,2.4vw,26px);justify-content:center;flex-wrap:wrap;min-height:var(--an);--an:clamp(84px,min(13vw,17vh),140px);transition:opacity .3s}
+      @media (max-width:480px){.msAns{gap:10px;flex-wrap:nowrap}.msAns.four{--an:min(84px,calc((100vw - 82px) / 4))}}
       .msAns.hide{visibility:hidden;opacity:0}
-      .msAns .choice{font-size:clamp(54px,8vw,84px)}
+      /* 보기: 도톰한 점토 접시 */
+      .msAns .choice{min-width:var(--an);min-height:var(--an);padding:6px;font-size:calc(var(--an) * .74);border-radius:32px;
+        background:var(--clay),radial-gradient(75% 70% at 50% 50%,#fffaf0 62%,rgba(255,250,240,0) 64%),linear-gradient(145deg,#fff3da,#f1d3a0);
+        box-shadow:inset 3px 4px 4px rgba(255,255,255,.8),inset -4px -5px 7px rgba(150,92,34,.28),0 9px 0 #c98f4e,6px 18px 12px rgba(60,20,4,.38)}
+      .msAns .choice .e{display:block;width:1em;height:1em;transition:transform .08s}
+      .msAns .choice:active{transform:translateY(6px) scale(1.03,.95);box-shadow:inset 3px 4px 4px rgba(255,255,255,.8),inset -4px -5px 7px rgba(150,92,34,.28),0 3px 0 #c98f4e,3px 8px 8px rgba(60,20,4,.38)}
+      .msAns .choice:active .e{transform:scale(1.08,.88)}
+      .msAns .choice.right{background:var(--clay),radial-gradient(75% 70% at 50% 50%,#f2fff0 62%,rgba(242,255,240,0) 64%),linear-gradient(145deg,#d4f5c8,#8fd49a);
+        box-shadow:inset 3px 4px 4px rgba(255,255,255,.8),inset -4px -5px 7px rgba(50,120,60,.28),0 9px 0 #5fae72,6px 18px 12px rgba(60,20,4,.38)}
+      .msAns .choice.off{opacity:.4;pointer-events:none;filter:grayscale(.6)}
     `);
     ctx.wrap = U.el("div", "msWrap");
     ctx.stage = U.el("div", "msStage");
+    ctx.box = U.el("div", "msIn");
+    ctx.back = U.el("div", "msBack");
+    ctx.planks = U.el("div", "msPl");
     ctx.row = U.el("div", "msRow");
-    ctx.eyes = U.el("div", "msEyes", '<span class="eb">' + KP.E("🙈") + "</span>");
-    ctx.stage.append(ctx.row, U.el("div", "msCur l"), U.el("div", "msCur r"), ctx.eyes);
+    ctx.eyes = U.el("div", "msEyes", '<span><img src="assets/clay/pose/bear-happy.webp" alt="" draggable="false"></span>');
+    ctx.box.append(ctx.back, ctx.planks, ctx.row, U.el("div", "msCur l"), U.el("div", "msCur r"), ctx.eyes);
+    ctx.stage.append(ctx.box, U.el("div", "msVal"));
     ctx.ans = U.el("div", "msAns hide");
     ctx.wrap.append(ctx.stage, ctx.ans);
     ctx.body.appendChild(ctx.wrap);
@@ -4533,9 +4611,11 @@ KP.game({
     ];
     ctx.msSize = () => {
       const n = ctx.row.children.length || 3;
-      const W = ctx.body.clientWidth - 24 - 60,
-        H = ctx.body.clientHeight;
-      const gap = W < 500 ? 10 : 16;
+      const px = (el, k) => parseFloat(getComputedStyle(el)[k]) || 0;
+      const W = ctx.wrap.clientWidth - 26 - px(ctx.stage, "paddingLeft") * 2 - px(ctx.box, "paddingLeft") * 2,
+        H = ctx.wrap.clientHeight - ctx.ans.offsetHeight - px(ctx.stage, "paddingTop") - px(ctx.stage, "paddingBottom") - px(ctx.box, "paddingTop") - 52; // 선반이 쓸 수 있는 높이
+      const gap = W < 500 ? 10 : 16,
+        pl = U.clamp(H * 0.12, 18, 34); // 선반 두께
       let per = n,
         s = W / per - gap;
       if (s < 96 && n > 3) {
@@ -4543,18 +4623,28 @@ KP.game({
         s = W / per - gap;
       }
       // 좁은 세로(폰) 3개: 한 줄이면 92px 안팎 → 2+1 로 (높이에 여유가 있을 때)
-      if (n === 3 && s < 110 && H > W * 1.2) {
+      if (n === 3 && s < 110 && H > W * 1.1) {
         per = 2;
         s = W / per - gap;
       }
-      s = Math.min(s, 180, (H * 0.46) / Math.ceil(n / per));
-      ctx.row.style.setProperty("--ms", Math.floor(s) + "px");
-      ctx.row.style.setProperty("--mg", gap + "px");
-      ctx.stage.style.setProperty("--ms", Math.floor(s) + "px");
+      const rows = Math.ceil(n / per),
+        rg = pl + 12;
+      s = Math.floor(Math.min(s, 200, (H - pl - rg * (rows - 1)) / rows));
+      ctx.msGap = gap;
+      const set = (k, v) => ctx.stage.style.setProperty(k, v);
+      set("--ms", s + "px");
+      set("--mg", gap + "px");
+      set("--pl", pl.toFixed(1) + "px");
+      set("--rg", rg.toFixed(1) + "px");
       ctx.row.style.width = per * (s + gap) - gap + "px";
+      // 선반: 줄마다 한 장, 물건 발밑이 윗면에 오게
+      ctx.planks.innerHTML = "";
+      const top = px(ctx.box, "paddingTop");
+      for (let r = 0; r < rows; r++) ctx.planks.appendChild(U.el("i")).style.top = top + (r + 1) * s + r * rg - pl * 0.2 + "px";
+      ctx.planks.lastChild.style.height = pl * 1.2 + 1 + "px";
     };
     addEventListener("resize", () => ctx._active && ctx.msSize());
-    // 기다리는 동안에도 반응: 보는 중엔 누른 그림이 튀며 이름, 커튼이 닫혀 있으면 🙈 가 "하나, 둘, 셋!"
+    // 기다리는 동안에도 반응: 보는 중엔 누른 그림이 튀며 이름, 커튼이 닫혀 있으면 인형이 폴짝
     ctx.fast(ctx.stage, (e) => {
       const g = ctx.ms;
       if (!g || g.phase === "ask") return;
@@ -4582,33 +4672,46 @@ KP.game({
     const lv = ctx.level;
     const n = [3, 4, 6][lv - 1];
     // 1·2단계는 여러 종류를 섞고, 3단계는 같은 종류끼리(더 헷갈림)
+    // 점토 그림이 있는 것끼리만 내고(없는 그림은 assets/clay 에 들어오면 저절로 나옴), 모자라면 묶음 전체를 예전 그림으로
+    const only = (p, need) => {
+      const c = p.filter((x) => KP.clayAll(x[0]));
+      return c.length >= need ? c : p;
+    };
     let shown, spare;
     if (lv === 3) {
-      const pool = U.shuffle([...U.pick(ctx.POOLS)]);
+      const pool = U.shuffle([...only(U.pick(ctx.POOLS), n + 3)]);
       shown = pool.slice(0, n);
       spare = pool.slice(n);
-    } else if (lv === 2) {
-      // 2단계: 두 종류에서 2개씩 (1단계보다 헷갈리고 3단계보다 쉬움)
-      const pools = U.sample(ctx.POOLS, 2);
-      shown = U.shuffle(pools.flatMap((p) => U.sample(p, 2)));
-      spare = U.shuffle(ctx.POOLS.flat().filter((x) => !shown.includes(x)));
     } else {
-      const pools = U.sample(ctx.POOLS, n);
-      shown = pools.map((p) => U.pick(p));
-      spare = U.shuffle(ctx.POOLS.flat().filter((x) => !shown.includes(x)));
+      // 1단계: 묶음마다 하나씩 / 2단계: 두 종류에서 2개씩 (1단계보다 헷갈리고 3단계보다 쉬움)
+      const P = ctx.POOLS.map((p) => only(p, 5));
+      const pools = U.sample(P, lv === 2 ? 2 : n);
+      shown = U.shuffle(pools.flatMap((p) => U.sample(p, lv === 2 ? 2 : 1)));
+      spare = U.shuffle(P.flat().filter((x) => !shown.includes(x)));
     }
+    // 이 판에 보일 그림 모두(보기까지)를 한 화풍으로
+    const cls = KP.clayCls(shown.concat(spare.slice(0, 3)).map((x) => x[0]));
     const gone = U.rand(n);
     const goneItem = shown[gone];
     ctx.goneItem = goneItem;
     ctx.stage.classList.remove("closed");
     ctx.ans.classList.add("hide");
     ctx.ans.innerHTML = "";
+    ctx.ans.classList.toggle("four", lv > 1); // 폰 세로: 보기 4개가 한 줄에 들어가게
     ctx.row.innerHTML = "";
+    ctx.back.innerHTML = "";
+    // 물건을 숨기는 인형: 이 판 선반에 있는 동물과 겹치지 않게
+    const KIN = { bear: "🐻🧸", dog: "🐶", cat: "🐱", rabbit: "🐰", pig: "🐷", lion: "🦁", elephant: "🐘", dino: "🦖" };
+    const pal = U.pick(Object.keys(KIN).filter((k) => k !== ctx.lastPal && !shown.some((x) => KIN[k].includes(x[0]))));
+    ctx.lastPal = pal;
+    const palSrc = "assets/clay/pose/" + pal + "-happy.webp";
+    ctx.eyes.querySelector("img").src = palSrc;
     const spots = shown.map(([em, name], k) => {
       const sp = U.el("div", "msSpot");
-      const e = KP.Eel(em);
+      const e = KP.Eel(em, cls);
       e.style.setProperty("--i", k);
       sp.appendChild(e);
+      ctx.stand(sp, em, cls);
       sp.dataset.em = em;
       sp.dataset.name = name;
       ctx.row.appendChild(sp);
@@ -4689,7 +4792,7 @@ KP.game({
       opts = U.shuffle(opts);
       ctx.ans.classList.remove("hide");
       const btns = ctx.choices(ctx.ans, opts, {
-        render: ([em]) => KP.E(em),
+        render: ([em]) => KP.E(em, cls),
         right: (v) => v === goneItem,
         wrongMsg: (v) => {
           const [em, name] = v;
@@ -4697,7 +4800,7 @@ KP.game({
           ctx.after(550, () => wb.classList.add("off"));
           if (++missN === 2 && !spots[gone].firstChild) {
             // 두 번째 틀리면 빈자리에 그림자
-            const sh = KP.Eel(goneItem[0]);
+            const sh = KP.Eel(goneItem[0], cls);
             sh.classList.add("msShade");
             spots[gone].appendChild(sh);
           }
@@ -4715,14 +4818,21 @@ KP.game({
           const sp = spots[gone];
           sp.classList.remove("gap");
           sp.innerHTML = "";
-          const e = KP.Eel(em);
-          sp.appendChild(e);
-          U.replay(sp, "jump");
-          A.sfx("sparkle");
+          // 숨긴 인형이 빈자리 뒤에서 쏙 올라와 물건을 돌려줌
+          const th = U.el("div", "msThief", '<img src="' + palSrc + '" alt="" draggable="false">');
+          th.style.cssText = "left:" + (ctx.row.offsetLeft + sp.offsetLeft - ctx.msGap / 2) + "px;top:" + (ctx.row.offsetTop + sp.offsetTop - sp.offsetHeight * 0.12) + "px;width:" + (sp.offsetWidth + ctx.msGap) + "px;height:" + sp.offsetHeight * 1.12 + "px";
+          ctx.back.appendChild(th);
+          sp.appendChild(KP.Eel(em, cls));
+          sp.classList.add("back");
+          A.sfx("boing");
+          ctx.after(640, () => {
+            A.sfx("sparkle");
+            spots.forEach((x) => x !== sp && U.replay(x, "jump"));
+          });
           const found = KP.voice.say("찾았다!");
           ctx.score.add();
           ctx.round++;
-          await Promise.all([ctx.wait(1100), Promise.race([found, ctx.wait(2500)])]);
+          await Promise.all([ctx.wait(1500), Promise.race([found, ctx.wait(2500)])]);
           if (!ctx._active) return;
           const big = ctx.round % 4 === 0;
           // 화면은 "물감이 없어졌었어요!", 말은 "물감! 없어졌었어요!" (이름+조사 조각이 없어 쪼개어 자연 음성)
@@ -6554,8 +6664,16 @@ KP.game({
      · 판마다 다른 기차(동물·과일·공룡·바다·꽃·우주) — 배경·기관차 색·승객이 바뀌고, 칸을 붙일 때마다 승객이 바로 타요
      · 놓을 곳은 손가락이 아니라 '끌고 온 칸의 가운데'에서 가장 가까운 빈 칸 (칸 옆쪽을 잡고 끌면 옆 빈 칸에 놓은 걸로 되어 틀리던 문제)
      · 한 판에 두 번 틀리면 들어갈 칸 카드가 두근두근
-   칸 크기(--cw)는 무대 폭에 맞춰 계산 → 한 줄에 다 들어가게. 너무 좁으면(폰 세로) 반씩 2줄(5+5)로 나눔
-   다 이으면 동물 승객이 창문에서 손을 흔들고 기차가 칙칙폭폭 달려 나간다. */
+   점토 디오라마(2026-12-25): 들판·선로·터널 산·간이역이 한 장면. 그림은 assets/train
+     (굽는 법 tools/out/newgames4/b1-train-bake.py), 승객 인형은 assets/clay/pose
+     · 자리와 크기는 모두 fit() 이 계산: 칸 폭 --cw, 카드 폭 --tw, 모든 그림은 이 둘의 배수
+     · 층: 배경 → 땅(선로·역) → 터널 뒤 → 기차 → 터널 앞 → 카드 → 연기.
+       터널은 뒤·앞 두 장이고 기차가 그 사이를 지나가며 가려짐
+     · 다 이으면: 승객 만세 → 기적 → 산이 다가오고 기차가 굴속으로 → 산이 뽕! 연기를 뱉고 마지막 칸이 까꿍
+     · 좁은 화면(폰 세로)은 반씩 2줄. 떠날 때는 아랫줄이 오른쪽으로 돌아가 윗줄 뒤에 이어 붙음
+     · 떠날 때 빈 풀밭에는 배웅하는 친구들(.trBye), 옆이 좁은 폰 세로 3단계는 역·역장도 이때 나타남(.late)
+     · 우주 기차(밤)는 땅의 소품도 밤빛 그림(-n)으로 (굽기 tools/out/newgames4/rev-A/bake-train-night.py)
+     · 승객은 한 묶음이 모두 점토(점토가 없는 그림은 묶음에서 뺌) */
 "use strict";
 KP.game({
   id: "train",
@@ -6565,129 +6683,408 @@ KP.game({
   levels: 3,
   hardMiss: 3, // 한 판에 3~5칸을 잇는 놀이 — 3번 넘게 틀린 판만 '힘든 판'으로 셈
   score: "⭐",
+  art: "clay",
   setup(ctx) {
     const U = KP.u;
     KP.css("train", `
-      .trWrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:4px 10px 14px;gap:8px;overflow:hidden;--cw:clamp(62px,8.2vw,104px)}
-      .trWrap{background:var(--bg,none);border-radius:22px;transition:background .3s}
-      .trScene{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-      .trScene span{position:absolute;font-size:clamp(34px,5vw,62px);line-height:1;opacity:.75}
-      .trWrap>.trTrack,.trWrap>.trTray{z-index:1}
-      .trTray{position:relative}
-      .trTray .trCar.help{box-shadow:0 0 0 7px var(--sun),inset 0 -6px 0 rgba(0,0,0,.14)}
-      .trTray .trCar.help .trN{animation:trPulse .9s ease-in-out infinite}
-      .trWrap.big{--cw:clamp(76px,13vw,128px)}
-      .trTrain.split{justify-content:flex-start}
-      .trWrap.tight{padding-left:2px;padding-right:2px}
-      .trTrain.split .trCar,.trTrain.split .trSlot{margin:0 1px}
-      .trTrain.split .trLoco{font-size:var(--cw);width:var(--cw)}
-      .trTrain.split .trLink{left:-4px;width:5px}
-      .trTrack{width:100%;display:flex;justify-content:center;position:relative}
-      .trTrain{position:relative;z-index:0;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;row-gap:16px;max-width:100%;transition:transform 2.6s cubic-bezier(.55,0,.75,.4)}
-      .trTrain.enter{animation:trEnter 1.1s cubic-bezier(.2,.9,.3,1)}
-      @keyframes trEnter{from{transform:translateX(70vw)}}
-      .trTrain.go{transform:translateX(-140vw)}
-      .trUnit{position:relative;padding-bottom:calc(var(--cw)*.2)}
-      .trUnit:after{content:"";position:absolute;left:-3px;right:-3px;bottom:2px;height:6px;border-radius:3px;background:#9a7b5b;box-shadow:0 5px 0 #d8c3a4}
-      .trLoco{font-size:calc(var(--cw)*1.25);line-height:.9;display:flex;align-items:flex-end;justify-content:center;width:calc(var(--cw)*1.25);margin-right:2px}
-      .trLoco .e{transform:scaleX(var(--flip,1))}
-      .trTrain.go .trLoco,.trTrain.chug .trLoco{animation:trBob .3s infinite}
-      .trTrain.go .trCar,.trTrain.chug .trCar{animation:trBob .3s infinite;animation-delay:calc(var(--k,0)*40ms)}
-      @keyframes trBob{50%{transform:translateY(-3px)}}
-      .trCar{width:var(--cw);height:calc(var(--cw)*.78);border-radius:14px 14px 8px 8px;position:relative;margin:0 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:inset 0 -6px 0 rgba(0,0,0,.14);background:var(--c,#ff7452)}
-      .trCar:before,.trCar:after{content:"";position:absolute;bottom:calc(var(--cw)*-.16);width:calc(var(--cw)*.24);height:calc(var(--cw)*.24);border-radius:50%;background:radial-gradient(circle,#ddd 0 26%,#3b4160 28%);}
-      .trCar:before{left:14%}.trCar:after{right:14%}
-      .trN{font-size:calc(var(--cw)*.46);line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.18)}
-      .trDots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:90%;margin-top:2px}
-      .trDots i{width:calc(var(--cw)*.1);height:calc(var(--cw)*.1);border-radius:50%;background:#fff;opacity:.95}
-      .trLink{position:absolute;left:-7px;top:62%;width:8px;height:5px;background:#555b7a;border-radius:2px}
-      .trSlot{width:var(--cw);height:calc(var(--cw)*.78);margin:0 3px;border-radius:14px 14px 8px 8px;border:4px dashed rgba(47,58,102,.3);background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.42);color:rgba(47,58,102,.35);box-sizing:border-box}
-      .trSlot.next{border-color:var(--cat);color:var(--cat);animation:trPulse 1.4s ease-in-out infinite}
-      @keyframes trPulse{50%{transform:scale(1.06)}}
-      .trCar.fresh{animation:popIn .35s}
-      .trPass{position:absolute;left:50%;top:0;transform:translate(-50%,-62%);font-size:calc(var(--cw)*.55);line-height:1;z-index:-1;animation:trPeek .5s backwards cubic-bezier(.2,1.5,.4,1);animation-delay:calc(var(--k,0)*90ms)}
-      .trTrain:not(.split) .trPass{font-size:calc(var(--cw)*.64);transform:translate(-50%,-84%)}
-      .trWave{position:absolute;right:-18%;top:-6%;font-size:.5em;transform-origin:70% 90%;animation:trWave .5s ease-in-out infinite alternate}
-      @keyframes trPeek{from{transform:translate(-50%,10%)}}
-      @keyframes trWave{from{transform:rotate(-20deg)}to{transform:rotate(25deg)}}
-      .trTray{display:flex;gap:clamp(10px,2.2vw,22px);justify-content:center;flex-wrap:wrap;align-items:center;min-height:calc(var(--tw)*.8);--tw:clamp(84px,11vw,120px);max-width:min(100%,760px)}
-      .trTray .trCar{--cw:var(--tw);margin:0 0 calc(var(--tw)*.16)}
-      .trSmoke{position:absolute;font-size:calc(var(--cw)*.5);opacity:0;pointer-events:none;animation:trSmoke 1.2s ease-out forwards}
-      @keyframes trSmoke{0%{opacity:.9;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(30px,-80px) scale(1.4)}}
+      .trWrap{flex:1;min-height:0;position:relative;overflow:hidden;--cw:90px;--tw:110px;background:#9dba4c}
+      .trWrap img{display:block;width:100%;max-width:none;pointer-events:none;-webkit-user-drag:none;user-select:none}
+      .trBg,.trTint,.trPan,.trTrain,.trFx{position:absolute;pointer-events:none}
+      .trBg{left:0;top:0;transform-origin:0 0}
+      .trTint{inset:0;background:var(--tint,none)}
+      .trPan{left:0;top:0;width:100%;height:100%;transition:transform var(--panT,0s) cubic-bezier(.45,0,.4,1)}
+      .trTrain,.trFx{inset:0}
+      .trRail{position:absolute;left:-100%;width:300%;background:url(assets/train/rail.webp) repeat-x}
+      .trTun{position:absolute;transform-origin:50% 100%}
+      .trTun img,.trBg img{height:100%}
+      .trProp{position:absolute}
+      .trProp:before,.trPal:before,.trLoco:before,.trCar:before{content:"";position:absolute;z-index:-1;left:6%;right:2%;bottom:-3%;height:11%;border-radius:50%;background:radial-gradient(closest-side,rgba(50,32,8,.5),rgba(50,32,8,.28) 55%,transparent)}
+      .trProp{z-index:0}
+      .trProp .e,.trProp .e img{display:block;width:100%;height:auto}
+      .trPal:before{left:24%;right:22%;bottom:4%;height:8%}
+      .trLamp{position:absolute;left:0;width:100%;aspect-ratio:1;border-radius:50%;opacity:0;transition:opacity .25s}
+      .trLamp.r{top:21%;background:radial-gradient(circle,rgba(255,120,90,.95),rgba(255,70,50,.35) 45%,transparent 68%)}
+      .trLamp.g{top:-6%;background:radial-gradient(circle,rgba(190,255,150,.95),rgba(90,240,80,.4) 45%,transparent 68%)}
+      .trWrap:not(.ready) .trLamp.r,.trWrap.ready .trLamp.g{opacity:1}
+      .trPal{position:absolute;aspect-ratio:1;transform-origin:50% 92%}
+      .trPal img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+      .trPal img.on{opacity:1}
+      .trPal.hop{animation:trHop .5s cubic-bezier(.3,.6,.4,1)}
+      .trWrap.ready .trPal{animation:trHop .5s cubic-bezier(.3,.6,.4,1) 4}
+      @keyframes trHop{0%,100%{transform:none}18%{transform:scale(1.08,.9)}55%{transform:translateY(-16%) scale(.96,1.05)}88%{transform:scale(1.06,.93)}}
+      .trWrap:not(.ready) .late{visibility:hidden}
+      .trBye{position:absolute;display:none;aspect-ratio:1;transform-origin:50% 92%}
+      .trBye:before{content:"";position:absolute;left:24%;right:20%;bottom:4%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(50,32,8,.5),rgba(50,32,8,.28) 55%,transparent)}
+      .trBye img{position:relative}
+      .trWrap.ready .trBye.on{display:block;animation:trByeIn .45s backwards cubic-bezier(.2,1.4,.4,1),trHop .55s 9 cubic-bezier(.3,.6,.4,1);animation-delay:calc(var(--d)*110ms + 250ms),calc(var(--d)*130ms + 1s)}
+      @keyframes trByeIn{from{transform:scale(0)}}
+      .trWrap.night .trProp .e{filter:brightness(.62) saturate(.85)}
+
+      .trTrain.enter{animation:trEnter 1.15s cubic-bezier(.2,.8,.3,1)}
+      @keyframes trEnter{from{transform:translateX(105%)}}
+      .trUnit{position:absolute;width:var(--cw);height:calc(var(--cw)*1.0225);z-index:1}
+      .trLoco{width:var(--lw);height:calc(var(--lw)*.78);z-index:2}
+      .trLocoIn{position:absolute;inset:0;transform-origin:50% 100%;animation:trBreath 3.4s ease-in-out infinite}
+      .trLocoIn>img{position:absolute;inset:0;width:100%;height:100%}
+      @keyframes trBreath{50%{transform:scale(1.012,.98)}}
+      .trLoco.toot .trLocoIn{animation:trToot .5s cubic-bezier(.3,1.3,.5,1)}
+      @keyframes trToot{25%{transform:scale(1.07,.88)}60%{transform:scale(.96,1.08)}}
+      .trDrv{position:absolute;left:60%;top:16%;width:23.5%;height:30%;overflow:hidden;background:linear-gradient(#5a3b26,#7a5232)}
+      .trDrv img{position:absolute;width:205%;left:-52%;top:-34%}
+      .trEye{position:absolute;top:53%;width:5.6%;height:10%;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fff 0 18%,#2a1a14 23%);transform:translate(var(--ex,0),var(--ey,0));transition:transform .18s}
+      .trEye i{position:absolute;inset:-8%;border-radius:50%;background:var(--skin);transform:scaleY(0);transform-origin:50% 0;animation:trBlink 4.6s infinite}
+      .trEye.a{left:26%}.trEye.b{left:41%}
+      .trEye.b i{animation-delay:0s}
+      @keyframes trBlink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
+      .trMouth{position:absolute;left:33%;top:61%;width:6.6%;height:5.5%;border:solid #2a1a14;border-width:0 0 calc(var(--lw)*.014);border-radius:0 0 50% 50%;box-sizing:border-box}
+      .trWrap.ready .trMouth{height:9%;background:#8e2f2a;border-width:calc(var(--lw)*.012);border-radius:18% 18% 60% 60%}
+      .trCheek{position:absolute;top:63%;width:6%;height:6%;border-radius:50%;background:rgba(255,190,180,.55)}
+      .trCheek.a{left:22%}.trCheek.b{left:45.5%}
+      .trRod{position:absolute;left:25%;top:82.6%;width:52.5%;height:4.4%;border-radius:99px;background:linear-gradient(#ffd98a,#e2a43a 60%,#a86f1d);box-shadow:0 2px 2px rgba(20,20,40,.35);transform:translate(0,-55%)}
+      .trTrain.chug .trRod,.trTrain.enter .trRod{animation:trRod .5s linear infinite}
+      @keyframes trRod{0%,100%{transform:translate(0,-85%)}12.5%{transform:translate(2.4%,-60%)}25%{transform:translate(3.6%,0)}37.5%{transform:translate(2.4%,60%)}50%{transform:translate(0,85%)}62.5%{transform:translate(-2.4%,60%)}75%{transform:translate(-3.6%,0)}87.5%{transform:translate(-2.4%,-60%)}}
+      .trTrain.chug .trUnit>.trCar,.trTrain.enter .trUnit>.trCar,.trTrain.chug .trLocoIn{animation:trBob .28s ease-in-out infinite;animation-delay:calc(var(--p,0)*-70ms)}
+      @keyframes trBob{50%{transform:translateY(-2.6%)}}
+
+      .trCar,.trSlot{position:absolute;inset:0;z-index:0}
+      .trCar>img{position:absolute;inset:0;width:100%;height:100%}
+      .trCar{transform-origin:50% 100%}
+      .trLabel{position:absolute;left:10%;right:10%;top:22.5%;height:50%;border-radius:calc(var(--cw)*.13);background:linear-gradient(#fffaf0,#fff2d8);box-shadow:inset 0 calc(var(--cw)*-.03) 0 rgba(190,140,80,.35),0 calc(var(--cw)*.022) calc(var(--cw)*.03) rgba(50,20,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#33231a}
+      .trN{font-size:calc(var(--cw)*.52);line-height:.86;letter-spacing:-.02em}
+      .dots .trN{font-size:calc(var(--cw)*.4)}
+      .trDots{display:flex;gap:calc(var(--cw)*.028);justify-content:center;margin-top:calc(var(--cw)*.025)}
+      .trDots i{width:calc(var(--cw)*.085);height:calc(var(--cw)*.085);border-radius:50%;background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.6),transparent 45%),var(--c)}
+      .trLink{position:absolute;left:-10%;bottom:14%;width:14%;height:6.5%;border-radius:99px;background:linear-gradient(#7a5a46,#3f2a1f);z-index:-1}
+      .trSlot .trLink{display:none}
+      .trBed{position:absolute;left:-2%;bottom:0;width:104%}
+      .trBox{position:absolute;left:7%;right:7%;top:5%;height:58%;border-radius:calc(var(--cw)*.14);border:calc(var(--cw)*.035) dashed #c9803a;background:rgba(255,248,224,.86);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.42);line-height:1;color:#b3692a}
+      .trSlot:before{content:"";position:absolute;inset:-30% -26% -12%;background:radial-gradient(closest-side,rgba(255,236,120,.95),rgba(255,226,90,.5) 55%,transparent);animation:trGlow 1.5s ease-in-out infinite}
+      @keyframes trGlow{0%,100%{opacity:.45}50%{opacity:1}}
+      .trSlot.next .trBox{animation:trPulse 1.5s ease-in-out infinite}
+      @keyframes trPulse{50%{transform:scale(1.05)}}
+      .trUnit.dropHover{outline:none;box-shadow:none;background:none}
+      .trUnit.dropHover .trBox{background:#fff3a8;border-style:solid;transform:scale(1.08);animation:none}
+      .trCar.fresh{animation:trLand .42s cubic-bezier(.3,.8,.4,1)}
+      @keyframes trLand{0%{transform:translateY(-14%)}30%{transform:scale(1.1,.88)}55%{transform:translateY(-5%) scale(.97,1.04)}78%{transform:scale(1.04,.96)}}
+
+      .trPass{position:absolute;left:-12%;right:-12%;bottom:89%;height:70%;overflow:hidden}
+      .trPass>span{position:absolute;left:50%;bottom:0;animation:trPeek .55s backwards cubic-bezier(.2,1.5,.4,1);animation-delay:calc(var(--d,0)*60ms)}
+      .trPass .doll{width:calc(var(--cw)*1.34);height:calc(var(--cw)*1.34);margin:0 0 calc(var(--cw)*-.47) calc(var(--cw)*-.67)}
+      .trPass .thing{width:calc(var(--cw)*.72);height:calc(var(--cw)*.72);margin:0 0 calc(var(--cw)*-.14) calc(var(--cw)*-.36)}
+      .trPass img,.trPass .e{width:100%;height:100%;display:block}
+      .trPass .doll img+img{position:absolute;inset:0;opacity:0}
+      .yay .trPass .doll img{opacity:0}.yay .trPass .doll img+img{opacity:1}
+      .yay .trPass>span{animation:trYay .5s ease-in-out infinite alternate;animation-delay:calc(var(--p,0)*-130ms)}
+      @keyframes trPeek{from{transform:translateY(100%)}}
+      @keyframes trYay{from{transform:rotate(-5deg)}to{transform:translateY(-4%) rotate(5deg)}}
+
+      .trTray{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none}
+      .trHold{position:absolute;width:var(--tw);height:calc(var(--tw)*1.0225);--cw:var(--tw);pointer-events:none}
+      .trTray .trCar{pointer-events:auto;inset:0;cursor:grab}
+      .trTray .trCar.dragging{z-index:5;filter:none}
+      .trTray .trCar.dragging:before{opacity:.35;transform:translateY(120%) scale(.8)}
+      .trTray .trCar:before{transition:opacity .15s,transform .15s}
+      .trTray .trCar.dragging>*{animation:trPick .2s ease-out}
+      @keyframes trPick{45%{transform:scale(.9)}}
+      .trTray .trCar.help:after{content:"";position:absolute;z-index:-1;inset:-24%;background:radial-gradient(closest-side,rgba(255,240,110,1),rgba(255,226,80,.65) 60%,transparent);animation:trGlow .9s ease-in-out infinite}
+      .trTray .trCar.help .trLabel{animation:trPulse .9s ease-in-out infinite;box-shadow:0 0 0 5px var(--sun)}
+      .trPuff{position:absolute;opacity:0;animation:trPuff var(--t,1.5s) ease-out forwards}
+      .trPuff img{width:100%}
+      @keyframes trPuff{0%{opacity:0;transform:translate(-50%,-30%) scale(.3)}14%{opacity:1}65%{opacity:.85}100%{opacity:0;transform:translate(calc(-50% + var(--dx,30px)),calc(-50% + var(--dy,-90px))) scale(1.5)}}
+      .trTun.gulp{animation:trGulp .34s ease-in-out}
+      @keyframes trGulp{40%{transform:scale(1.03,.965)}75%{transform:scale(.99,1.02)}}
+      .trTun.burp{animation:trBurp .6s cubic-bezier(.3,.9,.4,1)}
+      @keyframes trBurp{18%{transform:scale(1.06,.9)}42%{transform:scale(.95,1.08)}70%{transform:scale(1.02,.98)}}
+      @media (prefers-reduced-motion:reduce){.trLocoIn,.trSlot:before,.trSlot.next .trBox{animation:none}}
     `);
-    ctx.COLORS = ["#ff7452", "#ffb020", "#2fb466", "#2f95f5", "#8a63ee", "#ff5d8f", "#16b5b0", "#f27d2c", "#5c7cfa", "#e8590c"];
-    // 기차 종류: 승객·배경·기관차 색(hue)·배경 장식 [그림, 왼쪽 %, 위 %]
+    const DIR = (ctx.DIR = "assets/train/");
+    const im = (ctx.im = (n) => '<img src="' + (n.includes("/") ? n : DIR + n + ".webp") + '" alt="" draggable="false">');
+    ctx.COLORS = ["#d8432f", "#d99400", "#3f9430", "#2f7cc0", "#8450bb", "#dd5a84", "#1c918a", "#dd6d17", "#4a5db8", "#8d5630"]; // 점 색 (칸 그림 car1~10 과 같은 색)
+    // 기차 종류: 승객(모두 점토)·기관차 색·배경 빛·풀밭 장식
+    const doll = (k) => "assets/clay/pose/" + k + "-",
+      dino = (c) => DIR + "dino-" + c + "-";
     ctx.THEMES = [
-      { name: "동물", who: ["🐶", "🐱", "🐰", "🐻", "🐼", "🐨", "🐯", "🦁", "🐷", "🐸", "🐵", "🦊"], bg: "linear-gradient(#dff3ff 0 55%,#d6f2c4 55%)", hue: 0, deco: [["🌳", 3, 78], ["🌳", 90, 74], ["☁️", 22, 3], ["☁️", 70, 5]] },
-      { name: "과일", who: ["🍎", "🍌", "🍇", "🍓", "🍊", "🍉", "🍑", "🍒", "🍍", "🍋"], bg: "linear-gradient(#fff3d6 0 55%,#e3f0b8 55%)", hue: 80, deco: [["🌻", 3, 78], ["🌻", 91, 76], ["☀️", 80, 3], ["☁️", 16, 4]] },
-      { name: "공룡", who: ["🦖", "🦕", "🥚"], bg: "linear-gradient(#ffe6cc 0 55%,#cfe6a8 55%)", hue: 200, deco: [["🌴", 3, 74], ["🌴", 90, 78], ["🌋", 78, 2]] },
-      { name: "바다", who: ["🐠", "🐙", "🦀", "🐳", "🐬", "🐢", "🐟", "🐡"], bg: "linear-gradient(#d3efff 0 45%,#a9dcf7 45% 70%,#f6e3b4 70%)", hue: 160, deco: [["⛵", 80, 3], ["🐚", 5, 76], ["☁️", 18, 3]] },
-      { name: "꽃", who: ["🌷", "🌻", "🌹", "🌸", "🌼", "🌺"], bg: "linear-gradient(#ffe9f3 0 55%,#d9f2c9 55%)", hue: 290, deco: [["🦋", 14, 5], ["🐝", 82, 6], ["🌳", 91, 76]] },
-      { name: "우주", who: ["🚀", "🛸", "🪐", "🌍", "🌙", "⭐"], bg: "linear-gradient(#cfd3ff,#e9dcff)", hue: 230, deco: [["⭐", 10, 6], ["🌙", 86, 4], ["⭐", 60, 2], ["🪐", 3, 60]] },
+      { name: "동물", loco: "red", skin: "#d8463c", dolls: ["bear", "dog", "cat", "rabbit", "pig", "lion", "elephant", "dino"].map(doll), deco: "🌼" },
+      { name: "과일", loco: "green", skin: "#57a146", who: ["🍎", "🍌", "🍇", "🍓", "🍊", "🍉", "🍑", "🍒", "🍋", "🍐", "🥝"], tint: "linear-gradient(rgba(255,196,92,.34),rgba(255,214,120,.1) 60%)", deco: "🌻" },
+      { name: "공룡", loco: "purple", skin: "#8a60be", dolls: [doll("dino"), dino("blue"), dino("purple"), dino("orange")], tint: "linear-gradient(rgba(255,140,84,.34),rgba(255,190,110,.12) 60%)", deco: "🌼" },
+      { name: "바다", loco: "teal", skin: "#2f9ba4", who: ["🐠", "🐙", "🦀", "🐳", "🐬", "🐢", "🐟", "🐡", "🦈"], tint: "linear-gradient(rgba(90,214,255,.3),rgba(90,220,230,.14))", deco: "🦀" },
+      { name: "꽃", loco: "pink", skin: "#e47699", who: ["🌷", "🌻", "🌼", "🦋", "🐝", "🐛"], tint: "linear-gradient(rgba(255,150,205,.3),rgba(255,190,215,.08) 60%)", deco: "🌷" },
+      { name: "우주", loco: "indigo", skin: "#545fbb", who: ["🚀", "🌙", "⭐", "☀️"], night: true, deco: "🌼" },
     ];
+    // 점토가 없는 그림이 섞이면 묶음에서 뺌 → 한 판의 승객은 늘 한 화풍
+    ctx.THEMES.forEach((t) => {
+      if (!t.who) return;
+      const ok = t.who.filter((e) => KP.clayAll([e]));
+      if (ok.length >= 3) t.who = ok;
+    });
+    const layer = (cls, html) => {
+      const e = U.el("div", cls, html);
+      ctx.wrap.appendChild(e);
+      return e;
+    };
     ctx.wrap = U.el("div", "trWrap");
-    ctx.track = U.el("div", "trTrack");
-    ctx.train = U.el("div", "trTrain");
-    ctx.track.appendChild(ctx.train);
-    ctx.tray = U.el("div", "trTray");
-    ctx.scene = U.el("div", "trScene");
-    ctx.wrap.style.position = "relative";
-    ctx.wrap.append(ctx.scene, ctx.track, ctx.tray);
+    ctx.bg = layer("trBg");
+    layer("trTint");
+    ctx.ground = layer("trPan");
+    ctx.tunB = layer("trPan", '<div class="trTun"></div>');
+    ctx.train = layer("trTrain");
+    ctx.tunF = layer("trPan", '<div class="trTun"></div>');
+    ctx.bye = ["bear", "dog", "cat"].map((k, i) => {
+      const e = layer("trBye", im("assets/clay/pose/" + k + "-happy.webp"));
+      e.style.setProperty("--d", i);
+      return e;
+    });
+    ctx.tray = layer("trTray");
+    ctx.fx = layer("trFx");
     ctx.body.appendChild(ctx.wrap);
+    // 땅에 놓는 것: 윗선로·(두 줄일 때)아랫선로·카드 선로, 간이역과 토끼 역장, 신호등, 장식
+    const put = (cls, html) => {
+      const e = U.el("div", cls, html);
+      ctx.ground.appendChild(e);
+      return e;
+    };
+    ctx.rails = [0, 1, 2, 3].map(() => put("trRail"));
+    ctx.station = put("trProp", im("station"));
+    ctx.pal = put("trPal", ["stand", "wave", "happy", "stop"].map((p) => im("assets/clay/pose/rabbit-" + p + ".webp")).join(""));
+    ctx.signal = put("trProp", im("signal") + '<i class="trLamp r"></i><i class="trLamp g"></i>');
+    ctx.deco = [put("trProp"), put("trProp", im("bush"))];
+    // 밤 기차일 때 갈아 끼울 그림 [img, 낮, 밤]
+    const night = [ctx.station, ctx.pal, ctx.signal, ctx.deco[1], ...ctx.bye].flatMap((e) => [...e.querySelectorAll("img")]).map((x) => {
+      const d = x.getAttribute("src");
+      return [x, d, DIR + d.split("/").pop().replace(".webp", "-n.webp")];
+    });
+    ctx.setNight = (on) => {
+      ctx.wrap.classList.toggle("night", on);
+      night.forEach((q) => q[0].getAttribute("src") !== q[on ? 2 : 1] && (q[0].src = q[on ? 2 : 1]));
+    };
+    // 처음 보이는 순간 빈 칸이 없게 미리 불러 둠
+    ctx.keep = ["smoke", "slot", "rail", "tunnel-back", "tunnel-front"].concat(Array.from({ length: 10 }, (_, i) => "car" + (i + 1))).map((n) => Object.assign(new Image(), { src: DIR + n + ".webp" }));
     // 출발 연출 건너뛰기 (finish 가 ctx.trSkip 을 걸어 둔 동안만)
     ctx.wrap.addEventListener("pointerdown", () => ctx.trSkip && ctx.trSkip());
+    // 기관차 눈이 손가락을 따라감
+    ctx.wrap.addEventListener("pointermove", (e) => {
+      const n = performance.now();
+      if (!ctx.loco || n - (ctx._look || 0) < 90) return;
+      ctx._look = n;
+      const c = U.center(ctx.loco),
+        a = Math.atan2(e.clientY - c.y, e.clientX - c.x);
+      ctx.loco.style.setProperty("--ex", (Math.cos(a) * 28).toFixed(0) + "%");
+      ctx.loco.style.setProperty("--ey", (Math.sin(a) * 26).toFixed(0) + "%");
+    });
     ctx.round = 0;
     ctx.token = 0;
-    // 화면을 돌리면 칸 크기·줄 나눔만 다시 맞춤 (판은 그대로)
+    // 화면을 돌리면 자리·크기·줄 나눔만 다시 맞춤 (판은 그대로)
     let rt = null;
     addEventListener("resize", () => {
       if (!ctx._active) return;
       if (rt) ctx.cancel(rt);
-      rt = ctx.after(250, () => this.fit(ctx));
+      rt = ctx.after(250, () => !ctx.going && this.fit(ctx));
     });
   },
-  /** 칸 크기 맞추기: 기관차 + 칸 total 개가 한 줄에 들어가는 가장 큰 크기. 50px 보다 작아지면 반씩 2줄.
-      2줄일 때는 '촘촘' 배치(좌우 여백 10→2px, 칸 사이 6→2px, 기관차 1.25→1칸)로 칸을 키움
-      — 폰 세로(390)에서 10칸 기차 칸이 48→56px (끌어 놓기 쉽게) */
+  /** 토끼 역장 표정: stand·wave·happy·stop (ms 뒤 기다림으로) */
+  mood(ctx, i, ms) {
+    [...ctx.pal.children].forEach((x, k) => x.classList.toggle("on", k === i));
+    if (ctx._mood) ctx.cancel(ctx._mood);
+    ctx._mood = ms ? ctx.after(ms, () => this.mood(ctx, 0)) : null;
+    if (i > 1) KP.u.replay(ctx.pal, "hop");
+  },
+  /** 연기 한 덩이 (x, y: 무대 안 자리) */
+  puff(ctx, x, y, size, o = {}) {
+    if (ctx.fx.childElementCount > 9) return;
+    const s = KP.u.el("div", "trPuff", ctx.im("smoke"));
+    s.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + size + "px;--dx:" + (o.dx == null ? size * 0.7 : o.dx) + "px;--dy:" + (o.dy == null ? -size * 1.7 : o.dy) + "px;--t:" + (o.t || 1.5) + "s";
+    ctx.fx.appendChild(s);
+    ctx.after((o.t || 1.5) * 1000 + 60, () => s.remove());
+  },
+  /** 굴뚝에서 칙! */
+  chimney(ctx, k = 1, o) {
+    if (!ctx.loco || !ctx.loco.isConnected) return;
+    const r = ctx.loco.getBoundingClientRect(),
+      w = ctx.wrap.getBoundingClientRect();
+    this.puff(ctx, r.left - w.left + r.width * 0.275, r.top - w.top, r.width * 0.3 * k, o);
+  },
+  /** 모든 자리와 크기: 기관차 + 칸 total 개가 한 줄에 들어가는 가장 큰 크기. 50px(세로 화면은 84px)보다 작아지면 반씩 2줄 */
   fit(ctx) {
-    const total = ctx.total || 0;
-    ctx.wrap.classList.remove("tight");
-    const W = ctx.track.clientWidth;
-    if (!total || !W) return;
-    const lv = ctx.level;
-    const max = lv === 1 ? 128 : 104;
-    // 칸 하나 = cw + 여백 g, 기관차 = L칸 + 2px
-    const room = (per, w, g, L) => (w - 8 - per * g) / (per + L);
+    const total = ctx.total || 0,
+      W = ctx.wrap.clientWidth,
+      H = ctx.wrap.clientHeight;
+    if (!total || !W || !H) return;
+    const holds = [...ctx.tray.children],
+      nCard = Math.max(1, holds.length);
+    const px = (el, o) => {
+      for (const k in o) el.style[k] = Math.round(o[k] * 10) / 10 + "px";
+    };
+    // --- 크기
     let per = total,
-      g = 6,
-      L = 1.25,
-      cw = Math.min(max, room(total, W, g, L));
-    if (cw < 50) {
+      L = 1.5, // 기관차 폭(칸의 배수)
+      P = 1.08, // 칸 간격
+      side = 14;
+    const cap = Math.min(ctx.level === 1 ? 156 : 140, H * 0.3);
+    let cw = (W - side * 2) / (L + per * P);
+    if (cw < 50 || (W < H && total > 4 && cw < 84)) {
       per = Math.ceil(total / 2);
-      g = 2;
-      L = 1;
-      cw = Math.min(max, room(per, W + 16, g, L)); // tight: 좌우 여백이 8px씩 늘어남
+      L = 1.22;
+      P = 1.03;
+      side = 5;
+      cw = (W - side * 2) / (L + per * P);
+    } else if (W < H && cw < cap) cw = (W - (side = 8) * 2) / ((L = 1.3) + per * (P = 1.05)); // 폰 세로: 기관차를 조금 줄이고 칸을 키움
+    const split = per < total,
+      rows = split ? 2 : 1;
+    cw = Math.min(cap, cw);
+    // 카드: 한 줄에 다 놓거나 반씩 두 줄
+    let tw = Math.min(140, H * (W > H ? 0.29 : 0.17)),
+      cper = nCard;
+    if ((W - 20) / (nCard * 1.16) < Math.min(tw, 84)) cper = Math.ceil(nCard / 2);
+    tw = Math.min(tw, (W - 20) / (cper * 1.16));
+    const crow = Math.ceil(nCard / cper);
+    // --- 세로 자리: 남는 높이를 위·사이·아래로 나눔
+    const need = () => cw * (1.62 + (rows - 1) * 1.76 + 0.16) + tw * (1.03 * crow + 0.34 * (crow - 1) + 0.16);
+    if (need() > H - 14) {
+      const k = (H - 14) / need();
+      cw *= k;
+      tw *= k;
     }
-    cw = Math.floor(Math.max(44, cw));
-    const split = per < total;
-    ctx.wrap.classList.toggle("tight", split);
+    cw = Math.floor(cw);
+    tw = Math.floor(tw);
+    const free = H - need(),
+      lw = cw * L,
+      p = cw * P,
+      y1 = free * 0.42 + cw * 1.62, // 바퀴가 닿는 줄
+      y2 = y1 + cw * 1.76,
+      ty = H - tw * 0.16 - free * 0.2; // 맨 아래 카드 줄 바퀴
     ctx.wrap.style.setProperty("--cw", cw + "px");
-    ctx.train.classList.toggle("split", split);
-    const lw = cw * L + 2;
-    ctx.train.style.width = split ? Math.ceil(lw + per * (cw + g)) + 1 + "px" : "";
-    // 둘째 줄 첫 칸은 기관차 폭만큼 들여서 윗줄 칸 아래에 맞춤
-    (ctx.units || []).forEach((u) => (u.style.marginLeft = split && +u.dataset.pos === per + 1 ? lw + "px" : ""));
+    ctx.wrap.style.setProperty("--tw", tw + "px");
+    ctx.wrap.style.setProperty("--lw", lw + "px");
+    ctx.wrap.classList.toggle("split", split);
+    // --- 가로 자리: 터널 산이 들어갈 만큼 남으면 다 보이고, 아니면 왼쪽 가장자리만 살짝
+    const trainW = lw + per * p,
+      tunW = cw * 2.9,
+      tunH = cw * 2.62,
+      spare = W - trainW;
+    const seen = spare > tunW + cw * 0.3;
+    const x0 = seen ? tunW + (spare - tunW) * 0.4 : split ? side : spare / 2;
+    const tunX = seen ? 0 : Math.max(0, x0 - cw * 0.25) - tunW;
+    ctx.geo = { W, cw, p, x0, y1, y2, per, split, tunX, tunW, crown: cw * 1.999, trainAll: lw + total * p };
+    // --- 배경: 지평선을 기차 뒤쪽 높이에 맞춤
+    const wide = W / H > 0.9,
+      kind = (ctx.theme.night ? "night" : "bg") + (wide ? "-l" : "-p");
+    if (ctx.bg.dataset.k !== kind) {
+      ctx.bg.dataset.k = kind;
+      ctx.bg.innerHTML = ctx.im(kind);
+    }
+    const iw = wide ? 1024 : 688,
+      ih = wide ? 688 : 1024,
+      hz = wide ? 0.467 : 0.279;
+    const want = KP.u.clamp(y1 - cw * 0.62, H * 0.2, H * 0.46);
+    const sc = Math.max((W + 24) / iw, (H + 50 - want) / (ih * (1 - hz)), want / (ih * hz));
+    px(ctx.bg, { width: iw * sc });
+    ctx.bg.style.height = ih * sc + "px";
+    ctx.bg.style.transform = "translate(" + -(iw * sc - W) * (ctx.bgX || 0.5) + "px," + (want - ih * hz * sc) + "px)";
+    // --- 선로 (터널 그림 속 선로와 침목 간격이 맞물리게)
+    const rail = (r, y, s, off) => {
+      r.style.display = "";
+      px(r, { top: y - s * 0.29, height: s * 0.42 });
+      r.style.backgroundSize = s * 0.966 + "px " + s * 0.42 + "px";
+      r.style.backgroundPositionX = W + off + "px";
+    };
+    ctx.rails.forEach((r) => (r.style.display = "none"));
+    rail(ctx.rails[0], y1, cw, tunX);
+    if (split) rail(ctx.rails[1], y2, cw, 0);
+    // --- 터널
+    [ctx.tunB, ctx.tunF].forEach((l) => px(l.firstChild, { left: tunX, top: y1 + cw * 0.13 - tunH, width: tunW, height: tunH }));
+    // --- 기차
+    if (ctx.loco) px(ctx.loco, { left: x0, top: y1 - lw * 0.78 });
+    (ctx.units || []).forEach((u) => {
+      const k = +u.dataset.pos - 1,
+        two = split && k >= per;
+      px(u, { left: x0 + lw + (two ? k - per : k) * p + (p - cw) * 0.5, top: (two ? y2 : y1) - cw * 1.0225 });
+      u.style.setProperty("--p", k);
+    });
+    // --- 카드
+    holds.forEach((h, i) => {
+      const r = Math.floor(i / cper),
+        n = Math.min(cper, nCard - r * cper),
+        gap = Math.min(tw * (cper > 4 ? 0.2 : 0.3), (W - 16 - n * tw) / n);
+      const w = n * tw + (n - 1) * gap,
+        y = ty - (crow - 1 - r) * tw * 1.37;
+      px(h, { left: (W - w) / 2 + (i % cper) * (tw + gap), top: y - tw * 1.0225 });
+    });
+    for (let r = 0; r < crow; r++) rail(ctx.rails[2 + r], ty - (crow - 1 - r) * tw * 1.37, tw, r * 40);
+    // --- 카드 양옆 빈 풀밭: 간이역 + 토끼 역장, 신호등
+    const cardsW = cper * tw * (cper > 4 ? 1.2 : 1.3),
+      top = ty - (crow - 1) * tw * 1.37, // 맨 윗줄 카드 바퀴
+      yb = (split ? y2 : y1) + cw * 0.14, // 기차 선로 아래
+      gap = top - tw * 1.05 - yb;
+    let room = (W - cardsW) / 2 - 12,
+      base = top - tw * 0.2,
+      sw = Math.min(tw * 1.75, room * 0.72, (base - yb) * 1.25),
+      show = room > 96;
+    if ((!show || (W < H && gap > tw * 1.2)) && gap > 80) {
+      // 옆이 좁거나(폰 세로) 가운데가 많이 비면(세로로 든 태블릿) 기차와 카드 사이 풀밭에
+      show = true;
+      room = W * 0.5;
+      base = top - tw * 1.05 - gap * 0.06;
+      sw = Math.min(gap * 1.08, W * 0.4);
+    }
+    // 카드가 두 줄이라 자리가 없으면(폰 세로 3단계) 떠날 때 비는 카드 자리에 나타남. 땅이 -tunX 만큼 밀려도 제자리에 오게 미리 당겨 둠
+    const late = !show,
+      off = late ? tunX : 0;
+    if (late) {
+      room = W * 0.5;
+      sw = Math.min((base - yb) * 1.1, W * 0.4);
+    }
+    [ctx.station, ctx.pal, ctx.signal, ...ctx.deco].forEach((e) => e.classList.toggle("late", late));
+    let stL = 0,
+      stR = 0;
+    {
+      const pw = Math.min(sw * 1.05, room - sw * 0.5),
+        gw = sw * 0.32;
+      stL = room * 0.03 + 4 - tunX;
+      stR = stL + sw * 0.98 + pw * 0.6;
+      px(ctx.station, { left: off + room * 0.03 + 4, top: base - sw * 0.84, width: sw });
+      px(ctx.pal, { left: off + 4 + room * 0.03 + sw * 0.98 - pw * 0.24, top: base - pw * 0.9 + 3, width: pw });
+      px(ctx.signal, { left: off + W - room * 0.42, top: base - gw * 2.74, width: gw });
+    }
+    ctx.deco.forEach((d, i) => {
+      const dw = tw * (i ? 0.72 : 0.42);
+      d.style.display = room > 150 ? "" : "none";
+      px(d, { left: off + W - (i ? room * 0.26 : room * 0.62 + dw * 0.5), top: base - dw * (i ? 0.67 : 0.95) + (i ? 6 : 2), width: dw });
+    });
+    // --- 떠날 때 배웅하는 친구들: 역 옆 빈 풀밭 가운데 넓은 쪽. 역이 윗줄에 있으면(폰 세로) 아랫줄 전체
+    const by = ty - tw * 0.2, // 발 자리: 카드 선로 바로 뒤
+      own = late || by - base > tw * 0.5;
+    let a = 10,
+      b = W - 10;
+    if (!own) {
+      const end = W - room * 0.62 - tw * 0.42;
+      if (stL - 20 > end - stR) b = stL - 10;
+      else (a = stR + 10), (b = end);
+    }
+    const fs = Math.min(own ? (by - base) * 1.35 : (by - yb) * 1.05, H * 0.34, W * 0.36, (b - a) * 0.95),
+      nf = Math.min(3, Math.floor((b - a) / (fs * 0.78))),
+      stepF = Math.min((b - a) / Math.max(1, nf), fs * 1.15);
+    ctx.bye.forEach((e, i) => {
+      e.classList.toggle("on", fs > 56 && i < nf);
+      px(e, { left: (a + b) / 2 + (i - (nf - 1) / 2) * stepF - fs / 2, top: by - fs * 0.92, width: fs });
+    });
   },
   start(ctx) {
     ctx.round = 0;
     ctx.l3n = 0; // 3단계 디딤판 판 수 (열 때마다 처음 2판)
     ctx.lastPre = -1; // 열고 첫 판은 늘 1부터
     ctx.themeBag = [];
-    this.next(ctx);
+    ctx.fx.innerHTML = "";
+    // 가만히 있을 때도 굴뚝에서 이따금 폭
+    ctx.every(2700, () => !ctx.going && this.chimney(ctx, 0.62, { t: 2 }));
+    // 놀이 틀이 먼저 보인 뒤 한 박자 쉬고 기차를 만듦 (한꺼번에 하면 느린 기기에서 여는 순간 멈칫)
+    ctx.after(40, () => this.next(ctx));
+  },
+  stop(ctx) {
+    ctx.trSkip = null;
+    ctx.token++;
   },
   car(ctx, n, dots) {
-    const U = KP.u;
-    const c = U.el("div", "trCar", '<span class="trN">' + n + "</span>" + (dots ? '<span class="trDots">' + "<i></i>".repeat(n) + "</span>" : ""));
+    const c = KP.u.el("div", "trCar" + (dots ? " dots" : ""), ctx.im("car" + (((n - 1) % 10) + 1)) + '<div class="trLabel"><span class="trN">' + n + "</span>" + (dots ? '<span class="trDots">' + "<i></i>".repeat(n) + "</span>" : "") + "</div>");
     c.style.setProperty("--c", ctx.COLORS[(n - 1) % ctx.COLORS.length]);
     c.dataset.n = n;
     return c;
@@ -6715,15 +7112,18 @@ KP.game({
     const rev = kind === 2;
     const total = step ? 6 : [3, 5, 10][lv - 1] + pre;
     const dots = lv < 3 || step;
-    ctx.wrap.classList.toggle("big", lv === 1);
-    ctx.train.style.transition = "none"; // 떠난 자리에서 미끄러져 돌아오지 않게
-    ctx.train.className = "trTrain";
+    ctx.going = false;
+    ctx.wrap.classList.remove("ready");
+    ctx.wrap.style.setProperty("--panT", "0s"); // 산이 미끄러져 돌아가는 모습이 안 보이게
+    [ctx.ground, ctx.tunB, ctx.tunF].forEach((l) => (l.style.transform = ""));
+    ctx.train.getAnimations && ctx.train.getAnimations().forEach((x) => x.cancel());
     ctx.train.style.transform = "";
+    ctx.train.className = "trTrain";
     ctx.train.innerHTML = "";
     ctx.tray.innerHTML = "";
     void ctx.train.offsetWidth;
-    ctx.train.style.transition = "";
     ctx.train.classList.add("enter");
+    ctx.after(1200, () => tok === ctx.token && ctx.train.classList.remove("enter"));
     A.sfx("whoosh");
 
     // 이번 기차 종류 (여섯 가지를 다 돌고 나서 다시, 같은 기차 연달아 없음)
@@ -6732,22 +7132,40 @@ KP.game({
       if (ctx.themeBag[0] === ctx.theme) ctx.themeBag.push(ctx.themeBag.shift());
     }
     const theme = (ctx.theme = ctx.themeBag.shift());
-    ctx.wrap.style.setProperty("--bg", theme.bg);
-    ctx.scene.innerHTML = theme.deco.map((d) => '<span style="left:' + d[1] + "%;top:" + d[2] + '%">' + KP.E(d[0]) + "</span>").join("");
-    let crowd = [];
-    /** 승객 한 명 태우기 */
-    const board = (u) => {
+    ctx.wrap.style.setProperty("--tint", theme.tint || "none");
+    ctx.bgX = [0.5, 0.05, 0.95][U.rand(3)];
+    const nt = theme.night ? "-n" : "";
+    ctx.tunB.firstChild.innerHTML = ctx.im("tunnel-back" + nt);
+    ctx.tunF.firstChild.innerHTML = ctx.im("tunnel-front" + nt);
+    ctx.deco[0].innerHTML = KP.E(theme.deco);
+    ctx.setNight(!!theme.night);
+    const pool = theme.dolls || theme.who,
+      thingCls = theme.who ? KP.clayCls(theme.who) : "";
+    let crowd = [],
+      lastP = null;
+    /** 승객 한 명 태우기 (인형은 손 흔들기 → 출발 때 만세 두 장) */
+    const board = (u, d) => {
       const car = u.querySelector(".trCar");
       if (!car || car.querySelector(".trPass")) return false;
-      if (!crowd.length) crowd = U.shuffle([...theme.who]);
-      const p = U.el("span", "trPass", KP.E(crowd.pop()));
+      if (!crowd.length) {
+        crowd = U.shuffle([...pool]);
+        if (crowd[crowd.length - 1] === lastP) crowd.unshift(crowd.pop());
+      }
+      const w = (lastP = crowd.pop());
+      const p = U.el("div", "trPass", theme.dolls ? '<span class="doll">' + ctx.im(w + "wave.webp") + ctx.im(w + "happy.webp") + "</span>" : '<span class="thing">' + KP.E(w, thingCls) + "</span>");
+      p.style.setProperty("--d", d || 0);
       car.appendChild(p);
       return true;
     };
 
-    const loco = U.el("div", "trUnit trLoco", KP.E("🚂"));
-    loco.firstChild.style.filter = theme.hue ? "hue-rotate(" + theme.hue + "deg)" : "";
+    const loco = (ctx.loco = U.el(
+      "div",
+      "trUnit trLoco",
+      '<div class="trLocoIn"><div class="trDrv">' + ctx.im("assets/clay/pose/bear-stand.webp") + "</div>" + ctx.im("loco-" + theme.loco) + '<b class="trCheek a"></b><b class="trCheek b"></b><b class="trEye a"><i></i></b><b class="trEye b"><i></i></b><b class="trMouth"></b><b class="trRod"></b></div>',
+    ));
+    loco.style.setProperty("--skin", theme.skin);
     ctx.train.appendChild(loco);
+    this.mood(ctx, 1, 2600);
     const units = []; // [{n, el(unit), slot|car}]
     let blanks;
     if (seq) blanks = new Set(Array.from({ length: total - pre }, (_, i) => i + 1 + pre));
@@ -6761,18 +7179,18 @@ KP.game({
       const n = rev ? total + 1 - k : k; // 거꾸로 기차: 앞에서부터 10, 9, 8 …
       const u = U.el("div", "trUnit");
       u.style.setProperty("--k", n);
-      const inner = blanks.has(n) ? U.el("div", "trSlot", "?") : this.car(ctx, n, dots);
+      const inner = blanks.has(n) ? U.el("div", "trSlot", '<div class="trBed">' + ctx.im("slot") + '</div><div class="trBox">?</div>') : this.car(ctx, n, dots);
       inner.appendChild(U.el("span", "trLink"));
       u.appendChild(inner);
       u.dataset.n = n;
       u.dataset.pos = k; // 화면에서 몇 번째 칸인지 (2줄 나눔용)
       units.push(u);
       if (!seq || !blanks.has(n)) ctx.train.appendChild(u);
+      if (!blanks.has(n)) board(u, k + 6); // 이미 붙어 있는 칸에는 처음부터 타고 있음
     }
     const unitOf = (n) => units.find((u) => +u.dataset.n === n);
     ctx.total = total;
     ctx.units = units;
-    this.fit(ctx);
     // 차례로 잇기: 다음 칸만 보여 줌
     let nextN = pre + 1;
     const showNext = () => {
@@ -6808,7 +7226,9 @@ KP.game({
       c.style.animation = "itemIn .4s backwards cubic-bezier(.2,1.4,.4,1)";
       c.style.animationDelay = 300 + k * 70 + "ms";
       if (fake) c.dataset.fake = "1";
-      ctx.tray.appendChild(c);
+      const hold = U.el("div", "trHold"); // 카드가 빠져도 남은 카드가 움직이지 않게 자리를 따로 둠
+      hold.appendChild(c);
+      ctx.tray.appendChild(hold);
       const d = KP.drag(c, {
         targets: () => nearSlot(c),
         pad: 46, // 칸 옆쪽을 잡고 끌어도 놓이게(가장 가까운 빈 칸 하나만 보므로 넓혀도 헷갈리지 않음)
@@ -6817,6 +7237,7 @@ KP.game({
           const want = +u.dataset.n;
           // 두 번 틀리면 이 칸에 맞는 카드가 두근두근 (다음 칸을 맞히면 사라짐)
           const help = ++wrong >= 2;
+          this.mood(ctx, 3, 1200);
           if (help) cars.forEach((x) => x.classList.toggle("help", +x.dataset.n === want && !x.dataset.fake));
           if (seq) {
             // "하나! 둘! 다음은 뭐가 올 차례일까?" — 모두 자연 음성 조각
@@ -6841,7 +7262,10 @@ KP.game({
           car.appendChild(U.el("span", "trLink"));
           u.innerHTML = "";
           u.appendChild(car);
-          if (!ctx.train.classList.contains("split")) board(u); // 두 줄 기차(폰 세로)는 윗줄 숫자를 가리므로 다 이은 뒤에
+          board(u, 2);
+          U.replay(loco, "toot");
+          this.chimney(ctx, 1);
+          this.mood(ctx, 2, 1100);
           A.sfx("snap");
           A.note(A.SCALE[Math.min(n - 1, A.SCALE.length - 1)], { inst: "marimba", dur: 0.4, vol: 0.3 });
           KP.voice.say(U.NAT[n] + "!");
@@ -6864,6 +7288,7 @@ KP.game({
       });
       return c;
     });
+    this.fit(ctx);
     const hint = () => {
       const want = seq ? nextN : rev ? Math.max(...blanks) : Math.min(...blanks);
       const c = cars.find((x) => +x.dataset.n === want && !x.dataset.fake);
@@ -6874,49 +7299,95 @@ KP.game({
     const finish = async () => {
       ctx.hint(null);
       await ctx.wait(450);
+      for (let i = 0; i < 8 && KP.voice.busy(); i++) await ctx.wait(80); // 마지막 숫자를 끝까지 말한 뒤에
       if (tok !== ctx.token) return;
-      // 승객 태우기
-      units.forEach((u, i) => {
-        board(u);
-        const p = u.querySelector(".trPass");
-        p.style.setProperty("--k", i);
-        if (theme.name === "동물") p.appendChild(U.el("span", "trWave", KP.E("👋")));
-      });
+      // 모두 만세
+      units.forEach((u) => board(u));
+      ctx.going = true;
+      ctx.train.classList.remove("enter");
+      ctx.train.classList.add("yay");
+      ctx.wrap.classList.add("ready");
+      this.mood(ctx, 2);
       A.sfx("pop");
       // 둘째 판부터: 화면을 누르면 출발 연출 건너뛰기
       let skipped = false;
       const skip = ctx.round > 0 ? new Promise((r) => (ctx.trSkip = () => ((skipped = true), r()))) : new Promise(() => {});
       const pause = (ms) => (skipped ? Promise.resolve() : Promise.race([ctx.wait(ms), skip]));
-      // 다 함께 세기 (1~5까지만 빠르게 세고, 10칸이면 마지막 숫자만)
+      const gone = () => tok !== ctx.token || !ctx._active;
       ctx.say(theme.name === "동물" ? "칙칙폭폭! 친구들이 탔어요. 출발!" : "칙칙폭폭! " + theme.name + " 기차! 출발!");
-      await pause(1600);
-      if (tok !== ctx.token) return;
-      // 기적 소리 + 출발
+      await pause(1500);
+      if (gone()) return;
+      // 기적 소리 + 산이 다가옴
+      const g = ctx.geo;
       A.tone(660, { dur: 0.45, vol: 0.16, type: "triangle" });
       A.tone(830, { dur: 0.45, vol: 0.12, type: "triangle", when: 0.02 });
-      ctx.train.classList.add("chug");
+      U.replay(loco, "toot");
+      this.chimney(ctx, 1.5);
+      ctx.after(140, () => ctx.going && this.chimney(ctx, 1.2, { dx: 0 }));
       let k = 0;
-      const steam = ctx.every(260, () => {
+      const tunRight = () => ctx.tunB.firstChild.getBoundingClientRect().right;
+      const steam = ctx.every(230, () => {
         A.noise({ dur: 0.12, vol: 0.06 + (k % 2) * 0.03, bp: 700, q: 1 });
-        k++;
-        if (k % 3 === 0) {
-          const r = loco.getBoundingClientRect(),
-            w = ctx.wrap.getBoundingClientRect();
-          const s = U.el("span", "trSmoke", KP.E("☁️"));
-          s.style.left = r.left - w.left + r.width * 0.3 + "px";
-          s.style.top = r.top - w.top - 10 + "px";
-          ctx.wrap.appendChild(s);
-          ctx.after(1300, () => s.remove());
-        }
+        // 굴뚝이 굴 밖에 있는 동안만 연기
+        if (k++ % 2 === 0 && loco.getBoundingClientRect().left > tunRight() - g.cw * 0.9) this.chimney(ctx, 1.25, { dx: g.cw * 1.1, dy: -g.cw * 0.9, t: 1.3 });
       });
-      await pause(700);
-      if (tok !== ctx.token) return;
-      ctx.train.classList.add("go");
-      if (!skipped) KP.voice.say("칙칙폭폭! 칙칙폭폭!");
-      await pause(2400);
-      ctx.trSkip = null;
+      await pause(420);
+      if (gone()) return;
+      ctx.train.classList.add("chug");
+      const panMs = g.tunX < 0 ? 900 : 0;
+      ctx.wrap.style.setProperty("--panT", panMs + "ms");
+      [ctx.ground, ctx.tunB, ctx.tunF].forEach((l) => (l.style.transform = "translateX(" + -g.tunX + "px)"));
+      if (g.split && !skipped) {
+        // 아랫줄은 오른쪽으로 돌아 나가 윗줄 뒤에 이어 붙음
+        const low = units.filter((u) => +u.dataset.pos > g.per);
+        low.forEach((u) => ((u.style.transition = "transform .6s cubic-bezier(.5,0,.9,.6)"), (u.style.transform = "translateX(" + g.W + "px)")));
+        await pause(640);
+        if (gone()) return;
+        low.forEach((u) => {
+          u.style.transition = "none";
+          u.style.transform = "translate(" + g.per * g.p + "px," + (g.y1 - g.y2) + "px)";
+        });
+      } else await pause(Math.max(panMs * 0.45, 380));
+      if (gone()) return;
+      if (!skipped && !KP.voice.busy()) KP.voice.say("칙칙폭폭! 칙칙폭폭!"); // '○○ 기차! 출발!' 이 아직이면 끊지 않음
+      // 굴속으로: 맨 뒤 칸까지 돌문 안쪽(crown)을 지나면 다 들어간 것
+      const all = g.x0 + g.trainAll - g.crown + g.cw * 0.5,
+        ms = g.split ? 2500 : 2100;
+      const move = (x) => (ctx.train.style.transform = "translateX(" + -x + "px)");
+      const run = (frames, opt) => {
+        if (skipped) return;
+        try {
+          return ctx.train.animate(frames, opt);
+        } catch (_) {}
+      };
+      const tx = (x) => ({ transform: "translateX(" + -x + "px)" });
+      const both = [ctx.tunB.firstChild, ctx.tunF.firstChild];
+      const wob = (cls) => both.forEach((b) => U.replay(b, cls));
+      run([tx(0), tx(all)], { duration: ms, easing: "cubic-bezier(.5,0,.75,.75)" });
+      move(all);
+      // 꿀꺽꿀꺽: 기차가 들어가는 동안 산이 들썩
+      const gulp = ctx.every(400, () => loco.getBoundingClientRect().left < tunRight() - g.tunW * 0.35 && wob("gulp"));
+      await pause(ms);
+      ctx.cancel(gulp);
       ctx.cancel(steam);
-      if (tok !== ctx.token) return;
+      if (gone()) return;
+      if (!skipped) {
+        // 뽕! 산이 연기를 뱉고, 마지막 칸이 까꿍
+        wob("burp");
+        A.sfx("boing");
+        const mx = g.crown + g.cw * 0.1,
+          my = g.y1 - g.cw * 0.5;
+        [[1.5, -0.5, 0.9], [2.1, -1.1, 0.7], [1, -1.5, 0.8], [2.5, -0.2, 0.55]].forEach((q, i) => ctx.after(i * 60, () => this.puff(ctx, mx, my, g.cw * q[2], { dx: g.cw * q[0], dy: g.cw * q[1], t: 1.1 })));
+        await pause(260);
+        if (gone()) return;
+        const out = all - g.cw * 1.62;
+        run([{ ...tx(all), easing: "cubic-bezier(.2,1.3,.4,1)" }, { ...tx(out), offset: 0.3 }, { ...tx(out), offset: 0.7, easing: "cubic-bezier(.6,-.3,.9,.6)" }, tx(all + g.cw)], { duration: 1000 });
+        move(all + g.cw);
+        ctx.after(120, () => !gone() && A.sfx("pop"));
+        await pause(1000);
+      }
+      ctx.trSkip = null;
+      if (gone()) return;
       ctx.score.add();
       ctx.round++;
       const big = ctx.round % 4 === 0;

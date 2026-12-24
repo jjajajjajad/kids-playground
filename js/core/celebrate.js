@@ -224,13 +224,14 @@
     const raw = o.msg || word;
     const msg = KP.who(raw); // "{부름}" → 아이 이름 (말할 때는 voice.say 가 따로 바꿈)
     layer.innerHTML =
-      '<div class="cBox"><div class="cEm">' + KP.E(em) + '</div><div class="cTxt">' + KP.E(msg) + "</div></div>";
+      '<div class="cBox"><div class="cEm">' + KP.Ef(em) + '</div><div class="cTxt">' + KP.Ef(msg) + "</div></div>";
     layer.className = "celebrate show block" + (o.big ? " big" : "");
     KP.confetti(o.big ? 220 : 120);
     if (o.big) later(() => KP.confetti(140, innerWidth * 0.25, innerHeight * 0.3), 350);
     if (o.big) later(() => KP.confetti(140, innerWidth * 0.75, innerHeight * 0.3), 650);
     KP.audio.jingle();
     const spoken = o.say || raw; // 말은 따로 정할 수 있음(숫자는 글자로 읽기 등)
+    const before = KP.voice.last;
     const praise = o.quiet ? null : KP.voice.say(spoken.replace(/\p{Extended_Pictographic}|️/gu, ""));
     const base = o.big ? 2100 : 1350;
 
@@ -246,15 +247,16 @@
       pendingRes = res;
       const alive = () => pendingRes === res;
       (async () => {
-        await Promise.all([wait(base - 150), talkDone(praise)]);
+        // quiet: 칭찬은 놀이가 이미 말함 → 스티커·단계 말이 이어질 때만 그 말("딩동댕!")이 끝나길 기다림
+        await Promise.all([wait(base - 150), talkDone(praise || (stk || o.levelUp ? before : null))]);
         if (!alive()) return;
         layer.classList.remove("show");
         await wait(150);
         if (o.levelUp) {
           const lv = o.ctx ? o.ctx.level : 2;
           layer.innerHTML =
-            '<div class="cBox lvl"><div class="cEm">' + KP.E("🦸") + '</div><div class="cTxt">한 단계 올라갔어요!</div><div class="cSub">' +
-            KP.E("⭐") + " " + lv + "단계 도전!</div></div>";
+            '<div class="cBox lvl"><div class="cEm">' + KP.Ef("🦸") + '</div><div class="cTxt">한 단계 올라갔어요!</div><div class="cSub">' +
+            KP.Ef("⭐") + " " + lv + "단계 도전!</div></div>";
           layer.className = "celebrate show block big";
           KP.audio.sfx("levelup");
           KP.confetti(160);
@@ -281,7 +283,7 @@
   function showSticker(ctx, done, stk) {
     const [e, name] = stk;
     layer.innerHTML =
-      '<div class="cBox sticker"><div class="rays"></div><div class="cEm cStk">' + KP.E(e) +
+      '<div class="cBox sticker"><div class="rays"></div><div class="cEm cStk">' + KP.Ef(e) +
       '</div><div class="cTxt">스티커 받았어요!</div><div class="cSub">' + name + "</div></div>";
     layer.className = "celebrate show block sticker";
     KP.audio.sfx("sticker");
@@ -295,7 +297,7 @@
       if (src && target) {
         const a = src.getBoundingClientRect(),
           b = target.getBoundingClientRect();
-        const fly = U.el("div", "flySticker", KP.E(e));
+        const fly = U.el("div", "flySticker", KP.Ef(e));
         Object.assign(fly.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" });
         document.body.appendChild(fly);
         layer.classList.remove("show");

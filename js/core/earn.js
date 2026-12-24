@@ -176,7 +176,7 @@
     const ov = U.el("div", "doorScene");
     ov.innerHTML =
       '<div class="dsFrame"><div class="dsLight"></div><div class="dsDoor"><span class="dsKnob"></span><span class="dsHole"></span></div></div>' +
-      '<div class="dsStars">' + Array.from({ length: n }, (_, i) => '<span style="--i:' + i + '">' + KP.E("⭐") + "</span>").join("") + "</div>";
+      '<div class="dsStars">' + Array.from({ length: n }, (_, i) => '<span style="--i:' + i + '">' + KP.Ef("⭐") + "</span>").join("") + "</div>";
     document.body.appendChild(ov);
     KP.audio.sfx("sparkle");
     setTimeout(() => {
@@ -203,7 +203,7 @@
         y0 = oy - 30;
       const dx = b.left + b.width / 2 - x0 - 30,
         dy = b.top + b.height / 2 - y0 - 30;
-      const fly = U.el("div", "flyStar", KP.E("⭐"));
+      const fly = U.el("div", "flyStar", KP.Ef("⭐"));
       Object.assign(fly.style, { left: x0 + "px", top: y0 + "px" });
       // 꼬리 반짝이 3개: 같은 길을 조금씩 늦게, 작아지며 사라짐 (옮기기·투명도만 바꿔서 가벼움)
       const trail = [1, 2, 3].map((k) => {

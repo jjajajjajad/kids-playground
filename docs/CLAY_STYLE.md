@@ -111,3 +111,26 @@
 - [ ] 3초 안에 무엇을 만질지 알 수 있다
 - [ ] 저가 레노버 태블릿에서 부드럽다(실기기 확인)
 - [ ] 10번 표의 '바꾸지 않는 것'을 지켰다
+
+## 13. 놀이 팀 사용법: 점토 그림 켜기
+1. 놀이 등록에 `art: "clay"` 를 적는다. 그 놀이가 열려 있는 동안만 `KP.E`·`KP.Eel`·`KP.esrc`·`KP.eImage`·`KP.drawE`·`KP.loadE` 가 `assets/clay/<슬러그>.webp`(192px)를 쓰고, 없는 그림은 SVG. 나가면 저절로 꺼진다.
+2. **늘 SVG 여야 하는 곳은 `"flat"`** — 단추·탭·안내, `brightness(0)` 그림자, 색 가면, 색깔 문제(색깔 문제에는 점토 소품 금지).
+3. **한 문제의 그림은 한 화풍으로** — 문제를 만들 때 한 번 정해서 그 문제의 모든 그림에 넘긴다.
+
+```js
+KP.game({ id: "count", art: "clay", ... });
+const cls = KP.clayCls(["🍎", "🍌", "🐶"]);    // 모두 점토로 있으면 "", 하나라도 없으면 "flat"
+KP.E("🍎", cls)      KP.E("🍎", "myCls " + cls)      KP.E("▶️", "flat")
+KP.drawE(g, "🍎", x, y, size, 0, cls)      KP.loadE(list, cls)      KP.esrc("🍎", "flat")
+KP.clayAll(["🍎", "🍌"])      // true/false 만 필요할 때 (점토를 안 켠 놀이에서는 늘 false)
+```
+
+- 보기뿐 아니라 정답 자리, 다음에 나올 그림, 선물 상자까지 **그 문제에 같이 보일 그림을 모두** 넣는다. 본보기: `missing.js`·`memory.js`.
+- 말풍선·축하·힌트 손가락·문지기는 틀(js/core)이 알아서 SVG 로 그린다. js/core 에 새로 쓸 때는 `KP.Ef`(늘 SVG).
+- 192px 이라 화면에서 약 190px 보다 크게 쓰면 흐려진다. 크게 보일 주인공은 놀이 전용 그림이나 아래 인형을 쓴다.
+- 새 그림은 `assets/clay/<슬러그>.webp` 로 넣고 다시 빌드하면 목록(`KP.ECLAY`)에 들어간다. 슬러그는 `js/gen/emoji-map.js` 에서 찾는다.
+
+**인형 자세** — `assets/clay/pose/<종>-<자세>.webp` (384px, 투명, 바닥 그림자 없음). `<img src="assets/clay/pose/bear-wave.webp">` 로 바로 쓴다.
+- 종 8: `bear dog cat rabbit pig lion elephant dino` / 자세: `stand`(기다림) `happy`(만세) `wave`(인사), 토끼만 `run`(깡충, 오른쪽을 봄) `stop`(멈칫)
+- 같은 종은 크기와 발 자리(위에서 92%)가 같아 그림만 바꾸면 자세가 바뀐다. 깜빡이지 않게 쓸 자세를 미리 불러 둔다.
+- 자세를 더할 때: `tools/doll-poses.js` 의 `POSES` 에 한 줄 → `node tools/doll-poses.js` → 빌드.

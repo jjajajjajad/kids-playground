@@ -169,7 +169,14 @@ let pre = {};
   else console.log(" 홈 아이콘 " + r.total + "개 (새로 구움 " + r.rendered + "개)");
   for (const sl of homeSlugs) if (fs.existsSync(P("assets", "ep", sl + ".webp"))) pre[sl] = 1;
 }
-fs.writeFileSync(P("js", "gen", "emoji-map.js"), "/* 자동 생성 — tools/build.js */\nKP.EMAP=" + JSON.stringify(map) + ";\nKP.EPRE=" + JSON.stringify(pre) + ";\n");
+// 점토 그림(assets/clay/<슬러그>.webp) 목록 — 놀이 등록에 art:"clay" 라고 적은 놀이에서만 씀 (js/core/art.js). 하위 폴더(pose 등)는 목록에 넣지 않음
+const clayFiles = fs.existsSync(P("assets", "clay")) ? fs.readdirSync(P("assets", "clay")).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)).sort() : [];
+{
+  const known = new Set(Object.values(map));
+  const lost = clayFiles.filter((f) => !known.has(f));
+  if (lost.length) console.warn(" ⚠ 이름이 맞는 이모지가 없는 점토 그림(쓰이지 않음): " + lost.join(", "));
+}
+fs.writeFileSync(P("js", "gen", "emoji-map.js"), "/* 자동 생성 — tools/build.js */\nKP.EMAP=" + JSON.stringify(map) + ";\nKP.EPRE=" + JSON.stringify(pre) + ";\nKP.ECLAY=" + JSON.stringify(clayFiles) + ";\n");
 
 /* ---------- 2) 폰트 ---------- */
 const fontDir = P("node_modules", "@fontsource", "jua");

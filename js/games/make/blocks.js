@@ -964,7 +964,11 @@
       const ACTS = ["dino", "ball", "ball2"];
       const at = (t, fn) => seq.push({ t: clock + t, fn });
       function btnFace() { go.innerHTML = '<img alt="" src="' + DIR + (ACTS[act] === "dino" ? "dino-laugh" : ACTS[act]) + '.webp"><b>와르르!</b>'; }
-      ctx.tap(go, () => smash());
+      // 치우는 동안 누르고 있던 손가락이, 막 돌아온 단추를 누른 셈이 되지 않게 (손을 뗄 때의 click 이 거기 닿음)
+      let pressAt = 0, backAt = 0;
+      host.addEventListener("pointerdown", () => (pressAt = performance.now()), true);
+      const meant = (e) => !e.isTrusted || e.pointerType === "" || pressAt >= backAt;
+      ctx.tap(go, (e) => meant(e) && smash());
       function smash(byHand) {
         if (state !== "build") return;
         if (!nBlocks()) { dino.x = dino.homeX; dino.img = "dino-laugh"; dino.mode = "laugh"; dino.t = T; dino.sv = -6; A.sfx("boing"); talk("블록부터 쌓아 봐요!", true); tray.forEach((t, i) => (t.wig = T + i * 0.07)); return; }
@@ -1151,7 +1155,7 @@
         if (V.cam > 0) tray.forEach((q, i) => (q.pop = -0.5 - i * 0.12)); // 카메라가 돌아온 뒤 앞쪽 줄이 톡톡 나타남
         V.camT = 0;
         state = "build"; seq = []; setRes(); slow = 1; slowT = 0; punch = 0; hiSaid = -topY() > 480; lastTouch = T;
-        go.classList.remove("off"); tab.style.visibility = "";
+        go.classList.remove("off"); tab.style.visibility = ""; backAt = performance.now();
         homes.forEach((h) => { h.gone = P.some((p) => p.k === h.k); h.wow = Math.min(h.wow, 0.5); });
         if (again) dino.mode = "back";
         dino.roll = 0; dino.a = 0;
@@ -1169,8 +1173,8 @@
           return an;
         }, "블록을 끌어서 쌓아 봐요!", { dest: () => { const r = host.getBoundingClientRect(); return many() ? go : { x: r.left + V.cx, y: r.top + V.gy - V.s * 0.6 }; } });
       }
-      ctx.tap(tab, () => {
-        if (state !== "build") return;
+      ctx.tap(tab, (e) => {
+        if (state !== "build" || !meant(e)) return;
         page = page ? 0 : 1; tray = []; slots(); A.sfx("open"); tabFace();
       });
       function tabFace() { // 단추에는 '누르면 나올 것'을 그림으로

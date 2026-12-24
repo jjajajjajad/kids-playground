@@ -7,6 +7,7 @@
      levels: 3,            // (선택) 자동 난이도 단계 수
      score: "⭐",          // (선택) 상단 점수 표시 아이콘
      bubble: true,         // (선택, 기본 true) 안내 말풍선 표시
+     art: "clay",          // (선택) 이 놀이 안의 이모지 그림을 점토 그림으로 (docs/CLAY_STYLE.md 13장)
      setup(ctx){},         // 처음 열 때 한 번: 화면 요소 만들기
      start(ctx){},         // 열 때마다: 새 판 시작
      stop(ctx){},          // 나갈 때: (타이머 등은 자동 정리됨)
@@ -67,6 +68,8 @@
     KP.voice.stop();
     let ctx = screens[id];
     let setupErr = null;
+    KP._clay(def.art === "clay"); // 점토 그림은 이 놀이가 열려 있는 동안만 (끄는 곳: leave)
+    if (def.art !== "clay" && ctx) KP._unclay(ctx.root);
     if (!ctx) {
       ctx = screens[id] = makeCtx(def);
       try {
@@ -111,7 +114,7 @@
     console.error(e);
     KP.reportError && KP.reportError(ctx.id, e);
     if (!ctx._active || U.$(".gameFail", ctx.root)) return;
-    const box = U.el("div", "gameFail", '<div class="gfEm">' + KP.E("🙈") + '</div><div class="gfTxt">앗, 놀이를 여는 중에 문제가 생겼어요</div>');
+    const box = U.el("div", "gameFail", '<div class="gfEm">' + KP.Ef("🙈") + '</div><div class="gfTxt">앗, 놀이를 여는 중에 문제가 생겼어요</div>');
     const row = U.el("div", "gfBtns");
     const bRetry = U.btn(KP.ui("redo", "🔄") + " 다시 하기", "btn big primary");
     const bHome = U.btn(KP.ui("home", "🏠") + " 홈으로", "btn big");
@@ -136,7 +139,7 @@
   }
   function leave() {
     const ctx = current;
-    if (!ctx) return;
+    if (!ctx) return void KP._clay(false);
     ctx._active = false;
     KP._onLeave && KP._onLeave(ctx.id);
     ctx._clearTimers();
@@ -156,6 +159,7 @@
       }
     }
     current = null;
+    KP._clay(false);
     // '마지막 판'을 기다리던 중 놀이에서 나가면 바로 마무리 (다른 놀이에서 엉뚱하게 터지지 않게)
     if (KP.lastRoundWaiting && KP.lastRoundWaiting()) setTimeout(() => KP.lastRoundNow(), 0);
   }
@@ -184,7 +188,7 @@
     const lvDots = U.el("div", "lvDots");
     lvDots.setAttribute("aria-hidden", "true");
     const lvBadge = U.el("div", "pill lvPill");
-    const scorePill = U.el("div", "pill scorePill", (def.score && def.score !== "⭐" ? KP.E(def.score) : KP.ui("star", "⭐")) + "<b>0</b>");
+    const scorePill = U.el("div", "pill scorePill", (def.score && def.score !== "⭐" ? KP.Ef(def.score) : KP.ui("star", "⭐")) + "<b>0</b>");
     const stPill = U.el("div", "pill stickerPill", KP.art("stickers", "📒") + "<b>0</b>");
     const keyPill = U.el("div", "pill keyPill"); // 열쇠 별 / 문 남은 시간
     keyPill.style.display = "none";
@@ -194,7 +198,7 @@
 
     const bubble = U.el("div", "bubble");
     const bubbleTxt = U.el("div", "bubbleTxt");
-    bubble.append(U.el("span", "bubbleMascot", KP.E(KP.MASCOT)), bubbleTxt, U.el("span", "bubbleSpk", KP.ui("speaker", "🔊")));
+    bubble.append(U.el("span", "bubbleMascot", KP.Ef(KP.MASCOT)), bubbleTxt, U.el("span", "bubbleSpk", KP.ui("speaker", "🔊")));
     if (!def.bubble) bubble.style.display = "none";
 
     const stage = U.el("main", "stage");
@@ -228,7 +232,7 @@
       say(text, speak = true) {
         const spoken = typeof speak === "string" ? speak : text;
         ctx.instr = spoken;
-        bubbleTxt.innerHTML = KP.E(text);
+        bubbleTxt.innerHTML = KP.Ef(text);
         U.replay(bubble, "pop");
         if (speak) return KP.voice.say(spoken.replace(/\p{Extended_Pictographic}|️/gu, ""));
         return Promise.resolve();
@@ -646,7 +650,7 @@
       } else if (dest && Number.isFinite(dest.x) && Number.isFinite(dest.y)) to = { x: dest.x, y: dest.y };
     }
     if (!hand) {
-      hand = U.el("div", "hintHand", KP.E("👆"));
+      hand = U.el("div", "hintHand", KP.Ef("👆"));
       document.body.appendChild(hand);
     }
     hand.style.left = x + "px";

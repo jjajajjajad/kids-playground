@@ -71,9 +71,9 @@
     const offer = () => {
       if (!ready || KP.current() || U.$(".updOv")) return; // 놀이 중이면 홈으로 돌아올 때
       ready = false;
-      const ov = U.el("div", "updOv", '<div class="updBox"><div class="updEm">' + KP.E("✨") + '</div><div class="updTxt">새 버전이 준비됐어요!</div><div class="updSub">' + (got.fetched ? "파일 " + got.fetched + "개 (" + mb(got.bytes) + ")를 받았어요.<br>" : "") + '지금 적용하면 앱이 잠깐 다시 시작해요</div></div>');
+      const ov = U.el("div", "updOv", '<div class="updBox"><div class="updEm">' + KP.Ef("✨") + '</div><div class="updTxt">새 버전이 준비됐어요!</div><div class="updSub">' + (got.fetched ? "파일 " + got.fetched + "개 (" + mb(got.bytes) + ")를 받았어요.<br>" : "") + '지금 적용하면 앱이 잠깐 다시 시작해요</div></div>');
       const row = U.el("div", "updBtns");
-      const bNow = U.btn(KP.E("🔄") + " 지금 적용", "btn big primary");
+      const bNow = U.btn(KP.Ef("🔄") + " 지금 적용", "btn big primary");
       const bLater = U.btn("나중에", "btn");
       bNow.addEventListener("click", () => location.reload());
       bLater.addEventListener("click", () => ov.remove()); // 다음에 켤 때 적용됨
@@ -92,7 +92,7 @@
           document.body.appendChild(pill);
         }
         // 받은 양(인터넷에서 내려받은 파일 수·크기) · 설치 진행률(전체 파일 중 확인을 마친 비율)
-        pill.innerHTML = KP.E("⬇️") + " 새 버전 받는 중 · 받은 파일 " + (m.fetched || 0) + "개 (" + mb(m.bytes || 0) + ") · 설치 " + Math.min(99, Math.round((m.done / m.total) * 100)) + "%";
+        pill.innerHTML = KP.Ef("⬇️") + " 새 버전 받는 중 · 받은 파일 " + (m.fetched || 0) + "개 (" + mb(m.bytes || 0) + ") · 설치 " + Math.min(99, Math.round((m.done / m.total) * 100)) + "%";
       } else if (m.phase === "ready") {
         dropPill();
         if (m.changed > 0) {

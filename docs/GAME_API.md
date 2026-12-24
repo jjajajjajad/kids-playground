@@ -34,6 +34,7 @@ KP.game({
   hardMiss: 3,           // (선택, 기본 2) 한 판에 이만큼 틀리면 '힘들었던 판' — 한 판에 여러 번 답하는 놀이는 3~4 (공용 기본값은 catalog.js HARD_MISS)
   score: "⭐",           // (선택) 상단 점수 표시
   bubble: true,          // (선택, 기본 true) 곰돌이 안내 말풍선
+  art: "clay",           // (선택) 이 놀이 안의 이모지 그림을 점토 그림으로 — docs/CLAY_STYLE.md 13장
   setup(ctx) {},         // 처음 열 때 1번: 요소 만들기, CSS 등록
   start(ctx) {},         // 열 때마다: 새 판 시작 (여기서 this.next(ctx) 처럼 def 의 메서드 호출 가능)
   stop(ctx) {},          // 나갈 때 (타이머·루프·힌트는 자동 정리됨)

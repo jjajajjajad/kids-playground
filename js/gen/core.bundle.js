@@ -1,4 +1,4 @@
-/* 자동 생성 — tools/build.js 묶음. 고치려면 원본(24개)을 고치고 다시 빌드 */
+/* 자동 생성 — tools/build.js 묶음. 고치려면 원본(25개)을 고치고 다시 빌드 */
 
 /* ==== js/core/kp.js ==== */
 /* =====================================================================
@@ -127,6 +127,7 @@ window.KP = window.KP || {};
 /* 자동 생성 — tools/build.js */
 KP.EMAP={"1️⃣":"keycap-1","1⃣":"keycap-1","2️⃣":"keycap-2","2⃣":"keycap-2","3️⃣":"keycap-3","3⃣":"keycap-3","4️⃣":"keycap-4","4⃣":"keycap-4","5️⃣":"keycap-5","5⃣":"keycap-5","↔":"left-right-arrow","↩":"right-arrow-curving-left","↩️":"right-arrow-curving-left","⌚":"watch","⏰":"alarm-clock","⏳":"hourglass-not-done","⏹️":"stop-button","⏹":"stop-button","▶":"play-button","▶️":"play-button","◀":"reverse-button","☀️":"sun","☀":"sun","☁️":"cloud","☁":"cloud","☂️":"umbrella","☂":"umbrella","☕":"hot-beverage","☝️":"index-pointing-up","☝":"index-pointing-up","⚖️":"balance-scale","⚖":"balance-scale","⚙️":"gear","⚙":"gear","⚠️":"warning","⚠":"warning","⚡":"high-voltage","⚪":"white-circle","⚽":"soccer-ball","⚾":"baseball","⛄":"snowman-without-snow","⛈️":"cloud-with-lightning-and-rain","⛈":"cloud-with-lightning-and-rain","⛰️":"mountain","⛰":"mountain","⛱️":"umbrella-on-ground","⛱":"umbrella-on-ground","⛵":"sailboat","⛺":"tent","⛽":"fuel-pump","✂️":"scissors","✂":"scissors","✅":"check-mark-button","✈️":"airplane","✈":"airplane","✊":"raised-fist","✋":"raised-hand","✌️":"victory-hand","✌":"victory-hand","✍️":"writing-hand","✍":"writing-hand","✏️":"pencil","✏":"pencil","✔":"check-mark","✔️":"check-mark","✖":"multiply","✖️":"multiply","✨":"sparkles","❄️":"snowflake","❄":"snowflake","❓":"red-question-mark","❗":"red-exclamation-mark","❤️":"red-heart","❤":"red-heart","➕":"plus","➖":"minus","➡️":"right-arrow","➡":"right-arrow","⬆":"up-arrow","⬆️":"up-arrow","⬇️":"down-arrow","⬇":"down-arrow","⬛":"black-large-square","⭐":"star","⭕":"hollow-red-circle","〰️":"wavy-dash","〰":"wavy-dash","🃏":"joker","🌀":"cyclone","🌃":"night-with-stars","🌈":"rainbow","🌉":"bridge-at-night","🌊":"water-wave","🌋":"volcano","🌍":"globe-showing-europe-africa","🌐":"globe-with-meridians","🌓":"first-quarter-moon","🌕":"full-moon","🌙":"crescent-moon","🌛":"first-quarter-moon-face","🌞":"sun-with-face","🌟":"glowing-star","🌧️":"cloud-with-rain","🌧":"cloud-with-rain","🌰":"chestnut","🌱":"seedling","🌲":"evergreen-tree","🌳":"deciduous-tree","🌴":"palm-tree","🌶️":"hot-pepper","🌶":"hot-pepper","🌷":"tulip","🌸":"cherry-blossom","🌹":"rose","🌺":"hibiscus","🌻":"sunflower","🌼":"blossom","🌽":"ear-of-corn","🌾":"sheaf-of-rice","🌿":"herb","🍁":"maple-leaf","🍂":"fallen-leaf","🍃":"leaf-fluttering-in-wind","🍄":"mushroom","🍅":"tomato","🍆":"eggplant","🍇":"grapes","🍉":"watermelon","🍊":"tangerine","🍋":"lemon","🍌":"banana","🍍":"pineapple","🍎":"red-apple","🍏":"green-apple","🍐":"pear","🍑":"peach","🍒":"cherries","🍓":"strawberry","🍔":"hamburger","🍕":"pizza","🍖":"meat-on-bone","🍙":"rice-ball","🍚":"cooked-rice","🍛":"curry-rice","🍜":"steaming-bowl","🍞":"bread","🍠":"roasted-sweet-potato","🍢":"oden","🍦":"soft-ice-cream","🍩":"doughnut","🍪":"cookie","🍫":"chocolate-bar","🍬":"candy","🍭":"lollipop","🍯":"honey-pot","🍰":"shortcake","🍲":"pot-of-food","🍳":"cooking","🍴":"fork-and-knife","🍽️":"fork-and-knife-with-plate","🍽":"fork-and-knife-with-plate","🎀":"ribbon","🎁":"wrapped-gift","🎂":"birthday-cake","🎃":"jack-o-lantern","🎆":"fireworks","🎈":"balloon","🎉":"party-popper","🎋":"tanabata-tree","🎐":"wind-chime","🎒":"backpack","🎞️":"film-frames","🎞":"film-frames","🎡":"ferris-wheel","🎤":"microphone","🎧":"headphone","🎨":"artist-palette","🎩":"top-hat","🎪":"circus-tent","🎮":"video-game","🎯":"bullseye","🎲":"game-die","🎵":"musical-note","🎶":"musical-notes","🎸":"guitar","🎹":"musical-keyboard","🎺":"trumpet","🎻":"violin","🎼":"musical-score","🏀":"basketball","🏁":"chequered-flag","🏃":"person-running","🏅":"sports-medal","🏆":"trophy","🏎️":"racing-car","🏎":"racing-car","🏖️":"beach-with-umbrella","🏖":"beach-with-umbrella","🏚️":"derelict-house","🏚":"derelict-house","🏜️":"desert","🏜":"desert","🏝️":"desert-island","🏝":"desert-island","🏞️":"national-park","🏞":"national-park","🏠":"house","🏡":"house-with-garden","🏥":"hospital","🏫":"school","🏰":"castle","🏷️":"label","🏷":"label","🐄":"cow","🐇":"rabbit","🐈":"cat","🐉":"dragon","🐊":"crocodile","🐌":"snail","🐍":"snake","🐑":"ewe","🐒":"monkey","🐓":"rooster","🐔":"chicken","🐕":"dog","🐘":"elephant","🐙":"octopus","🐚":"spiral-shell","🐛":"bug","🐜":"ant","🐝":"honeybee","🐞":"lady-beetle","🐟":"fish","🐠":"tropical-fish","🐡":"blowfish","🐢":"turtle","🐣":"hatching-chick","🐤":"baby-chick","🐥":"front-facing-baby-chick","🐦":"bird","🐧":"penguin","🐨":"koala","🐫":"two-hump-camel","🐬":"dolphin","🐭":"mouse-face","🐮":"cow-face","🐯":"tiger-face","🐰":"rabbit-face","🐱":"cat-face","🐳":"spouting-whale","🐴":"horse-face","🐵":"monkey-face","🐶":"dog-face","🐷":"pig-face","🐸":"frog","🐹":"hamster","🐺":"wolf","🐻":"bear","🐼":"panda","🐾":"paw-prints","🐿️":"chipmunk","🐿":"chipmunk","👀":"eyes","👂":"ear","👃":"nose","👄":"mouth","👆":"backhand-index-pointing-up","👇":"backhand-index-pointing-down","👈":"backhand-index-pointing-left","👋":"waving-hand","👍":"thumbs-up","👏":"clapping-hands","👐":"open-hands","👑":"crown","👓":"glasses","👕":"t-shirt","👖":"jeans","👗":"dress","👙":"bikini","👜":"handbag","👟":"running-shoe","👦":"boy","👧":"girl","👨":"man","👩":"woman","👩‍⚕️":"woman-health-worker","👩‍⚕":"woman-health-worker","👴":"old-man","👵":"old-woman","👶":"baby","👸":"princess","👻":"ghost","👽":"alien","💇":"person-getting-haircut","💊":"pill","💍":"ring","💎":"gem-stone","💓":"beating-heart","💕":"two-hearts","💖":"sparkling-heart","💗":"growing-heart","💙":"blue-heart","💚":"green-heart","💛":"yellow-heart","💜":"purple-heart","💝":"heart-with-ribbon","💡":"light-bulb","💢":"anger-symbol","💤":"zzz","💥":"collision","💦":"sweat-droplets","💧":"droplet","💨":"dashing-away","💪":"flexed-biceps","💫":"dizzy","💭":"thought-balloon","💮":"white-flower","💯":"hundred-points","💰":"money-bag","💾":"floppy-disk","📂":"open-file-folder","📄":"page-facing-up","📈":"chart-increasing","📊":"bar-chart","📋":"clipboard","📌":"pushpin","📍":"round-pushpin","📒":"ledger","📓":"notebook","📕":"closed-book","📖":"open-book","📗":"green-book","📘":"blue-book","📙":"orange-book","📚":"books","📝":"memo","📣":"megaphone","📦":"package","📴":"mobile-phone-off","📷":"camera","📸":"camera-with-flash","📺":"television","📻":"radio","🔁":"repeat-button","🔄":"counterclockwise-arrows-button","🔊":"speaker-high-volume","🔍":"magnifying-glass-tilted-left","🔎":"magnifying-glass-tilted-right","🔐":"locked-with-key","🔑":"key","🔒":"locked","🔓":"unlocked","🔔":"bell","🔗":"link","🔘":"radio-button","🔟":"keycap-10","🔢":"input-numbers","🔤":"input-latin-letters","🔥":"fire","🔦":"flashlight","🔧":"wrench","🔨":"hammer","🔩":"nut-and-bolt","🔫":"water-pistol","🔴":"red-circle","🔵":"blue-circle","🔶":"large-orange-diamond","🔷":"large-blue-diamond","🔺":"red-triangle","🕊️":"dove","🕊":"dove","🕯️":"candle","🕯":"candle","🕶️":"sunglasses","🕶":"sunglasses","🕷️":"spider","🕷":"spider","🖊️":"pen","🖊":"pen","🖌️":"paintbrush","🖌":"paintbrush","🖍️":"crayon","🖍":"crayon","🖤":"black-heart","🖨️":"printer","🖨":"printer","🖼️":"framed-picture","🖼":"framed-picture","🗂️":"card-index-dividers","🗂":"card-index-dividers","🗑️":"wastebasket","🗑":"wastebasket","🗺️":"world-map","🗺":"world-map","🗽":"statue-of-liberty","😀":"grinning-face","😃":"grinning-face-with-big-eyes","😄":"grinning-face-with-smiling-eyes","😆":"grinning-squinting-face","😊":"smiling-face-with-smiling-eyes","😋":"face-savoring-food","😎":"smiling-face-with-sunglasses","😖":"confounded-face","😠":"angry-face","😢":"crying-face","😣":"persevering-face","😨":"fearful-face","😮":"face-with-open-mouth","😲":"astonished-face","😳":"flushed-face","😴":"sleeping-face","😷":"face-with-medical-mask","🙂":"slightly-smiling-face","🙈":"see-no-evil-monkey","🙋":"person-raising-hand","🙌":"raising-hands","🚀":"rocket","🚁":"helicopter","🚂":"locomotive","🚌":"bus","🚎":"trolleybus","🚑":"ambulance","🚒":"fire-engine","🚓":"police-car","🚗":"automobile","🚙":"sport-utility-vehicle","🚛":"articulated-lorry","🚜":"tractor","🚦":"vertical-traffic-light","🚧":"construction","🚩":"triangular-flag","🚪":"door","🚲":"bicycle","🚶":"person-walking","🚽":"toilet","🚿":"shower","🛁":"bathtub","🛏️":"bed","🛏":"bed","🛝":"playground-slide","🛡️":"shield","🛡":"shield","🛣️":"motorway","🛣":"motorway","🛤️":"railway-track","🛤":"railway-track","🛶":"canoe","🛷":"sled","🛸":"flying-saucer","🟠":"orange-circle","🟡":"yellow-circle","🟢":"green-circle","🟣":"purple-circle","🟥":"red-square","🟦":"blue-square","🟧":"orange-square","🟨":"yellow-square","🟩":"green-square","🟪":"purple-square","🟰":"heavy-equals-sign","🤍":"white-heart","🤎":"brown-heart","🤔":"thinking-face","🤖":"robot","🤝":"handshake","🤡":"clown-face","🤤":"drooling-face","🤧":"sneezing-face","🤨":"face-with-raised-eyebrow","🤫":"shushing-face","🤲":"palms-up-together","🥀":"wilted-flower","🥁":"drum","🥄":"spoon","🥅":"goal-net","🥒":"cucumber","🥕":"carrot","🥚":"egg","🥛":"glass-of-milk","🥜":"peanuts","🥝":"kiwi-fruit","🥣":"bowl-with-spoon","🥦":"broccoli","🥩":"cut-of-meat","🥬":"leafy-green","🥳":"partying-face","🥵":"hot-face","🥾":"hiking-boot","🦀":"crab","🦁":"lion","🦄":"unicorn","🦅":"eagle","🦆":"duck","🦇":"bat","🦈":"shark","🦉":"owl","🦊":"fox","🦋":"butterfly","🦌":"deer","🦑":"squid","🦒":"giraffe","🦓":"zebra","🦕":"sauropod","🦖":"t-rex","🦙":"llama","🦛":"hippopotamus","🦜":"parrot","🦝":"raccoon","🦟":"mosquito","🦠":"microbe","🦩":"flamingo","🦭":"seal","🦴":"bone","🦵":"leg","🦶":"foot","🦷":"tooth","🦸":"person-superhero","🧀":"cheese-wedge","🧁":"cupcake","🧃":"beverage-box","🧊":"ice","🧒":"child","🧠":"brain","🧡":"orange-heart","🧢":"billed-cap","🧣":"scarf","🧤":"gloves","🧥":"coat","🧦":"socks","🧩":"puzzle-piece","🧪":"test-tube","🧮":"abacus","🧱":"brick","🧲":"magnet","🧶":"yarn","🧸":"teddy-bear","🧹":"broom","🧺":"basket","🧻":"roll-of-paper","🧼":"soap","🧽":"sponge","🩳":"shorts","🩴":"thong-sandal","🩷":"pink-heart","🩹":"adhesive-bandage","🩻":"x-ray","🪀":"yo-yo","🪁":"kite","🪄":"magic-wand","🪇":"maracas","🪈":"flute","🪐":"ringed-planet","🪜":"ladder","🪞":"mirror","🪣":"bucket","🪥":"toothbrush","🪨":"rock","🪵":"wood","🪸":"coral","🪺":"nest-with-eggs","🪻":"hyacinth","🪼":"jellyfish","🫂":"people-hugging","🫐":"blueberries","🫗":"pouring-liquid","🫘":"beans","🫙":"jar","🫧":"bubbles"};
 KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":1,"balloon":1,"basket":1,"bathtub":1,"bear":1,"beating-heart":1,"bell":1,"birthday-cake":1,"books":1,"bowl-with-spoon":1,"brain":1,"brick":1,"bubbles":1,"bullseye":1,"butterfly":1,"card-index-dividers":1,"carrot":1,"cherry-blossom":1,"clown-face":1,"cow-face":1,"crayon":1,"crescent-moon":1,"crocodile":1,"cyclone":1,"dashing-away":1,"deciduous-tree":1,"dog-face":1,"door":1,"drum":1,"duck":1,"ear":1,"egg":1,"ferris-wheel":1,"film-frames":1,"fireworks":1,"first-quarter-moon":1,"fish":1,"framed-picture":1,"gear":1,"glowing-star":1,"guitar":1,"hamster":1,"handshake":1,"hospital":1,"hundred-points":1,"input-latin-letters":1,"input-numbers":1,"joker":1,"keycap-1":1,"label":1,"large-blue-diamond":1,"ledger":1,"light-bulb":1,"link":1,"lion":1,"locomotive":1,"lollipop":1,"magnet":1,"magnifying-glass-tilted-left":1,"memo":1,"musical-keyboard":1,"musical-note":1,"musical-notes":1,"musical-score":1,"notebook":1,"open-book":1,"package":1,"paintbrush":1,"pen":1,"pencil":1,"people-hugging":1,"person-superhero":1,"pizza":1,"plus":1,"puzzle-piece":1,"racing-car":1,"rainbow":1,"raised-hand":1,"raising-hands":1,"red-apple":1,"red-question-mark":1,"red-triangle":1,"repeat-button":1,"robot":1,"rocket":1,"round-pushpin":1,"seedling":1,"shortcake":1,"smiling-face-with-smiling-eyes":1,"snowflake":1,"soap":1,"soft-ice-cream":1,"sponge":1,"sports-medal":1,"t-shirt":1,"test-tube":1,"toilet":1,"toothbrush":1,"vertical-traffic-light":1,"wavy-dash":1,"wind-chime":1};
+KP.ECLAY=["airplane","artist-palette","automobile","balloon","banana","bear","bell","bicycle","bird","blossom","blowfish","bread","broccoli","bug","bus","butterfly","candy","carrot","cat-face","cherries","chicken","cloud","cloud-with-rain","cookie","cow-face","crab","crescent-moon","cucumber","cupcake","dog-face","dolphin","doughnut","drum","duck","ear-of-corn","eggplant","elephant","ewe","fire-engine","fish","flute","fox","frog","front-facing-baby-chick","giraffe","grapes","green-apple","guitar","hamburger","helicopter","honeybee","horse-face","jack-o-lantern","kite","kiwi-fruit","koala","lemon","lion","locomotive","lollipop","maracas","monkey-face","musical-keyboard","octopus","panda","peach","pear","penguin","pig-face","pizza","police-car","puzzle-piece","rabbit-face","rainbow","red-apple","roasted-sweet-potato","rocket","shark","shortcake","snowman-without-snow","soccer-ball","soft-ice-cream","spouting-whale","star","strawberry","sun","sunflower","t-rex","tangerine","teddy-bear","tiger-face","tomato","tractor","tropical-fish","trumpet","tulip","turtle","violin","watermelon","wrapped-gift","yo-yo"];
 
 ;
 
@@ -176,26 +177,61 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
     const m = MAP();
     return m[g] || m[g.replace(/️/g, "")] || null;
   }
-  /** 그림 파일 경로 (없으면 null) */
-  KP.esrc = (ch) => {
+  /* ---- 점토 그림 스위치 (놀이별, 2026-12-25) — 사용법 docs/CLAY_STYLE.md 13장 ----
+     KP.game({ art: "clay" }) 인 놀이가 열려 있는 동안만 KP.E·KP.Eel·KP.esrc·KP.eImage·KP.drawE·KP.loadE 가
+     assets/clay/<슬러그>.webp 를 씀(목록 KP.ECLAY 는 빌드가 넣음). 없는 그림은 SVG.
+     - 클래스 칸에 "flat" 이 들어 있으면 늘 SVG (단추·그림자·색 가면)
+     - 놀이 틀(말풍선·축하·문지기·설정 등 js/core)은 늘 SVG 인 KP.Ef 를 씀
+     - 켜고 끄는 곳은 ui.js 의 KP.open·leave 뿐. 열 때 한 번 정하므로 한 판 도중에 화풍이 바뀌지 않음 */
+  let clay = false,
+    claySet = null;
+  const isFlat = (cls) => /(^|\s)flat(\s|$)/.test(cls || "");
+  const clayHas = (f) => (claySet = claySet || new Set(KP.ECLAY || [])).has(f);
+  const fileOf = (f, cls) => (clay && !isFlat(cls) && clayHas(f) ? "assets/clay/" + f + ".webp" : "assets/e/" + f + ".svg");
+  KP._clay = (on) => (clay = !!on && hasWebp());
+  /** 지금 점토 그림을 쓰는 놀이이고, 준 그림이 모두 점토로 있나 — 배열 또는 문자열 */
+  KP.clayAll = (list) => {
+    const gs = [].concat(list).reduce((a, s) => a.concat(graphemes(String(s))), []).filter((g) => lookup(g) || /\p{Extended_Pictographic}/u.test(g));
+    return clay && gs.length > 0 && gs.every((g) => clayHas(lookup(g)));
+  };
+  /** 한 문제의 그림을 한 화풍으로: 모두 점토로 있으면 "", 하나라도 없으면 "flat" → KP.E(그림, KP.clayCls(이 문제의 그림들)) */
+  KP.clayCls = (list) => (KP.clayAll(list) ? "" : "flat");
+  /** 화면에 남은 점토 그림을 SVG 로 되돌림 (점토를 안 쓰는 놀이를 열 때 ui.js 가 부름 — 늦게 끝난 옛 동작이 섞어 놓은 것까지) */
+  const unclay = (im) => {
+    const f = im.getAttribute("data-clay");
+    im.removeAttribute("data-clay");
+    im.src = "assets/e/" + f + ".svg";
+  };
+  KP._unclay = (root) => root.querySelectorAll("img[data-clay]").forEach(unclay);
+  // 점토 그림을 못 읽으면(오프라인 저장 실패 등) SVG 로
+  document.addEventListener("error", (e) => e.target && e.target.matches && e.target.matches("img[data-clay]") && unclay(e.target), true);
+
+  /** 그림 파일 경로 (없으면 null). cls 에 "flat" → 늘 SVG */
+  KP.esrc = (ch, cls) => {
     const f = lookup(ch);
-    return f ? "assets/e/" + f + ".svg" : null;
+    return f ? fileOf(f, cls) : null;
   };
   /** 이모지가 섞인 문자열 → HTML (이모지는 <img>, 나머지는 글자 그대로)
    *  pre: 홈 화면용 — 미리 구운 그림(assets/ep/*.webp, 192px)이 있으면 그걸 씀. SVG 는 흐림 효과가 많아 켤 때마다 그리는 비용이 큼.
-   *  크게 보이는 곳(큰 카드 hero 등)에는 쓰지 말 것(192px 라 흐려짐) */
+   *  크게 보이는 곳(큰 카드 hero 등)에는 쓰지 말 것(192px 라 흐려짐)
+   *  점토 놀이 안에서는 점토 그림 — 늘 SVG 여야 하면 cls 에 "flat" */
   KP.E = (str, cls = "", pre = false) => {
     if (str == null) return "";
     let out = "";
     const P = pre && webp && KP.EPRE;
     for (const g of graphemes(String(str))) {
       const f = lookup(g);
-      if (f) out += '<img class="e ' + cls + '" src="' + (P && P[f] ? "assets/ep/" + f + ".webp" : "assets/e/" + f + ".svg") + '" alt="" draggable="false">';
+      if (f) {
+        const src = P && P[f] ? "assets/ep/" + f + ".webp" : fileOf(f, pre ? "flat" : cls);
+        out += '<img class="e ' + cls + '"' + (src.startsWith("assets/clay/") ? ' data-clay="' + f + '"' : "") + ' src="' + src + '" alt="" draggable="false">';
+      }
       else if (/\p{Extended_Pictographic}/u.test(g)) out += '<span class="e et ' + cls + '">' + g + "</span>";
       else out += g.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
     }
     return out;
   };
+  /** 늘 SVG — 놀이 틀·단추·안내처럼 점토로 바뀌면 안 되는 곳 (js/core 는 이것을 씀) */
+  KP.Ef = (str, cls = "", pre = false) => KP.E(str, cls + " flat", pre);
   /** 홈 버튼 그림(2026-11-28, 힉스필드 스티커 그림 assets/icons/<key>.webp) — 없으면 이모지(KP.E pre)로.
    *  key: 놀이 id · "TAB-<탭 id>" · "stickers" · "gallery" · "TOP-music". 목록은 빌드가 KP.ICON_ART 로 넣음 */
   KP.art = (key, emoji, cls = "") =>
@@ -207,12 +243,12 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
   KP.ui = (key, emoji, cls = "") =>
     KP.UI_ICONS && KP.UI_ICONS.includes(key)
       ? '<img class="e eui ' + cls + '" src="assets/ui/' + key + '.svg" alt="" draggable="false">'
-      : KP.E(emoji, cls);
+      : KP.Ef(emoji, cls);
   /** 이모지 하나를 담은 요소 */
   KP.Eel = (ch, cls = "") => {
     const span = document.createElement("span");
     span.className = "eb " + cls;
-    span.innerHTML = KP.E(ch);
+    span.innerHTML = KP.E(ch, isFlat(cls) ? "flat" : "");
     return span;
   };
 
@@ -248,8 +284,8 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
 
   /* ---- 캔버스용 이미지 캐시 ---- */
   const cache = new Map();
-  KP.eImage = (ch) => {
-    const src = KP.esrc(ch);
+  KP.eImage = (ch, cls) => {
+    const src = KP.esrc(ch, cls);
     if (!src) return null;
     if (cache.has(src)) return cache.get(src);
     const im = new Image();
@@ -259,12 +295,12 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
     return im;
   };
   /** 여러 그림을 미리 불러오기 → Promise */
-  KP.loadE = (chars) =>
+  KP.loadE = (chars, cls) =>
     Promise.all(
       chars.map(
         (ch) =>
           new Promise((res) => {
-            const im = KP.eImage(ch);
+            const im = KP.eImage(ch, cls);
             if (!im) return res();
             if (im.complete && im.naturalWidth) return res();
             im.addEventListener("load", res, { once: true });
@@ -296,9 +332,9 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
     if (bmp.size > 240) bmp.delete(bmp.keys().next().value);
     return c;
   }
-  /** 캔버스에 그림 그리기 (가운데 기준) */
-  KP.drawE = (ctx, ch, x, y, size, rot = 0) => {
-    const im = KP.eImage(ch);
+  /** 캔버스에 그림 그리기 (가운데 기준). cls 에 "flat" → 늘 SVG */
+  KP.drawE = (ctx, ch, x, y, size, rot = 0, cls = "") => {
+    const im = KP.eImage(ch, cls);
     ctx.save();
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot);
@@ -1558,7 +1594,12 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
     return p;
   };
   const holding = () => holdP && performance.now() < holdUntil;
+  /** V.last: 가장 최근 말이 끝나면 resolve 되는 Promise (축하 화면이 앞 말을 자르지 않고 기다릴 때 씀) */
+  V.last = Promise.resolve();
   V.say = function (text, o = {}) {
+    return (V.last = say(text, o));
+  };
+  function say(text, o) {
     if (KP.who) text = KP.who(text); // "{부름}" → "동훈아," (아이 이름)
     if (holding()) {
       // 이름을 읽는 중: 보통 말은 이름 뒤에, 줄 서기 말은 미뤄 둔 말 뒤에 차례로
@@ -1568,7 +1609,7 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
       return p;
     }
     return sayNow(text, o);
-  };
+  }
   function sayNow(text, o = {}) {
     // 말이 끝나면 resolve 되는 Promise (음성이 없어도 글자 수로 대략 기다림)
     return new Promise((resolve) => {
@@ -2158,6 +2199,7 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
      levels: 3,            // (선택) 자동 난이도 단계 수
      score: "⭐",          // (선택) 상단 점수 표시 아이콘
      bubble: true,         // (선택, 기본 true) 안내 말풍선 표시
+     art: "clay",          // (선택) 이 놀이 안의 이모지 그림을 점토 그림으로 (docs/CLAY_STYLE.md 13장)
      setup(ctx){},         // 처음 열 때 한 번: 화면 요소 만들기
      start(ctx){},         // 열 때마다: 새 판 시작
      stop(ctx){},          // 나갈 때: (타이머 등은 자동 정리됨)
@@ -2218,6 +2260,8 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
     KP.voice.stop();
     let ctx = screens[id];
     let setupErr = null;
+    KP._clay(def.art === "clay"); // 점토 그림은 이 놀이가 열려 있는 동안만 (끄는 곳: leave)
+    if (def.art !== "clay" && ctx) KP._unclay(ctx.root);
     if (!ctx) {
       ctx = screens[id] = makeCtx(def);
       try {
@@ -2262,7 +2306,7 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
     console.error(e);
     KP.reportError && KP.reportError(ctx.id, e);
     if (!ctx._active || U.$(".gameFail", ctx.root)) return;
-    const box = U.el("div", "gameFail", '<div class="gfEm">' + KP.E("🙈") + '</div><div class="gfTxt">앗, 놀이를 여는 중에 문제가 생겼어요</div>');
+    const box = U.el("div", "gameFail", '<div class="gfEm">' + KP.Ef("🙈") + '</div><div class="gfTxt">앗, 놀이를 여는 중에 문제가 생겼어요</div>');
     const row = U.el("div", "gfBtns");
     const bRetry = U.btn(KP.ui("redo", "🔄") + " 다시 하기", "btn big primary");
     const bHome = U.btn(KP.ui("home", "🏠") + " 홈으로", "btn big");
@@ -2287,7 +2331,7 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
   }
   function leave() {
     const ctx = current;
-    if (!ctx) return;
+    if (!ctx) return void KP._clay(false);
     ctx._active = false;
     KP._onLeave && KP._onLeave(ctx.id);
     ctx._clearTimers();
@@ -2307,6 +2351,7 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
       }
     }
     current = null;
+    KP._clay(false);
     // '마지막 판'을 기다리던 중 놀이에서 나가면 바로 마무리 (다른 놀이에서 엉뚱하게 터지지 않게)
     if (KP.lastRoundWaiting && KP.lastRoundWaiting()) setTimeout(() => KP.lastRoundNow(), 0);
   }
@@ -2335,7 +2380,7 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
     const lvDots = U.el("div", "lvDots");
     lvDots.setAttribute("aria-hidden", "true");
     const lvBadge = U.el("div", "pill lvPill");
-    const scorePill = U.el("div", "pill scorePill", (def.score && def.score !== "⭐" ? KP.E(def.score) : KP.ui("star", "⭐")) + "<b>0</b>");
+    const scorePill = U.el("div", "pill scorePill", (def.score && def.score !== "⭐" ? KP.Ef(def.score) : KP.ui("star", "⭐")) + "<b>0</b>");
     const stPill = U.el("div", "pill stickerPill", KP.art("stickers", "📒") + "<b>0</b>");
     const keyPill = U.el("div", "pill keyPill"); // 열쇠 별 / 문 남은 시간
     keyPill.style.display = "none";
@@ -2345,7 +2390,7 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
 
     const bubble = U.el("div", "bubble");
     const bubbleTxt = U.el("div", "bubbleTxt");
-    bubble.append(U.el("span", "bubbleMascot", KP.E(KP.MASCOT)), bubbleTxt, U.el("span", "bubbleSpk", KP.ui("speaker", "🔊")));
+    bubble.append(U.el("span", "bubbleMascot", KP.Ef(KP.MASCOT)), bubbleTxt, U.el("span", "bubbleSpk", KP.ui("speaker", "🔊")));
     if (!def.bubble) bubble.style.display = "none";
 
     const stage = U.el("main", "stage");
@@ -2379,7 +2424,7 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
       say(text, speak = true) {
         const spoken = typeof speak === "string" ? speak : text;
         ctx.instr = spoken;
-        bubbleTxt.innerHTML = KP.E(text);
+        bubbleTxt.innerHTML = KP.Ef(text);
         U.replay(bubble, "pop");
         if (speak) return KP.voice.say(spoken.replace(/\p{Extended_Pictographic}|️/gu, ""));
         return Promise.resolve();
@@ -2797,7 +2842,7 @@ KP.EPRE={"abacus":1,"alien":1,"artist-palette":1,"automobile":1,"balance-scale":
       } else if (dest && Number.isFinite(dest.x) && Number.isFinite(dest.y)) to = { x: dest.x, y: dest.y };
     }
     if (!hand) {
-      hand = U.el("div", "hintHand", KP.E("👆"));
+      hand = U.el("div", "hintHand", KP.Ef("👆"));
       document.body.appendChild(hand);
     }
     hand.style.left = x + "px";
@@ -6207,13 +6252,14 @@ void main(){
     const raw = o.msg || word;
     const msg = KP.who(raw); // "{부름}" → 아이 이름 (말할 때는 voice.say 가 따로 바꿈)
     layer.innerHTML =
-      '<div class="cBox"><div class="cEm">' + KP.E(em) + '</div><div class="cTxt">' + KP.E(msg) + "</div></div>";
+      '<div class="cBox"><div class="cEm">' + KP.Ef(em) + '</div><div class="cTxt">' + KP.Ef(msg) + "</div></div>";
     layer.className = "celebrate show block" + (o.big ? " big" : "");
     KP.confetti(o.big ? 220 : 120);
     if (o.big) later(() => KP.confetti(140, innerWidth * 0.25, innerHeight * 0.3), 350);
     if (o.big) later(() => KP.confetti(140, innerWidth * 0.75, innerHeight * 0.3), 650);
     KP.audio.jingle();
     const spoken = o.say || raw; // 말은 따로 정할 수 있음(숫자는 글자로 읽기 등)
+    const before = KP.voice.last;
     const praise = o.quiet ? null : KP.voice.say(spoken.replace(/\p{Extended_Pictographic}|️/gu, ""));
     const base = o.big ? 2100 : 1350;
 
@@ -6229,15 +6275,16 @@ void main(){
       pendingRes = res;
       const alive = () => pendingRes === res;
       (async () => {
-        await Promise.all([wait(base - 150), talkDone(praise)]);
+        // quiet: 칭찬은 놀이가 이미 말함 → 스티커·단계 말이 이어질 때만 그 말("딩동댕!")이 끝나길 기다림
+        await Promise.all([wait(base - 150), talkDone(praise || (stk || o.levelUp ? before : null))]);
         if (!alive()) return;
         layer.classList.remove("show");
         await wait(150);
         if (o.levelUp) {
           const lv = o.ctx ? o.ctx.level : 2;
           layer.innerHTML =
-            '<div class="cBox lvl"><div class="cEm">' + KP.E("🦸") + '</div><div class="cTxt">한 단계 올라갔어요!</div><div class="cSub">' +
-            KP.E("⭐") + " " + lv + "단계 도전!</div></div>";
+            '<div class="cBox lvl"><div class="cEm">' + KP.Ef("🦸") + '</div><div class="cTxt">한 단계 올라갔어요!</div><div class="cSub">' +
+            KP.Ef("⭐") + " " + lv + "단계 도전!</div></div>";
           layer.className = "celebrate show block big";
           KP.audio.sfx("levelup");
           KP.confetti(160);
@@ -6264,7 +6311,7 @@ void main(){
   function showSticker(ctx, done, stk) {
     const [e, name] = stk;
     layer.innerHTML =
-      '<div class="cBox sticker"><div class="rays"></div><div class="cEm cStk">' + KP.E(e) +
+      '<div class="cBox sticker"><div class="rays"></div><div class="cEm cStk">' + KP.Ef(e) +
       '</div><div class="cTxt">스티커 받았어요!</div><div class="cSub">' + name + "</div></div>";
     layer.className = "celebrate show block sticker";
     KP.audio.sfx("sticker");
@@ -6278,7 +6325,7 @@ void main(){
       if (src && target) {
         const a = src.getBoundingClientRect(),
           b = target.getBoundingClientRect();
-        const fly = U.el("div", "flySticker", KP.E(e));
+        const fly = U.el("div", "flySticker", KP.Ef(e));
         Object.assign(fly.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" });
         document.body.appendChild(fly);
         layer.classList.remove("show");
@@ -6426,7 +6473,7 @@ void main(){
     pad = U.el("div", "gatePad" + (opt.adultOnly ? " top" : ""));
     const box = U.el("div", "gateBox keypad"); // keypad: 폰 가로에서 안내(왼쪽)·숫자판(오른쪽) 두 칸
     box.innerHTML =
-      '<div class="gateTitle">' + KP.E("🔒") + " 어른이 열어 주세요</div>" +
+      '<div class="gateTitle">' + KP.Ef("🔒") + " 어른이 열어 주세요</div>" +
       (usePin
         ? '<div class="gateSub">부모 비밀번호 4자리를 눌러 주세요</div>'
         : '<div class="gateSub">오늘 날짜 8자리를 눌러 주세요 <small>(예: 2026년 1월 5일 → 20260105)</small></div>');
@@ -6479,10 +6526,10 @@ void main(){
           }
           // 어른: 오늘 계속 열기 / 30분만 열기
           box.classList.remove("keypad");
-          box.innerHTML = '<div class="gateTitle">' + KP.E("🔓") + " 얼마나 열까요?</div>";
+          box.innerHTML = '<div class="gateTitle">' + KP.Ef("🔓") + " 얼마나 열까요?</div>";
           const row = U.el("div", "gateChoice");
-          const bAll = U.btn(KP.E("☀️") + " 오늘 계속", "gateKid");
-          const b30 = U.btn(KP.E("⏰") + " 30분만", "gateKid");
+          const bAll = U.btn(KP.Ef("☀️") + " 오늘 계속", "gateKid");
+          const b30 = U.btn(KP.Ef("⏰") + " 30분만", "gateKid");
           row.append(b30, bAll);
           box.appendChild(row);
           const done = (min) => {
@@ -6523,7 +6570,7 @@ void main(){
       const es = KP.earn.state();
       const need = Math.max(0, st.earnStars - es.stars);
       const go = U.btn(
-        KP.earn.capDone() ? KP.E("💤") + " 오늘은 문을 다 열었어요" : need ? KP.E("⭐") + " 별 " + need + "개 더 모으러 가기" : KP.E("🚪") + " 별을 다 모았어요! 문 열기",
+        KP.earn.capDone() ? KP.Ef("💤") + " 오늘은 문을 다 열었어요" : need ? KP.Ef("⭐") + " 별 " + need + "개 더 모으러 가기" : KP.Ef("🚪") + " 별을 다 모았어요! 문 열기",
         "gateKid gateEarn"
       );
       go.addEventListener("click", () => {
@@ -6540,9 +6587,9 @@ void main(){
     }
     const quiz = KP.store.get("gate:quiz", {});
     const quizLeft = quiz.d === todayKST() ? Math.max(0, st.kidQuizMax - (quiz.n || 0)) : st.kidQuizMax;
-    if (st.kidGate && !opt.adultOnly && quizLeft <= 0) box.appendChild(U.el("div", "gateSub", KP.E("🐻") + " 문지기 퀴즈는 오늘 다 했어요"));
+    if (st.kidGate && !opt.adultOnly && quizLeft <= 0) box.appendChild(U.el("div", "gateSub", KP.Ef("🐻") + " 문지기 퀴즈는 오늘 다 했어요"));
     if (st.kidGate && !opt.adultOnly && quizLeft > 0) {
-      const kid = U.btn(KP.E("🐻") + " " + (KP.kid.nick() ? KP.kid.nick() + ": " : "") + "문제 " + st.kidQ + "개 맞히고 열기", "gateKid");
+      const kid = U.btn(KP.Ef("🐻") + " " + (KP.kid.nick() ? KP.kid.nick() + ": " : "") + "문제 " + st.kidQ + "개 맞히고 열기", "gateKid");
       kid.addEventListener("click", () => {
         KP.audio.sfx("open");
         kidQuiz(box, then, close);
@@ -6594,7 +6641,7 @@ void main(){
       q = null;
     box.classList.remove("keypad");
     box.innerHTML = "";
-    const title = U.el("div", "gateTitle", KP.E("🐻") + " 문제를 맞히면 문이 열려요!");
+    const title = U.el("div", "gateTitle", KP.Ef("🐻") + " 문제를 맞히면 문이 열려요!");
     const dots = U.el("div", "gateDots");
     const ask = U.btn("", "gateAsk");
     const opts = U.el("div", "gateOpts");
@@ -6615,7 +6662,7 @@ void main(){
     ask.addEventListener("click", () => speak());
     const next = () => {
       q = gate.cur = makeQ(); // gate.cur: 자동 점검용
-      ask.innerHTML = KP.E(q.show);
+      ask.innerHTML = KP.Ef(q.show);
       opts.innerHTML = "";
       let tried = false,
         busy = false;
@@ -6691,13 +6738,13 @@ void main(){
     if (KP.current()) KP.home();
     const ov = U.el("div", "doorOv");
     const earnOn = KP.earn && KP.earn.active();
-    ov.innerHTML = '<div class="doorBox"><div class="doorEm">' + KP.E("🐻") + KP.E("🚪") + '</div><div class="doorTxt">문이 닫혔어요<br><small>' + (earnOn ? "별을 모으면 또 열려요" : "공부 놀이를 하고 또 열어요") + "</small></div></div>";
+    ov.innerHTML = '<div class="doorBox"><div class="doorEm">' + KP.Ef("🐻") + KP.Ef("🚪") + '</div><div class="doorTxt">문이 닫혔어요<br><small>' + (earnOn ? "별을 모으면 또 열려요" : "공부 놀이를 하고 또 열어요") + "</small></div></div>";
     const box = ov.firstChild;
     const row = U.el("div", "doorBtns");
-    const bGo = U.btn(KP.E("📚") + (earnOn ? " 별 모으러 가기" : " 공부 놀이로"), "btn big primary");
+    const bGo = U.btn(KP.Ef("📚") + (earnOn ? " 별 모으러 가기" : " 공부 놀이로"), "btn big primary");
     row.appendChild(bGo);
     if (KP.earn && KP.earn.canOneMore()) {
-      const bOne = U.btn(KP.E("☝️") + " 한 번만 더", "btn big");
+      const bOne = U.btn(KP.Ef("☝️") + " 한 번만 더", "btn big");
       bOne.addEventListener("click", () => {
         if (!KP.earn.useOneMore()) return;
         gate.unlockFor(2, "quiz");
@@ -6758,7 +6805,7 @@ void main(){
     home.innerHTML = "";
     const top = U.el("header", "homeTop");
     const brand = U.el("div", "brand");
-    const mascot = U.el("button", "homeMascot", KP.E(KP.MASCOT, "", true));
+    const mascot = U.el("button", "homeMascot", KP.Ef(KP.MASCOT, "", true));
     mascot.setAttribute("aria-label", "곰돌이");
     brand.append(U.el("h1", "", "아이 놀이터"));
     const acts = U.el("div", "homeActs");
@@ -6778,7 +6825,7 @@ void main(){
     const bSt = U.btn(KP.art("stickers", "📒") + "<b>0</b>", "act stickerBtn");
     const bGal = U.btn(KP.art("gallery", "🖼️"), "act galBtn");
     const bMusic = U.btn(KP.art("TOP-music", "🎵"), "act musicBtn");
-    const bSet = U.btn(KP.E("⚙️", "", true), "act setBtn");
+    const bSet = U.btn(KP.Ef("⚙️", "", true), "act setBtn");
     acts.append(bKey, bSt, bGal, bMusic, bSet); // 전체 화면(📺)은 아이가 잘못 눌러 풀지 않게 설정 화면으로 옮김
     top.append(brand, acts);
 
@@ -6884,7 +6931,7 @@ void main(){
       const isHero = id === hero;
       const card = U.btn(
         isHero
-          ? '<span class="hTag">오늘의 도전</span><span class="cIco">' + (KP.ICON_ART && KP.ICON_ART.includes(id) ? KP.art(id, g.icon) : KP.E(g.icon)) + '</span><span class="cName">' + g.name + '</span><span class="hGo">시작!</span>'
+          ? '<span class="hTag">오늘의 도전</span><span class="cIco">' + (KP.ICON_ART && KP.ICON_ART.includes(id) ? KP.art(id, g.icon) : KP.Ef(g.icon)) + '</span><span class="cName">' + g.name + '</span><span class="hGo">시작!</span>'
           : '<span class="cIco">' + KP.art(id, g.icon) + '</span><span class="cName">' + g.name + "</span>",
         "card" + (isHero ? " hero" : "")
       );
@@ -6894,7 +6941,7 @@ void main(){
       // 방금 한 놀이: 테두리가 은은하게 반짝 (자리는 그대로 — 아이가 다시 찾기 쉽게)
       if (id === lastId && !isHero) card.classList.add("last");
       const lv = KP.level.get(id);
-      if (g.levels > 1 && lv.lvl > 1) card.appendChild(U.el("span", "cLv", KP.E("🏅", "", true) + Math.min(lv.lvl, g.levels)));
+      if (g.levels > 1 && lv.lvl > 1) card.appendChild(U.el("span", "cLv", KP.Ef("🏅", "", true) + Math.min(lv.lvl, g.levels)));
       card.addEventListener("click", () => {
         if (card.dataset.busy) return; // 연타 시 두 번 열리지 않게
         card.dataset.busy = "1";
@@ -6918,7 +6965,7 @@ void main(){
         .concat([[{ id: "etc", name: "그 밖에", icon: "✏️", color: "#d9e6f5" }, rest.filter((g) => !subs.some((sb) => sb.games.includes(g)))]])
         .forEach(([sb, list]) => {
           if (!list.length) return;
-          const h = U.btn('<span class="sIco">' + (sb.txt ? "<b>" + sb.txt + "</b>" : KP.E(sb.icon, "", true)) + '</span><span class="sName">' + sb.name + "</span>", "secHead");
+          const h = U.btn('<span class="sIco">' + (sb.txt ? "<b>" + sb.txt + "</b>" : KP.Ef(sb.icon, "", true)) + '</span><span class="sName">' + sb.name + "</span>", "secHead");
           h.style.setProperty("--sec", sb.color);
           h.dataset.sub = sb.id;
           h.addEventListener("click", () => KP.voice.say(sb.name)); // 제목을 누르면 읽어 줌
@@ -6961,7 +7008,7 @@ void main(){
       toastEl = U.el("div", "toast");
       document.body.appendChild(toastEl);
     }
-    toastEl.innerHTML = KP.E(msg);
+    toastEl.innerHTML = KP.Ef(msg);
     toastEl.classList.add("show");
     clearTimeout(toastT);
     toastT = setTimeout(() => toastEl.classList.remove("show"), 2200);
@@ -7036,13 +7083,13 @@ void main(){
     const sess = why === "session";
     bed = U.el("div", "bedtime");
     bed.innerHTML =
-      '<div class="bedSky"><div class="bedMoon">' + KP.E("🌙") + '</div><div class="bedBear">' + KP.E("🐻") +
+      '<div class="bedSky"><div class="bedMoon">' + KP.Ef("🌙") + '</div><div class="bedBear">' + KP.Ef("🐻") +
       '<span class="zzz">Z z z</span></div><div class="bedTxt">' + (sess ? "놀이 시간 끝!<br>눈을 쉬고 또 놀아요" : "오늘은 여기까지!<br>내일 또 놀자") + "</div></div>";
-    const unlock = U.btn(KP.E("🔒") + " 어른 확인", "bedUnlock");
+    const unlock = U.btn(KP.Ef("🔒") + " 어른 확인", "bedUnlock");
     bed.appendChild(unlock);
     // 아이: 하루 한 번만 "한 번만 더" (2분)
     if (KP.earn && KP.earn.canOneMore()) {
-      const one = U.btn(KP.E("☝️") + " 한 번만 더", "bedUnlock bedOne");
+      const one = U.btn(KP.Ef("☝️") + " 한 번만 더", "bedUnlock bedOne");
       one.addEventListener("click", () => {
         if (!KP.earn.useOneMore()) return;
         KP.voice.say("딱 한 번만 더!");
@@ -7065,9 +7112,9 @@ void main(){
           b.addEventListener("click", () => extend(min));
           row.appendChild(b);
         };
-        add(KP.E("⏰") + " 10분 더", 10);
-        add(KP.E("⏰") + " 30분 더", 30);
-        add(KP.E("🔓") + " 오늘은 제한 없이", -1);
+        add(KP.Ef("⏰") + " 10분 더", 10);
+        add(KP.Ef("⏰") + " 30분 더", 30);
+        add(KP.Ef("🔓") + " 오늘은 제한 없이", -1);
         bed.appendChild(row);
       });
     });
@@ -7102,7 +7149,7 @@ void main(){
     }
     if (left <= 0) {
       pill.classList.toggle("show", bedWait);
-      if (bedWait) pill.innerHTML = KP.E("⏳") + " 마지막 판";
+      if (bedWait) pill.innerHTML = KP.Ef("⏳") + " 마지막 판";
       showBedtime(why);
       return;
     }
@@ -7114,7 +7161,7 @@ void main(){
     // 홈에서는 늘 보이고, 놀이 중에는 마지막 5분만 보임
     pill.classList.toggle("show", !bed && (!inGame || left <= 300));
     pill.classList.toggle("soon", left <= 60);
-    pill.innerHTML = KP.E("⏳") + " " + (left <= 60 ? Math.ceil(left) + "초" : m + "분");
+    pill.innerHTML = KP.Ef("⏳") + " " + (left <= 60 ? Math.ceil(left) + "초" : m + "분");
     if (left <= 300 && left > 240 && !warned[5]) {
       warned[5] = 1;
       KP.toast("⏳ 5분 남았어요");
@@ -7322,7 +7369,7 @@ void main(){
     const ov = U.el("div", "doorScene");
     ov.innerHTML =
       '<div class="dsFrame"><div class="dsLight"></div><div class="dsDoor"><span class="dsKnob"></span><span class="dsHole"></span></div></div>' +
-      '<div class="dsStars">' + Array.from({ length: n }, (_, i) => '<span style="--i:' + i + '">' + KP.E("⭐") + "</span>").join("") + "</div>";
+      '<div class="dsStars">' + Array.from({ length: n }, (_, i) => '<span style="--i:' + i + '">' + KP.Ef("⭐") + "</span>").join("") + "</div>";
     document.body.appendChild(ov);
     KP.audio.sfx("sparkle");
     setTimeout(() => {
@@ -7349,7 +7396,7 @@ void main(){
         y0 = oy - 30;
       const dx = b.left + b.width / 2 - x0 - 30,
         dy = b.top + b.height / 2 - y0 - 30;
-      const fly = U.el("div", "flyStar", KP.E("⭐"));
+      const fly = U.el("div", "flyStar", KP.Ef("⭐"));
       Object.assign(fly.style, { left: x0 + "px", top: y0 + "px" });
       // 꼬리 반짝이 3개: 같은 길을 조금씩 늦게, 작아지며 사라짐 (옮기기·투명도만 바꿔서 가벼움)
       const trail = [1, 2, 3].map((k) => {
@@ -7775,7 +7822,7 @@ void main(){
       const last = KP.store.get("lastSticker", "");
       KP.stickers.LIST.forEach(([e, name], i) => {
         const got = have[e];
-        const c = U.el("button", "stk" + (got ? " got" : "") + (e === last ? " new" : ""), KP.E(e));
+        const c = U.el("button", "stk" + (got ? " got" : "") + (e === last ? " new" : ""), KP.Ef(e));
         c.style.setProperty("--i", i);
         if (got > 1) c.appendChild(U.el("span", "stkN", "×" + got));
         c.addEventListener("click", () => {
@@ -7813,7 +7860,7 @@ void main(){
       ctx.grid.onscroll = null;
       const sess = ctx._session;
       let items = [];
-      const wait = ctx.after(400, () => (ctx.grid.innerHTML = '<div class="galWait">' + KP.E("🖼️") + "</div>")); // 처음 색인할 때만 잠깐 보임
+      const wait = ctx.after(400, () => (ctx.grid.innerHTML = '<div class="galWait">' + KP.Ef("🖼️") + "</div>")); // 처음 색인할 때만 잠깐 보임
       try {
         items = (await KP.works.metas()).filter((x) => x.kind !== "zoo").reverse();
       } catch (e) {
@@ -7825,7 +7872,7 @@ void main(){
       ctx.say(items.length ? "내가 만든 작품이 " + items.length + "개 있어요!" : "그림 그리기에서 저장하면 여기에 모여요!", items.length ? "내가 만든 작품이 있어요!" : true);
       ctx.grid.innerHTML = "";
       if (!items.length) {
-        const go = U.btn(KP.E("🎨") + " 그림 그리러 가기", "btn big");
+        const go = U.btn(KP.Ef("🎨") + " 그림 그리러 가기", "btn big");
         go.style.gridColumn = "1 / -1";
         go.addEventListener("click", () => KP.open("draw"));
         ctx.grid.appendChild(go);
@@ -7994,11 +8041,11 @@ void main(){
       v.appendChild(b);
     });
     const row = U.el("div", "viewRow");
-    const bClose = U.btn(KP.E("↩️") + " 돌아가기", "btn");
-    const bEdit = U.btn(KP.E("✏️") + " 이어 그리기", "btn primary");
-    const bDel = U.btn(KP.E("🗑️") + " 지우기(꾹)", "btn danger");
-    const bPrint = U.btn(KP.E("🖨️") + " 출력", "btn");
-    const bPuz = U.btn(KP.E("🧩") + " 퍼즐로", "btn");
+    const bClose = U.btn(KP.Ef("↩️") + " 돌아가기", "btn");
+    const bEdit = U.btn(KP.Ef("✏️") + " 이어 그리기", "btn primary");
+    const bDel = U.btn(KP.Ef("🗑️") + " 지우기(꾹)", "btn danger");
+    const bPrint = U.btn(KP.Ef("🖨️") + " 출력", "btn");
+    const bPuz = U.btn(KP.Ef("🧩") + " 퍼즐로", "btn");
     bPuz.addEventListener("click", () => {
       KP.pendingPuzzle = it.id;
       KP.open("jigsaw");
@@ -8039,7 +8086,7 @@ void main(){
     panel = U.el("div", "panel");
     const box = U.el("div", "panelBox");
     panel.appendChild(box);
-    box.innerHTML = '<h2>' + KP.E("⚙️") + ' 부모 설정</h2>';
+    box.innerHTML = '<h2>' + KP.Ef("⚙️") + ' 부모 설정</h2>';
     const close = U.btn("✕", "panelClose");
     close.addEventListener("click", () => {
       panel.remove();
@@ -8063,7 +8110,7 @@ void main(){
       const p = U.el("p", "");
       const d = st.failAt ? new Date(st.failAt + 9 * 3600e3) : null; // 한국 시간
       p.innerHTML =
-        "<b>" + KP.E("⚠️") + (st.failAt ? " 저장하지 못한 것이 있어요" : " 저장 공간이 거의 찼어요") + "</b><br>" +
+        "<b>" + KP.Ef("⚠️") + (st.failAt ? " 저장하지 못한 것이 있어요" : " 저장 공간이 거의 찼어요") + "</b><br>" +
         (d ? d.getUTCMonth() + 1 + "월 " + d.getUTCDate() + "일에 그림이나 기록을 저장하지 못했어요. 기기 저장 공간이 모자랄 때 생겨요.<br>" : "") +
         "① 아래 '저장된 데이터'에서 백업을 내보낸 뒤 ② '작품 정리'로 오래된 그림을 지우거나, 기기에서 안 쓰는 앱·동영상을 지워 주세요.";
       sFull.appendChild(p);
@@ -8116,14 +8163,14 @@ void main(){
     };
     showN();
     sSnd.appendChild(nInfo);
-    const bNat = U.btn(KP.E("⬇️") + " 지금 받아 두기 / 들어 보기", "chip");
+    const bNat = U.btn(KP.Ef("⬇️") + " 지금 받아 두기 / 들어 보기", "chip");
     bNat.addEventListener("click", async () => {
       if (bNat.disabled) return;
       bNat.disabled = true;
       KP.audio.unlock();
       KP.voice.unlockEl && KP.voice.unlockEl();
       await KP.voice.prefetch((i, n) => (bNat.textContent = "받는 중… " + i + " / " + n));
-      bNat.innerHTML = KP.E("⬇️") + " 지금 받아 두기 / 들어 보기";
+      bNat.innerHTML = KP.Ef("⬇️") + " 지금 받아 두기 / 들어 보기";
       bNat.disabled = false;
       await showN();
       KP.voice.lastVia = "";
@@ -8214,7 +8261,7 @@ void main(){
     });
     sLock.appendChild(lChips);
     // 열쇠 별 모으기
-    const sEarn = sec(KP.E("🔑") + " 열쇠 별 모으기");
+    const sEarn = sec(KP.Ef("🔑") + " 열쇠 별 모으기");
     const eRow = U.el("label", "pRow", "<span>잠그지 않은 놀이(공부 놀이)에서 한 번에 맞히면 별 — 별을 다 모으면 아이가 문을 열어요</span>");
     const ec = U.el("input");
     ec.type = "checkbox";
@@ -8266,13 +8313,13 @@ void main(){
     drawEarn();
     sEarn.appendChild(eNote);
     const eAct = U.el("div", "pChips");
-    const bGift = U.btn(KP.E("⭐") + " 별 하나 선물", "chip");
+    const bGift = U.btn(KP.Ef("⭐") + " 별 하나 선물", "chip");
     bGift.addEventListener("click", () => {
       KP.earn.gift(1);
       KP.toast("별 하나를 선물했어요");
       drawEarn();
     });
-    const b30 = U.btn(KP.E("⏰") + " 지금 30분 열기", "chip");
+    const b30 = U.btn(KP.Ef("⏰") + " 지금 30분 열기", "chip");
     b30.addEventListener("click", () => {
       KP.gate.unlockFor(30, "adult");
       KP.toast("30분 동안 열었어요");
@@ -8315,7 +8362,7 @@ void main(){
     sLock.appendChild(bRelock);
 
     // 부모 비밀번호
-    const sPin = sec(KP.E("🔐") + " 부모 비밀번호");
+    const sPin = sec(KP.Ef("🔐") + " 부모 비밀번호");
     const pinNote = U.el("p", "pNote");
     const drawPin = () =>
       (pinNote.textContent = KP.settings.get().pin
@@ -8349,7 +8396,7 @@ void main(){
     drawPin();
 
     // 아이 이름 (칭찬할 때 "동훈아, 최고!") — 기기에만 저장
-    const sName = sec(KP.E("🧒") + " 아이 이름");
+    const sName = sec(KP.Ef("🧒") + " 아이 이름");
     const nameNote = U.el("p", "pNote");
     const drawName = () => {
       nameNote.textContent = KP.kid.name()
@@ -8378,7 +8425,7 @@ void main(){
     drawName();
 
     // 앱 밖으로 못 나가게 하기 (기기 기능)
-    const sPinApp = sec(KP.E("📌") + " 앱 밖으로 못 나가게 하기");
+    const sPinApp = sec(KP.Ef("📌") + " 앱 밖으로 못 나가게 하기");
     sPinApp.appendChild(
       U.el(
         "p",
@@ -8392,7 +8439,7 @@ void main(){
     // 전체 화면 (브라우저로 열었을 때만 — 설치한 앱은 이미 전체 화면)
     const de = document.documentElement;
     if (!U.isApp() && (de.requestFullscreen || de.webkitRequestFullscreen)) {
-      const bFs = U.btn(KP.E("📺") + " 전체 화면 켜기/끄기", "chip");
+      const bFs = U.btn(KP.Ef("📺") + " 전체 화면 켜기/끄기", "chip");
       bFs.addEventListener("click", () => {
         try {
           if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
@@ -8405,11 +8452,11 @@ void main(){
     // 게임 보이기
     const sGames = sec("보여줄 놀이 고르기");
     KP.CATS.forEach((c) => {
-      sGames.appendChild(U.el("h4", "", KP.E(c.icon) + " " + c.name));
+      sGames.appendChild(U.el("h4", "", KP.Ef(c.icon) + " " + c.name));
       const wrap = U.el("div", "pGames");
       KP.ORDER.filter((id) => KP.GAMES[id].cat === c.id).forEach((id) => {
         const g = KP.GAMES[id];
-        const b = U.btn(KP.E(g.icon) + "<span>" + g.name + "</span>", "pGame" + (s.hidden[id] ? " off" : ""));
+        const b = U.btn(KP.Ef(g.icon) + "<span>" + g.name + "</span>", "pGame" + (s.hidden[id] ? " off" : ""));
         b.addEventListener("click", () => {
           const h = Object.assign({}, KP.settings.get().hidden);
           if (h[id]) delete h[id];
@@ -8438,9 +8485,9 @@ void main(){
         (KP.u.isApp() ? "" : "<br><b>홈 화면에 추가한 앱으로 쓰면 기록이 더 안전하게 남아요.</b> (Safari 탭으로만 쓰다가 오래 안 열면 기기가 기록을 지울 수 있어요)");
     });
     const dRow = U.el("div", "pChips");
-    const bExp = U.btn(KP.E("💾") + " 백업 내보내기", "chip");
-    const bImp = U.btn(KP.E("📂") + " 백업 불러오기", "chip");
-    const bReset = U.btn(KP.E("🔄") + " 단계·스티커 초기화(꾹)", "chip danger");
+    const bExp = U.btn(KP.Ef("💾") + " 백업 내보내기", "chip");
+    const bImp = U.btn(KP.Ef("📂") + " 백업 불러오기", "chip");
+    const bReset = U.btn(KP.Ef("🔄") + " 단계·스티커 초기화(꾹)", "chip danger");
     bExp.addEventListener("click", async () => {
       if ((await KP.backup.export()) === false) KP.toast("작품을 읽지 못해 백업을 만들지 못했어요. 다시 해 주세요");
     });
@@ -8456,8 +8503,8 @@ void main(){
       KP.store.keys().filter((k) => k.startsWith("lv:") || k.startsWith("rp:lvl:") || k === "rp:lvMode" || k === "stickers" || k === "winCount").forEach((k) => KP.store.del(k));
       KP.toast("초기화했어요");
     });
-    const bZoo = U.btn(KP.E("🦁") + " 동물원 정리", "chip");
-    const bArt = U.btn(KP.E("🖼️") + " 작품 정리", "chip");
+    const bZoo = U.btn(KP.Ef("🦁") + " 동물원 정리", "chip");
+    const bArt = U.btn(KP.Ef("🖼️") + " 작품 정리", "chip");
     dRow.append(bExp, bImp, bReset, bArt, bZoo);
     sData.appendChild(dRow);
 
@@ -8481,7 +8528,7 @@ void main(){
       const cards = new Map();
       const draw = () => {
         cards.forEach((c, id) => c.classList.toggle("sel", sel.has(id)));
-        bDel.innerHTML = KP.E("🗑️") + " 고른 " + sel.size + "개 영구 지우기(꾹)";
+        bDel.innerHTML = KP.Ef("🗑️") + " 고른 " + sel.size + "개 영구 지우기(꾹)";
       };
       list.forEach((m) => {
         const c = U.btn("", "zcCard");
@@ -8568,7 +8615,7 @@ void main(){
           c.addEventListener("click", () => {
             sel.has(x.id) ? sel.delete(x.id) : sel.add(x.id);
             c.classList.toggle("sel", sel.has(x.id));
-            bDel.innerHTML = KP.E("🗑️") + " 고른 " + sel.size + "마리 영구 지우기(꾹)";
+            bDel.innerHTML = KP.Ef("🗑️") + " 고른 " + sel.size + "마리 영구 지우기(꾹)";
           });
           grid.appendChild(c);
         });
@@ -8583,7 +8630,7 @@ void main(){
           sel.clear();
           draw();
         });
-        const bDel = U.btn(KP.E("🗑️") + " 고른 " + sel.size + "마리 영구 지우기(꾹)", "chip danger");
+        const bDel = U.btn(KP.Ef("🗑️") + " 고른 " + sel.size + "마리 영구 지우기(꾹)", "chip danger");
         KP.hold(bDel, 2000, async () => {
           if (!sel.size) return KP.toast("지울 친구를 먼저 골라 주세요");
           let ok = 0,
@@ -8608,7 +8655,7 @@ void main(){
     // 오류 기록: 최근에 난 문제 (어떤 놀이에서 언제) — 고칠 사람에게 보내기 쉽게
     const errs = KP.errLog.all().slice().reverse();
     if (errs.length) {
-      const sErr = sec(KP.E("🩹") + " 오류 기록");
+      const sErr = sec(KP.Ef("🩹") + " 오류 기록");
       sErr.appendChild(U.el("p", "pNote", "놀이 중에 난 문제예요. 아이가 노는 데 지장이 없었다면 그냥 두셔도 돼요. 같은 놀이가 자꾸 멈추면 '복사'해서 보내 주세요."));
       const day = (t) => new Date((+t || 0) + 9 * 3600e3).toISOString().slice(5, 16).replace("T", " "); // 한국 시간
       const lines = errs.map((x) => day(x.t) + " · " + ((KP.GAMES[x.game] || {}).name || "앱") + " · " + String(x.msg).slice(0, 60) + (x.n > 1 ? " (" + x.n + "번)" : "") + (x.v ? " · v" + String(x.v).slice(0, 10) : ""));
@@ -8619,7 +8666,7 @@ void main(){
         ul.appendChild(d);
       });
       const row = U.el("div", "pChips");
-      const bC = U.btn(KP.E("📋") + " 복사", "chip");
+      const bC = U.btn(KP.Ef("📋") + " 복사", "chip");
       bC.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(lines.join("\n"));
@@ -8628,7 +8675,7 @@ void main(){
           KP.toast("글자를 길게 눌러 복사해 주세요");
         }
       });
-      const bX = U.btn(KP.E("🧹") + " 기록 지우기", "chip");
+      const bX = U.btn(KP.Ef("🧹") + " 기록 지우기", "chip");
       bX.addEventListener("click", () => {
         KP.errLog.clear();
         sErr.remove();
@@ -8639,7 +8686,7 @@ void main(){
 
     // 사용 통계 (익명) — 놀이 보완용
     if (KP.stats) {
-      const sSt = sec(KP.E("📊") + " 사용 통계");
+      const sSt = sec(KP.Ef("📊") + " 사용 통계");
       const stRow = U.el("label", "pRow", "<span>어떤 놀이를 얼마나 하는지 익명으로 보내기 (놀이를 고치는 데 써요)</span>");
       const sc = U.el("input");
       sc.type = "checkbox";
@@ -8658,7 +8705,7 @@ void main(){
 
     // 렉 측정 (실제 기기에서 어느 놀이가 버벅이는지 기록)
     if (KP.perf) {
-      const sPerf = sec(KP.E("📈") + " 렉 측정");
+      const sPerf = sec(KP.Ef("📈") + " 렉 측정");
       const pRow = U.el("label", "pRow", "<span>측정 켜기 (아이가 노는 동안 화면마다 기록)</span>");
       const pc = U.el("input");
       pc.type = "checkbox";
@@ -8689,8 +8736,8 @@ void main(){
           : "";
       };
       const pBtns = U.el("div", "pChips");
-      const bCopy = U.btn(KP.E("📋") + " 결과 복사", "chip");
-      const bClr = U.btn(KP.E("🧹") + " 기록 지우기(꾹)", "chip danger");
+      const bCopy = U.btn(KP.Ef("📋") + " 결과 복사", "chip");
+      const bClr = U.btn(KP.Ef("🧹") + " 기록 지우기(꾹)", "chip danger");
       const pOut = U.el("textarea", "");
       pOut.readOnly = true;
       pOut.style.cssText = "display:none;width:100%;height:120px;font-size:11px;margin-top:6px";
@@ -9222,6 +9269,142 @@ void main(){
     this.frontEl.remove();
     this.ui.remove();
     this.host.classList.remove("csHost");
+  };
+})();
+
+;
+
+/* ==== js/games/_shared/clay-table.js ==== */
+/* =====================================================================
+   점토 탁자 (공용) — 숫자 세기·사과 더하기·많은 쪽 찾기가 함께 쓰는 '물감 작업실 탁자' (2026-12-25)
+   const T = KP.clayTable(ctx, { skin: "count" | "add" | "more", who: "bear" | "elephant" | "lion" })
+   - 벽 → 탁자 → 탁자 뒤 친구 순서로 깔고, 놀이 내용은 그 위. 탁자 뒤 모서리 높이 = CSS 변수 --hz
+   - T.pose("wait"…) 표정, T.hop() 폴짝, T.at(x비율, y비율) 친구 그림 안 자리의 화면 좌표
+   - T.fly(el, {x, y}, {ms, delay, scale, rot, arc}) 물건 날리기(화면 좌표, transform 만), T.mv(el, 장면들, {ms, delay})
+   - T.long(판 번호) 웃긴 장면을 길게 보여 줄 판인가(첫 판, 그 뒤 3판에 한 번 — 나머지는 짧게), T.scene() 장면 예약 묶음: 콕 누르면 건너뜀
+   그림: assets/play-clay/table (tools/out/newgames4/b1-table-bake.py 로 구움), 친구는 assets/pizza·assets/blocks 것
+===================================================================== */
+"use strict";
+(function () {
+  const U = KP.u;
+  const D = "assets/play-clay/table/";
+  // h: 키(--hz 배), ar: 가로/세로, dn: 탁자 위로 내려온 정도(키 비율 — 앞발을 탁자에 올림), eyes: [x, y](그림 비율), r: 눈꺼풀 폭(그림 폭 비율)
+  const WHO = {
+    bear: { src: "assets/blocks/f-bear-", poses: { wait: "peek", wow: "peek-wow", yum: "peek-wow" }, h: 1.2, ar: 340 / 300, dn: 0, eyes: [[0.365, 0.537], [0.638, 0.537]], r: 0.115, lid: "#8d5a3d" },
+    elephant: { src: "assets/pizza/elephant-", poses: { wait: "wait", open: "open", wow: "wow", yum: D + "elephant-yum.webp" }, h: 1, ar: 480 / 372, dn: 0.12, eyes: [[0.38, 0.42], [0.66, 0.395]], r: 0.12, lid: "#84b0c5" },
+    lion: { src: "assets/pizza/lion-", poses: { wait: "wait", open: "open", chew: "chew", full: "full", wow: "wow" }, h: 1.1, ar: 433 / 480, dn: 0.13, eyes: [[0.37, 0.53], [0.7, 0.495]], r: 0.132, lid: "#f0b843" },
+  };
+  KP.css("clayTable", `
+    .stage.tbOn{--hz:21vh;background:#d9a066}
+    @media (max-aspect-ratio:1/1){.stage.tbOn{--hz:13vh}}
+    @media (max-height:500px){.stage.tbOn{--hz:19vh}}
+    .tbOn>*{position:relative;z-index:1}
+    .tbOn>.tb{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .tbWall{position:absolute;left:0;right:0;top:0;height:calc(var(--hz) + 2px);background-size:cover;background-position:50% 100%}
+    .tbWood{position:absolute;left:0;right:0;top:var(--hz);bottom:0;background-size:cover;background-position:50% 0;border-top:5px solid #f3cf98}
+    .tbFr{position:absolute;left:50%;top:calc(var(--hz) * (1 - var(--fh) * (1 - var(--dn))));height:calc(var(--hz) * var(--fh));width:calc(var(--hz) * var(--fh) * var(--ar));margin-left:calc(var(--hz) * var(--fh) * var(--ar) / -2);transition:left .35s}
+    .tbIn{position:absolute;inset:0;transform-origin:50% 100%;animation:tbBr 3.6s ease-in-out infinite}
+    .tbIn img{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+    .tbIn img.on{visibility:visible}
+    .tbIn i{position:absolute;border-radius:50%;opacity:0;border-bottom:3px solid rgba(60,30,15,.75);animation:tbLid 4.7s step-end infinite}
+    .tbFr:not([data-p="wait"]) i{display:none}
+    /* 앞발을 탁자에 올리지 않은 자세는 탁자 뒤에서 잘라 보임 */
+    .tbFr[data-p="wow"] img,.tbFr[data-p="yum"] img,.tbFr[data-p="full"] img{clip-path:inset(0 0 calc(var(--dn) * 100%) 0)}
+    .tbFr[data-p="full"] .tbIn{animation:tbFull .9s cubic-bezier(.3,1.6,.5,1) forwards}
+    @keyframes tbBr{50%{transform:scale(1.006,1.022)}}
+    @keyframes tbLid{0%{opacity:0}93%{opacity:1}96.5%{opacity:0}}
+    @keyframes tbFull{0%{transform:none}35%{transform:scale(1.26,.94)}100%{transform:scale(1.16,1)}}
+    /* 물건이 닿은 자리 그림자 (빛은 왼쪽 위 → 오른쪽 아래로 조금) */
+    .tbSh::after{content:"";position:absolute;z-index:-1;left:12%;right:2%;bottom:var(--sb,-3%);height:20%;background:radial-gradient(closest-side,rgba(60,35,15,.42),rgba(60,35,15,.2) 60%,rgba(60,35,15,0))}
+    .tbSq{animation:tbSq .32s}
+    @keyframes tbSq{0%{transform:scale(1.13,.84)}45%{transform:translateY(-9%) scale(.95,1.07)}75%{transform:scale(1.04,.96)}}
+    /* 점토 숫자 카드 — 글자는 단색으로 또렷하게 */
+    .tbOn .choice.num{background:url(${D}card.webp) 0 0/100% 100% no-repeat;border-radius:28px;color:#1c5fb0;padding:4px 10px 14px;box-shadow:5px 9px 12px rgba(60,35,15,.3)}
+    .tbOn .choice.num.right{background-image:url(${D}card-ok.webp);color:#17703a}
+    .tbOn .choice.num:active{transform:translateY(4px) scale(.94);box-shadow:2px 4px 6px rgba(60,35,15,.3)}
+    .tbOn .choice{transition:transform .08s}
+    @media (max-aspect-ratio:1/1){.tbOn .choice.num{min-width:min(84px,19.4vw);min-height:min(84px,19.4vw)}.tbOn .qAns{gap:clamp(6px,2.2vw,22px);padding-left:4px;padding-right:4px}}
+    @media (min-width:700px) and (max-aspect-ratio:1/1){.tbOn .choice.num{min-width:120px;min-height:120px}}
+  `);
+  KP.clayTable = function (ctx, o) {
+    const w = WHO[o.who];
+    const st = ctx.stage;
+    st.classList.add("tbOn");
+    const tb = U.el("div", "tb");
+    const wall = U.el("div", "tbWall"),
+      wood = U.el("div", "tbWood"),
+      fr = U.el("div", "tbFr"),
+      inn = U.el("div", "tbIn");
+    wall.style.backgroundImage = "url(" + D + "wall-" + o.skin + ".webp)";
+    wood.style.backgroundImage = "url(" + D + "wood-" + o.skin + ".webp)";
+    fr.style.setProperty("--fh", w.h);
+    fr.style.setProperty("--ar", w.ar);
+    fr.style.setProperty("--dn", w.dn);
+    const im = {};
+    Object.keys(w.poses).forEach((k) => {
+      im[k] = U.el("img");
+      im[k].src = w.poses[k].includes("/") ? w.poses[k] : w.src + w.poses[k] + ".webp";
+      im[k].alt = "";
+      im[k].draggable = false;
+      inn.appendChild(im[k]);
+    });
+    w.eyes.forEach(([x, y]) => {
+      const l = U.el("i");
+      const rh = w.r * w.ar; // 그림 높이 기준 지름
+      Object.assign(l.style, { left: (x - w.r / 2) * 100 + "%", top: (y - rh / 2) * 100 + "%", width: w.r * 100 + "%", height: rh * 100 + "%", background: w.lid });
+      inn.appendChild(l);
+    });
+    fr.appendChild(inn);
+    tb.append(wall, wood, fr);
+    st.prepend(tb);
+    const T = {
+      el: fr,
+      pose(k) {
+        Object.keys(im).forEach((n) => im[n].classList.toggle("on", n === k));
+        fr.dataset.p = k;
+      },
+      hop: () => U.replay(fr, "tbSq"),
+      long: (n) => n === 1 || n % 3 === 0,
+      /** at(ms, fn): 이 장면의 예약, wait(ms, from): 끝까지 기다리기 — from(ms) 뒤부터는 판을 누르면 남은 예약을 지우고 바로 끝 */
+      scene() {
+        const ts = [],
+          sess = ctx._session;
+        return {
+          at: (ms, fn) => ts.push(ctx.after(ms, fn)),
+          wait: (ms, from = 350) =>
+            new Promise((res) => {
+              const end = () => {
+                st.removeEventListener("pointerdown", end);
+                if (ctx._session !== sess || !ctx._active) return; // 나갔다 다시 들어왔으면 옛 장면은 버림
+                ts.forEach(ctx.cancel);
+                res();
+              };
+              ts.push(ctx.after(from, () => st.addEventListener("pointerdown", end)), ctx.after(ms, end));
+            }),
+        };
+      },
+      at(x, y) {
+        const r = fr.getBoundingClientRect();
+        return { x: r.left + r.width * x, y: r.top + r.height * y, w: r.width, h: r.height };
+      },
+      mv(el, frames, a) {
+        if (el && el.animate) return el.animate(frames, { duration: a.ms, delay: a.delay || 0, easing: a.ease || "linear", fill: "forwards" });
+      },
+      fly(el, to, a = {}) {
+        const r = el.getBoundingClientRect();
+        const dx = Math.round(to.x - r.left - r.width / 2),
+          dy = Math.round(to.y - r.top - r.height / 2);
+        const s = a.scale == null ? 1 : a.scale,
+          rot = a.rot || 0;
+        const f = (k, up) => "translate(" + dx * k + "px," + (dy * k - up) + "px) rotate(" + rot * k + "deg) scale(" + (1 + (s - 1) * k) + ")";
+        const arc = a.arc == null ? 60 : a.arc;
+        const frames = [0, 0.25, 0.5, 0.75, 1].map((k) => ({ transform: f(k, arc * 4 * k * (1 - k)), opacity: 1 }));
+        if (a.fade) frames.push({ transform: f(1, 0), opacity: 0 }), frames.forEach((q, i) => (q.offset = i < 5 ? i * 0.235 : 1));
+        return T.mv(el, frames, { ms: a.ms || 420, delay: a.delay });
+      },
+    };
+    T.pose("wait");
+    return T;
   };
 })();
 

@@ -27,7 +27,7 @@
       const last = KP.store.get("lastSticker", "");
       KP.stickers.LIST.forEach(([e, name], i) => {
         const got = have[e];
-        const c = U.el("button", "stk" + (got ? " got" : "") + (e === last ? " new" : ""), KP.E(e));
+        const c = U.el("button", "stk" + (got ? " got" : "") + (e === last ? " new" : ""), KP.Ef(e));
         c.style.setProperty("--i", i);
         if (got > 1) c.appendChild(U.el("span", "stkN", "×" + got));
         c.addEventListener("click", () => {
@@ -65,7 +65,7 @@
       ctx.grid.onscroll = null;
       const sess = ctx._session;
       let items = [];
-      const wait = ctx.after(400, () => (ctx.grid.innerHTML = '<div class="galWait">' + KP.E("🖼️") + "</div>")); // 처음 색인할 때만 잠깐 보임
+      const wait = ctx.after(400, () => (ctx.grid.innerHTML = '<div class="galWait">' + KP.Ef("🖼️") + "</div>")); // 처음 색인할 때만 잠깐 보임
       try {
         items = (await KP.works.metas()).filter((x) => x.kind !== "zoo").reverse();
       } catch (e) {
@@ -77,7 +77,7 @@
       ctx.say(items.length ? "내가 만든 작품이 " + items.length + "개 있어요!" : "그림 그리기에서 저장하면 여기에 모여요!", items.length ? "내가 만든 작품이 있어요!" : true);
       ctx.grid.innerHTML = "";
       if (!items.length) {
-        const go = U.btn(KP.E("🎨") + " 그림 그리러 가기", "btn big");
+        const go = U.btn(KP.Ef("🎨") + " 그림 그리러 가기", "btn big");
         go.style.gridColumn = "1 / -1";
         go.addEventListener("click", () => KP.open("draw"));
         ctx.grid.appendChild(go);
@@ -246,11 +246,11 @@
       v.appendChild(b);
     });
     const row = U.el("div", "viewRow");
-    const bClose = U.btn(KP.E("↩️") + " 돌아가기", "btn");
-    const bEdit = U.btn(KP.E("✏️") + " 이어 그리기", "btn primary");
-    const bDel = U.btn(KP.E("🗑️") + " 지우기(꾹)", "btn danger");
-    const bPrint = U.btn(KP.E("🖨️") + " 출력", "btn");
-    const bPuz = U.btn(KP.E("🧩") + " 퍼즐로", "btn");
+    const bClose = U.btn(KP.Ef("↩️") + " 돌아가기", "btn");
+    const bEdit = U.btn(KP.Ef("✏️") + " 이어 그리기", "btn primary");
+    const bDel = U.btn(KP.Ef("🗑️") + " 지우기(꾹)", "btn danger");
+    const bPrint = U.btn(KP.Ef("🖨️") + " 출력", "btn");
+    const bPuz = U.btn(KP.Ef("🧩") + " 퍼즐로", "btn");
     bPuz.addEventListener("click", () => {
       KP.pendingPuzzle = it.id;
       KP.open("jigsaw");
@@ -291,7 +291,7 @@
     panel = U.el("div", "panel");
     const box = U.el("div", "panelBox");
     panel.appendChild(box);
-    box.innerHTML = '<h2>' + KP.E("⚙️") + ' 부모 설정</h2>';
+    box.innerHTML = '<h2>' + KP.Ef("⚙️") + ' 부모 설정</h2>';
     const close = U.btn("✕", "panelClose");
     close.addEventListener("click", () => {
       panel.remove();
@@ -315,7 +315,7 @@
       const p = U.el("p", "");
       const d = st.failAt ? new Date(st.failAt + 9 * 3600e3) : null; // 한국 시간
       p.innerHTML =
-        "<b>" + KP.E("⚠️") + (st.failAt ? " 저장하지 못한 것이 있어요" : " 저장 공간이 거의 찼어요") + "</b><br>" +
+        "<b>" + KP.Ef("⚠️") + (st.failAt ? " 저장하지 못한 것이 있어요" : " 저장 공간이 거의 찼어요") + "</b><br>" +
         (d ? d.getUTCMonth() + 1 + "월 " + d.getUTCDate() + "일에 그림이나 기록을 저장하지 못했어요. 기기 저장 공간이 모자랄 때 생겨요.<br>" : "") +
         "① 아래 '저장된 데이터'에서 백업을 내보낸 뒤 ② '작품 정리'로 오래된 그림을 지우거나, 기기에서 안 쓰는 앱·동영상을 지워 주세요.";
       sFull.appendChild(p);
@@ -368,14 +368,14 @@
     };
     showN();
     sSnd.appendChild(nInfo);
-    const bNat = U.btn(KP.E("⬇️") + " 지금 받아 두기 / 들어 보기", "chip");
+    const bNat = U.btn(KP.Ef("⬇️") + " 지금 받아 두기 / 들어 보기", "chip");
     bNat.addEventListener("click", async () => {
       if (bNat.disabled) return;
       bNat.disabled = true;
       KP.audio.unlock();
       KP.voice.unlockEl && KP.voice.unlockEl();
       await KP.voice.prefetch((i, n) => (bNat.textContent = "받는 중… " + i + " / " + n));
-      bNat.innerHTML = KP.E("⬇️") + " 지금 받아 두기 / 들어 보기";
+      bNat.innerHTML = KP.Ef("⬇️") + " 지금 받아 두기 / 들어 보기";
       bNat.disabled = false;
       await showN();
       KP.voice.lastVia = "";
@@ -466,7 +466,7 @@
     });
     sLock.appendChild(lChips);
     // 열쇠 별 모으기
-    const sEarn = sec(KP.E("🔑") + " 열쇠 별 모으기");
+    const sEarn = sec(KP.Ef("🔑") + " 열쇠 별 모으기");
     const eRow = U.el("label", "pRow", "<span>잠그지 않은 놀이(공부 놀이)에서 한 번에 맞히면 별 — 별을 다 모으면 아이가 문을 열어요</span>");
     const ec = U.el("input");
     ec.type = "checkbox";
@@ -518,13 +518,13 @@
     drawEarn();
     sEarn.appendChild(eNote);
     const eAct = U.el("div", "pChips");
-    const bGift = U.btn(KP.E("⭐") + " 별 하나 선물", "chip");
+    const bGift = U.btn(KP.Ef("⭐") + " 별 하나 선물", "chip");
     bGift.addEventListener("click", () => {
       KP.earn.gift(1);
       KP.toast("별 하나를 선물했어요");
       drawEarn();
     });
-    const b30 = U.btn(KP.E("⏰") + " 지금 30분 열기", "chip");
+    const b30 = U.btn(KP.Ef("⏰") + " 지금 30분 열기", "chip");
     b30.addEventListener("click", () => {
       KP.gate.unlockFor(30, "adult");
       KP.toast("30분 동안 열었어요");
@@ -567,7 +567,7 @@
     sLock.appendChild(bRelock);
 
     // 부모 비밀번호
-    const sPin = sec(KP.E("🔐") + " 부모 비밀번호");
+    const sPin = sec(KP.Ef("🔐") + " 부모 비밀번호");
     const pinNote = U.el("p", "pNote");
     const drawPin = () =>
       (pinNote.textContent = KP.settings.get().pin
@@ -601,7 +601,7 @@
     drawPin();
 
     // 아이 이름 (칭찬할 때 "동훈아, 최고!") — 기기에만 저장
-    const sName = sec(KP.E("🧒") + " 아이 이름");
+    const sName = sec(KP.Ef("🧒") + " 아이 이름");
     const nameNote = U.el("p", "pNote");
     const drawName = () => {
       nameNote.textContent = KP.kid.name()
@@ -630,7 +630,7 @@
     drawName();
 
     // 앱 밖으로 못 나가게 하기 (기기 기능)
-    const sPinApp = sec(KP.E("📌") + " 앱 밖으로 못 나가게 하기");
+    const sPinApp = sec(KP.Ef("📌") + " 앱 밖으로 못 나가게 하기");
     sPinApp.appendChild(
       U.el(
         "p",
@@ -644,7 +644,7 @@
     // 전체 화면 (브라우저로 열었을 때만 — 설치한 앱은 이미 전체 화면)
     const de = document.documentElement;
     if (!U.isApp() && (de.requestFullscreen || de.webkitRequestFullscreen)) {
-      const bFs = U.btn(KP.E("📺") + " 전체 화면 켜기/끄기", "chip");
+      const bFs = U.btn(KP.Ef("📺") + " 전체 화면 켜기/끄기", "chip");
       bFs.addEventListener("click", () => {
         try {
           if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
@@ -657,11 +657,11 @@
     // 게임 보이기
     const sGames = sec("보여줄 놀이 고르기");
     KP.CATS.forEach((c) => {
-      sGames.appendChild(U.el("h4", "", KP.E(c.icon) + " " + c.name));
+      sGames.appendChild(U.el("h4", "", KP.Ef(c.icon) + " " + c.name));
       const wrap = U.el("div", "pGames");
       KP.ORDER.filter((id) => KP.GAMES[id].cat === c.id).forEach((id) => {
         const g = KP.GAMES[id];
-        const b = U.btn(KP.E(g.icon) + "<span>" + g.name + "</span>", "pGame" + (s.hidden[id] ? " off" : ""));
+        const b = U.btn(KP.Ef(g.icon) + "<span>" + g.name + "</span>", "pGame" + (s.hidden[id] ? " off" : ""));
         b.addEventListener("click", () => {
           const h = Object.assign({}, KP.settings.get().hidden);
           if (h[id]) delete h[id];
@@ -690,9 +690,9 @@
         (KP.u.isApp() ? "" : "<br><b>홈 화면에 추가한 앱으로 쓰면 기록이 더 안전하게 남아요.</b> (Safari 탭으로만 쓰다가 오래 안 열면 기기가 기록을 지울 수 있어요)");
     });
     const dRow = U.el("div", "pChips");
-    const bExp = U.btn(KP.E("💾") + " 백업 내보내기", "chip");
-    const bImp = U.btn(KP.E("📂") + " 백업 불러오기", "chip");
-    const bReset = U.btn(KP.E("🔄") + " 단계·스티커 초기화(꾹)", "chip danger");
+    const bExp = U.btn(KP.Ef("💾") + " 백업 내보내기", "chip");
+    const bImp = U.btn(KP.Ef("📂") + " 백업 불러오기", "chip");
+    const bReset = U.btn(KP.Ef("🔄") + " 단계·스티커 초기화(꾹)", "chip danger");
     bExp.addEventListener("click", async () => {
       if ((await KP.backup.export()) === false) KP.toast("작품을 읽지 못해 백업을 만들지 못했어요. 다시 해 주세요");
     });
@@ -708,8 +708,8 @@
       KP.store.keys().filter((k) => k.startsWith("lv:") || k.startsWith("rp:lvl:") || k === "rp:lvMode" || k === "stickers" || k === "winCount").forEach((k) => KP.store.del(k));
       KP.toast("초기화했어요");
     });
-    const bZoo = U.btn(KP.E("🦁") + " 동물원 정리", "chip");
-    const bArt = U.btn(KP.E("🖼️") + " 작품 정리", "chip");
+    const bZoo = U.btn(KP.Ef("🦁") + " 동물원 정리", "chip");
+    const bArt = U.btn(KP.Ef("🖼️") + " 작품 정리", "chip");
     dRow.append(bExp, bImp, bReset, bArt, bZoo);
     sData.appendChild(dRow);
 
@@ -733,7 +733,7 @@
       const cards = new Map();
       const draw = () => {
         cards.forEach((c, id) => c.classList.toggle("sel", sel.has(id)));
-        bDel.innerHTML = KP.E("🗑️") + " 고른 " + sel.size + "개 영구 지우기(꾹)";
+        bDel.innerHTML = KP.Ef("🗑️") + " 고른 " + sel.size + "개 영구 지우기(꾹)";
       };
       list.forEach((m) => {
         const c = U.btn("", "zcCard");
@@ -820,7 +820,7 @@
           c.addEventListener("click", () => {
             sel.has(x.id) ? sel.delete(x.id) : sel.add(x.id);
             c.classList.toggle("sel", sel.has(x.id));
-            bDel.innerHTML = KP.E("🗑️") + " 고른 " + sel.size + "마리 영구 지우기(꾹)";
+            bDel.innerHTML = KP.Ef("🗑️") + " 고른 " + sel.size + "마리 영구 지우기(꾹)";
           });
           grid.appendChild(c);
         });
@@ -835,7 +835,7 @@
           sel.clear();
           draw();
         });
-        const bDel = U.btn(KP.E("🗑️") + " 고른 " + sel.size + "마리 영구 지우기(꾹)", "chip danger");
+        const bDel = U.btn(KP.Ef("🗑️") + " 고른 " + sel.size + "마리 영구 지우기(꾹)", "chip danger");
         KP.hold(bDel, 2000, async () => {
           if (!sel.size) return KP.toast("지울 친구를 먼저 골라 주세요");
           let ok = 0,
@@ -860,7 +860,7 @@
     // 오류 기록: 최근에 난 문제 (어떤 놀이에서 언제) — 고칠 사람에게 보내기 쉽게
     const errs = KP.errLog.all().slice().reverse();
     if (errs.length) {
-      const sErr = sec(KP.E("🩹") + " 오류 기록");
+      const sErr = sec(KP.Ef("🩹") + " 오류 기록");
       sErr.appendChild(U.el("p", "pNote", "놀이 중에 난 문제예요. 아이가 노는 데 지장이 없었다면 그냥 두셔도 돼요. 같은 놀이가 자꾸 멈추면 '복사'해서 보내 주세요."));
       const day = (t) => new Date((+t || 0) + 9 * 3600e3).toISOString().slice(5, 16).replace("T", " "); // 한국 시간
       const lines = errs.map((x) => day(x.t) + " · " + ((KP.GAMES[x.game] || {}).name || "앱") + " · " + String(x.msg).slice(0, 60) + (x.n > 1 ? " (" + x.n + "번)" : "") + (x.v ? " · v" + String(x.v).slice(0, 10) : ""));
@@ -871,7 +871,7 @@
         ul.appendChild(d);
       });
       const row = U.el("div", "pChips");
-      const bC = U.btn(KP.E("📋") + " 복사", "chip");
+      const bC = U.btn(KP.Ef("📋") + " 복사", "chip");
       bC.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(lines.join("\n"));
@@ -880,7 +880,7 @@
           KP.toast("글자를 길게 눌러 복사해 주세요");
         }
       });
-      const bX = U.btn(KP.E("🧹") + " 기록 지우기", "chip");
+      const bX = U.btn(KP.Ef("🧹") + " 기록 지우기", "chip");
       bX.addEventListener("click", () => {
         KP.errLog.clear();
         sErr.remove();
@@ -891,7 +891,7 @@
 
     // 사용 통계 (익명) — 놀이 보완용
     if (KP.stats) {
-      const sSt = sec(KP.E("📊") + " 사용 통계");
+      const sSt = sec(KP.Ef("📊") + " 사용 통계");
       const stRow = U.el("label", "pRow", "<span>어떤 놀이를 얼마나 하는지 익명으로 보내기 (놀이를 고치는 데 써요)</span>");
       const sc = U.el("input");
       sc.type = "checkbox";
@@ -910,7 +910,7 @@
 
     // 렉 측정 (실제 기기에서 어느 놀이가 버벅이는지 기록)
     if (KP.perf) {
-      const sPerf = sec(KP.E("📈") + " 렉 측정");
+      const sPerf = sec(KP.Ef("📈") + " 렉 측정");
       const pRow = U.el("label", "pRow", "<span>측정 켜기 (아이가 노는 동안 화면마다 기록)</span>");
       const pc = U.el("input");
       pc.type = "checkbox";
@@ -941,8 +941,8 @@
           : "";
       };
       const pBtns = U.el("div", "pChips");
-      const bCopy = U.btn(KP.E("📋") + " 결과 복사", "chip");
-      const bClr = U.btn(KP.E("🧹") + " 기록 지우기(꾹)", "chip danger");
+      const bCopy = U.btn(KP.Ef("📋") + " 결과 복사", "chip");
+      const bClr = U.btn(KP.Ef("🧹") + " 기록 지우기(꾹)", "chip danger");
       const pOut = U.el("textarea", "");
       pOut.readOnly = true;
       pOut.style.cssText = "display:none;width:100%;height:120px;font-size:11px;margin-top:6px";

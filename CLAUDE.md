@@ -61,6 +61,9 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
 - `js/games/make/pizza.js` — 피자 가게(반죽→소스→치즈→재료→굽기→자르기→먹이기→사진). 그림 `assets/pizza`. 만 3세가 톡톡만 해도 느리게라도 다음 단계로 가야 함(막힘 금지).
 - `js/games/make/blocks.js` — 블록 와르르. 물리 엔진 matter-js 0.20.0(`vendor/matter.min.js`), 그림 `assets/blocks`. 꾸미기는 40개까지. 느린 기기 화질 낮추기는 카메라가 멈춘 뒤에만(겹치면 화면이 튐).
 - **점토 화풍**(2026-12-24 차장 결정: 모든 놀이를 점토 디오라마로): 기준은 `docs/CLAY_STYLE.md`, 함께 쓰는 소품은 `assets/clay`. 소품 색이 이모지와 다른 것이 있어 색깔 문제에는 쓰지 말 것.
+  - 1차 묶음 17개(2026-12-25): icecream train candle light mole egg fruit balloon colorpop roulette bubble count add more size memory missing. 놀이 등록에 `art:"clay"` → 그 놀이 안에서만 `KP.E` 등이 점토 그림을 씀(코어 화면은 `KP.Ef`=늘 SVG). 한 문제의 그림은 `KP.clayCls([...])` 로 한 화풍.
+    그림은 `assets/<놀이>/`, 탁자 놀이 공용 `js/games/_shared/clay-table.js`, 풍선 물들이기 `js/games/play/_toy.js`, 인형 자세 `node tools/doll-poses.js` → `assets/clay/pose/`. 계획·브리프·검사 기록 `tools/out/newgames4/`(style.md, batch1-brief.md, b1-review-brief.md).
+  - **이모지만 점토로 바꾸면 허전함** — 배경·바닥·만지는 물건·그림자까지 한 장면으로. 웃긴 장면은 첫 판과 가끔만 길게, 콕 누르면 건너뛰기.
 - `js/games/make/robot.js` — 변신 로봇(2026-11-14, 아이와 만듦). 친구 일곱(하송 h·삐뽀 p·소방이 f·두두 c·쿵쿵이 d·어흥이 l·깡총이 r), 도구 9가지, 시키기(집)·출동 임무.
   그림은 힉스필드(gpt_image_2_6, 투명 배경)로 뽑아 `assets/robot/*.webp`(약 12MB) — `<친구>-robot/-veh/-eat/-brush/-hello/-t-<도구>` 낱장, `<친구>-tf-veh`·`<친구>-dance` 는 3×2 시트(칸을 넘겨 움직임), `bg-*` 배경.
   원본 PNG·주문서·굽기 스크립트는 `tools/out/robot/hf/`(gitignore: `raw/`, `GEN-BRIEF*.md`, `bake.js`). 새 친구를 넣으려면 같은 이름 규칙으로 그림을 만들고 `ctx.CH`·`ctx.SITS` 에 추가 — 그림이 없는 친구·임무는 자동으로 빠짐.
@@ -148,6 +151,8 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
 - 전체 점검은 놀이 id 를 5묶음으로 나눠 `test.js` 를 동시에 돌리면 빠름. 빈 화면·밤 배경에서 글자가 읽히는지도 볼 것.
 - 기능 변경 후: build → test.js → 필요 시 Playwright 스크린샷(태블릿 1180×820, 폰 390×844)으로 눈 확인.
 - 임시 점검 스크립트는 `tools/out/`(gitignore)에 두기.
+- **누르기 시험은 마우스가 아니라 손가락(touch)으로도** — 누르는 순간 새로 나타난 단추·물건이 손 뗄 때의 click 을 받아 저절로 눌림(2026-12-25 아이스크림 덩이가 도로 빠짐·피자 오븐·블록 와르르). CDP `Input.dispatchTouchEvent` 로 80~150ms 눌렀다 떼기. 막을 때는 '나타난 뒤 새로 누른 것인가'로 판단(`e.detail` 은 손가락에서 0일 수 있음).
+- 여러 팀이 함께 일할 때 임시 스크립트는 `tools/out/<자기 폴더>/` 에만(%TEMP% 에서 이름이 겹쳐 덮어쓴 일이 있었음).
 - 말이 서로 잘리는지는 진짜 음성을 틀어 놓고 잴 것. 점검 도구는 일부러 말을 끊어 보고 잡히는지부터 확인(2026-12-25: 끊김을 못 잡는 도구로 "없음"이 나왔음).
 
 ## 보류 중인 아이디어 (사용자가 요청하면)
