@@ -136,7 +136,17 @@ KP.game({
       .rk-nums{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(6px,1vw,14px);padding:clamp(7px,1vw,12px) clamp(8px,1.4vw,20px) clamp(12px,1.6vw,18px);max-width:calc(100% - 24px);margin:0 auto 10px;
         border-radius:28px;background:radial-gradient(circle at 20% 0,rgba(255,255,255,.22),transparent 55%),linear-gradient(#6c7cc0,#5363a8);box-shadow:inset 0 3px 0 rgba(255,255,255,.3),inset 0 -6px 0 #3f4d8b,0 5px 10px rgba(30,30,80,.28)}
       /* 폰 세로: 늘 다섯 칸씩 (5 하나만 아랫줄로 떨어지지 않게) */
-      @media (max-width:599px) and (orientation:portrait){.rk-nums{display:grid;grid-template-columns:repeat(5,1fr);width:calc(100% - 24px)}.rk-nums .rk-n{width:100%;height:74px;border-radius:20px}}
+      @media (max-width:599px) and (orientation:portrait){.rk-nums{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding-left:5px;padding-right:5px;width:calc(100% - 12px);max-width:calc(100% - 12px)}.rk-nums .rk-n{width:100%;height:74px;border-radius:20px}}
+      /* 작은 폰(너비 380px 아래): 다섯 칸이면 단추가 64px 에 못 미침 → 숫자 5개 이하는 세 칸씩(위 3·아래 2 가운데), 단추가 100px 넘게 */
+      @media (max-width:379px) and (orientation:portrait){
+        .rk-nums:not(.ten){grid-template-columns:repeat(6,1fr)}
+        .rk-nums:not(.ten) .rk-n{grid-column:span 2;height:66px}
+        .rk-nums:not(.ten) .rk-n:nth-child(4):nth-last-child(2){grid-column:2/span 2}
+        /* 숫자 10개: 다섯 칸 두 줄이면 단추 폭 59px → 네 칸씩 세 줄(4·4·2, 마지막 줄 가운데), 단추 폭 75px 넘게 */
+        .rk-nums.ten{grid-template-columns:repeat(8,1fr)}
+        .rk-nums.ten .rk-n{grid-column:span 2;height:62px}
+        .rk-nums.ten .rk-n:nth-child(9){grid-column:3/span 2}
+      }
       /* 숫자 10개: 넓은 화면은 한 줄, 태블릿 세로는 5개씩 두 줄 (1 하나만 아랫줄로 떨어지지 않게) */
       @media (min-width:600px) and (orientation:portrait){.rk-nums.ten{display:grid;grid-template-columns:repeat(5,98px)}.rk-nums.ten .rk-n{width:98px;height:88px}}
       @media (min-width:760px) and (orientation:landscape){
@@ -201,6 +211,8 @@ KP.game({
       '<div class="rk-big"></div><button class="rk-go" aria-label="가는 곳 바꾸기"></button>';
     const nums = U.el("div", "rk-nums");
     ctx.body.append(scene, nums);
+    // 하늘·로켓을 눌러도 반응 (발사 전에만 — 친구·가는 곳 단추·우주 물건은 스스로 반응). 거듭 누르면 다음에 누를 숫자가 살짝 흔들림
+    KP.toy.poke(ctx, scene, { skip: ".rk-fan,.rk-go,.rk-thing", off: () => ctx.flying, friends: () => [U.$(".rk-img", scene)], nudge: () => U.$(".rk-n.next", nums) });
     ctx.scene = scene;
     ctx.nums = nums;
     ctx.cam = U.$(".rk-cam", scene);

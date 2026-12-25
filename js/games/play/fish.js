@@ -423,7 +423,7 @@ KP.game({
     };
 
     /** 3단계 부르는 친구 정하기 (1·2단계는 없음) — 바로 앞과 다른 친구, 같은 그림 두 번 든 것(물고기·열대어)은 한 번만 */
-    ctx.pickTarget = () => {
+    ctx.pickTarget = (q) => {
       if (!ctx._active) return;
       if (ctx.level < 3) {
         ctx.target = null;
@@ -436,7 +436,7 @@ KP.game({
       ctx.wantEl.hidden = false;
       U.replay(ctx.wantEl, "pop");
       if (!KP.celebrating) ctx.setHint();
-      if (!KP.celebrating) ctx.say(t[0] + " " + U.josa(t[1], "을/를") + " 찾아요!");
+      if (!KP.celebrating) ctx.say(t[0] + " " + U.josa(t[1], "을/를") + " 찾아요!", true, { queue: !!q }); // q: 시작 안내 뒤 첫 번째 — 안내를 자르지 않게 줄 세움
       else ctx.after(2600, () => ctx._active && ctx.target === t && ctx.say(t[0] + " " + U.josa(t[1], "을/를") + " 찾아요!"));
     };
     // 손가락 힌트: 축하(ctx.win)가 힌트를 지우므로 축하가 끝나면 다시 설정 (진행형 놀이)
@@ -549,7 +549,7 @@ KP.game({
     ctx.target = null;
     ctx.wantEl.hidden = true;
     ctx.say("헤엄치는 친구를 콕! 뜰채로 잡아서 양동이에 쏙! 🪣");
-    if (ctx.level === 3) ctx.after(2600, () => ctx.pickTarget());
+    if (ctx.level === 3) ctx.after(2600, () => ctx.pickTarget(true));
     requestAnimationFrame(() => {
       ctx.size();
       for (let i = 0; i < 3; i++) ctx.spawn(true, i);

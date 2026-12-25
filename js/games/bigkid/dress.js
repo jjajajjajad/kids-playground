@@ -179,6 +179,20 @@ KP.game({
     ctx.token = 0;
     // 곰을 콕 누르면 말랑 찌그러지며 웃음(기다리는 동안 눌러 볼 거리)
     ctx.scene.addEventListener("pointerdown", (e) => ctx.poke && ctx.poke(e));
+    // 곰·옷이 아닌 빈 곳을 콕 눌러도 반응: 선반의 옷들이 폴짝 (끌 것을 알려 줌)
+    // 폴짝·집는 순간 멈춤·연타 막기는 공용 KP.poke(js/games/_shared/poke.js)
+    KP.poke(ctx, ctx.room, {
+      skip: ".drItem",
+      grab: ".drItem",
+      step: 70,
+      off: (e) => {
+        const br = ctx.room.querySelector(".drBear"),
+          r = br && br.getBoundingClientRect();
+        return !!(r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom); // 곰은 poke 가 받음
+      },
+      hop: () => [...ctx.tray.querySelectorAll(".drItem:not(.used)")],
+      ok: (p) => !p.classList.contains("used"),
+    });
   },
   start(ctx) {
     ctx.round = 0;

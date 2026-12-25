@@ -61,6 +61,10 @@ KP.game({
       @keyframes mrCw{35%{transform:scale(1.06)}65%{transform:scale(.98)}}
       .mrIt{position:absolute;isolation:isolate;width:var(--is);height:var(--is);margin:calc(var(--is) / -2) 0 0 calc(var(--is) / -2);font-size:var(--is);line-height:1}
       .mrIt .e{display:block;width:100%;height:100%}
+      /* 들어오기: 과일이 접시마다 위에서 통통 떨어짐 */
+      .mrPlate .mrIt{pointer-events:none;animation:mrDrop .5s backwards cubic-bezier(.3,.7,.4,1);animation-delay:calc(var(--i,0)*110ms + var(--k,0)*45ms + 90ms)}
+      @keyframes mrDrop{0%{transform:translateY(-60vh) scale(.85,1.15)}55%{transform:translateY(0) scale(1.18,.78)}75%{transform:translateY(-22%) scale(.95,1.06)}90%{transform:translateY(0) scale(1.04,.96)}}
+      .mrPlate .mrIt.jump{animation:jumpA .45s}
       .mrIt.ate::after{opacity:0}
       .tbOn .tbFr.mrF{left:13%}
       @media (max-aspect-ratio:1/1){.tbOn .tbFr.mrF{left:50%}}
@@ -68,6 +72,16 @@ KP.game({
       .mrCnt{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);min-width:48px;height:48px;border-radius:24px;padding:0 10px;background:#d8432a;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.15);animation:popBig .35s}
     `);
     ctx.tb = KP.clayTable(ctx, { skin: "more", who: "lion" });
+    // 친구를 콕 누르면 폴짝 + 소리 (꾸밈뿐 — 정답·단계와 무관). 친구 그림은 손가락을 받지 않아 무대에서 자리를 재어 봄
+    ctx.stage.addEventListener("pointerdown", (e) => {
+      if (KP.celebrating || (e.target.closest && e.target.closest("button,.choice,.item"))) return;
+      const r = ctx.tb.el.getBoundingClientRect(),
+        now = performance.now();
+      if (e.clientX < r.left + r.width * 0.1 || e.clientX > r.right - r.width * 0.1 || e.clientY < r.top || e.clientY > r.bottom || now - (ctx.pokeAt || 0) < 320) return;
+      ctx.pokeAt = now;
+      ctx.tb.hop();
+      KP.audio.sfx("boing");
+    });
     ctx.stage.addEventListener("pointerdown", (e) => {
       // 닿는 순간: 접시가 꾹(:active) + 과일 달그락 + 접시 소리
       const b = e.target.closest && e.target.closest(".mrRow .mrPlate");
@@ -117,8 +131,8 @@ KP.game({
     const m = maxN || n;
     const is = m <= 3 ? 0.27 : m <= 6 ? 0.21 : 0.165;
     let h = "";
-    this.layout(n, is).forEach(([x, y]) => {
-      h += '<span class="mrIt tbSh" style="left:' + (x * 100).toFixed(1) + "%;top:" + (47.8 + (y - 0.5) * 95.6).toFixed(1) + "%;--is:calc(var(--ps) * " + is + ')">' + KP.E(em, cls) + "</span>";
+    this.layout(n, is).forEach(([x, y], k) => {
+      h += '<span class="mrIt tbSh" style="--k:' + k + ";left:" + (x * 100).toFixed(1) + "%;top:" + (47.8 + (y - 0.5) * 95.6).toFixed(1) + "%;--is:calc(var(--ps) * " + is + ')">' + KP.E(em, cls) + "</span>";
     });
     return h;
   },
@@ -248,7 +262,7 @@ KP.game({
       ctx.ref.innerHTML = '<div class="mrPlate">' + this.plate(r, em, Math.max(...list), cls) + "</div>";
       ask = "위 접시랑 똑같은 개수를 찾아요!";
       wrongMsg = (n) => "이 접시는 " + C[n] + " 개예요. 위 접시를 세어 봐요!";
-      rightMsg = (n) => "똑같이 " + C[n] + " 개! 딩동댕!";
+      rightMsg = (n) => "똑같이 " + C[n] + " 개! " + ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][ctx.round % 5]; // 칭찬 돌려 쓰기(모두 녹음된 말)
     } else {
       let a, b;
       const many = lv === 1 || U.rand(2) === 0;
@@ -276,7 +290,7 @@ KP.game({
       spoken = nat(ask, name + "! 더 " + word + " 접시를 찾아요!");
       wrongMsg = (n) => "이 접시는 " + C[n] + " 개예요. 더 " + word + " 쪽을 찾아봐요!";
       // "이쪽이 더 적어요!"는 클립이 없어 적은 쪽은 "딩동댕!"으로
-      rightMsg = (n) => name + " " + C[n] + " 개! " + (many ? "이쪽이 더 많아요!" : "딩동댕!");
+      rightMsg = (n) => name + " " + C[n] + " 개! " + (many ? "이쪽이 더 많아요!" : ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][ctx.round % 5]);
     }
     ctx.say((same ? "🟰 " : "🍽️ ") + ask, spoken || true);
     const btns = ctx.choices(ctx.row, list, {
@@ -317,12 +331,17 @@ KP.game({
         const sess = ctx._session;
         // 앞 말이 끝나길 기다림(최대 ms) — 그사이 나갔으면 false
         const talked = (ms) => Promise.race([said, ctx.wait(ms)]).then(() => ctx._active && ctx._session === sess);
-        if (big && !(await talked(3000))) return;
-        const ok = await ctx.win({ big, msg: big ? "{부름} 세기 대장!" : "딩동댕!", quiet: !big });
+        if (!(await talked(big ? 3000 : 2400))) return; // 보통 판도 "…이쪽이 더 많아요!" 를 다 들은 뒤 다음 문제 (다음 묻는 말에 잘렸음)
+        const ok = await ctx.win({ big, msg: big ? "{부름} 세기 대장!" : ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][(ctx.round - 1) % 5], quiet: !big });
         if (ok && (await talked(2000))) self.next(ctx);
       },
     });
     ctx.madeAt = performance.now();
+    // 들어오는 장면: 접시마다 과일이 통통(소리 세 번), 사자는 입을 벌리고 폴짝 — 판 시간과 무관한 꾸밈
+    list.forEach((_, i) => ctx.after(i * 110 + 360, () => KP.audio.note(KP.audio.SCALE[i * 2], { inst: "marimba", dur: 0.1, vol: 0.09 })));
+    ctx.tb.pose("open");
+    ctx.tb.hop();
+    ctx.after(700, () => ctx.solved || ctx.untell || ctx.tb.pose("wait"));
     let bad = 0;
     btns.forEach((b, i) => !b.dataset.right && b.addEventListener("click", () => ctx.solved || self.tell(ctx, b, list[i], bad++ > 0)));
     ctx.hint(() => btns.find((b) => b.dataset.right), spoken || ask);

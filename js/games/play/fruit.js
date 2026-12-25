@@ -328,7 +328,8 @@ KP.game({
         ctx.bugSeen++;
         if (!ctx.bugTold) {
           ctx.bugTold = true;
-          ctx.say("🐛 " + ctx.BUG_TXT, ctx.BUG_TXT);
+          ctx.softAt = performance.now() + 1200; // 뒤따르는 과일 이름이 이 안내를 자르지 않게 (이름은 뒤에 줄 섬)
+          ctx.say("🐛 " + ctx.BUG_TXT, ctx.BUG_TXT, { queue: true }); // 줄 세움: 시작 안내를 자르지 않게
         }
       }
       el.style.setProperty("--s", s + "px");
@@ -409,7 +410,7 @@ KP.game({
       ctx.after(820, () => p.remove());
       const wanted = ctx.want && ctx.want[1] === f.name;
       if (wanted) ctx.feed(f);
-      KP.voice.say(f.name + (wanted ? "! 냠냠!" : "!"));
+      KP.voice.say(f.name + (wanted ? "! 냠냠!" : "!"), { queue: performance.now() - (ctx.softAt || 0) < 1600 }); // 방금 달래는 말("아이쿠!")을 했으면 그 뒤에 이어서
       ctx.count++;
       // 5개마다 바구니에서 반짝
       if (ctx.count % 5 === 0 && KP.pfx) KP.pfx.burst(field, ctx.bx, ctx.H - ctx.bw * 0.7, "spark", 8, ctx);
@@ -424,7 +425,7 @@ KP.game({
           // 1·2단계: 받기만 하는 진행형(틀림 없음) → 열쇠 별 없음. 3단계는 애벌레가 2번 이상 나온 판만 별 대상(피하기를 한 판)
           if (!(ctx.level === 3 && ctx.bugSeen >= 2)) ctx.noStar();
           ctx.bugSeen = 0;
-          const ok = await ctx.win({ big, msg: big ? "{부름} 과일 부자!" : got + "개 받았다!", say: big ? "" : got <= 100 ? KP.u.numSino(got) + "! 바구니가 꽉 찼어요!" : "바구니가 꽉 찼어요!" });
+          const ok = await ctx.win({ big, msg: big ? "{부름} 과일 부자!" : got + "개! 꽉 찼어요!", say: big ? "" : got <= 100 ? KP.u.numSino(got) + "! 바구니가 꽉 찼어요!" : "바구니가 꽉 찼어요!" });
           if (ok) {
             ctx.newSet();
             ctx.setHint();
@@ -509,7 +510,11 @@ KP.game({
               f.vx = f.vr * 0.25;
             }
             A.note("G3", { inst: "marimba", dur: 0.2, vol: 0.2 });
-            if (Math.random() < 0.35) KP.voice.say(U.pick(["괜찮아요!", "아이쿠!", "다음 건 받아 보자!"]));
+            if (Math.random() < 0.35 && !KP.voice.busy()) {
+              // 다른 말(과일 이름·안내·앞 달래는 말)이 나오는 중이면 달래는 말은 건너뜀 — 서로 잘랐음
+              ctx.softAt = performance.now();
+              KP.voice.say(U.pick(["괜찮아요!", "아이쿠!", "다음 건 받아 보자!"]));
+            }
           }
         } else if (f.state === "ground") {
           f.t += dt;

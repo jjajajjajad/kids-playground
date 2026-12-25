@@ -42,6 +42,12 @@
   -webkit-touch-callout: none;
   touch-action: manipulation;
 }
+/* 입력칸은 글자를 넣을 수 있게 (옛 사파리는 user-select:none 인 칸에 타자가 안 됨) */
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
 html,
 body {
   width: 100%;
@@ -1902,7 +1908,7 @@ img.card.press {
 .vHello {
   position: absolute;
   z-index: 45;
-  transform: translate(-6%, -100%);
+  transform: translate(-50%, -100%);
   background: var(--cream);
   border-radius: calc(var(--u) * 22);
   padding: calc(var(--u) * 7) calc(var(--u) * 18);
@@ -1914,9 +1920,9 @@ img.card.press {
 }
 .vHello.show { animation: vHello 2.8s both; }
 @keyframes vHello {
-  0% { opacity: 0; transform: translate(-6%, -80%) scale(0.7); }
-  10%, 85% { opacity: 1; transform: translate(-6%, -100%) scale(1); }
-  100% { opacity: 0; transform: translate(-6%, -110%) scale(1); }
+  0% { opacity: 0; transform: translate(-50%, -80%) scale(0.7); }
+  10%, 85% { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -110%) scale(1); }
 }
 
 /* ---- 집 안: 나무 선반 ---- */
@@ -2080,3 +2086,187 @@ img.card.press {
 /* 잘 시간 화면이 덮고 있는 동안은 마을의 움직임을 멈춤 */
 body:has(.bedtime) #home *,
 body:has(.panel) #home * { animation-play-state: paused !important; }
+
+/* 내 작품·스티커북 점토 분위기 (2026-12-25) */
+/* 내 작품: 점토 벽에 건 나무 액자 — 아이 그림은 그대로 */
+#g-gallery .stage{background:#dfe8dc url(../assets/play-clay/table/clay-tile.webp);background-blend-mode:multiply}
+#g-gallery .galGrid{gap:22px 18px;padding:18px 20px 30px;background:
+  linear-gradient(#f3cf98,#f3cf98) 0 100%/100% 0 no-repeat}
+#g-gallery .galItem{background:#d99a5b;border-radius:16px;padding:9px 9px 6px;position:relative;
+  box-shadow:inset 0 3px 0 #efbf85,inset 0 -4px 0 #b9773e,6px 14px 14px rgba(60,35,15,.3)}
+#g-gallery .galItem::before{content:"";position:absolute;left:50%;top:-9px;width:16px;height:16px;margin-left:-8px;border-radius:50%;
+  background:#d9483a;box-shadow:inset -3px -3px 0 rgba(0,0,0,.18),2px 3px 3px rgba(60,35,15,.3)}
+#g-gallery .galTh{background:#fffdf8;border-radius:8px;box-shadow:inset 2px 3px 5px rgba(60,35,15,.25)}
+#g-gallery .galDate{color:#fff7e3}
+#g-gallery .galKind{background:#fffaf0;box-shadow:0 5px 0 #d6bd92,4px 9px 8px rgba(60,35,15,.22)}
+/* 내 스티커북: 나무 책상 위에 펼친 크림색 스티커 책 — 스티커 그림은 그대로 */
+#g-stickers .stage{background:#ecd3a4 url(../assets/play-clay/table/wood-add.webp) 50% 0/cover}
+#g-stickers .stkHead b{background:#fff7e3;border-radius:999px;padding:0 12px;box-shadow:0 3px 0 #d6bd92}
+#g-stickers .stkBar{background:#fff7e3;box-shadow:inset 2px 3px 0 rgba(90,60,25,.2)}
+#g-stickers .stkGrid{margin:4px 12px 14px;border-radius:22px;background:#fffaf0;
+  box-shadow:0 6px 0 #e3d3b3,0 12px 0 #d2bc92,8px 22px 18px rgba(60,35,15,.3);padding:14px 16px 22px}
+#g-stickers .stk{background:#f6ecd8;border:3px dashed #dcc8a2;box-shadow:inset 2px 3px 0 rgba(90,60,25,.12)}
+#g-stickers .stk.got{background:#fff;border:3px solid #fff;box-shadow:3px 6px 6px rgba(60,35,15,.22)}
+#g-stickers .stk.new{box-shadow:0 0 0 5px var(--sun),3px 6px 6px rgba(60,35,15,.22)}
+
+/* =====================================================================
+   깊은 검토(코어) 2026-12-25 — 규칙·판정은 그대로, 모양·움직임만
+   잘 시간·문 닫힘·잠금판·문 열림을 점토 화풍으로, 아이 단추는 크게, 누르면 눌리게
+===================================================================== */
+/* ---- 잘 시간: 밤이 된 점토 마을 (예전: 남색 바탕에 이모지 — 폰 가로에서는 단추가 화면 밖으로 잘렸음) ---- */
+.bedtime {
+  background: linear-gradient(180deg, rgba(18, 24, 70, 0.9), rgba(46, 48, 118, 0.8)), #2a2f6e url("../assets/zoo-bg/bg-C-zoo.jpg") 50% 30% / cover;
+  gap: clamp(10px, 2.6vh, 28px);
+  padding: calc(12px + var(--safe-t)) calc(16px + var(--safe-r)) calc(14px + var(--safe-b)) calc(16px + var(--safe-l));
+  --bp: clamp(120px, min(46vw, 34vh), 300px);
+}
+.bedSky { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 2.2vh, 22px); }
+.bedPic { position: relative; width: calc(var(--bp) * 1.5); height: var(--bp); flex: none; }
+.bedPic::after { content: ""; position: absolute; left: 6%; right: 0; bottom: -5%; height: 14%; background: radial-gradient(ellipse at center, rgba(8, 10, 40, 0.5) 0, rgba(8, 10, 40, 0) 68%); z-index: 0; }
+.bedMoon { position: absolute; left: 0; top: -4%; width: 24%; font-size: 0; }
+.bedMoon img { display: block; width: 100%; }
+.bedHouse { position: absolute; left: 15%; bottom: 0; height: 86%; width: auto; z-index: 1; }
+.bedBear { position: absolute; right: 2%; bottom: -3%; height: 64%; width: auto; margin: 0; padding: 0; border: 0; background: none; font-size: 0; z-index: 2; transform-origin: 50% 100%; animation: bedBreath 3.6s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+.bedBear img { display: block; height: 100%; width: auto; }
+.bedBear.snore { animation: bedSnore 0.7s; }
+@keyframes bedBreath { 50% { transform: scale(1.02, 0.975); } }
+@keyframes bedSnore {
+  25% { transform: scale(1.1, 0.88); }
+  55% { transform: translateY(-9%) scale(0.96, 1.06) rotate(-4deg); }
+  80% { transform: scale(1.04, 0.96); }
+}
+.bedtime .zzz { right: -22%; top: -12%; font-size: calc(var(--bp) * 0.15); color: #fff; text-shadow: 0 2px 0 #5b548a; white-space: nowrap; }
+.bedTxt { text-shadow: 0 3px 0 rgba(10, 12, 50, 0.55); text-align: center; }
+.bedBtns { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 100%; }
+.bedUnlock { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; font-size: clamp(19px, 2.4vw, 23px); color: #4a2c12; background: #fff7e3; box-shadow: 0 5px 0 #d7b07a; padding: 10px 24px; }
+.bedUnlock:active { transform: translateY(4px); box-shadow: 0 1px 0 #d7b07a; }
+.bedBtns > .bedUnlock:not(.bedOne) { background: rgba(255, 247, 227, 0.82); }
+.bedOne { min-height: 74px; font-size: clamp(24px, 3.4vw, 32px); padding: 12px 38px; background: #f2c035; box-shadow: 0 6px 0 #b98a14; animation: bedOne 2.6s ease-in-out infinite; }
+.bedOne:active { box-shadow: 0 1px 0 #b98a14; animation: none; }
+@keyframes bedOne { 0%, 70%, 100% { transform: none; } 78% { transform: scale(1.07, 0.94); } 88% { transform: translateY(-5px) scale(0.98, 1.04); } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .bedtime { flex-direction: row; gap: 5vw; --bp: min(44vh, 24vw); }
+  .bedSky { gap: 6px; }
+  .bedTxt { font-size: clamp(24px, 7.4vh, 34px); line-height: 1.2; }
+  .bedBtns { max-width: 46vw; gap: 10px; }
+  .bedUnlock { min-height: 52px; }
+  .bedOne { min-height: 62px; }
+}
+@media (prefers-reduced-motion: reduce) { .bedBear, .bedOne { animation: none; } }
+
+/* ---- 문이 닫혔어요: 크림색 점토 판 + 잠든 곰 ---- */
+.doorBox { background: #fff7e3; color: #4a2c12; box-shadow: 0 10px 0 #d7b07a, 0 20px 26px rgba(40, 25, 10, 0.3); animation: popBig 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.doorEm { display: flex; align-items: flex-end; justify-content: center; gap: 4px; }
+.doorFr { height: 1.2em; width: auto; }
+.doorTxt { color: #4a2c12; }
+.doorTxt small { color: #8a6a45; }
+
+/* ---- 잠금판(어른 확인·문지기 퀴즈): 크림색 점토 판 ---- */
+.gateBox { background: #fff7e3; border-color: #fff7e3; color: #4a2c12; box-shadow: 0 8px 0 #d7b07a, 0 18px 26px rgba(20, 14, 6, 0.4); }
+.gateSub { color: #8a6a45; }
+.gateSlot { background: #f1e2c2; box-shadow: inset 0 3px 0 #dcc8a2; }
+.gateSlot.on { box-shadow: inset 0 0 0 3px #f2a93b; }
+.gateKey { background: #fffdf6; color: #4a2c12; box-shadow: 0 4px 0 #d7b07a; }
+.gateKey.fn { background: #f1e2c2; box-shadow: 0 4px 0 #cdb588; }
+.gateKey:active { box-shadow: 0 1px 0 #d7b07a; }
+.gateForgot { color: #a08560; }
+.gateKid { color: #4a2c12; background: #f2c035; box-shadow: 0 5px 0 #b98a14; transition: transform 0.08s; }
+.gateKid:active { box-shadow: 0 2px 0 #b98a14; }
+/* 아이가 누를 단추(별 모으러 가기·문지기 문제)는 더 크게, 별이 통통 */
+.gateKid.gateEarn { min-height: 68px; font-size: 24px; background: #ffe48a; }
+.gateKid.gateEarn .e { animation: earnStar 1.8s ease-in-out infinite; }
+@keyframes earnStar { 0%, 60%, 100% { transform: scale(1.35); } 72% { transform: scale(1.75) rotate(-14deg); } 86% { transform: scale(1.5) rotate(10deg); } }
+.gateDots i { border-color: #d7b07a; background: #f1e2c2; }
+.gateDots i.on { background: #f2c035; border-color: #b98a14; animation: popBig 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.gateAsk { background: #f1e2c2; box-shadow: inset 0 4px 0 #dcc8a2; transition: transform 0.08s; }
+.gateAsk:active { transform: scale(0.93); }
+.gateOpt { background: #fffdf6; border-color: #ead8b4; color: #4a2c12; box-shadow: 0 6px 0 #d7b07a; transition: transform 0.08s; }
+.gateOpt:active { transform: translateY(4px) scale(0.96); box-shadow: 0 2px 0 #d7b07a; }
+.gateOpt.right { animation: jumpA 0.5s; }
+@media (min-width: 700px) and (min-height: 600px) {
+  /* 태블릿: 문지기 퀴즈 보기를 크게 (예전 120px → 160px) */
+  .gateBox:not(.keypad) { width: min(580px, 100%); gap: 18px; padding: 24px 28px 26px; }
+  .gateBox:not(.keypad) .gateTitle { font-size: 32px; }
+  .gateAsk { font-size: 120px; padding: 14px 40px; }
+  .gateOpts { gap: 18px; }
+  .gateOpt { max-width: 160px; font-size: 76px; border-radius: 28px; }
+  .gateChoice .gateKid { min-height: 76px; font-size: 26px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .gateAsk { font-size: 58px; padding: 6px 24px; }
+  .gateOpt { max-width: 92px; font-size: 44px; }
+  .gateBack { height: 42px; flex: none; }
+  .gateKid.gateEarn { min-height: 58px; font-size: 21px; }
+}
+
+/* ---- 문이 열리는 장면: 화면에 맞는 크기(폰 가로에서 문이 화면보다 컸음), 태블릿은 더 크게 ---- */
+.doorScene { --dw: min(46vw, 42vh, 340px); }
+.dsFrame { width: var(--dw); height: calc(var(--dw) * 1.385); border-radius: calc(var(--dw) / 2) calc(var(--dw) / 2) 14px 14px; }
+.dsLight, .dsDoor { border-radius: calc(var(--dw) / 2 - 8px) calc(var(--dw) / 2 - 8px) 8px 8px; }
+.dsKnob { width: calc(var(--dw) * 0.1); height: calc(var(--dw) * 0.1); }
+@keyframes dsStar {
+  from { transform: translate(var(--x), var(--y)) scale(1.2) rotate(0); opacity: 1; }
+  85% { opacity: 1; }
+  to { transform: translate(calc(var(--dw) * 0.34), calc(var(--dw) * 0.19)) scale(0.2) rotate(540deg); opacity: 0; }
+}
+
+/* ---- 업데이트 알림: 크림색 판 ---- */
+.updBox { background: #fff7e3; color: #4a2c12; box-shadow: 0 10px 0 #d7b07a, 0 20px 26px rgba(40, 25, 10, 0.3); }
+.updSub { color: #8a6a45; }
+
+/* ---- 내 작품: 빈 벽에 빈 액자와 친구 ---- */
+.galEmpty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 3vh, 24px); padding: clamp(6px, 4vh, 40px) 0 10px; }
+.galEmptyPic { position: relative; display: block; width: min(320px, 62vw, 56vh); aspect-ratio: 4 / 3; transform-origin: 50% 100%; }
+.galEmptyPic i { position: absolute; left: 2%; top: 2%; width: 70%; height: 84%; border-radius: 16px; background: #fffdf8; border: 10px solid #d99a5b; box-shadow: inset 2px 3px 6px rgba(60, 35, 15, 0.25), 6px 14px 14px rgba(60, 35, 15, 0.3); transform: rotate(-4deg); }
+.galEmptyPic i::before { content: ""; position: absolute; left: 50%; top: -19px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #d9483a; box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.18); }
+.galEmptyPic img { position: absolute; right: 0; bottom: -3%; height: 80%; width: auto; transform-origin: 50% 100%; animation: frWave 3.4s ease-in-out infinite; }
+.galEmpty .btn { animation: bedOne 2.6s ease-in-out infinite; }
+.galEmpty .btn:active { animation: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .galEmpty { flex-direction: row; justify-content: center; gap: 5vw; }
+}
+
+/* ---- 누르면 눌리게: 스티커·액자·종류 단추 ---- */
+.stk { transition: transform 0.08s; }
+.stk:active { transform: scale(0.9); }
+.galItem:active { transform: scale(0.95); }
+.galKind { transition: transform 0.08s; }
+.galKind:active { transform: scale(0.9); }
+
+/* ---- 부모 설정: 손가락으로 누르기 좋게 (칩 높이 33px → 42px) ---- */
+.panel .chip { min-height: 42px; padding: 9px 16px; }
+.pRow input[type="checkbox"] { width: 28px; height: 28px; }
+/* 폰 가로: '문이 닫혔어요' 판이 화면보다 컸음(위·아래가 잘림) → 곰은 왼쪽, 글·단추는 오른쪽 */
+.doorOv { padding: calc(10px + var(--safe-t)) 12px calc(10px + var(--safe-b)); }
+.doorBox { max-height: 100%; overflow-y: auto; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .doorBox { display: grid; grid-template-columns: auto auto; column-gap: 22px; align-items: center; padding: 16px 24px 20px; max-width: min(720px, 94vw); }
+  .doorEm { grid-row: 1 / span 2; font-size: 84px; }
+  .doorTxt { font-size: 30px; margin: 0 0 10px; }
+  .doorBtns { gap: 10px; }
+  .doorBtns .btn.big { font-size: 22px; padding: 12px 22px; }
+}
+
+/* =====================================================================
+   깊은 검토(코어 2차) 2026-12-25 — 모양만
+===================================================================== */
+/* ---- 문이 닫혔어요: 문 그림을 이모지 대신 '문 열림 장면'과 같은 점토 문으로(닫힌 문 + 손잡이 + 열쇠 구멍) ---- */
+.doorDr { position: relative; display: inline-block; width: 0.62em; height: 0.9em; margin: 0 0.1em 0.04em 0.06em; border-radius: 0.31em 0.31em 0.04em 0.04em; background: #5a3a1e; box-shadow: 0 0 0 0.045em #8a5a33, 0 0.07em 0 0.045em rgba(60, 35, 15, 0.25); }
+.doorDr i { position: absolute; inset: 0.035em; border-radius: 0.28em 0.28em 0.03em 0.03em; background: linear-gradient(90deg, #c98a4a, #e0a866 40%, #b9773a); box-shadow: inset 0 0 0 0.025em rgba(0, 0, 0, 0.08), inset 0 -0.12em 0 rgba(0, 0, 0, 0.05); }
+.doorDr i::before { content: ""; position: absolute; right: 14%; top: 52%; width: 0.085em; height: 0.085em; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6b0, #f0b400); box-shadow: 0 0.012em 0 rgba(0, 0, 0, 0.2); }
+.doorDr i::after { content: ""; position: absolute; right: 17%; top: 65%; width: 0.04em; height: 0.07em; border-radius: 0.02em 0.02em 0.01em 0.01em; background: #3b2412; }
+
+/* ---- 부모 설정: 크림색 점토 판 (글이 잘 읽히는 것이 먼저 — 글자색·크기는 그대로, 바탕만 크림색) ---- */
+.panelBox { background: #fff7e3; box-shadow: 0 10px 0 #d7b07a, 0 20px 26px rgba(40, 25, 10, 0.3); margin-bottom: 14px; }
+.panelClose { background: #f1e2c2; box-shadow: 0 3px 0 #d7b07a; }
+.panelClose:active { transform: translateY(2px); box-shadow: 0 1px 0 #d7b07a; }
+.pSec { border-top: 2px solid #ead8b4; }
+.pNote { color: #5d4a30; }
+.panel .chip:not(.sel) { background: #f1e2c2; box-shadow: 0 3px 0 #d9c49a; }
+.panel .chip.sel { box-shadow: 0 3px 0 rgba(20, 50, 110, 0.35); }
+.panel .chip:active { transform: translateY(2px); }
+.panel .pWarn .chip:not(.sel) { background: #fff; }
+/* ---- 알림(toast): 폰의 홈에서는 기차 칸 그림을 가리지 않게 더 아래·더 작게 (예전: 칸 그림 아래쪽 절반을 2초쯤 가림) ---- */
+@media (max-width: 640px), (max-height: 500px) {
+  body:has(#home.on) .toast { bottom: calc(3px + var(--safe-b)); font-size: 16px; padding: 6px 16px; }
+}

@@ -22,6 +22,7 @@ KP.game({
   score: "⭐",
   setup(ctx) {
     const U = KP.u;
+    ctx.desk = KP.clayDesk(ctx, { who: "dino" }); // 점토 책상(숫자·막대 색은 그대로, 바깥만)
     KP.css("numbers", `
       .nbModes{display:flex;gap:10px;justify-content:center;padding:8px 10px 6px;flex:0 0 auto;flex-wrap:wrap}
       @media (max-width:560px){.nbModes{gap:5px;padding:8px 4px 4px;flex-wrap:nowrap}.nbMode{font-size:14px !important;padding:3px 9px !important;min-height:64px !important;white-space:nowrap}.nbMode .e{display:none}}
@@ -36,6 +37,19 @@ KP.game({
       @keyframes nbArm{to{transform:scale(1.07)}}
       .nbView{flex:1;min-height:0;display:none;flex-direction:column}
       .nbView.on{display:flex}
+      /* 점토 책상 위: 세는 물건은 무늬 없는 크림색 판에, 카드·단추는 두께·그림자 */
+      .dkOn .nbMode{background:#fff7e3;box-shadow:0 4px 0 #dcc7a2,3px 8px 9px rgba(60,35,15,.25)}
+      .dkOn .nbMode.sel{background:#fff;box-shadow:3px 8px 9px rgba(60,35,15,.25)}
+      .dkOn .nbMode.arm{box-shadow:0 0 0 4px var(--cat),3px 8px 9px rgba(60,35,15,.25)}
+      .dkOn .nbBig,.dkOn .nbTarget,.dkOn .nbAsk{box-shadow:0 6px 0 #e2cfae,6px 13px 15px rgba(60,35,15,.3)}
+      .dkOn .nbObjs{background:#fff7e3;border-radius:26px;padding:10px;box-shadow:0 5px 0 #e2c9a0,5px 11px 13px rgba(60,35,15,.26)}
+      .dkOn .nbObjs:empty{background:none;box-shadow:none}
+      @media (max-aspect-ratio:1/1){.dkOn .nbObjs{align-self:stretch;margin:0 10px}}
+      .dkOn .nbCard{box-shadow:0 6px 0 color-mix(in srgb,var(--c) 65%,#000),5px 12px 12px rgba(60,35,15,.3)}
+      .dkOn .nbCard:active,.dkOn .nbCard.on{box-shadow:0 2px 0 color-mix(in srgb,var(--c) 65%,#000),2px 4px 5px rgba(60,35,15,.3)}
+      .dkOn .nbStep i{box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),2px 3px 3px rgba(60,35,15,.22)}
+      .dkOn .nbAdd,.dkOn .nbOk{box-shadow:0 7px 0 #dcc7a2,5px 13px 13px rgba(60,35,15,.3)}
+      .dkOn .nbOk{box-shadow:0 7px 0 #1f8a4c,5px 13px 13px rgba(60,35,15,.3)}
       .nbShow{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,40px);padding:4px 12px}
       @media (max-aspect-ratio:1/1){.nbShow{flex-direction:column}}
       .nbBig{position:relative;flex:0 0 auto;width:var(--nb);height:var(--nb);background:#fff;border-radius:30px;box-shadow:var(--shadow)}
@@ -222,6 +236,7 @@ KP.game({
     cv.addEventListener("pointercancel", end);
   },
   start(ctx) {
+    if (ctx.desk) ctx.desk.crowd.reset(); // 정답 직후 바로 나갔다 오면 구석 친구가 만세 그림으로 남던 것(만세를 푸는 타이머가 나갈 때 지워짐)
     ctx.round = 0;
     ctx.qn = 0; // 퀴즈 판 수 (그림 묶음 판 고르기)
     ctx.seen = new Set();
@@ -290,10 +305,15 @@ KP.game({
     const os = portrait ? (n <= 4 ? 70 : n <= 6 ? 58 : 52) : n <= 5 ? 84 : 66;
     ctx.objs.style.setProperty("--os", os + "px");
     // 하나씩 세기: 앞 숫자 말이 끝난 뒤 다음 (예전엔 0.62초마다 — "여덟"이 "아홉"에 잘림)
+    // 말 끝 소식은 글자 수 어림으로 먼저 올 수 있음(음성을 처음 받아 늦게 시작할 때) → 소리가 실제로 끝날 때까지 조금 더(최대 1.5초) 기다림
+    const quiet = async () => {
+      for (let k = 0; k < 15 && KP.voice.busy(); k++) await ctx.wait(100);
+    };
     (async () => {
       await ctx.wait(700);
       for (let i = 1; i <= n; i++) {
         await Promise.all([ctx.wait(620), said]);
+        await quiet();
         if (!ctx._active || ctx.token !== tk) return;
         const o = U.el("span", "nbObj", KP.E(em) + "<b>" + i + "</b>");
         ctx.objs.appendChild(o);
@@ -301,15 +321,21 @@ KP.game({
         said = KP.voice.say(U.NAT[i]);
       }
       await Promise.all([ctx.wait(700), said]);
+      await quiet();
       if (!ctx._active || ctx.token !== tk) return;
-      KP.voice.say(name + " " + U.NAT[n] + "! 숫자 " + n + "!");
+      const sum = KP.voice.say(name + " " + U.NAT[n] + "! 숫자 " + n + "!");
+      // 다 세고 그 말이 끝난 뒤에 '다른 숫자' 손가락 — 세는 동안(8~10은 8초 넘게 걸림) 손가락 안내 말이 세는 말을 자르지 않게
+      Promise.race([sum, ctx.wait(4000)]).then(() => ctx.wait(1200)).then(() => {
+        if (ctx._active && ctx.m === "learn" && ctx.token === tk) ctx.hint(() => ctx.cardEls.find((c) => !ctx.seen.has(+c.textContent)) || null, "다른 숫자도 눌러 봐요!");
+      });
       ctx.objs.querySelectorAll(".nbObj").forEach((o, i) => ctx.after(i * 60, () => U.replay(o, "jump")));
       if (ctx.seen.size >= 3 && !ctx.suggested) {
         ctx.suggested = true;
         // 숫자 3개를 봤으면 퀴즈로 자연스럽게 이어 가기 (그사이 다른 카드를 누르면 배우기 계속) — 예전 5개·2.2초 뒤
         if (KP.gate && KP.gate.today) KP.store.set("numbers:learned", KP.gate.today());
-        ctx.after(1000, async () => {
-          if (ctx.m !== "learn" || ctx.token !== tk) return;
+        // 방금 센 말("사과 하나! 숫자 1!")이 끝난 뒤에 퀴즈 권유 — 예전엔 1초 뒤 바로 말해 앞 말이 잘릴 수 있었음
+        Promise.all([Promise.race([sum, ctx.wait(4000)]), ctx.wait(1000)]).then(quiet).then(async () => {
+          if (!ctx._active || ctx.m !== "learn" || ctx.token !== tk) return;
           U.replay(ctx.bQuiz, "glow");
           await Promise.race([KP.voice.say("우와, 숫자 박사! 퀴즈도 해 볼까요?"), ctx.wait(3500)]);
           await ctx.wait(700);
@@ -317,7 +343,7 @@ KP.game({
         });
       }
     })();
-    ctx.hint(() => ctx.cardEls.find((c) => !ctx.seen.has(+c.textContent)) || null, "다른 숫자도 눌러 봐요!");
+    ctx.hint(null); // 세는 동안에는 손가락 안내를 쉼 (다 센 뒤 위에서 다시 검)
   },
   /* ---------------- 퀴즈 ---------------- */
   quiz(ctx) {
@@ -407,7 +433,8 @@ KP.game({
     let t = 3 + U.rand(top - 2);
     if (t === ctx.lastT) t = t === top ? 3 : t + 1;
     ctx.lastT = t;
-    const [em, name] = U.pick(ctx.THINGS.slice(0, 4));
+    // 동물(병아리)은 "개"로 세면 틀린 말("병아리 세 개") → 물건만 (2026-12-25 글 교정)
+    const [em, name] = U.pick([0, 2, 3, 8].map((i) => ctx.THINGS[i]));
     const nat = (a, b) => (KP.voice._natUrls && KP.voice._natUrls(a) ? a : b); // 자연 음성이 없으면 "딸기! …" 조각으로
     const ask = nat(U.josa(name, "을/를") + " " + CNT[t] + " 개 담아요! 다 담으면 초록 ✅ 버튼을 눌러요!", name + "! " + CNT[t] + " 개 담아요! 다 담으면 초록 ✅ 버튼을 눌러요!");
     ctx.say("🧺 " + ask);
@@ -483,7 +510,8 @@ KP.game({
         KP.store.set("numbers:mk", mk + 1);
         basket.querySelectorAll(".nbA").forEach((x, i) => ctx.after(i * 90, () => U.replay(x, "jump")));
         U.replay(tg, "jump");
-        KP.voice.say(name + " " + CNT[t] + " 개! 딩동댕!");
+        ctx.nbPr = (ctx.nbPr || 0) + 1;
+        KP.voice.say(name + " " + CNT[t] + " 개! " + ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][(ctx.nbPr - 1) % 5]); // 칭찬 돌려 쓰기(모두 녹음된 말)
         await this.done(ctx, CNT[t] + " 개 담았어요!");
       } else if (cnt === 0) slip(nat("아직 하나도 없어요. " + U.josa(name, "을/를") + " 담아 봐요!", "아직 하나도 없어요. " + name + "! 담아 봐요!"));
       else if (cnt < t) slip("지금 " + CNT[cnt] + " 개예요. " + (t - cnt === 1 ? "하나 더" : "더") + " 담아요!");
@@ -524,18 +552,21 @@ KP.game({
         ctx.hint(null);
         U.replay(big, "pop");
         KP.audio.sfx("good");
-        KP.voice.say("다 찾았어요! 숫자 " + t + "!");
-        await this.done(ctx, "숫자 " + t + "!");
+        const said = KP.voice.say("다 찾았어요! 숫자 " + t + "!");
+        await this.done(ctx, "숫자 " + t + "!", said);
       },
     });
     ctx.hint(next, U.josa(sino, "을/를") + " 찾아요!");
   },
-  async done(ctx, msg) {
+  async done(ctx, msg, said) {
     ctx.score.add();
     ctx.round++;
     await ctx.wait(1000);
     const big = ctx.round % 5 === 0;
-    const ok = await ctx.win({ big, msg: big ? "{부름} 숫자 박사!" : msg, quiet: !big });
+    // said: 방금 한 말("다 찾았어요! 숫자 4!") — 다 들은 뒤 다음 문제(다음 묻는 말에 잘렸음). 보통 판은 조용한 축하와 함께 기다려 판이 거의 길어지지 않음
+    const heard = said ? Promise.race([said, ctx.wait(2600)]) : Promise.resolve();
+    if (big) await heard; // 큰 축하는 칭찬 말이 나오므로 먼저 다 들음
+    const [ok] = await Promise.all([ctx.win({ big, msg: big ? "{부름} 숫자 박사!" : msg, quiet: !big }), heard]);
     if (ok && ctx.m === "quiz") this.quiz(ctx);
   },
 });

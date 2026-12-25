@@ -88,6 +88,8 @@ KP.game({
     ctx.handImg = ctx.hands.firstChild;
     ctx.S = KP.care.surface(ctx, scene, { frame: () => ctx.F, pass: true });
     ctx.S.radius = 0.09;
+    // 벽·거울·세면대를 눌러도 반응 (문지르는 동안은 문지르기가, 수도꼭지·비누·수건·손은 스스로 반응)
+    KP.toy.poke(ctx, scene, { skip: ".hw-hit,.hw-bgHit,.hw-obj,.kc-seq,.kc-ask,.kc-tb", off: () => ctx.S.on, friends: () => [ctx.pal] });
     ctx.faucet = mk("hw-hit hw-faucet");
     ctx.faucet.setAttribute("aria-label", "수도꼭지");
     ctx.pump = mk("hw-obj hw-pump", '<img alt="" draggable="false" src="' + IMG + 'pump.png">');
@@ -188,6 +190,7 @@ KP.game({
     if (ctx.S) {
       ctx.S.reset();
       ctx.S.dropSkin();
+      ctx.S.release();
     }
     if (ctx.st) ctx.st.dispose();
     ctx.st = null;

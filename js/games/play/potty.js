@@ -104,7 +104,7 @@ KP.game({
     ctx.cookie = mk("pt-obj pt-cookie", '<img alt="" draggable="false" src="' + IMG + 'cookie.png">');
     ctx.teddy = mk("pt-obj pt-teddy", '<img alt="" draggable="false" src="' + IMG + 'teddy.png">');
     ctx.cookie.setAttribute("aria-label", "쿠키");
-    ctx.teddy.setAttribute("aria-label", "곰인형");
+    ctx.teddy.setAttribute("aria-label", "곰 인형");
     // 헷갈리는 물건 바꾸기 (창턱 / 바닥) — 그림이 아직 없으면 이모지
     ctx.LURE = {
       cookie: [["cookie.png"], ["apple.webp", "🍎"]],
@@ -133,6 +133,8 @@ KP.game({
       ctx.hit[k].setAttribute("aria-label", label);
     }
     ctx.S = KP.care.surface(ctx, scene, { pass: true }); // 반짝이·물방울
+    // 벽·바닥을 눌러도 반응 (변기·휴지·세면대·친구는 스스로 반응, 손 씻기 가까이 보기 중에는 쉼)
+    KP.toy.poke(ctx, scene, { skip: ".pt-hit,.pt-obj,.pt-wash,.kc-seq,.kc-ask,.kc-tb,button", off: () => ctx.S.on || (ctx.W2 && ctx.W2.on) });
     ctx.fast(ctx.hit.doll, () => ctx.onKid && ctx.onKid());
     // 손 씻기 가까이 보기
     const ov = (ctx.wash = mk("pt-wash"));
@@ -260,6 +262,11 @@ KP.game({
     ctx.onKid = ctx.onFaucet = null;
     this.closeWash(ctx);
     this.dropStage(ctx);
+    // 나갈 때 화면 크기 캔버스 3장(뒤 캔버스·반짝이 판·손 씻기 판)을 놓아 줌 — 집 화면에서도 17.8MB 를 쥐고 있었음. 다시 들어오면 새로 잡음
+    if (ctx.S) ctx.S.release();
+    if (ctx.W2) ctx.W2.release();
+    if (ctx.back) ctx.back.width = ctx.back.height = 1;
+    ctx._backClear = false;
   },
   closeWash(ctx) {
     ctx.wash.classList.remove("on", "water", "rubbing");
@@ -273,7 +280,7 @@ KP.game({
 
   /** 연 변기(세운 뚜껑 · 시트 · 물)와 물 내림 소용돌이 — 뒤 캔버스 (배경 위, 인형 아래) */
   drawBack(ctx, dt) {
-    const c = ctx.back, st = ctx.st, d = Math.min(2, window.devicePixelRatio || 1), W = st.w, H = st.h;
+    const c = ctx.back, st = ctx.st, W = st.w, H = st.h, d = Math.max(1, Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1.6e6 / Math.max(1, W * H)))); // 큰 화면은 배율을 낮춤(_care.js 판과 같은 상한)
     if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) {
       c.width = Math.round(W * d);
       c.height = Math.round(H * d);
@@ -613,7 +620,7 @@ KP.game({
     const ac = window.AbortController ? new AbortController() : null;
     let done = false;
     // 물건은 바로 누를 수 있음 (말이 끝나기 전에 눌러도 됨)
-    ctx.after(250, () => live() && !done && ctx.say("어? 친구가 꼼지락꼼지락! 어디에 가야 할까요?"));
+    ctx.after(250, () => live() && !done && ctx.say("어? 친구가 꼼지락꼼지락! 어디에 가야 할까요?", true, { queue: true })); // 줄 세움: 앞 판의 마지막 말을 자르지 않게
     const picked = await new Promise((res) => {
       const right = () => {
         if (done || !live()) return;
@@ -648,10 +655,10 @@ KP.game({
     ctx.cookie.classList.add("away");
     ctx.teddy.classList.add("away");
     ctx.stage = "walk";
-    // 걸어가는 동안 말이 다음 질문에 잘리지 않게 함께 기다림 (길어도 3.2초)
+    // 걸어가는 동안 말이 다음 질문에 잘리지 않게 함께 기다림 (길어도 4.6초)
     const goSay = ctx.say(pee ? "쉬가 마려워요. 화장실에 가요!" : "응가가 마려운가 봐요! 화장실에 가요!");
     pan(0.2);
-    await Promise.all([walk(P.front), Promise.race([goSay, ctx.wait(3200)])]);
+    await Promise.all([walk(P.front), Promise.race([goSay, ctx.wait(4600)])]); // 3.2초로는 "응가가 마려운가 봐요!…" 가 다음 안내에 잘렸음
     if (!live()) return;
     act.a.yaw = 0;
 
@@ -715,7 +722,7 @@ KP.game({
           new Promise((res) => {
             let n = 0;
             ctx.stage = "push";
-            ctx.say(pee ? "쉬이이. 친구를 콕콕 눌러요!" : "끙끙 힘을 줘요! 친구를 콕콕 눌러요!");
+            ctx.say(pee ? "쉬이이. 친구를 콕콕 눌러요!" : "끙끙 힘을 줘요! 친구를 콕콕 눌러요!", true, { queue: true }); // 줄 세움: 앉는 동안 다른 물건을 눌러 나온 "이건 조금 나중 일이에요." 를 자르지 않게
             ctx.hit.doll.classList.add("glow");
             ctx.hint(() => ctx.hit.doll, "친구를 콕콕 눌러요!");
             ctx.onKid = () => {

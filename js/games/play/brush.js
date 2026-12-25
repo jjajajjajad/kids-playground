@@ -96,6 +96,8 @@ KP.game({
     ctx.cup = mk("br-obj br-cup", '<img alt="" draggable="false" src="' + IMG + 'cup.png">');
     ctx.cup.setAttribute("aria-label", "컵");
     ctx.pal = mk("br-pal", '<img alt=""><span class="mini"><img alt="" src="' + IMG + 'brush.png"></span>');
+    // 하마 얼굴·칫솔·친구를 눌러도 반응 (닦는 동안은 문지르기가 반응). 거듭 누르면 지금 누를 것(치약·컵)이 살짝 흔들림
+    KP.toy.poke(ctx, scene, { skip: ".br-tube,.br-cup", off: () => ctx.S.on, friends: () => [ctx.pal], nudge: () => (ctx.onTube ? ctx.tube : ctx.onCup ? ctx.cup : null) });
     ctx.tube.addEventListener("click", () => ctx.onTube && ctx.onTube());
     ctx.cup.addEventListener("click", () => ctx.onCup && ctx.onCup());
     ctx.zoneEls = {};
@@ -352,6 +354,7 @@ KP.game({
     if (ctx.S) {
       ctx.S.reset();
       ctx.S.dropSkin();
+      ctx.S.release();
     }
   },
 
@@ -532,6 +535,7 @@ KP.game({
         ctx.after(i * 70, () => {
           if (!live() || S.skin !== sk) return;
           const g = sk.L.dirt.g;
+          S.dirty = true; // 표면을 직접 고쳤으니 다시 그리게
           g.save();
           g.globalCompositeOperation = "destination-out";
           g.globalAlpha = 0.45;

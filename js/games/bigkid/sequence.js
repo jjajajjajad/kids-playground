@@ -63,7 +63,35 @@ KP.game({
       .sqWrap.bk .sqCard{padding:5px;box-sizing:border-box}
       .sqGhost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.62);line-height:1;opacity:.4;pointer-events:none;padding:5px;box-sizing:border-box;animation:popIn .4s}
       .sqSlot.filled .sqGhost{display:none}
+      /* 점토 방: 벽에는 차례 액자(빈칸), 바닥 깔개 위에는 그림 카드. 그림(동화책 그림·이모지)은 그대로, 틀·바닥·그림자만 */
+      .stage.sqOn{background:linear-gradient(rgba(255,248,236,.22),rgba(255,248,236,.22)),#d9b68a url(assets/spatial/room.webp) 50% 50%/cover no-repeat;overflow:hidden}
+      .sqOn .sqWrap{position:relative;z-index:1}
+      .sqOn .sqSlot{background:#fff8ea;border:0;box-shadow:inset 3px 4px 6px rgba(110,70,30,.34),inset -2px -2px 2px rgba(255,255,255,.9),0 0 0 6px #e2a561,0 0 0 8px #c98a45,6px 12px 12px rgba(60,35,15,.3)}
+      .sqOn .sqNum{color:rgba(120,80,40,.3)}
+      .sqOn .sqArrow{color:#fff;text-shadow:0 2px 0 #c7772a,0 0 6px rgba(120,60,10,.5)}
+      .sqOn .sqTag{box-shadow:inset 2px 2px 2px rgba(255,255,255,.45),0 3px 0 rgba(90,50,10,.45)}
+      .sqOn .sqCard{background:#fffaf0;box-shadow:inset 3px 4px 3px rgba(255,255,255,.95),inset -3px -5px 5px rgba(150,110,70,.2),0 6px 0 #d9c7a6,6px 14px 12px rgba(60,35,15,.36)}
+      .sqOn .sqCard.dragging{box-shadow:inset 3px 4px 3px rgba(255,255,255,.95),0 6px 0 #d9c7a6,12px 26px 18px rgba(60,35,15,.22)}
+      .sqOn .sqSlot .sqCard{box-shadow:inset 3px 4px 3px rgba(255,255,255,.95),inset -3px -4px 4px rgba(150,110,70,.2)}
+      .sqOn .sqCard.done{background:#fff3c9}
+      .sqPal{position:absolute;z-index:0;left:clamp(-6px,.6vw,14px);bottom:clamp(2px,1.6vh,14px);width:var(--pw);height:var(--pw);--pw:min(25vh,19vw,220px);pointer-events:none}
+      .sqPal::before{content:"";position:absolute;left:22%;right:16%;bottom:3.5%;height:11%;background:radial-gradient(closest-side,rgba(60,30,15,.42),rgba(60,30,15,0))}
+      .sqPal div{position:absolute;inset:0;transform-origin:50% 92%;animation:sqBr 3.8s ease-in-out infinite}
+      .sqPal img{position:absolute;inset:0;width:100%;height:100%}
+      .sqPal img+img,.sqPal.yay img{visibility:hidden}
+      .sqPal.yay img+img{visibility:visible}
+      .sqPal.yay div{animation:sqYay .5s ease-in-out 3}
+      @keyframes sqBr{50%{transform:scale(1.008,1.022)}}
+      @keyframes sqYay{50%{transform:translateY(-9%) scale(.97,1.05)}}
+      @media (prefers-reduced-motion:reduce){.sqPal div{animation:none}}
+      @media (orientation:portrait) and (max-width:600px){.sqPal{display:none}}
+      @media (orientation:landscape) and (max-height:500px){.sqPal{--pw:min(26vh,11vw)}}
     `);
+    // 깔개 옆에서 지켜보는 토끼(숨쉬기만, 다 놓으면 만세) — 카드보다 아래 층, 누를 수 없음
+    ctx.stage.classList.add("sqOn");
+    ctx.pal = U.el("div", "sqPal", '<div><img alt="" draggable="false" src="assets/clay/pose/rabbit-stand.webp"><img alt="" draggable="false" src="assets/clay/pose/rabbit-happy.webp"></div>');
+    U.$$("img", ctx.pal).forEach((im) => im.decode && im.decode().catch(() => {}));
+    ctx.stage.prepend(ctx.pal);
     // 이야기: [그림, 작은그림, 말, 꾸밈] — 4장면. 3장면은 s3 (사용할 장면 번호)
     ctx.STORIES = [
       { name: "꽃", easy: 1, s3: [0, 1, 3], steps: [["🫘", "", "씨앗을 심었어요"], ["🌱", "", "새싹이 쏙 났어요"], ["🌿", "", "쑥쑥 자랐어요"], ["🌻", "", "꽃이 활짝 피었어요"]] },
@@ -97,6 +125,19 @@ KP.game({
     ctx.tray = U.el("div", "sqTray");
     ctx.wrap.append(ctx.row, ctx.tray);
     ctx.body.appendChild(ctx.wrap);
+    // 빈 곳·빈칸을 콕 눌러도 반응: 빈칸이 통통, 기다리는 카드들이 폴짝 (끌 것을 알려 줌)
+    // 폴짝·집는 순간 멈춤·연타 막기는 공용 KP.poke(js/games/_shared/poke.js)
+    KP.poke(ctx, ctx.wrap, {
+      skip: ".sqCard",
+      grab: ".sqCard",
+      step: 70,
+      bump: (e) => {
+        const sl = e.target.closest(".sqSlot");
+        if (sl && !sl.classList.contains("filled")) U.replay(sl, "bump");
+      },
+      hop: () => [...ctx.tray.querySelectorAll(".sqCard")],
+      ok: (p) => p.parentElement === ctx.tray,
+    });
     ctx.round = 0;
     ctx.token = 0;
     addEventListener("resize", () => ctx._active && ctx.tray && (ctx.tray.style.minHeight = "")); // 화면을 돌리면 고정 높이 풀기 (놀이 중일 때만, dotdot 과 같은 방식)
@@ -151,6 +192,7 @@ KP.game({
     ctx.wrap.classList.toggle("odd", lv === 2);
     ctx.row.innerHTML = "";
     ctx.tray.innerHTML = "";
+    ctx.pal.classList.remove("yay");
     ctx.say(pre ? "다음엔 무슨 일이 생길까? 그림을 순서대로 놓아요!" : (n === 4 ? "어떤 순서로 일어났을까? 1부터 4까지 차례로 놓아요!" : "어떤 순서로 일어났을까? 1, 2, 3 순서대로 놓아요!"));
 
     const slots = steps.map((s, i) => {
@@ -247,6 +289,15 @@ KP.game({
     // 쟁반 높이 고정: 카드가 2줄(3+1)→1줄로 줄면 space-evenly 가 위 칸 줄을 약 70px 옮겼음(태블릿 세로 3단계)
     ctx.tray.style.minHeight = "";
     ctx.tray.style.minHeight = ctx.tray.offsetHeight + "px";
+    // 토끼: 넓은 그림 카드가 몸을 반 넘게 덮는 판(발만 삐죽 보였음)에서는 숨김 — 카드 자리는 그대로
+    ctx.pal.style.visibility = "";
+    const pr = ctx.pal.getBoundingClientRect();
+    if (pr.width)
+      ctx.pal.style.visibility = [...ctx.tray.children].some((c) => {
+        // 카드는 들어오는 움직임(크기 변화) 중이라 화면 좌표 대신 배치 좌표로
+        const o = c.offsetParent.getBoundingClientRect(), x = o.left + c.offsetLeft, y = o.top + c.offsetTop;
+        return x < pr.left + pr.width * 0.56 && x + c.offsetWidth > pr.left + pr.width * 0.3 && y + c.offsetHeight > pr.top + pr.height * 0.35;
+      }) ? "hidden" : "";
     let hk = 0;
     const hint = () => {
       const s = slots.find((x) => !x.classList.contains("filled"));
@@ -273,6 +324,7 @@ KP.game({
       }
       await ctx.wait(500);
       if (tok !== ctx.token) return;
+      ctx.pal.classList.add("yay");
       // 차례로 반짝이며 이야기 들려주기
       for (let i = 0; i < n; i++) {
         if (tok !== ctx.token || !ctx._active) return;
@@ -286,7 +338,7 @@ KP.game({
       ctx.score.add();
       ctx.round++;
       const big = ctx.round % 4 === 0;
-      const ok = await ctx.win({ big, msg: big ? "{부름} 이야기 박사!" : "순서대로 척척!" });
+      const ok = await ctx.win({ big, msg: big ? "{부름} 이야기 박사!" : ["순서대로 척척!", "참 잘했어요!", "최고예요!"][((ctx.prN = (ctx.prN || 0) + 1) - 1) % 3] });
       if (ok && tok === ctx.token) this.next(ctx);
     };
   },

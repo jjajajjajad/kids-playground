@@ -31,9 +31,21 @@
     },
     true
   );
+  // 사파리(iOS)는 손가락을 '뗄 때'만 소리 허용으로 침 → 뗄 때도 같은 풀림을 한 번 더.
+  // 이미 풀려 있으면(running) 아무것도 안 함. 화면이 가려졌다 돌아오면 다시 한 번.
+  let upOk = false;
+  const unlockUp = () => {
+    KP.voice.unlockEl && KP.voice.unlockEl(); // 이미 풀렸으면 스스로 건너뜀
+    const c = KP.audio.ctx();
+    if (upOk && (!c || c.state === "running")) return;
+    upOk = true;
+    KP.audio.unlock();
+  };
+  ["pointerup", "touchend", "click"].forEach((t) => document.addEventListener(t, unlockUp, true));
   // 화면이 가려지면 음악 멈춤, 돌아오면 다시
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
+      upOk = false;
       KP.audio.bgm.stop();
       KP.voice.stop();
     } else if (!first && KP.settings.get().bgm) {

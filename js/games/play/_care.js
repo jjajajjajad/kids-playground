@@ -102,7 +102,7 @@
     e.style.left = x + "px";
     e.style.top = y + "px";
     host.appendChild(e);
-    ctx.after(1200, () => e.remove());
+    setTimeout(() => e.remove(), 1200); // 소리 없는 뒷정리라 놀이를 나가도 끝까지 (ctx.after 는 나가면 취소 → 글자가 놀이판에 남아 다시 열 때마다 DOM 이 늘었음: 목욕 +1)
     return e;
   };
 
@@ -113,7 +113,8 @@
     const el = U.el("div", "kc-seq", pics.map((h) => "<span>" + h + "</span>").join(""));
     el.setAttribute("aria-label", "순서 그림");
     host.appendChild(el);
-    el.addEventListener("click", () => (KP.audio.unlock(), U.replay(el, "bump"), o.onTap && o.onTap() === false && ctx.instr && KP.voice.say(ctx.instr.replace(/\p{Extended_Pictographic}|️/gu, ""))));
+    // 순서 그림 줄을 거듭 눌러도 읽고 있는 안내를 처음부터 다시 하지 않음 (1초마다 누르면 안내가 끝까지 안 나왔음 — 진짜 음성으로 확인)
+    el.addEventListener("click", () => (KP.audio.unlock(), U.replay(el, "bump"), o.onTap && o.onTap() === false && ctx.instr && !(KP.voice.busy() && Date.now() - (el._saidAt || 0) < 4000) && (el._saidAt = Date.now()) && KP.voice.say(ctx.instr.replace(/\p{Extended_Pictographic}|️/gu, ""))));
     const T = { el, i: -1 };
     T.at = (i) => {
       T.i = i;
@@ -311,7 +312,8 @@
       const hs = KP.u.sizeOf(host), // 매 장면 재지 않고 크기가 바뀔 때만 (매번 재면 배치를 억지로 다시 계산)
         w = hs.cw,
         h = hs.ch,
-        d = Math.min(2, window.devicePixelRatio || 1);
+        // 큰 화면에서는 배율을 낮춤(약 160만 점까지) — 태블릿 배율 2 에서 판 한 장이 11MB → 6MB, 매 장면 지우고 올리는 양도 그만큼 줄어듦
+        d = Math.max(1, Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1.6e6 / Math.max(1, w * h))));
       if (w === W && h === H && d === dpr) return;
       W = w;
       H = h;
@@ -410,12 +412,20 @@
       }
       const sk = { shape, w, h, L, el: opt.el || null, eg: opt.el ? opt.el.getContext("2d") : null, grid: new Uint8Array(GN * GN), drips: [], acc: 0 };
       S.skin = sk;
+      S.dirty = true;
       return sk;
     };
     S.dropSkin = () => {
       const sk = S.skin;
       S.skin = null;
+      S.dirty = true;
       if (sk && sk.eg) sk.eg.clearRect(0, 0, sk.el.width, sk.el.height);
+    };
+    /** 놀이를 나갈 때: 큰 캔버스를 놓아 줌 (화면 크기 캔버스가 집 화면에서도 메모리를 쥐고 있었음). 다시 들어오면 fit 이 새로 잡음 */
+    S.release = () => {
+      cv.width = cv.height = 1;
+      W = H = 0;
+      S.dirty = true;
     };
     /** 층 하나를 스르륵 지움 */
     S.skinFade = (k) => {
@@ -424,6 +434,7 @@
     /** 모양 안에 붓으로 찍기 (진흙·거품·물기) — 찍은 뒤 모양 밖은 잘라 냄 (그 근처만) */
     const clipStamp = (k, x, y, r, draw) => {
       const sk = S.skin, l = sk.L[k], g = l.g;
+      S.dirty = true;
       l.fade = false;
       l.a = 1;
       g.save();
@@ -439,6 +450,7 @@
     };
     const erase = (k, x, y, r, a) => {
       const g = S.skin.L[k].g;
+      S.dirty = true;
       g.save();
       g.globalCompositeOperation = "destination-out";
       g.globalAlpha = a;
@@ -708,7 +720,9 @@
       sess = ctx._session;
       let half = false,
         acc = 0,
+        still = 0,
         lastF = "";
+      S.dirty = true;
       ctx.loop((dt) => {
         // 손을 안 대고, 튀는 것·사라지는 것·틀 움직임이 없으면 한 장 걸러 그림 (세균 꼼지락·거품 출렁은 느려서 30장/초로도 부드러움)
         const F0 = S.frame(),
@@ -718,8 +732,17 @@
           pid !== null || S.parts.length || fk !== lastF || S.spots.some((q) => q.fade) || S.foam.some((b) => b.fade) ||
           (sk0 && (sk0.drips.length || sk0.L.dirt.fade || sk0.L.wet.fade || sk0.L.foam.fade));
         lastF = fk;
+        if (o.pass) cv.style.pointerEvents = S.on || pid !== null ? "" : "none";
+        // 바뀐 것이 없으면(손 안 댐·움직이는 세균·거품 방울 없음·표면 그대로) 다시 그리지 않음 — 화면 크기 캔버스를 매번 지우고 올리지 않게.
+        // 혹시 놓친 바뀜·화면 크기 바뀜에 대비해 30장(약 0.5초)마다 한 번은 그림
+        if (!live && !S.dirty && !S.foam.length && ++still < 30 && !S.spots.some((q) => q.life > 0 && q.draw)) {
+          acc = 0;
+          return;
+        }
         acc += dt;
         if (!live && (half = !half)) return;
+        still = 0;
+        S.dirty = false;
         dt = acc;
         acc = 0;
         t += dt;
@@ -727,7 +750,6 @@
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         g.clearRect(0, 0, W, H);
         const F = S.frame();
-        if (o.pass) cv.style.pointerEvents = S.on || pid !== null ? "" : "none";
         if (S.skin) drawSkin(g, dt, F);
         // 얼룩
         for (const s of S.spots) {
@@ -923,7 +945,8 @@
           const ci = cur ? o.steps.indexOf(cur) : -1;
           const later = o.steps.some((s, k) => k > ci && !s.auto && s.tool === b.dataset.tool);
           const msg = later ? "음, 이건 조금 나중 일이에요." : "다른 걸 골라 볼까?";
-          if (o.mode === 1) ctx.miss(b, cur.say, { soft: true }); // 안내 단계: 지금 할 일을 다시 말해 줌
+          // 안내 단계: 지금 할 일을 다시 말해 줌 — 연타하면 처음부터 다시 하지 않고 그대로 이어서 (1초마다 눌러 안내가 끝까지 안 나오던 것, 진짜 음성으로 확인)
+          if (o.mode === 1) ctx.miss(b, Date.now() - saidAt > 2600 ? ((saidAt = Date.now()), cur.say) : "", { soft: true });
           else if (wrongN === 1) ctx.miss(b, cur.wrong || msg);
           else {
             // 두 번 헷갈리면 할 일을 말해 주고 그 물건이 반짝 (틀림은 더 세지 않음)
@@ -940,7 +963,8 @@
       if (busy || !cur || !btns[want]) return false;
       btns[want].classList.add("glow");
       ctx._hinted = true;
-      if (say) KP.voice.say(cur.say);
+      // 순서 그림 줄을 거듭 눌러도 읽고 있는 안내를 처음부터 다시 하지 않음 (1초마다 누르면 안내가 끝까지 안 나왔음 — 진짜 음성으로 확인)
+      if (say && !(KP.voice.busy() && Date.now() - saidAt < 4000)) (saidAt = Date.now()), KP.voice.say(cur.say);
       return true;
     };
     care.nudge = nudge; // 순서 그림 줄·놀이가 '지금 할 일'을 알려 달라고 할 때
@@ -971,6 +995,7 @@
         if (o.mode === 1) {
           ctx._hinted = true; // 정답이 반짝이는 안내 단계 — 열쇠 별 '깨끗한 판'은 아님
           btns[st.tool].classList.add("glow");
+          saidAt = Date.now() + (first && o.ask ? 1500 : 0); // 방금 말하기 시작한 안내를 다른 물건 누름이 자르지 않게
           ctx.say((first && o.ask ? o.ask + " " : "") + st.say); // 첫 안내는 이야기 + 할 일을 한 번에
           ctx.hint(() => btns[st.tool], st.say);
         } else if (o.mode === 2) {

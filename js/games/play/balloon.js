@@ -45,6 +45,7 @@ KP.game({
       .bl-pang{position:absolute;font-size:clamp(28px,4.4vw,46px);color:#fff;-webkit-text-stroke:2px var(--d);paint-order:stroke;text-shadow:0 3px 0 var(--d);pointer-events:none;z-index:5;
         transform:translate(-50%,-50%);animation:bl-pang .7s cubic-bezier(.2,1.6,.4,1) forwards}
       @keyframes bl-pang{0%{transform:translate(-50%,-50%) scale(.3)}40%{transform:translate(-50%,-80%) scale(1.15)}100%{transform:translate(-50%,-120%) scale(1);opacity:0}}
+      @supports not (translate:0px){.bl-order{transform:translateX(-50%)}} /* 옛 아이패드(iOS 14.5 미만): 낱개 속성 translate 를 몰라 주문 카드가 오른쪽으로 쏠림 */
       .bl-order{position:absolute;left:50%;top:10px;translate:-50% 0;z-index:7;display:flex;align-items:center;gap:10px;background:linear-gradient(#fffaf0,#fbeccd);border-radius:22px;padding:6px 20px 8px 12px;
         box-shadow:0 5px 0 #d9b98a,0 9px 12px rgba(60,35,15,.22);font-size:clamp(20px,3vw,28px);color:var(--ink);white-space:nowrap;pointer-events:none}
       .bl-order[hidden]{display:none}
@@ -71,6 +72,8 @@ KP.game({
     order.hidden = true;
     field.appendChild(order);
     ctx.body.appendChild(field);
+    // 하늘·강아지·해를 눌러도 반응 (풍선은 스스로 터짐 — 누름이 여기까지 안 옴)
+    KP.toy.poke(ctx, field, { friends: () => [dog, field.querySelector(".bl-sun")] });
     ctx.field = field;
     ctx.orderEl = order;
     ctx.dog = dog;
@@ -148,7 +151,7 @@ KP.game({
         field.appendChild(s);
         ctx.after(750, () => s.remove());
       }
-      const t = U.el("div", "bl-pang", U.pick(["팡!", "펑!", "빵!", "팡!"]));
+      const t = U.el("div", "bl-pang", U.pick(["팡!", "펑!", "퐁!", "팡!"]));
       t.style.cssText = "left:" + cx + "px;top:" + cy + "px;--d:" + b.col[2];
       field.appendChild(t);
       ctx.after(800, () => t.remove());

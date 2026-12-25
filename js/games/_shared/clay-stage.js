@@ -5,6 +5,8 @@
    - 배경마다 설정 데이터: 그림 크기·지평선(vh)·화각(fov)·잘릴 때 남길 곳(focus, 세로 화면 focusP)·햇빛(sun)·자리(spots)
    - 안전 장치(동물원과 같은 규칙): 크기 변경 자동 · 자동 화질(초당 장수 측정) · 가장 낮은 화질에서도 느리면 onSlow
      · 그래픽이 끊기면 onLost · dispose 로 그래픽 메모리 바로 돌려줌 · Three.js 는 vendor 에서 필요할 때만 불러옴
+   - 그리기 아끼기: 느린 것이 측정되면 3D 캔버스 점 수를 줄임(좋은 기기는 예전 배율 그대로) · 화면 밖이면 안 그림 · st.paused = true 면 안 그림(움직임 계산은 계속)
+     · 가장 낮은 화질(느린 기기)에서는 초당 약 30장까지만
 
    KP.clayStage.supported() / load() → THREE / bgCam(def, vw, vh) / inPoly(pts, x, y)
    const st = KP.clayStage.create(host, def, { qKey, onLost, onSlow })
@@ -17,6 +19,7 @@
   let THREE = null,
     loading = null;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const PX_MAX = 1.7e6; // 느린 기기 1단계의 3D 캔버스 점 수 상한 — 큰 화면(옛 iPad Pro 1302×824)이면 배율 약 1.26
 
   function inPoly(pts, x, y) {
     let c = false;
@@ -236,10 +239,18 @@
       this.tintFromImage();
       const qs = KP.store.get(this.qKey, null);
       this.q = qs && Number.isFinite(qs.q) ? clamp(qs.q, 0, 3) : 0;
+      this._first = !qs; // 이 기기에서 처음: 첫 화질 판단을 빨리(느린 기기가 최고 화질로 오래 그리지 않게)
       if (qs && this.q > 0 && Date.now() - (qs.t || 0) > 7 * 864e5) this.q--; // 7일 지나면 한 단계 올려 다시 시도
       this.applyQ(this.q);
     }
     if (window.ResizeObserver) (this.ro = new ResizeObserver(() => this.resize())).observe(host);
+    // 무대가 화면 밖(가려 둔 화면·스크롤 밖)이면 3D 를 그리지 않음 — 움직임 계산은 그대로라 돌아오면 제자리
+    if (this.gl && window.IntersectionObserver)
+      (this.io = new IntersectionObserver((es) => {
+        const off = !es[es.length - 1].isIntersecting, back = this._off && !off;
+        this._off = off;
+        if (back) this.render(); // 돌아오면 다음 장면을 기다리지 않고 바로 한 장
+      })).observe(host);
     this.resize();
   }
   const SP = Stage.prototype;
@@ -295,6 +306,7 @@
     }
     if (this.gl) {
       const r = this.renderer;
+      this.setRatio(); // 배율은 무대 크기에 따라 달라짐
       r.setSize(w, h, false);
       r.domElement.style.width = w + "px";
       r.domElement.style.height = h + "px";
@@ -371,11 +383,26 @@
 
   /* ---------- 화질 ---------- */
   /** 화질 단계: 0 고화질 · 1 해상도↓ · 2 더↓ · 3 최저 */
+  /** 3D 캔버스 배율. 예전: 기기 배율과 [2, 1.5, 1.25, 1] 중 작은 것.
+      고화질(0)은 예전 그대로(기기 배율, 최대 2) — 좋은 기기는 화질이 떨어지지 않음(점 수 상한을 0단계에 걸면 큰 화면에서 눈·입 선이 흐려짐: 확대 비교로 확인).
+      느린 것이 측정돼 내려간 1단계: 1.5 · 점 수 상한(약 170만) · 고화질의 0.8배 중 가장 작은 것 → 배율 1.5 기기도, 큰 화면도 실제로 줄어듦.
+      2단계: 1단계와 1의 가운데 · 3단계: 1.  (배율 2 태블릿·폰은 예전과 같은 [2, 1.5, 1.25, 1]) */
+  SP.ratioFor = function (q) {
+    const dpr = window.devicePixelRatio || 1, area = this.w * this.h || 1;
+    const r0 = Math.min(dpr, 2);
+    const r1 = Math.min(1.5, r0 * 0.8, Math.max(1.25, Math.sqrt(PX_MAX / area)));
+    const r = [r0, r1, 1 + (r1 - 1) / 2, 1][q];
+    return Math.min(dpr, Math.max(1, Math.round(r * 100) / 100));
+  };
+  SP.setRatio = function () {
+    const r = this.ratioFor(this.q);
+    if (r !== this.ratio) this.renderer.setPixelRatio((this.ratio = r));
+  };
   SP.applyQ = function (q) {
     this.q = q;
-    const dpr = window.devicePixelRatio || 1;
-    this.renderer.setPixelRatio(Math.min(dpr, [2, 1.5, 1.25, 1][q]));
+    this.setRatio();
     if (this.w) this.renderer.setSize(this.w, this.h, false);
+    this.render(); // 크기를 바꾸면 캔버스가 비워짐 → 바로 다시 그려 빈 장면이 보이지 않게(화면 밖·paused 일 때 바뀌어도)
   };
   /** 느린 기기면 화질을 한 단계씩 낮춤 (초당 약 28장 미만이 이어질 때) — 동물원과 같은 규칙 */
   SP.measure = function () {
@@ -386,9 +413,15 @@
     if (now < this._warm || f <= 0 || f > 3000) return; // 3초 넘는 틈은 화면이 가려졌던 것
     this._fs = (this._fs || 0) + f;
     this._fn = (this._fn || 0) + 1;
-    if (this._fs < 4000 || this._fn < 8) return; // 약 4초마다 판단
-    const avg = this._fs / this._fn;
-    this._fs = this._fn = 0;
+    if (f > 36) this._fk = (this._fk || 0) + 1; // 느린 장면 수
+    if (this._fs < (this._first ? 2000 : 4000) || this._fn < 8) return; // 약 4초마다 판단 (이 기기 첫 판단만 2초)
+    const avg = this._fs / this._fn, slowMost = (this._fk || 0) * 2 >= this._fn;
+    this._fs = this._fn = this._fk = 0;
+    if (this._first) {
+      // 첫 판단은 2초로 짧아서, 좋은 기기의 한 번 멈칫(그림·소리 풀기 약 1초)에도 평균이 넘을 수 있음 → 장면의 절반 이상이 느릴 때만 낮춤
+      this._first = false;
+      if (avg > 36 && !slowMost) return;
+    }
     this.fps = Math.round(1000 / avg);
     if (avg > 36 && this.q < 3) {
       this.applyQ(this.q + 1);
@@ -415,16 +448,26 @@
       dt = this._acc;
       this._acc = 0;
     } else {
+      // 가장 낮은 화질(느린 기기): 초당 약 30장까지만 — 직전 그림에서 28ms 가 안 지났으면 이번 장면은 통째로 쉼.
+      // 쉰 시간은 다음 장면에 더하므로 움직임 빠르기·타이밍은 같음. 느린 기기는 어차피 28ms 를 넘겨 쉬는 일이 없음
+      if (this.gl && this.q >= 3) {
+        const now = performance.now();
+        if (now - (this._rt || 0) < 28) {
+          this._acc = (this._acc || 0) + dt;
+          return;
+        }
+        this._rt = now;
+      }
       if (this._acc) dt += this._acc;
       this._acc = 0;
-      if (this.gl) this.measure();
+      if (this.gl) this.measure(); // 화질 판단은 '그린 장면' 사이 시간으로
     }
     dt = Math.min(dt, 0.05);
     this.time += dt;
     // 크기 변화는 ResizeObserver 가 알려 줌 → 매 장면 재지 않고 가끔만 확인 (매번 재면 배치를 억지로 다시 계산)
     if (!this.ro || (this._rc = (this._rc || 0) + 1) % 60 === 0) this.resize();
     for (const f of this.updaters) f(dt, this.time);
-    this.render();
+    if (!this._off && !this.paused) this.render(); // 화면 밖이거나 놀이가 가려 뒀으면(paused) 움직임 계산만
   };
   SP.render = function () {
     if (!this.gl || this.lost || this.dead || !this.bc) return;
@@ -436,6 +479,7 @@
     clearTimeout(this._lostT);
     clearTimeout(this._slowT);
     if (this.ro) this.ro.disconnect();
+    if (this.io) this.io.disconnect();
     this.updaters = [];
     if (this.onDispose) this.onDispose();
     if (this.gl) {

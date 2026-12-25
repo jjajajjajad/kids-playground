@@ -106,7 +106,7 @@
       { id: "up", name: "대문자", items: L.map((l, i) => ({ id: "U" + l[0], kind: "jamo", label: l[0], ch: l[0], say: "대문자 " + l[1], en: l[0], color: COLORS[i % 9], strokes: ST[l[0]], word: [l[2], l[3]] })) },
       // 소문자는 접어 둠 — 대문자를 다 쓰면(다음 차례가 되면) 저절로 펼쳐짐, [펼쳐 보기]로 먼저 볼 수도 있음
       { id: "low", name: "소문자", fold: true, items: L.map((l, i) => ({ id: "L" + l[0], kind: "jamo", label: l[0].toLowerCase(), ch: l[0].toLowerCase(), say: "소문자 " + l[1], en: l[0], color: COLORS[i % 9], strokes: ST[l[0].toLowerCase()], word: [l[2].toLowerCase(), l[3]] })) },
-      { id: "word", name: "단어", items: WORDS.map((w, i) => ({ id: "W" + w[0], kind: "word", label: w[0], ch: w[0], say: w[1], en: enW(w[0]), color: COLORS[i % 9], word: [w[0], w[2]], parts: [...w[0]] })) },
+      { id: "word", name: "낱말", items: WORDS.map((w, i) => ({ id: "W" + w[0], kind: "word", label: w[0], ch: w[0], say: w[1], en: enW(w[0]), color: COLORS[i % 9], word: [w[0], w[2]], parts: [...w[0]] })) },
     ];
   }
   /** 글자·단어를 다 쓰면: 그 글자의 그림·낱말 카드 + [단어 만들기] (ABC 놀이로) */
@@ -119,7 +119,7 @@
     return {
       pic: it.word[1],
       label,
-      btn: KP.E("🧩") + " 단어 만들기",
+      btn: KP.E("🧩") + " 낱말 만들기",
       say: first ? () => KP.voice.en(sayW + "!", { queue: true }) : null, // 단어 칸은 완성 때 이미 그 단어를 말함
       tapSay: () => (first ? (KP.voice.en(it.en + "!"), KP.voice.en(sayW + "!", { queue: true })) : KP.voice.en(sayW + "!")),
       go: () => {
@@ -152,5 +152,18 @@
     partSmall: false,
     wordOnce: true, // 단어는 한 줄만(글자 수만큼) — 4글자 단어가 8칸이 되면 이 나이엔 너무 김
     firstHint: "대문자 A부터 써 볼까요?",
+    // 점토 책상(바깥 꾸밈만 — 공책 칸·획은 그대로): 구석에서 지켜보는 친구가 칸을 다 쓰면 폴짝, 한 줄을 다 쓰면 만세
+    setup: (ctx) => (ctx.desk = KP.clayDesk(ctx, { who: "cat" })),
+    onCell: (ctx) => ctx.desk.clap(),
+    onDone: (ctx) => void (ctx.desk.cheer(), ctx.desk.yayIn(ctx.stamp)),
   });
+  // 정답 직후 나갔다 오면 구석 친구가 만세 그림으로 남던 것 → 열 때마다 처음 자세 (공책 엔진의 start 는 그대로 부름)
+  {
+    const G = KP.GAMES.awrite,
+      start0 = G.start;
+    G.start = function (ctx) {
+      if (ctx.desk) ctx.desk.crowd.reset();
+      return start0.apply(this, arguments);
+    };
+  }
 })();

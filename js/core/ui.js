@@ -70,7 +70,7 @@
     downs.set(e.pointerId, e.composedPath());
   }, true);
   addEventListener("pointerup", (e) => {
-    lastUp = { id: e.pointerId, path: downs.get(e.pointerId), at: performance.now() };
+    lastUp = { id: e.pointerId, type: e.pointerType, path: downs.get(e.pointerId), at: performance.now() };
     downs.delete(e.pointerId);
   }, true);
   addEventListener("pointercancel", (e) => downs.delete(e.pointerId), true);
@@ -80,7 +80,8 @@
     const up = lastUp;
     if (!e || !e.isTrusted || !up || !up.path) return false; // 코드가 낸 click, 손가락 기록 없음
     if (e.pointerType === "") return false; // 키보드(크롬)
-    if (typeof e.pointerId === "number" && e.pointerId >= 0 && e.pointerId !== up.id) return false; // 다른 손가락의 click
+    // 다른 손가락의 click. 단, 새 사파리는 손가락 click 을 mouse·번호 1 로 내보냄(뗀 것은 touch·번호 0) → 그건 같은 손가락으로 봄
+    if (typeof e.pointerId === "number" && e.pointerId >= 0 && e.pointerId !== up.id && !(e.pointerType === "mouse" && up.type !== "mouse")) return false;
     if (performance.now() - up.at > 700 || lastKey > up.at) return false; // 손가락 뗌과 이어지지 않은 click(키보드·보조 기술)
     return !up.path.includes(el);
   };
@@ -259,12 +260,13 @@
         return Math.min(KP.level.get(def.id).lvl, def.levels || 1);
       },
       /** 안내 문장 표시 + 읽어주기 */
-      say(text, speak = true) {
+      say(text, speak = true, o) {
+        // o: KP.voice.say 에 그대로 넘김 — { queue: true } 면 앞 말을 자르지 않고 뒤에 줄 섬
         const spoken = typeof speak === "string" ? speak : text;
         ctx.instr = spoken;
         bubbleTxt.innerHTML = KP.Ef(text);
         U.replay(bubble, "pop");
-        if (speak) return KP.voice.say(spoken.replace(/\p{Extended_Pictographic}|️/gu, ""));
+        if (speak) return KP.voice.say(spoken.replace(/\p{Extended_Pictographic}|️/gu, ""), o);
         return Promise.resolve();
       },
       /** 읽어주기만 (말풍선은 그대로) */
@@ -339,6 +341,9 @@
       tap(el, fn) {
         el.addEventListener("click", (e) => {
           KP.audio.unlock();
+          // 다른 곳을 누르고 있던 손가락을 뗀 click(누르는 순간 손 밑에 새로 나타난 단추) 은 받지 않음 — 보기(ctx.choices)와 같은 검사.
+          // 이 단추(또는 그 안)에서 누르기 시작한 손가락·마우스·키보드·코드가 낸 click 은 그대로 받음
+          if (KP._ghostTap(e, el)) return;
           if (el.dataset.busy) return;
           fn(e);
         });
@@ -711,14 +716,30 @@
     h.shown++;
     setTimeout(KP.hideHint, 3200);
   }
+  let talkCtx = null, // 말하는 중이던 놀이
+    talkFrom = 0, // 이어서 말하기 시작한 때
+    talkEnd = 0; // 마지막으로 '말하는 중'이던 때
   setInterval(() => {
     const ctx = current;
     if (!ctx || !ctx._hint || !KP.settings.get().hints || KP.celebrating) return;
     const idle = Date.now() - ctx._idleAt;
     const wait = ctx._hint.shown === 0 ? 8000 : 14000;
     // 같은 판에서 두 번 틀렸으면 오래 기다리지 않고 도움 (안내 말이 끝난 뒤). 두 번 더 틀리면 또 도움
-    const quick = ctx._stuck >= 2 && idle > 2500 && ctx._hint.shown < 6 && !KP.voice.busy();
+    // 말하는 중에는 안내를 미룸 — 긴 말(여덟~열까지 세기 등) 도중에 안내 말이 끼어들어 앞 말을 자르던 문제(2026-12-25).
+    // 말이 끝나고 1.5초 조용한 뒤에 나옴. 기기가 '말하는 중'에서 안 풀리는 고장에 대비해 20초 넘게 이어지면 그냥 안내(영영 안 나오는 일 방지)
+    const now = Date.now();
+    if (KP.voice.busy()) {
+      if (talkCtx !== ctx || !talkFrom) talkFrom = now;
+      talkCtx = ctx;
+      talkEnd = now;
+      if (now - talkFrom < 20000) return;
+    } else {
+      talkFrom = 0;
+      if (talkCtx === ctx && now - talkEnd < 1500) return;
+    }
+    const quick = ctx._stuck >= 2 && idle > 2500 && ctx._hint.shown < 6;
     if (quick || (idle > wait && ctx._hint.shown < 3)) {
+      talkFrom = 0;
       ctx._stuck = 0;
       ctx._idleAt = Date.now();
       showHint(ctx);

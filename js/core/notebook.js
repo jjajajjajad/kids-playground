@@ -447,9 +447,15 @@
         const stok = ctx.tok;
         if (cell.demo && (ctx.ci === 0 || it.kind === "word"))
           // 첫 칸은 "대문자 에이를 써 봐요!" 를 끝까지 듣고 시범 (예전엔 0.9초 만에 "잘 봐요!"가 잘라 버림)
-          Promise.all([ctx.wait(it.kind === "word" && ctx.ci > 0 ? 200 : 900), Promise.race([ctx.introP, ctx.wait(4000)])]).then(() => {
-            if (!ctx._active) return;
-            if (stok !== ctx.tok || ctx.cell !== cell) return;
+          Promise.all([ctx.wait(it.kind === "word" && ctx.ci > 0 ? 200 : 900), Promise.race([ctx.introP, ctx.wait(4000)])]).then(async () => {
+            const gone = () => !ctx._active || stok !== ctx.tok || ctx.cell !== cell;
+            if (gone()) return;
+            if (ctx.T.demoing) return; // 그사이 아이가 [다시 보기]를 눌러 벌써 시범 중 — 처음부터 다시 틀어 "잘 봐요!…" 를 자르지 않게
+            // 방금 [다 썼어요]를 눌러 나온 도움말("먼저 써 볼까요?…")은 다 듣고 시범 (최대 1.6초). 그 밖에는 기다리지 않음
+            if (performance.now() - (ctx.nagAt || 0) < 2500) {
+              for (let i = 0; i < 20 && KP.voice.busy(); i++) await ctx.wait(80);
+              if (gone() || ctx.T.demoing) return;
+            }
             if (ctx.T.ink.length) return KP.voice.say(say); // 벌써 쓰기 시작했으면 시범 대신 안내만
             this.demo(ctx);
           });
@@ -1343,6 +1349,7 @@
           // [다 썼어요]는 막혔을 때 넘어가는 용도 — 덜 썼으면 조금 더 쓰도록 안내
           if (!this.enough(ctx)) {
             KP.audio.sfx("tap");
+            ctx.nagAt = performance.now(); // 이 도움말을 자동 시범이 자르지 않게 (칸 열기 쪽에서 봄)
             KP.voice.say(ctx.cell.mode === "alone" ? (T.ink.length < 8 ? "먼저 써 볼까요? 옆의 글자를 보고 써요!" : "조금 더! 옆의 글자를 보고 써요!") : T.ink.length < 8 ? "먼저 써 볼까요? 동그라미에서 시작해요!" : "아직 덜 썼어요! 회색 길을 끝까지 따라가요.");
             if (ctx.cell.mode !== "alone") ctx.hint(() => this.startPoint(ctx), "끝까지 따라가요!");
             return;

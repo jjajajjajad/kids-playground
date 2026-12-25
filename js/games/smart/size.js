@@ -237,7 +237,7 @@ KP.game({
         onRight: async (o, b) => {
           KP.audio.sfx(big ? "boing" : "bubble");
           party(b, btns, big);
-          const said = KP.voice.say(word + " " + name + "! 딩동댕!");
+          const said = KP.voice.say(word + " " + name + "! " + ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][ctx.round % 5]); // 칭찬 돌려 쓰기(모두 녹음된 말)
           ctx.score.add();
           ctx.round++;
           const bg = ctx.round % 5 === 0;

@@ -29,6 +29,11 @@ KP.game({
       .mmCard.lift .mmL{animation:mmLift .46s ease-out}
       @keyframes mmLift{35%{transform:translateY(-9%) scale(1.09)}78%{transform:scale(1.03,.95)}}
       .mmCard:active .mmL{transform:scale(1.03,.95)}
+      /* 안 뒤집은 카드의 곰이 가끔 갸웃(눌러 보라고), 틀린 짝은 둘이 '아니야' 도리도리 */
+      .mmCard:not(.open):not(.done) .mmBack .e{animation:mmPeek 4.2s calc(var(--i) * -.9s) infinite}
+      @keyframes mmPeek{0%,86%,100%{transform:none}90%{transform:rotate(-13deg) scale(1.12)}95%{transform:rotate(11deg) scale(1.12)}}
+      .mmCard.mmNo .mmFront .e{animation:wig .34s .3s 2}
+      .mmCard.mmWig .mmFront .e{animation:wig .4s}
       .mmCard.open .mmIn,.mmCard.done .mmIn{transform:rotateY(180deg)}
       .mmFace{position:absolute;inset:0;border-radius:var(--r);display:flex;align-items:center;justify-content:center;-webkit-backface-visibility:hidden;backface-visibility:hidden}
       /* 옆면: 뒤집는 동안 보이는 카드 두께 */
@@ -67,6 +72,13 @@ KP.game({
     ctx.got = U.el("div", "mmGot");
     ctx.body.classList.add("mmCamp");
     ctx.body.append(ctx.grid, ctx.got);
+    // 쟁반에 모인 그림도 누르면 폴짝 (꾸밈)
+    ctx.got.addEventListener("pointerdown", (e) => {
+      const g = e.target.closest && e.target.closest("i.on");
+      if (!g || KP.celebrating) return;
+      U.replay(g, "on");
+      KP.audio.sfx("pop");
+    });
     ctx.POOL = [
       ["🐶", "강아지"], ["🐱", "고양이"], ["🐰", "토끼"], ["🦁", "사자"], ["🐼", "판다"], ["🐸", "개구리"], ["🚗", "자동차"], ["🍓", "딸기"],
       ["⭐", "별"], ["🌈", "무지개"], ["🎈", "풍선"], ["🐥", "병아리"], ["🦒", "기린"], ["🐘", "코끼리"], ["🍌", "바나나"], ["🚀", "로켓"],
@@ -138,6 +150,8 @@ KP.game({
       ctx.grid.appendChild(c);
       return c;
     });
+    // 카드가 차례로 놓이는 소리
+    cards.forEach((_, i) => ctx.after(i * 50 + 120, () => KP.audio.note(KP.audio.SCALE[i % 8], { inst: "marimba", dur: 0.09, vol: 0.07 })));
     if (peek) {
       ctx.say("🃏 그림을 잘 봐요! 어디에 있는지 기억해요!");
       ctx.after(500, () => cards.forEach((c) => c.classList.add("open")));
@@ -145,7 +159,7 @@ KP.game({
         cards.forEach((c) => c.classList.remove("open"));
         KP.audio.sfx("whoosh");
         lock = false;
-        ctx.say("🃏 카드를 두 장 뒤집어서 같은 그림 짝을 찾아요!");
+        ctx.say("🃏 카드를 두 장 뒤집어서 같은 그림 짝을 찾아요!", true, { queue: true }); // 줄 세움: "그림을 잘 봐요!…" 를 자르지 않게 (카드는 바로 누를 수 있음)
         hint();
       });
     } else {
@@ -200,7 +214,14 @@ KP.game({
       });
     };
     function flip(c, em, name) {
-      if (lock || c.classList.contains("open") || c.classList.contains("done")) return;
+      if (lock || c.classList.contains("open") || c.classList.contains("done")) {
+        // 미리 보는 중·이미 연 카드·찾은 카드도 누르면 들썩(뒤집기·짝 판정과 무관한 꾸밈) — 눌렀는데 가만있지 않게
+        if (KP.celebrating) return;
+        U.replay(c, "lift");
+        U.replay(c, "mmWig");
+        KP.audio.note("G5", { inst: "marimba", dur: 0.12, vol: 0.12 });
+        return;
+      }
       c.classList.add("open");
       U.replay(c, "lift");
       KP.audio.sfx("tap2");
@@ -234,11 +255,12 @@ KP.game({
       } else {
         lock = true;
         KP.voice.say(name);
+        [a, c].forEach((x) => (x.classList.remove("mmWig"), x.classList.add("mmNo")));
         wrong++; // 틀림 소리('bad') 없이 — 짝 맞추기는 틀리며 기억하는 놀이
         KP.audio.note("E4", { inst: "soft", dur: 0.25, vol: 0.14, when: 0.15 });
         ctx.after(1100, () => {
-          a.classList.remove("open");
-          c.classList.remove("open");
+          a.classList.remove("open", "mmNo");
+          c.classList.remove("open", "mmNo");
           lock = false;
           hint();
         });
@@ -252,6 +274,7 @@ KP.game({
       ctx.got.classList.add("party");
       cards.forEach((c, i) => ctx.after(i * 60, () => U.replay(c, "jump")));
       await ctx.wait(400);
+      for (let i = 0; i < 20 && KP.voice.busy(); i++) await ctx.wait(80); // 마지막 "○○ 짝꿍! 찾았다!" 를 다 말한 뒤에 축하 (최대 1.6초)
       const big = ctx.round % 5 === 0;
       // 예전 규칙과 같은 기준: 쌍 수를 넘은 틀림은 가벼운 실수, 그게 2번 이상이면 별 없음 → 틀린 짝 > 쌍 수+1
       if (wrong > pairs + 1) ctx.noStar();

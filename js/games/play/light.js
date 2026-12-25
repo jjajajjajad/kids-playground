@@ -130,7 +130,7 @@ KP.game({
     rab.dataset.p = "stand";
     const pal = U.el("div", "lt-pal", '<img class="s" alt="" draggable="false"><img class="h" alt="" draggable="false">');
     scene.append(pal, carrot, rab);
-    const go = U.btn(KP.E("🐾", "flat") + "<span>깡총!</span>", "lt-go");
+    const go = U.btn(KP.E("🐾", "flat") + "<span>깡충!</span>", "lt-go");
     ctx.body.append(scene, go);
     Object.assign(ctx, { scene, carrot, rab, go, lamps: U.$$(".lt-lamp", scene), signalEl: U.$(".lt-box", scene) });
     // 이름 녹음이 없는 것들이라 "냠냠냠!" 만 말함. 먹는 그림의 당근을 덮을 만큼 둥근 것만 (도넛은 구멍으로 당근이 보여 뺌)
@@ -300,7 +300,8 @@ KP.game({
     /* 빨간불 '똑·딱': 1초마다 앞쪽 디딤돌이 차례로 눌리고 토끼는 귀 쫑긋 (낮고 느린 소리 — 누르라는 신호로 들리지 않게) */
     let tickT = 0,
       tickN = 0,
-      gAt = 0; // 초록불이 켜진 시각
+      gAt = 0, // 초록불이 켜진 시각
+      sigSayAt = 0; // 신호 말을 마지막으로 시작한 때 (안내 말이 바로 덮지 않게)
     const tick = () => {
       if (done || sig === "g") return;
       const ds = U.$$(".lt-dot", ctx.scene),
@@ -338,15 +339,16 @@ KP.game({
         ctx.goIc = ic;
         ctx.go.firstElementChild.outerHTML = KP.E(ic, "flat");
       }
-      ctx.go.querySelector("span").textContent = s === "g" ? "깡총!" : s === "y" ? "기다려" : "멈춰!";
+      ctx.go.querySelector("span").textContent = s === "g" ? "깡충!" : s === "y" ? "기다려" : "멈춰!";
       if (!speak) return;
+      sigSayAt = performance.now();
       if (s === "g") {
         A.note("C5", { inst: "bell", dur: 0.3, vol: 0.2 });
         A.note("G5", { inst: "bell", dur: 0.4, vol: 0.2, when: 0.12 });
-        KP.voice.say("초록불! 깡총깡총!");
+        KP.voice.say("초록불! 깡충깡충!", { queue: true }); // 줄 세움: 시작 안내·"빨간불! 멈춰요!"·"초록불 기다려요"를 자르지 않게 (놀이는 멈추지 않음)
       } else if (s === "y") {
         A.note("E5", { inst: "bell", dur: 0.3, vol: 0.16 });
-        KP.voice.say("노란불!"); // 노란불은 1.3초뿐이라 "기다려요"까지 말하면 늘 중간에 잘렸음 (글자는 단추에 "기다려")
+        KP.voice.say("노란불!", { queue: true }); // 줄 세움: 3단계는 초록불이 짧아 "초록불! 깡충깡충!" 끝을 잘랐음 (빨간불 말은 바로 나옴) // 노란불은 1.3초뿐이라 "기다려요"까지 말하면 늘 중간에 잘렸음 (글자는 단추에 "기다려")
       } else {
         A.note("G4", { inst: "bell", dur: 0.3, vol: 0.18 });
         A.note("C4", { inst: "bell", dur: 0.4, vol: 0.18, when: 0.12 });
@@ -514,13 +516,14 @@ KP.game({
         ctx.after(900, () => (ctx.skip = res));
       });
       ctx.skip = null;
-      for (let i = 0; i < 12 && KP.voice.busy(); i++) await ctx.wait(80); // "냠냠냠!" 을 다 말한 뒤에 축하
+      for (let i = 0; i < 20 && KP.voice.busy(); i++) await ctx.wait(80); // "당근 도착! 냠냠냠!" 을 다 말한 뒤에 축하 (말이 2.4초쯤이라 0.96초로는 모자랐음 → 최대 1.6초)
       if (!live()) return;
       ctx.round++;
       const big = ctx.round % 4 === 0;
-      const ok = await ctx.win({ big, msg: big ? "{부름} 신호등 박사!" : "잘 기다렸어요!" });
+      const ok = await ctx.win({ big, msg: big ? "{부름} 신호등 박사!" : U.pick(["잘 기다렸어요!", "잘 기다렸어요!", "참 잘했어요!", "최고예요!"]) }); // 칭찬 돌려 쓰기(모두 녹음된 문장)
       if (ok) this.next(ctx);
     };
-    ctx.hint(() => (sig === "g" ? ctx.go : ctx.signalEl), "초록불이 켜지면 눌러요!");
+    // 신호 말이 막 나온 참(0.6초 안)이면 이번 안내는 건너뜀 — 안내 말이 "초록불! 깡충깡충!"을 시작하자마자 잘랐음
+    ctx.hint(() => (performance.now() - sigSayAt < 600 ? null : sig === "g" ? ctx.go : ctx.signalEl), "초록불이 켜지면 눌러요!");
   },
 });

@@ -118,6 +118,18 @@ KP.game({
     ctx.body.appendChild(ctx.wrap);
     ctx.round = 0;
     ctx.token = 0;
+    // 빈 곳을 콕 눌러도 반응: 상자(탁자·침대)가 흔들, 기다리는 친구가 폴짝 (끌 것을 알려 줌)
+    // 폴짝·집는 순간 멈춤·연타 막기는 공용 KP.poke(js/games/_shared/poke.js)
+    KP.poke(ctx, ctx.wrap, {
+      skip: ".spChar",
+      grab: ".spChar",
+      bump: (e) => {
+        const prop = ctx.wrap.querySelector(".spProp");
+        if (prop && e.target.closest(".spScene")) U.replay(prop, "wob");
+      },
+      hop: () => [ctx.tray.querySelector(".spChar")],
+      ok: (ch) => ch.style.visibility !== "hidden",
+    });
   },
   start(ctx) {
     ctx.round = 0;

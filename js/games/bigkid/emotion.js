@@ -108,7 +108,34 @@ KP.game({
       /* 폰 가로: 장면 왼쪽 | 보기 2줄 오른쪽 — 위아래로 쌓으면 장면이 너무 작음 */
       @media (orientation:landscape) and (max-height:499px){.emWrap{flex-direction:row;gap:10px;align-items:stretch}.emAns{flex:0 0 270px;box-sizing:border-box;padding:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:12px 10px}.emAns .choice{width:116px;min-width:0;box-sizing:border-box}}
       @media (orientation:portrait) and (min-width:601px){.emAns .choice{min-height:clamp(120px,15vw,150px)}}
+      /* 점토 방: 장면 그림(동화책 그림·이모지 장면)과 표정 얼굴은 그대로. 방 배경, 도톰한 액자, 점토 카드 보기, 옆에서 지켜보는 곰만 */
+      .stage.emOn{background:linear-gradient(rgba(255,248,236,.2),rgba(255,248,236,.2)),#e8c9a0 url(assets/candy/bg.webp) 50% 60%/cover no-repeat;overflow:hidden}
+      .emOn .emWrap{position:relative;z-index:1;padding-top:8px;padding-bottom:10px}
+      .emOn .emScene{border:clamp(5px,.9vw,9px) solid #fff8ea;box-sizing:border-box;box-shadow:0 0 0 2px #e6cfa6,0 7px 0 #d2b78a,8px 18px 16px rgba(60,35,15,.34)}
+      .emOn .emAns .choice{position:relative;border-radius:28px;padding:8px 12px 16px;background:url(assets/play-clay/table/card.webp) 0 0/100% 100% no-repeat;box-shadow:none;transition:transform .08s,opacity .2s}
+      .emOn .emAns .choice::before{content:"";position:absolute;z-index:-1;left:6%;right:-6%;bottom:-6%;height:22%;background:radial-gradient(closest-side,rgba(60,35,15,.5),rgba(60,35,15,.24) 60%,rgba(60,35,15,0))}
+      .emOn .emAns .choice.right{background-image:url(assets/play-clay/table/card-ok.webp)}
+      .emOn .emAns .choice:active{transform:translateY(3px) scale(.95,.92)}
+      .emOn .emLbl{color:#5b3a1c}
+      @media (orientation:portrait) and (max-width:600px){.emOn .emAns .choice{padding:8px 6px 14px}}
+      /* 폰 세로: 아래 빈 자리가 많은데 보기가 76px 로 작았음 → 두 줄(2×2)로 크게 */
+      @media (orientation:portrait) and (max-width:600px){.emAns{flex-wrap:wrap;gap:12px}.emAns .choice{width:calc(50% - 6px);max-width:170px;min-width:0;box-sizing:border-box}.emAns .emFace{font-size:clamp(60px,18vw,76px)}.emAns .emLbl{font-size:18px}}
+      .emPal{position:absolute;z-index:0;left:clamp(0px,1.4vw,22px);bottom:clamp(2px,1.6vh,14px);width:var(--pw);height:var(--pw);--pw:min(30vh,20vw,250px);pointer-events:none}
+      .emPal::before{content:"";position:absolute;left:22%;right:16%;bottom:3.5%;height:11%;background:radial-gradient(closest-side,rgba(60,30,15,.42),rgba(60,30,15,0))}
+      .emPal div{position:absolute;inset:0;transform-origin:50% 92%;animation:emBr 3.8s ease-in-out infinite}
+      .emPal img{position:absolute;inset:0;width:100%;height:100%}
+      .emPal img+img,.emPal.yay img{visibility:hidden}
+      .emPal.yay img+img{visibility:visible}
+      .emPal.yay div{animation:emYay .5s ease-in-out 3}
+      @keyframes emBr{50%{transform:scale(1.008,1.022)}}
+      @keyframes emYay{50%{transform:translateY(-9%) scale(.97,1.05)}}
+      @media (prefers-reduced-motion:reduce){.emPal div{animation:none}}
+      @media (max-width:600px),(max-height:500px){.emPal{display:none}}
     `);
+    ctx.stage.classList.add("emOn");
+    ctx.pal = U.el("div", "emPal", '<div><img alt="" draggable="false" src="assets/clay/pose/bear-stand.webp"><img alt="" draggable="false" src="assets/clay/pose/bear-happy.webp"></div>');
+    U.$$("img", ctx.pal).forEach((im) => im.decode && im.decode().catch(() => {}));
+    ctx.stage.prepend(ctx.pal);
     ctx.FEEL = {
       joy: { face: "😊", name: "기뻐요", adj: "기쁜", care: "기쁠 땐 활짝 웃어요! 친구랑 같이 기뻐해요.", icon: "🙌" },
       sad: { face: "😢", name: "슬퍼요", adj: "슬픈", care: "슬플 땐 어떻게 할까? 꼭 안아 줘요. 토닥토닥.", icon: "🫂" },
@@ -265,6 +292,7 @@ KP.game({
 
     // 장면 그리기
     const el = ctx.scene;
+    ctx.pal.classList.remove("yay");
     el.className = "emScene item " + (sc.img ? "book" : sc.bg || "");
     el.innerHTML = "";
     let pic = null;
@@ -341,6 +369,7 @@ KP.game({
           hero.className = "emHero got";
           hero.appendChild(U.el("span", "face", KP.E(F.face)));
         }
+        ctx.pal.classList.add("yay"); // 옆의 곰이 만세
         el.classList.add("done"); // 돌봄 말을 이야기 다시 듣기가 자르지 않게
         A.sfx("good");
         ctx.after(500, () => {
@@ -361,7 +390,7 @@ KP.game({
         ctx.score.add();
         ctx.round++;
         const big = ctx.round % 4 === 0;
-        const ok = await ctx.win({ big, msg: big ? "{부름} 마음 박사!" : "친구 마음을 알았어요!" });
+        const ok = await ctx.win({ big, msg: big ? "{부름} 마음 박사!" : ["친구 마음을 알았어요!", "맞았어요!", "참 잘했어요!"][((ctx.prN = (ctx.prN || 0) + 1) - 1) % 3] });
         if (ok && tok === ctx.token) this.next(ctx);
       },
     });

@@ -16,6 +16,7 @@ KP.game({
   cat: "bigkid",
   levels: 3,
   score: "⭐",
+  art: "clay", // 한 판의 그림은 KP.clayCls 로 한 화풍 — 색 동그라미·네모·하트 규칙과 점토 그림이 없는 물건이 섞인 판은 모두 옛 그림
   setup(ctx) {
     const U = KP.u;
     KP.css("pattern", `
@@ -44,12 +45,43 @@ KP.game({
       .ptCell.slot .ptOpt{position:absolute;inset:-4px;width:auto;height:auto;font-size:inherit;box-shadow:none;background:transparent;animation:popIn .3s}
       /* 하늘 묶음(☁️ 구름이 흰 칸에서 안 보였음): 칸·보기를 연한 하늘색으로 */
       .ptSky .ptCell:not(.slot),.ptSky .ptOpt{background:#dcefff}
+      /* 점토 탁자(공용 clay-table): 벽·탁자·탁자 뒤 곰. 줄은 나무 쟁반, 칸은 쟁반에 팬 자리, 보기는 탁자에 놓인 도톰한 조각 (칸 색·크기 규칙은 그대로) */
+      .tbOn .ptWrap{padding-top:calc(var(--hz) + 8px)}
+      .tbOn .ptRow{position:relative;background:linear-gradient(160deg,#e9b877,#d39a57 55%,#c88d4c);box-shadow:inset 3px 4px 3px rgba(255,236,200,.75),inset -3px -5px 4px rgba(120,70,25,.35),0 7px 0 #a8722f,7px 15px 14px rgba(60,35,15,.3)}
+      .tbOn .ptCell{box-shadow:inset 3px 4px 5px rgba(120,75,30,.38),inset -2px -2px 2px rgba(255,255,255,.9)}
+      .tbOn .ptCell:not(.slot){background:#fffaf0}
+      .tbOn .ptRow.tint .ptCell:not(.slot)[data-sym="0"]{background:#ffe08a}
+      .tbOn .ptRow.tint .ptCell:not(.slot)[data-sym="1"]{background:#a9dcff}
+      .tbOn .ptRow.tint .ptCell:not(.slot)[data-sym="2"]{background:#ffc4d8}
+      .tbOn .ptRow.tint .ptCell:not(.slot)[data-sym="3"]{background:#c4efb4}
+      .tbOn .ptSky .ptCell:not(.slot),.tbOn .ptSky .ptOpt{background-color:#dcefff}
+      .tbOn .ptCell.slot{background:rgba(255,250,235,.55);border-color:#e98a00}
+      .tbOn .ptCell.slot.filled{background:#fff6d6}
+      .tbOn .ptOpt{background:#fffaf0;box-shadow:inset 3px 4px 3px rgba(255,255,255,.95),inset -3px -5px 5px rgba(150,110,70,.22),0 7px 0 #d9c7a6,6px 15px 12px rgba(60,35,15,.34)}
+      .tbOn .ptOpt.dragging{box-shadow:inset 3px 4px 3px rgba(255,255,255,.95),inset -3px -5px 5px rgba(150,110,70,.22),0 7px 0 #d9c7a6,12px 26px 18px rgba(60,35,15,.22)}
+      .tbOn .ptOpt.here{box-shadow:0 0 0 6px var(--sun),0 7px 0 #d9c7a6,6px 15px 12px rgba(60,35,15,.34)}
+      .tbOn .ptCell .ptOpt,.tbOn .ptCell .ptOpt.here{box-shadow:none;background:transparent}
+      @media (orientation:landscape) and (max-height:500px){.tbOn .ptWrap{padding-top:calc(var(--hz) + 2px);gap:4px}.tbOn .ptRow{padding:8px 12px}}
     `);
+    ctx.tb = KP.clayTable(ctx, { skin: "add", who: "bear" });
     ctx.wrap = U.el("div", "ptWrap");
     ctx.row = U.el("div", "ptRow");
     ctx.opts = U.el("div", "ptOpts");
     ctx.wrap.append(ctx.row, ctx.opts);
     ctx.body.appendChild(ctx.wrap);
+    // 빈 곳·빈칸을 콕 눌러도 반응: 빈칸(?)이 통통, 고를 조각들이 폴짝 (끌 것을 알려 줌)
+    // 폴짝·집는 순간 멈춤·연타 막기는 공용 KP.poke(js/games/_shared/poke.js)
+    KP.poke(ctx, ctx.wrap, {
+      skip: ".ptOpt,.ptCell:not(.slot)",
+      grab: ".ptOpt",
+      step: 70,
+      bump: () => {
+        const sl = ctx.row.querySelector(".ptCell.slot");
+        if (sl && !sl.querySelector(".ptOpt")) U.replay(sl, "bump");
+      },
+      hop: () => [...ctx.opts.querySelectorAll(".ptOpt:not(.off)")],
+      ok: (p) => p.parentElement === ctx.opts && !p.classList.contains("off"),
+    });
 
     ctx.SETS = [
       [["🍎", "사과"], ["🍌", "바나나"], ["🍇", "포도"], ["🍓", "딸기"], ["🍉", "수박"]],
@@ -78,7 +110,7 @@ KP.game({
       const n = ctx.row.children.length;
       if (!n) return;
       const W = ctx.body.clientWidth - 24 - 40,
-        H = ctx.body.clientHeight;
+        H = ctx.body.clientHeight - (parseFloat(getComputedStyle(ctx.wrap).paddingTop) - 4 || 0); // 탁자 뒤 벽(곰이 있는 자리)만큼은 빼고 맞춤
       const gap = W < 600 ? 8 : 12;
       let per = n,
         cs = W / per - gap;
@@ -154,14 +186,16 @@ KP.game({
     ctx.row.innerHTML = "";
     ctx.opts.innerHTML = "";
     ctx.wrap.classList.toggle("ptSky", g.seq.concat(g.options).some((it) => it.em === "☁️"));
+    const cls = KP.clayCls(g.seq.concat(g.options).map((it) => it.em)); // 줄·보기 모두 점토로 있을 때만 점토 (색 도형은 늘 옛 그림)
+    ctx.tb.pose("wait");
     const cells = g.seq.map((it, k) => {
-      const c = U.el("div", "ptCell", KP.E(it.em));
+      const c = U.el("div", "ptCell", KP.E(it.em, cls));
       c.style.setProperty("--i", k);
       c.dataset.sym = it.sym;
       ctx.row.appendChild(c);
       return c;
     });
-    const slot = U.el("div", "ptCell slot", '<span class="q">' + KP.E("❓") + "</span>");
+    const slot = U.el("div", "ptCell slot", '<span class="q">' + KP.E("❓", "flat") + "</span>");
     slot.style.setProperty("--i", cells.length);
     ctx.row.appendChild(slot);
     ctx.ptSize();
@@ -196,7 +230,7 @@ KP.game({
       if (then) ctx.after(all.length * 330 + 150, () => r === run && ctx.g === g && then());
     };
     const opts = g.options.map((it, i) => {
-      const o = U.el("div", "ptOpt item", KP.E(it.em));
+      const o = U.el("div", "ptOpt item", KP.E(it.em, cls));
       o.style.setProperty("--i", i);
       const right = it === g.answer;
       ctx.opts.appendChild(o);
@@ -209,7 +243,7 @@ KP.game({
       const wrong = () => {
         if (busy) return;
         missN++;
-        ctx.miss(o, "아깝다! 줄을 다시 들어 봐요.");
+        ctx.miss(o, "아깝다! 다시 들어 봐요.");
         ctx.after(500, () => o.classList.add("off"));
         ctx.row.classList.add("tint");
         if (missN >= 2) opts.find((x) => x.dataset.right).classList.add("here");
@@ -248,6 +282,8 @@ KP.game({
           slot.appendChild(o);
           slot.classList.add("filled");
           A.sfx("snap");
+          ctx.tb.pose("wow"); // 탁자 뒤 곰이 깜짝 + 폴짝
+          ctx.tb.hop();
           ctx.hint(null);
           // 줄 전체가 순서대로 튀며 리듬
           ctx.after(250, () =>
@@ -255,7 +291,7 @@ KP.game({
               ctx.score.add();
               ctx.round++;
               const big = ctx.round % 4 === 0;
-              const ok = await ctx.win({ big, msg: big ? "{부름} 규칙 박사!" : "딩동댕! " + it.name + "!" });
+              const ok = await ctx.win({ big, msg: big ? "{부름} 규칙 박사!" : ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][((ctx.prN = (ctx.prN || 0) + 1) - 1) % 5] + " " + it.name + "!" });
               if (ok) this.next(ctx);
             })
           );

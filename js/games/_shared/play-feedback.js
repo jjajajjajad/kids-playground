@@ -1,7 +1,9 @@
 /* =====================================================================
    놀이 반응 (공용) — 입력 직후 눌림·소리, 닿은 자리의 작은 반짝·하트, 짧은 마무리
    - 정해진 시간(눌림 80~120ms, 반응 300~600ms, 마무리 0.8~1.2초)에 맞춘 작은 연출 모음
-   - 소리는 KP.audio, 말은 KP.voice — 놀이를 나가면 ctx 타이머와 함께 정리되도록 ctx 를 넘기면 ctx.after 사용
+   - 소리는 KP.audio, 말은 KP.voice
+   - 조각 치우기는 놀이 타이머(ctx.after)가 아니라 setTimeout — 놀이를 나가면 ctx 타이머가 취소돼 조각이 놀이판에 남고
+     다시 열 때마다 DOM 이 늘었음. 치우기는 소리·말이 없는 뒷정리라 나간 뒤에 돌아도 됨 (ctx 인자는 예전 호출과 맞추려고 남김)
    KP.pfx.press(el) · KP.pfx.burst(host, x, y, kind, n, ctx) · KP.pfx.ring(host, x, y, color, ctx)
    KP.pfx.hearts(host, x, y, n, ctx) · KP.pfx.sound(kind) · KP.pfx.float(host, x, y, html, cls, ms, ctx)
 ===================================================================== */
@@ -23,7 +25,7 @@
      @keyframes pfxRing{from{transform:translate(var(--x),var(--y)) translate(-50%,-50%) scale(.35);opacity:.95}to{transform:translate(var(--x),var(--y)) translate(-50%,-50%) scale(1.35);opacity:0}}
      .pfxF{position:absolute;left:0;top:0;pointer-events:none;z-index:21;transform:translate(var(--x),var(--y)) translate(-50%,-50%)}`
   );
-  const later = (ctx, ms, fn) => (ctx ? ctx.after(ms, fn) : setTimeout(fn, ms));
+  const later = (ctx, ms, fn) => setTimeout(fn, ms);
   const at = (el, x, y) => {
     el.style.setProperty("--x", x + "px");
     el.style.setProperty("--y", y + "px");

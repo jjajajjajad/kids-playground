@@ -655,8 +655,9 @@
       if (has && (speechSynthesis.speaking || speechSynthesis.pending)) return true;
     } catch (e) {}
     if (natSrcs.length) return true;
-    if (el && !el.paused && !el.ended) return true;
-    if (clipAudio && !clipAudio.paused && !clipAudio.ended) return true;
+    // 파일을 못 읽어 멈춘 소리 요소는 '말하는 중'이 아님 — 재생에 실패해도 paused 가 false 로 남는 기기에서 손가락 안내(ui.js)가 20초씩 밀리지 않게
+    if (el && !el.paused && !el.ended && !el.error) return true;
+    if (clipAudio && !clipAudio.paused && !clipAudio.ended && !clipAudio.error) return true;
     return false;
   };
 

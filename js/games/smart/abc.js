@@ -84,6 +84,7 @@ KP.game({
   score: "⭐",
   setup(ctx) {
     const U = KP.u;
+    ctx.desk = KP.clayDesk(ctx, { who: "lion" }); // 점토 책상(글자 카드는 그대로, 바깥만)
     KP.css("abc", `
       .abModes{display:flex;gap:10px;justify-content:center;padding:8px 10px 6px;flex:0 0 auto;flex-wrap:wrap}
       @media (max-width:560px){.abModes{gap:5px;padding:8px 4px 4px;flex-wrap:nowrap}.abMode{font-size:14px !important;padding:3px 9px !important;min-height:64px !important;white-space:nowrap}.abMode .e{display:none}}
@@ -95,6 +96,21 @@ KP.game({
       .abMode.glow{animation:glow 1s ease-in-out 3}
       .abView{flex:1;min-height:0;display:none;flex-direction:column;position:relative}
       .abView.on{display:flex}
+      /* 점토 책상 위: 카드 묶음은 펼친 공책 종이에, 카드·단추는 두께·그림자 */
+      .dkOn .abMode{background:#fff7e3;box-shadow:0 4px 0 #dcc7a2,3px 8px 9px rgba(60,35,15,.25)}
+      .dkOn .abMode.sel{background:#fff;box-shadow:0 0 0 #0000,3px 8px 9px rgba(60,35,15,.25)}
+      .dkOn .abGrid{align-self:center;width:calc(100% - 10px);padding-left:calc(clamp(10px,2vw,22px) - 5px);padding-right:calc(clamp(10px,2vw,22px) - 5px);margin:2px 0 12px;background:#fffdf6;border-radius:22px;padding-top:12px;box-shadow:0 0 0 3px #f3e3c5,0 7px 0 #e2cfae,7px 16px 18px rgba(60,35,15,.3)}
+      .dkOn .abBig,.dkOn .abSpPic,.dkOn .lhAsk{box-shadow:0 6px 0 #e2cfae,6px 13px 15px rgba(60,35,15,.3)}
+      /* 진행 점: 나무 위에서는 노란 점이 묻혀 크림색 띠 위에 */
+      .dkOn .abProg{background:#fff7e3;border-radius:999px;padding:4px 8px;box-shadow:0 2px 0 #e2c9a0,2px 4px 6px rgba(60,35,15,.2)}
+      .dkOn .abProg i{background:#fff}
+      .dkOn .abProg i.on{background:#ffc83d;box-shadow:inset 0 0 0 2px #e39b00}
+      .dkOn .abSlot{background:rgba(255,247,227,.92);border-color:rgba(110,70,30,.4)}
+      .dkOn .abSlot.full{background:#fff;border-color:#fff;box-shadow:0 5px 0 #e2cfae,4px 10px 10px rgba(60,35,15,.28)}
+      .dkOn .abSlot.next{border-color:var(--star)}
+      .dkOn .abTile{box-shadow:0 6px 0 color-mix(in srgb,var(--c) 45%,#fff),5px 12px 12px rgba(60,35,15,.3)}
+      .dkOn .lhO{box-shadow:0 6px 0 #e2cfae,5px 12px 12px rgba(60,35,15,.3)}
+      .dkOn .lhO.hit{box-shadow:0 0 0 5px rgba(255,210,63,.85),5px 12px 12px rgba(60,35,15,.3)}
       .abGrid{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(100px,12vw,130px),1fr));gap:clamp(10px,1.4vw,14px);padding:6px clamp(10px,2vw,22px) 24px;align-content:start}
       .abCard{position:relative;background:#fff;border-radius:24px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 55%,#fff);border:3px solid color-mix(in srgb,var(--c) 30%,#fff);
         animation:itemIn .35s backwards;animation-delay:calc(var(--i)*20ms);font-family:var(--font)}
@@ -217,7 +233,7 @@ KP.game({
     ctx.bLearn = U.btn(KP.ui("learn", "📖") + "배우기", "abMode");
     ctx.bSound = U.btn(KP.ui("listen", "👂") + "소리", "abMode");
     ctx.bQuiz = U.btn(KP.ui("quiz", "❓") + "퀴즈", "abMode");
-    ctx.bSpell = U.btn(KP.ui("puzzle", "🧩") + "단어 만들기", "abMode");
+    ctx.bSpell = U.btn(KP.ui("puzzle", "🧩") + "낱말 만들기", "abMode");
     ctx.bWrite = U.btn(KP.ui("write", "🖊️") + "쓰기", "abMode");
     modes.append(ctx.bLearn, ctx.bSound, ctx.bSpell, ctx.bWrite, ctx.bQuiz);
     ctx.tap(ctx.bSound, () => this.mode(ctx, "sound"));
@@ -302,6 +318,7 @@ KP.game({
     return c + KP.u.josa(ko, "은/는").slice(ko.length);
   },
   start(ctx) {
+    ctx.desk.crowd.reset(); // 정답 직후 나갔다 오면 구석 친구가 만세 그림으로 남던 것(푸는 타이머가 나갈 때 지워짐)
     ctx.round = 0;
     ctx.sSeen = new Set();
     ctx.seen = new Set();
@@ -599,7 +616,7 @@ KP.game({
       KP.voice.en(sw + "!");
       KP.voice.say("글자를 차례대로 골라서 만들어요!", { queue: true });
     };
-    ctx.say("🧩 그림을 보고 단어를 만들어요!", false);
+    ctx.say("🧩 그림을 보고 낱말을 만들어요!", false);
     ctx.instr = "글자를 차례대로 골라요!";
     intro();
     ctx.tap(pic, () => {
@@ -639,7 +656,7 @@ KP.game({
         await ctx.wait(2200);
         if (tk !== ctx.spTok) return;
         const bg = ctx.round % 5 === 0;
-        const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 영어 박사!" : "딩동댕!", quiet: !bg });
+        const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 영어 박사!" : ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][(ctx.round - 1) % 5], quiet: !bg });
         if (ok && ctx.m === "spell" && tk === ctx.spTok) this.spell(ctx);
       });
       tiles.appendChild(t);
@@ -730,7 +747,7 @@ KP.game({
     let pos = 0;
     const mark = () => slotEls.forEach((e, i) => e.classList.toggle("next", i === pos));
     mark();
-    ctx.say("🧩 소리를 듣고 단어를 만들어요!", false);
+    ctx.say("🧩 소리를 듣고 낱말을 만들어요!", false);
     ctx.instr = "소리를 듣고 글자를 골라요!";
     (async () => {
       const ok = await this.blend(ctx, word, slotEls, tk);
@@ -775,7 +792,7 @@ KP.game({
         await ctx.wait(500);
         if (tk !== ctx.spTok) return;
         const bg = ctx.round % 5 === 0;
-        const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 영어 박사!" : "딩동댕!", quiet: !bg });
+        const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 영어 박사!" : ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][(ctx.round - 1) % 5], quiet: !bg });
         if (ok && ctx.m === "spell" && tk === ctx.spTok) this.spell(ctx);
       });
       tiles.appendChild(t);
@@ -906,7 +923,7 @@ KP.game({
         await ctx.wait(1400);
         if (tk !== ctx.spTok) return; // 그새 탭을 바꿨으면 그 화면에서 축하하지 않음
         const bg = ctx.round % 5 === 0;
-        const ok = await ctx.win({ big: bg, msg: bg ? "{부름} ABC 박사!" : "딩동댕!", quiet: !bg });
+        const ok = await ctx.win({ big: bg, msg: bg ? "{부름} ABC 박사!" : ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][(ctx.round - 1) % 5], quiet: !bg });
         if (ok && ctx.m === "quiz" && tk === ctx.spTok) self.quiz(ctx);
       },
     });
@@ -1046,7 +1063,7 @@ KP.game({
         await Promise.all([ctx.wait(1900), said]); // 정답 설명을 끝까지 듣고 칭찬
         if (!ctx._active || tk !== ctx.spTok) return;
         const bg = ctx.round % 5 === 0;
-        const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 소리 박사!" : "딩동댕!", quiet: !bg });
+        const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 소리 박사!" : ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][(ctx.round - 1) % 5], quiet: !bg });
         if (ok && ctx.m === "quiz" && tk === ctx.spTok) self.quiz(ctx);
       },
     });

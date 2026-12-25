@@ -62,7 +62,17 @@ KP.game({
       .lsWood .lsCh:active{transform:translateY(3px) scale(.95,.92)}
       .lsCh .e{font-size:var(--sz)}
       .lsCh span{font-size:clamp(18px,2.4vw,24px);line-height:1.2}
-      .lsYay .e{animation:jumpA .5s 3}
+      /* 들어오기: 그림이 카드 위로 통 / 닿는 순간 꾹 눌렸다 튐 / 틀리면 덤불이 도리도리 */
+      .lsCh .e{animation:lsIn .5s backwards cubic-bezier(.3,.7,.4,1);animation-delay:calc(var(--i)*90ms + 80ms)}
+      @keyframes lsIn{0%{transform:translateY(-55%) scale(.3);opacity:0}55%{transform:translateY(0) scale(1.16,.84);opacity:1}76%{transform:translateY(-10%) scale(.95,1.06)}}
+      .lsCh.lsPk .e{animation:lsSq .34s}
+      @keyframes lsSq{0%{transform:scale(1.2,.74)}45%{transform:translateY(-9%) scale(.92,1.1)}75%{transform:scale(1.05,.95)}}
+      .lsSpk.lsNo .lsBush{animation:lsNo .52s}
+      @keyframes lsNo{20%{transform:rotate(-5deg)}45%{transform:rotate(5deg)}70%{transform:rotate(-3deg)}90%{transform:rotate(2deg)}}
+      .lsSpk.lsNo .lsEye i{animation:none;transform:scaleY(.3)}
+      .lsEye{animation:lsLook 5.2s 1.2s infinite}
+      @keyframes lsLook{0%,58%,100%{transform:none}64%,72%{transform:translateX(-13%)}80%,88%{transform:translateX(13%)}}
+      .lsCh.lsYay .e{animation:jumpA .5s 3}
       .lsCh .lsBub{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--coral);color:#fff;font-size:clamp(18px,2.4vw,24px);padding:4px 12px;border-radius:999px;white-space:nowrap;box-shadow:inset 2px 2px 2px rgba(255,255,255,.4),0 3px 0 rgba(120,30,20,.55);animation:popIn .3s}
     `);
     ctx.top = U.el("div", "lsTop");
@@ -72,6 +82,14 @@ KP.game({
     ctx.body.classList.add("lsWood");
     ctx.body.append(ctx.top, ctx.grid);
     ctx.tap(ctx.spk, () => this.play(ctx));
+    // 보기에 손이 닿는 순간: 그림이 꾹 눌렸다 튀고 통 소리 (고르기·정답과 무관한 꾸밈)
+    ctx.grid.addEventListener("pointerdown", (e) => {
+      const b = e.target.closest && e.target.closest(".lsCh");
+      if (!b || KP.celebrating) return;
+      KP.audio.unlock();
+      U.replay(b, "lsPk");
+      KP.audio.note(KP.audio.SCALE[2 + (+b.style.getPropertyValue("--i") || 0) * 2], { inst: "marimba", dur: 0.14, vol: 0.12 });
+    });
     ctx.round = 0;
   },
   start(ctx) {
@@ -134,7 +152,9 @@ KP.game({
     ctx.grid.style.setProperty("--cp", 2);
     ctx.grid.classList.toggle("three", list.length === 3);
     const cls = hide ? "flat" : Z.cls(list.map((a) => a[0]));
-    ctx.spk.classList.remove("out", "on");
+    ctx.spk.classList.remove("out", "on", "lsNo");
+    U.replay(ctx.spk.querySelector(".lsBush"), "bump"); // 새 친구가 숨는 순간 덤불이 들썩
+    list.forEach((_, i) => ctx.after(i * 90 + 300, () => KP.audio.note(KP.audio.SCALE[i * 2], { inst: "marimba", dur: 0.1, vol: 0.08 })));
     ctx.spk.querySelector(".lsPop").innerHTML = "";
     ctx.grid.classList.toggle("hide", hide);
     ctx.grid.style.setProperty("--szl", ["", "", "clamp(76px,min(16vw,24vh),180px)", "clamp(76px,min(15vw,24vh),180px)", "clamp(70px,min(13vw,22vh),165px)"][list.length]);
@@ -174,6 +194,7 @@ KP.game({
         await ctx.wait(1700);
         await Promise.race([talk, ctx.wait(2500)]);
         const big = ctx.round % 5 === 0;
+        for (let i = 0; big && i < 20 && KP.voice.busy(); i++) await ctx.wait(80); // 큰 축하(칭찬 말이 나옴)만: 끝 소식이 온 뒤에도 소리가 남으면 더 기다림(최대 1.6초) — 축하 말이 "뱀! 쉬이익!" 끝을 잘랐음. 보통 판은 조용한 축하라 기다리지 않음
         const ok = await ctx.win({ big, msg: big ? "{부름} 소리 박사!" : a[1] + "!", quiet: !big });
         if (ok) self.next(ctx);
       },
@@ -182,8 +203,14 @@ KP.game({
     let again = 0;
     btns.forEach((b) => {
       if (!b.dataset.right)
-        b.addEventListener("click", () => {
+        b.addEventListener("click", (e) => {
+          if (KP._ghostTap(e, b)) return; // 축하 화면을 누르던 손가락을 뗀 것 — 새 보기가 저절로 '아니야' 하지 않게 (코어 보기와 같은 검사)
           if (again) ctx.cancel(again);
+          // 덤불 속 친구가 '아니야' 도리도리
+          ctx.spk.classList.remove("on");
+          U.replay(ctx.spk, "lsNo");
+          ctx.cancel(ctx.lsNoT);
+          ctx.lsNoT = ctx.after(800, () => ctx.spk.classList.remove("lsNo"));
           // 3.2초 뒤, 그리고 방금 한 설명("이건 참새예요… 다시 들어 봐요!")이 끝난 뒤에 — 시간만 기다리면 설명 끝이 소리에 잘렸음
           const said = KP.voice.last,
             n = (ctx.lsAgain = (ctx.lsAgain || 0) + 1);

@@ -430,7 +430,7 @@ KP.game({
         A.tone(500, { to: 240, dur: 0.16, vol: 0.12, when: 0.26, type: "sine" }); // 철퍼덕
         A.note(A.SCALE[st.scoops.length + 1], { inst: "marimba", dur: 0.3, vol: 0.26, when: 0.3 });
         // 그 맛이 몇 개째인지 (예전엔 전체 개수라 "바나나 하나"를 담아도 "바나나! 세 개"라고 말함)
-        KP.voice.say(name + "! " + ["", "한", "두", "세", "네", "다섯"][st.scoops.filter((f) => f === i).length] + " 개");
+        KP.voice.say(name + "! " + ["", "하나", "두 개", "세 개", "네 개", "다섯 개"][st.scoops.filter((f) => f === i).length]); // 주문 말("딸기 하나")과 같게
         afterChange();
       });
       return b;
@@ -702,7 +702,7 @@ KP.game({
       const ex = extras();
       if (ex.length) {
         const f = st.scoops[ex[0]];
-        return (order.counts && order.counts[f] ? "너무 많아요! " : FLAVORS[f][0] + "! 안 시켰어요! ") + "톡 눌러서 빼요!";
+        return (order.counts && order.counts[f] ? "너무 많아요! " : FLAVORS[f][0] + "! ") + "톡 눌러서 빼요!";
       }
       if (order.only != null) return null;
       const have = {};
@@ -832,7 +832,10 @@ KP.game({
           KP.toast("🖼️ 내 작품에 저장했어요!");
           KP.voice.say("찰칵! 내 작품에 저장했어요!");
           A.sfx("sticker");
-        } else KP.toast("저장하지 못했어요");
+        } else {
+          KP.toast("저장하지 못했어요. 기기 저장 공간을 확인해 주세요.");
+          KP.voice.say("앗, 저장이 안 됐어요. 다시 눌러 볼까요?");
+        }
       }
       delete bPic.dataset.busy;
     });

@@ -67,7 +67,7 @@ KP.game({
       /* 단추 (무대 위 왼쪽 위) */
       .bnCtl{position:absolute;left:10px;top:10px;display:flex;gap:6px;z-index:7;pointer-events:none;flex-wrap:wrap;max-width:calc(100% - 100px)}
       .bnGrp{display:flex;gap:4px;background:rgba(255,248,235,.82);border-radius:40px;padding:4px;pointer-events:auto;box-shadow:0 3px 0 rgba(90,40,20,.25)}
-      .bnB{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(120,70,30,.25);font-size:27px;display:flex;align-items:center;justify-content:center}
+      .bnB{width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(120,70,30,.25);font-size:31px;display:flex;align-items:center;justify-content:center}
       .bnB.sel{background:var(--sun);box-shadow:0 4px 0 #d9a000}
       .bnEar{position:absolute;right:12px;top:10px;width:72px;height:72px;font-size:38px;border-radius:50%;background:#ffe0f0;box-shadow:0 6px 0 #e79cbf;z-index:7;display:flex;align-items:center;justify-content:center}
       .bnEar.go{animation:bnPulse 1s ease-in-out infinite}
@@ -92,12 +92,12 @@ KP.game({
         .bnBench{max-width:calc(3 * clamp(70px,19vw,104px) + 2 * 12px + 30px);gap:10px 12px}
       }
       @media (orientation:portrait) and (min-width:700px){.bnBench{max-width:none}}
-      @media (max-width:430px){.bnB{width:44px;height:44px;font-size:23px}.bnEar{width:64px;height:64px;font-size:33px}}
+      @media (max-width:430px){.bnB{width:50px;height:50px;font-size:26px}.bnEar{width:64px;height:64px;font-size:33px}}
       @media (orientation:landscape) and (max-height:520px){
         .bnWrap{flex-direction:row;padding:0 10px 8px}
         .bnBench{flex-direction:row;width:calc(2*72px + 34px);gap:8px;align-content:center;padding:6px;align-self:stretch}
         .bnCard{width:72px;height:72px;border-radius:20px}
-        .bnB{width:44px;height:44px;font-size:23px}
+        .bnB{width:50px;height:50px;font-size:26px}
       }
     `);
 
@@ -416,6 +416,19 @@ KP.game({
     const occupant = (i) => PLAYERS.find((p) => where[p.id] === i);
     const key = () => PLAYERS.filter((p) => where[p.id] != null).map((p) => p.id).join(",") + "|" + mood + "|" + tempo;
 
+    // 빈 무대를 콕 눌러도 반응: 빈 자리가 반짝이고, 기다리는 친구들이 폴짝 (누를 것을 알려 줌)
+    // 폴짝·집는 순간 멈춤·연타 막기는 공용 KP.poke(js/games/_shared/poke.js)
+    KP.poke(ctx, room, {
+      skip: ".bnHit,.bnGrp,.bnEar,button",
+      grab: ".bnCard",
+      unlock: false,
+      lift: 18,
+      step: 60,
+      bump: () => spots.forEach((s, i) => !occupant(i) && U.replay(s.el, "ask")),
+      hop: () => PLAYERS.map((p) => (where[p.id] == null ? cards[p.id] : null)),
+      ok: (c, i) => where[PLAYERS[i].id] == null,
+    });
+
     function tapped(id) {
       if (where[id] != null) return unplace(id);
       const free = spots.findIndex((s, i) => !occupant(i));
@@ -678,7 +691,7 @@ KP.game({
         onSlow: () => {
           if (!ctx._active || st !== s) return;
           KP.store.set("band:flat", { t: Date.now() });
-          KP.toast("기기가 바빠서 그림으로 바꿨어요");
+          KP.toast("조금 느려서 그림으로 바꿨어요");
           rebuild();
         },
       };
@@ -1055,7 +1068,7 @@ KP.game({
       const sess = ctx._session;
       PLAYERS.forEach((p) => dolls[p.id] && dolls[p.id].act && dolls[p.id].act.happy());
       ctx.noStar(); // 맞힐 것이 없는 자유 합주 → 열쇠 별 없음 (축하·단계는 그대로)
-      const ok = await ctx.win(U.pick([{ msg: "멋진 합주예요!", say: "멋진 연주예요!" }, { msg: "{부름} 최고!" }]));
+      const ok = await ctx.win(U.pick([{ msg: "멋진 연주예요!" }, { msg: "{부름} 최고!" }]));
       if (sess !== ctx._session) return;
       winning = false;
       muted = false;

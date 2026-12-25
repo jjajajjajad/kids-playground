@@ -85,8 +85,11 @@ KP.game({
         .dcPal{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;align-content:safe center;justify-items:center;
           overflow-x:hidden;overflow-y:auto;max-height:100%;padding:10px 8px;gap:12px;width:clamp(160px,15vw,180px)}
         .dcSep{width:auto;height:3px;margin:2px 8px;grid-column:1/-1;background:repeating-linear-gradient(90deg,#c9d2e6 0 6px,transparent 6px 11px)}
-        .dcEmpty{grid-column:1/-1;flex-direction:column;text-align:center;padding:10px 8px;max-width:none}
-        .dcEmpty .e{font-size:34px}
+        .dcEmpty{grid-column:1/-1;flex-direction:column;text-align:center;padding:10px 8px 12px;max-width:none;font-size:16px;line-height:1.3;color:var(--ink);word-break:keep-all}
+        .dcEmpty .e{font-size:46px}
+        /* 글을 못 읽어도 알아보게: 단추는 그림 크게 + 글 17px (2026-12-25 — 글 13.5px·단추 그림 24px 이 작았음) */
+        .dcEmpty button{flex-direction:column;gap:2px;font-size:17px;padding:8px 14px 10px;min-width:124px;border-radius:20px}
+        .dcEmpty button .e{font-size:40px}
         .dcActs{flex-direction:column;justify-content:center}
         .dcB{min-width:104px;flex:0 0 auto;max-width:none;min-height:84px;font-size:15px}
         .dcB .e{font-size:36px}
@@ -109,6 +112,44 @@ KP.game({
         .dcB .e{font-size:28px}
         .dcB.main{flex:0 1 96px;max-width:none;min-height:64px}
       }
+      /* ---- 점토 물감 탁자 (2026-12-25 4차): 종이·물감 자국은 그대로, 바깥만 — 나무 탁자, 탁자에 놓인 종이 그림자, 점토 단추, 붓·물감 튜브, 구경하는 친구 ---- */
+      .stage.dcOn{background:#d99a66 url(assets/play-clay/table/wood-more.webp) 50% 0/cover}
+      .dcOn .dcPaper{box-shadow:0 0 0 3px #fff,0 6px 0 3px #e6d6b8,9px 20px 18px rgba(60,35,15,.36)}
+      .dcOn .dcPaper.folding{box-shadow:none}
+      .dcOn .dcSw{box-shadow:0 4px 0 rgba(90,50,20,.34),3px 9px 7px rgba(60,35,15,.3)}
+      .dcOn .dcSw.sel{box-shadow:0 0 0 4px var(--ink),0 4px 0 rgba(90,50,20,.34),3px 9px 7px rgba(60,35,15,.3)}
+      .dcOn .dcSep{background:repeating-linear-gradient(#8a5a34 0 6px,transparent 6px 11px)}
+      .dcOn .dcB{background:#fffaf0;box-shadow:0 6px 0 #d6bd92,4px 11px 10px rgba(60,35,15,.28)}
+      .dcOn .dcB:active{transform:translateY(4px) scale(.95);box-shadow:0 2px 0 #d6bd92,2px 4px 5px rgba(60,35,15,.28)}
+      .dcOn .dcB.main{background:var(--cat);box-shadow:0 6px 0 color-mix(in srgb,var(--cat) 60%,#000),4px 11px 10px rgba(60,35,15,.28)}
+      .dcOn .dcEmpty{background:#fff7e3;box-shadow:0 5px 0 #d6bd92,4px 10px 9px rgba(60,35,15,.24)}
+      .dcFr,.dcProp{display:none;grid-area:acts;justify-self:center;pointer-events:none;position:relative}
+      @media (orientation:landscape) and (min-height:500px){.dcOn .dcSep{background:repeating-linear-gradient(90deg,#8a5a34 0 6px,transparent 6px 11px)}}
+      @media (orientation:landscape) and (max-height:500px){.dcOn .dcSep{background:repeating-linear-gradient(90deg,#8a5a34 0 6px,transparent 6px 11px)}.dcOn .dcEmpty{background:none;box-shadow:none}}
+      @media (max-aspect-ratio:1/1){.dcOn .dcEmpty{background:none;box-shadow:none}}
+      /* 단추 줄 위아래 빈 자리가 넉넉한 화면(태블릿 가로)에서만: 위에 구경하는 돼지, 아래에 붓과 물감 튜브 */
+      @media (orientation:landscape) and (min-height:760px){
+        .dcFr{display:block;align-self:start;--fs:11.5vh;width:var(--fs);height:calc(var(--fs) * .86);overflow:hidden;pointer-events:auto}
+        .dcProp{display:block;align-self:end;width:13vh;height:10vh}
+      }
+      .dcFr span{position:absolute;left:-50%;top:-30%;width:200%;height:calc(var(--fs) * 2);transform-origin:50% 60%;animation:dcBr 3.8s ease-in-out infinite}
+      .dcFr img{position:absolute;inset:0;width:100%;height:100%}
+      .dcFr img.hp,.dcFr.yay img{visibility:hidden}
+      .dcFr.yay img.hp{visibility:visible}
+      .dcFr.yay span{animation:dcYay .5s ease-in-out 4}
+      .dcFr.tap span{animation:dcYay .4s ease-in-out 1}
+      @keyframes dcBr{50%{transform:translateY(-1.2%) scale(1.012,1.022)}}
+      @keyframes dcYay{0%,100%{transform:translateY(3%) scale(1.04,.96)}50%{transform:translateY(-5%) scale(.97,1.04)}}
+      .dcProp img{position:absolute;height:100%;width:auto}
+      .dcProp img:first-child{left:4%;top:0;transform:rotate(-58deg)}
+      .dcProp img:last-child{right:6%;top:8%;height:84%;transform:rotate(38deg)}
+      .dcProp::after{content:"";position:absolute;z-index:-1;left:6%;right:0;bottom:2%;height:34%;background:radial-gradient(closest-side,rgba(60,35,15,.34),rgba(60,35,15,0))}
+      @media (prefers-reduced-motion:reduce){.dcFr span{animation:none}}
+      /* 저장했을 때: 책상 아래에서 친구가 크게 올라와 만세 — 폰에도 나옴. 누르는 것을 막지 않고(pointer-events 없음) 2초 뒤 내려감 */
+      .dcBig{position:absolute;z-index:6;left:50%;bottom:0;width:min(40vh,46vw,300px);aspect-ratio:1;margin-left:calc(min(40vh,46vw,300px) / -2);pointer-events:none;visibility:hidden}
+      .dcBig img{position:absolute;inset:0;width:100%;height:100%}
+      .dcBig.on{visibility:visible;animation:dcBig 2.1s ease-in-out both}
+      @keyframes dcBig{0%{transform:translateY(112%)}15%{transform:translateY(12%) scale(.97,1.05)}26%{transform:translateY(22%) scale(1.05,.95)}38%{transform:translateY(11%)}50%{transform:translateY(21%) scale(1.04,.96)}62%{transform:translateY(13%)}82%{transform:translateY(17%)}100%{transform:translateY(112%)}}
     `);
 
     /* ---------- 화면 ---------- */
@@ -128,6 +169,34 @@ KP.game({
     const acts = U.el("div", "dcActs");
     W0.append(boardCell, pal, acts);
     ctx.body.appendChild(W0);
+    /* 점토 물감 탁자 + 구경하는 돼지 + 붓·튜브 (종이·저장과는 무관한 꾸밈) */
+    ctx.stage.classList.add("dcOn");
+    const fr = U.el("div", "dcFr", '<span><img src="assets/clay/pose/pig-stand.webp" alt="" draggable="false"><img class="hp" src="assets/clay/pose/pig-happy.webp" alt="" draggable="false"></span>');
+    const prop = U.el("div", "dcProp", '<img src="assets/play-clay/paint/brush.png" alt="" draggable="false"><img src="assets/play-clay/paint/tube.png" alt="" draggable="false">');
+    W0.append(fr, prop);
+    let frT = 0;
+    const cheer = (ms) => {
+      fr.classList.remove("tap");
+      fr.classList.add("yay");
+      ctx.cancel(frT);
+      frT = ctx.after(ms || 2000, () => fr.classList.remove("yay"));
+    };
+    /* 저장했을 때 크게 올라와 만세하는 친구 (검사에서 더함: 구석 친구가 작고 폰에는 없어서) */
+    const bigFr = U.el("div", "dcBig", '<img src="assets/clay/pose/pig-happy.webp" alt="" draggable="false">');
+    ctx.stage.appendChild(bigFr);
+    let bigT = 0;
+    const bigYay = () => {
+      U.replay(bigFr, "on");
+      ctx.cancel(bigT);
+      bigT = ctx.after(2200, () => bigFr.classList.remove("on"));
+    };
+    /* 저장 직후 나가면 만세를 푸는 타이머가 지워져 '만세' 그림으로 남던 것 → 들어올 때 되돌림 */
+    ctx.frReset = () => (fr.classList.remove("yay", "tap"), bigFr.classList.remove("on"));
+    ctx.fast(fr, () => {
+      if (fr.classList.contains("yay")) return;
+      U.replay(fr, "tap");
+      A.sfx("boing");
+    });
     const pg = paperCv.getContext("2d"),
       ig = inkCv.getContext("2d"),
       gg = glossCv.getContext("2d");
@@ -579,7 +648,7 @@ KP.game({
       const sess = ctx._session;
       ctx.hint(null);
       A.sfx("slide");
-      ctx.say("살살 펼쳐 볼까요?");
+      const soft = ctx.say("살살 펼쳐 볼까요?");
       flap.classList.remove("shut");
       shade.classList.remove("on");
       await ctx.wait(500);
@@ -589,12 +658,14 @@ KP.game({
       here.classList.add("off");
       await ctx.wait(420);
       cleanupFlap(flap);
+      await Promise.race([soft, ctx.wait(900)]); // "살살 펼쳐 볼까요?" 를 다 말한 뒤에 결과 말 (0.9초 만에 잘렸음, 길어도 0.9초 더)
       if (!ctx._active || ctx._session !== sess) return;
       st.busy = false;
       touch();
       A.sfx("sparkle");
+      cheer(2000);
       bFly.classList.toggle("hide", st.fly);
-      const msg = U.pick(["우와, 나비가 됐어요!", "와, 양쪽이 똑같아요!", "우와, 멋진 무늬가 찍혔어요!"]);
+      const msg = U.pick((st.fly ? ["우와, 나비가 됐어요!"] : []).concat(["와, 양쪽이 똑같아요!", "우와, 멋진 무늬가 찍혔어요!"])); // 나비를 만들기 전에는 "나비가 됐어요" 를 빼 둠(바로 뒤에 "나비 만들기를 누르면…" 이 이어져 어긋남)
       ctx.say(msg);
       ctx.round = (ctx.round || 0) + 1;
       // 열쇠 별: 지난 접기 뒤로 물감을 3번 이상 올렸을 때만 (방울 하나 + 접기 반복으로 별 모으기 방지)
@@ -779,7 +850,7 @@ KP.game({
       const ok = await KP.db.put("art", { id: KP.newId(), kind: "decal", img, t: Date.now(), date: KP.gate.monthDay() });
       delete bSave.dataset.busy;
       if (ok === false) {
-        KP.toast("저장하지 못했어요. 기기 저장공간을 확인해 주세요");
+        KP.toast("저장하지 못했어요. 기기 저장 공간을 확인해 주세요.");
         ctx.miss(bSave, "앗, 저장이 안 됐어요. 다시 눌러 볼까요?", { soft: true });
         return;
       }
@@ -790,6 +861,8 @@ KP.game({
       flyAway(img);
       KP.toast("🖼️ 내 작품에 저장했어요!");
       A.sfx("sticker");
+      cheer(2000);
+      bigYay();
       ctx.say("내 작품에 저장했어요! 새 종이에 또 해 볼까요?");
       ctx.hint(() => bNew, "새 종이를 꾹 눌러요!");
     }
@@ -876,7 +949,7 @@ KP.game({
         pal.appendChild(box);
         ctx.goLab = go;
       } else ctx.goLab = null;
-      mine.forEach((m) => all.push({ hex: m.hex, n: m.n || "내 물감", mine: true }));
+      mine.forEach((m) => all.push({ hex: m.hex, n: m.n || "물감", mine: true }));
       base.forEach((b) => all.push({ hex: b.hex, n: b.n }));
       if (!st.color || !all.some((c) => c.hex === st.color)) st.color = all[0].hex;
       all.forEach((c, i) => {
@@ -902,6 +975,7 @@ KP.game({
   },
 
   start(ctx) {
+    ctx.frReset();
     const st = ctx.st;
     const nMine = ctx.renderPal();
     // 접는 움직임 중(st.flap 이 아직 없을 때) 나가도 날개가 남아 오른쪽을 가리지 않게 화면에서 직접 찾아 치움

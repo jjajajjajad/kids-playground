@@ -98,6 +98,16 @@ KP.game({
       }
     `);
     ctx.tb = KP.clayTable(ctx, { skin: "add", who: "elephant" });
+    // 친구를 콕 누르면 폴짝 + 소리 (꾸밈뿐 — 정답·단계와 무관). 친구 그림은 손가락을 받지 않아 무대에서 자리를 재어 봄
+    ctx.stage.addEventListener("pointerdown", (e) => {
+      if (KP.celebrating || (e.target.closest && e.target.closest("button,.choice,.item"))) return;
+      const r = ctx.tb.el.getBoundingClientRect(),
+        now = performance.now();
+      if (e.clientX < r.left + r.width * 0.1 || e.clientX > r.right - r.width * 0.1 || e.clientY < r.top || e.clientY > r.bottom || now - (ctx.pokeAt || 0) < 320) return;
+      ctx.pokeAt = now;
+      ctx.tb.hop();
+      KP.audio.sfx("boing");
+    });
     ctx.tb.el.classList.add("adF");
     ctx.wrap = U.el("div", "adWrap");
     ctx.eq = U.el("div", "adEq");
@@ -421,7 +431,7 @@ KP.game({
         } else {
           if (q.kind === "add") self.join(ctx, things, live);
           else things.forEach((x, i) => ctx.after(i * 70, () => live() && U.replay(x, "jump")));
-          said = KP.voice.say(U.NAT[q.ans] + "! 딩동댕!");
+          said = KP.voice.say(U.NAT[q.ans] + "! " + ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][ctx.round % 5]); // 칭찬 돌려 쓰기(모두 녹음된 말)
         }
         ctx.score.add();
         ctx.round++;
@@ -429,7 +439,7 @@ KP.game({
         await Promise.all([fun, said]); // 정답 말을 끝까지 듣고 칭찬
         if (!live()) return;
         const big = ctx.round % 5 === 0;
-        const ok = await ctx.win({ big, msg: big ? "{부름} 더하기 박사!" : "딩동댕!", quiet: !big });
+        const ok = await ctx.win({ big, msg: big ? "{부름} 더하기 박사!" : ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][(ctx.round - 1) % 5], quiet: !big });
         if (ok) self.next(ctx);
       },
     });

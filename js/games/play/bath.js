@@ -72,6 +72,8 @@ KP.game({
     ctx.F = { x: 0, y: 0, w: 1, h: 1 };
     ctx.S = KP.care.surface(ctx, scene, { frame: () => ctx.F });
     ctx.S.radius = 0.1;
+    // 욕실 벽·욕조를 눌러도 반응 (씻기는 동안은 문지르기가, 방울·오리는 스스로 반응)
+    KP.toy.poke(ctx, scene, { skip: "[data-next],.ba-duck,.kc-tb,.kc-ask,.kc-seq", off: () => ctx.S.on });
     // 오리: 누르면 꽥! (언제든)
     ctx.fast(ctx.duck, () => {
       const A = KP.audio;
@@ -207,6 +209,9 @@ KP.game({
   stop(ctx) {
     ctx.token++;
     this.dropStage(ctx);
+    // 나갈 때 큰 캔버스(문지르기 판·표면 판)를 놓아 줌 — 다시 들어오면 새로 잡음
+    if (ctx.S) ctx.S.release();
+    if (ctx.skinCv) ctx.skinCv.width = ctx.skinCv.height = 1;
   },
 
   /** 인형 모양 떠 내기: 화면에 그려진 인형(3D 캔버스 또는 그림)의 알파 − 앞가림(욕조 앞벽·물) → 틀(F) 크기의 작은 캔버스 */

@@ -21,7 +21,15 @@ KP.game({
     KP.css("peekaboo", `
       .pk-stage{flex:1;min-height:0;position:relative;margin:0 12px 12px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);touch-action:none;
         background:#8fae3c url(assets/zoo-bg/bg-D-farm.jpg) 50% 30%/cover no-repeat;display:flex;align-items:center;justify-content:center}
-      .pk-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;row-gap:calc(var(--hs)*.16);padding:var(--pt,10px) 0 0}
+      .pk-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;row-gap:calc(var(--hs)*.16);padding:var(--pt,10px) 0 0;position:relative;z-index:1}
+      /* 폰 세로처럼 긴 화면: 집 아래·옆의 빈 풀밭에 꽃·풀·나비 (있는 점토 그림, 눌러도 놀이와는 상관없이 폴짝만) */
+      .pk-deco{position:absolute;pointer-events:none;-webkit-user-drag:none;display:block;height:auto;filter:drop-shadow(0 4px 3px rgba(40,50,10,.32));transform-origin:50% 100%}
+      .pk-deco[hidden]{display:none}
+      .pk-deco.sway{animation:pkSway 4.6s ease-in-out infinite}
+      .pk-deco.fly{animation:pkFly 7s ease-in-out infinite;filter:drop-shadow(0 10px 4px rgba(40,50,10,.22))}
+      @keyframes pkSway{50%{transform:rotate(3deg)}}
+      @keyframes pkFly{0%,100%{transform:translate(0,0) rotate(-6deg)}30%{transform:translate(26px,-16px) rotate(8deg)}65%{transform:translate(-10px,-28px) rotate(-4deg)}}
+      @media (prefers-reduced-motion:reduce){.pk-deco{animation:none!important}}
       .pk-house{position:relative;width:var(--hs);height:calc(var(--hs)*1.391);cursor:pointer;border-radius:24px}
       .pk-house img{pointer-events:none;-webkit-user-drag:none;display:block}
       /* 앞뒤 순서: 그림자 → 지붕 뒤 친구 → 방·방 안 친구 → 집 → 문 → 문밖 친구 → 이름표 */
@@ -96,12 +104,26 @@ KP.game({
     const row = U.el("div", "pk-row");
     const ask = U.el("div", "pk-ask hide");
     stage.append(ask, row);
+    // 빈 풀밭 꾸밈 (긴 화면에서만 보임 — ctx.size 가 자리·크기를 정함)
+    const deco = ["sunflower", "tulip", "blossom", "grass", "grass", "butterfly", "tulip", "sunflower"].map((k, i) => {
+      const im = U.el("img", "pk-deco" + (k === "butterfly" ? " fly" : k === "grass" ? "" : " sway"));
+      im.alt = "";
+      im.draggable = false;
+      im.hidden = true;
+      im.style.animationDelay = -i * 0.9 + "s";
+      im.src = k === "grass" ? "assets/fruit/grass.webp" : "assets/clay/" + k + ".webp";
+      im.addEventListener("error", () => im.remove());
+      stage.insertBefore(im, row);
+      return im;
+    });
     ctx.body.appendChild(stage);
+    // 풀밭·하늘을 눌러도 반응 (집은 스스로 반응). 빈 곳을 거듭 누르면 아직 닫힌 집이 살짝 흔들림
+    KP.toy.poke(ctx, stage, { skip: ".pk-house,.pk-ask", friends: () => deco.filter((d) => !d.hidden), nudge: () => [...row.querySelectorAll(".pk-house:not(.open)")] });
     Object.assign(ctx, { stage, row, ask });
     // [온몸 인형(assets/blocks/f-*-cheer) 또는 점토 얼굴(assets/clay), 이름, 울음소리]
     ctx.ANIMALS = [
       ["dog", "강아지", "멍멍"], ["cat", "고양이", "야옹"], ["pig", "돼지", "꿀꿀"], ["cow-face", "소", "음메"], ["front-facing-baby-chick", "병아리", "삐약삐약"], ["frog", "개구리", "개굴개굴"],
-      ["lion", "사자", "어흥"], ["monkey-face", "원숭이", "우끼끼"], ["ewe", "양", "매에"], ["horse-face", "말", "히히힝"], ["rabbit", "토끼", "깡총깡총"], ["bear", "곰", "크앙"], ["chicken", "닭", "꼬끼오"], ["duck", "오리", "꽥꽥"],
+      ["lion", "사자", "어흥"], ["monkey-face", "원숭이", "우끼끼"], ["ewe", "양", "매에"], ["horse-face", "말", "히히힝"], ["rabbit", "토끼", "깡충깡충"], ["bear", "곰", "크앙"], ["chicken", "닭", "꼬끼오"], ["duck", "오리", "꽥꽥"],
     ];
     const BODY = ["dog", "cat", "pig", "lion", "rabbit", "bear"],
       FEET = ["front-facing-baby-chick", "duck"]; // 발이 있는 얼굴 그림 → 풀숲을 안 놓음
@@ -123,6 +145,28 @@ KP.game({
       row.style.setProperty("--pt", Math.round(top - 6 + (H - top) * 0.05) + "px");
       row.style.columnGap = gap + "px";
       row.style.width = Math.ceil(perRow * (hs + gap)) + "px";
+      // 꾸밈: 집 묶음은 가운데에 놓이므로 아래 빈 띠 높이 = (판 높이 − 집 묶음 높이)/2. 띠가 넉넉한 긴 화면에서만
+      const rows = Math.ceil(n / perRow),
+        pt = Math.round(top - 6 + (H - top) * 0.05),
+        rowH = pt + rows * hs * 1.391 + (rows - 1) * hs * 0.16,
+        band = (H - rowH) / 2,
+        tall = H > W * 1.2 && band >= 64;
+      const s = U.clamp(band * 0.6, 40, 92);
+      const odd = perRow === 2 && n % 2 === 1; // 마지막 줄에 집이 하나 → 그 양옆도 비어 있음
+      const sideY = band + hs * 0.2, sideS = U.clamp(hs * 0.42, 40, 84), sideOk = odd && (W - hs) / 2 > sideS * 1.25;
+      // [왼쪽(판 너비 비율, 음수면 오른쪽에서), 바닥에서(px), 너비(px), 보이기]
+      const P = [
+        [0.06, band * 0.2, s * 1.05, tall], [-0.08, band * 0.26, s * 0.8, tall], [0.42, band * 0.1, s * 0.55, tall], [0.25, band * 0.34, s * 0.7, tall], [-0.3, band * 0.08, s * 0.6, tall],
+        [0.66, band * 0.5, s * 0.55, tall], [0.05, sideY, sideS * 0.85, tall && sideOk], [-0.05, sideY, sideS, tall && sideOk],
+      ];
+      deco.forEach((d, i) => {
+        const [x, b, w, on] = P[i];
+        d.hidden = !on;
+        if (!on) return;
+        d.style.width = Math.round(w) + "px";
+        d.style.left = x >= 0 ? Math.round(W * x) + "px" : Math.round(W * (1 + x) - w) + "px";
+        d.style.bottom = Math.round(b) + "px";
+      });
     };
     addEventListener("resize", () => ctx._active && ctx.row.children.length && ctx.size(ctx.row.children.length));
     ctx.creak = () => {

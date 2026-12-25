@@ -68,6 +68,8 @@ KP.game({
     const sign = U.el("div", "cp-sign", '<div class="cp-mini"></div><div class="cp-name"></div><div class="cp-dots"></div>');
     field.appendChild(sign);
     ctx.body.appendChild(field);
+    // 하늘·곰돌이를 눌러도 반응 (풍선은 스스로 반응 — 누름이 여기까지 안 옴)
+    KP.toy.poke(ctx, field, { friends: () => [bear] });
     ctx.field = field;
     ctx.sign = sign;
     const dots = U.$(".cp-dots", sign);
@@ -178,7 +180,7 @@ KP.game({
           const big = ctx.round % 4 === 0;
           ctx.after(150, () => ctx.lift(ctx.target));
           await ctx.wait(1250); // 둥실 떠오르는 모습을 보고 나서 축하
-          const ok = await ctx.win({ big, msg: big ? "{부름} 색깔 박사!" : ctx.target[0] + " 풍선 다섯 개!" });
+          const ok = await ctx.win({ big, msg: big ? "{부름} 색깔 박사!" : ctx.target[0] + " 풍선 다섯 개!", say: big ? "" : U.pick(["", "", "우와! ", "멋져요! "]) + ctx.target[0] + " 풍선 다섯 개!" }); // 칭찬 돌려 쓰기: 말에만 앞말을 붙임(녹음된 문장, 화면 글자는 폰에서 두 줄이 되어 그대로)
           if (ok) this.nextColor(ctx);
         } else {
           bear.cheer(ctx, 700);

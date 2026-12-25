@@ -1,7 +1,8 @@
 /* 과일 받기·풍선 놀이가 함께 쓰는 점토 도구 (2026-12-25)
    - KP.toy.paint(img, [색, 밝은색, 어두운색]) : 크림색 점토 풍선(assets/balloon/balloon.webp)을 물들여 img 에 넣음.
      색마다 한 번만 만들어 두고(작은 그림 주소) 다음부터는 같은 그림을 다시 씀. 몸통 가운데 밝기 = 준 색 그대로
-   - KP.toy.friend("bear") : 앉아 있는 점토 친구(assets/blocks/f-*). 숨쉬고 깜빡임. 돌려주는 요소에 .cheer(ms) */
+   - KP.toy.friend("bear") : 앉아 있는 점토 친구(assets/blocks/f-*). 숨쉬고 깜빡임. 돌려주는 요소에 .cheer(ms)
+   - KP.toy.poke(ctx, 놀이판, {skip, friends, nudge, off}) : 빈 곳을 눌러도 작은 고리·톡 소리, 친구를 누르면 폴짝 (놀이 폴더 여러 놀이가 함께 씀) */
 "use strict";
 (function () {
   const U = KP.u;
@@ -24,6 +25,28 @@
     .ty-lid::after{content:"";position:absolute;left:12%;right:12%;top:20%;height:52%;box-sizing:border-box;border-radius:50%;border-bottom:calc(var(--fs)*.013) solid #3a2216}
     @keyframes ty-blink{0%{opacity:0}94%{opacity:1}97.5%{opacity:0}}
     @media (prefers-reduced-motion:reduce){.ty-in,.ty-lid{animation:none}}
+    /* 빈 곳 콕(KP.toy.poke): 낱개 속성(scale·rotate)만 움직여서, transform 으로 자리 잡은 물건에도 그대로 얹힘 */
+    .ty-pkHop{animation:ty-pkHop .42s cubic-bezier(.3,.6,.4,1)}
+    .ty-pkHop2{animation:ty-pkHop2 .42s cubic-bezier(.3,.6,.4,1)}
+    @keyframes ty-pkHop{0%{scale:1.1 .9}40%{scale:.95 1.07;translate:0 -6%}75%{scale:1.05 .95}}
+    @keyframes ty-pkHop2{0%{scale:1.1 .9}40%{scale:.95 1.07;translate:0 -6%}75%{scale:1.05 .95}}
+    .ty-pkNud{animation:ty-pkNud .5s ease-in-out}
+    .ty-pkNud2{animation:ty-pkNud2 .5s ease-in-out}
+    @keyframes ty-pkNud{20%{rotate:-7deg;scale:1.08}50%{rotate:6deg;scale:1.1}80%{rotate:-3deg}}
+    @keyframes ty-pkNud2{20%{rotate:-7deg;scale:1.08}50%{rotate:6deg;scale:1.1}80%{rotate:-3deg}}
+    /* 옛 아이패드(iOS 14.5 미만)는 낱개 속성(scale·rotate)을 모름 → transform 으로 같은 움직임(T), 이미 transform 으로 자리 잡은 물건은 밝기만 깜빡(F) */
+    .ty-pkHopT{animation:ty-pkHopT .42s cubic-bezier(.3,.6,.4,1)}
+    .ty-pkHopT2{animation:ty-pkHopT2 .42s cubic-bezier(.3,.6,.4,1)}
+    @keyframes ty-pkHopT{0%{transform:scale(1.1,.9)}40%{transform:translateY(-6%) scale(.95,1.07)}75%{transform:scale(1.05,.95)}}
+    @keyframes ty-pkHopT2{0%{transform:scale(1.1,.9)}40%{transform:translateY(-6%) scale(.95,1.07)}75%{transform:scale(1.05,.95)}}
+    .ty-pkNudT{animation:ty-pkNudT .5s ease-in-out}
+    .ty-pkNudT2{animation:ty-pkNudT2 .5s ease-in-out}
+    @keyframes ty-pkNudT{20%{transform:rotate(-7deg) scale(1.08)}50%{transform:rotate(6deg) scale(1.1)}80%{transform:rotate(-3deg)}}
+    @keyframes ty-pkNudT2{20%{transform:rotate(-7deg) scale(1.08)}50%{transform:rotate(6deg) scale(1.1)}80%{transform:rotate(-3deg)}}
+    .ty-pkHopF,.ty-pkNudF{animation:ty-pkF .45s ease-in-out}
+    .ty-pkHopF2,.ty-pkNudF2{animation:ty-pkF2 .45s ease-in-out}
+    @keyframes ty-pkF{30%{filter:brightness(1.3)}60%{filter:brightness(.92)}}
+    @keyframes ty-pkF2{30%{filter:brightness(1.3)}60%{filter:brightness(.92)}}
   `);
 
   /* ---------- 풍선 물들이기 ---------- */
@@ -86,6 +109,27 @@
     bear: [125, 217, 131, 20, "#b77450", "#a46443"], cat: [127, 220, 156, 18, "#f9cd78", "#f3c670"], dog: [128, 219, 133, 20, "#eb9d60", "#d88d4e"],
     lion: [129, 216, 137, 19, "#fcbf4b", "#f9b53b"], pig: [121, 222, 155, 17, "#f5aaa3", "#f2a4a2"], rabbit: [125, 214, 159, 18, "#f3dbca", "#ebd6c5"],
   };
+  // 이름만 다른 움직임 두 개를 번갈아 → 크기를 다시 재지 않고 처음부터. 끝나면 떼어 그 물건의 원래 움직임(둥실·숨쉬기)이 돌아오게
+  let pkN = 0;
+  // 낱개 속성(scale·rotate)을 아는 브라우저인가. 시험할 때는 KP.toy._solo = false 로 옛 기기 흉내
+  const SOLO = () => (KP.toy._solo != null ? KP.toy._solo : !!(window.CSS && CSS.supports && CSS.supports("scale", "1.1") && CSS.supports("rotate", "5deg")));
+  const PK = ["", "2", "T", "T2", "F", "F2"];
+  const again = (el, a0) => {
+    let a = a0;
+    if (!SOLO()) {
+      // transform 으로 자리 잡은 물건에 transform 움직임을 얹으면 자리가 튐 → 그런 물건은 밝기만
+      let tf = "none";
+      try {
+        tf = getComputedStyle(el).transform || "none";
+      } catch (e) {}
+      const has = (k) => el.classList.contains(a0 + k) || el.classList.contains(a0 + k + "2");
+      a = a0 + (has("T") ? "T" : has("F") ? "F" : tf === "none" || tf === "matrix(1, 0, 0, 1, 0, 0)" ? "T" : "F");
+    }
+    const c = pkN++ % 2 ? a + "2" : a;
+    el.classList.remove(...PK.map((k) => a0 + k));
+    el.classList.add(c);
+    setTimeout(() => el.classList.remove(c), 560); // 소리 없는 뒷정리라 놀이를 나가도 끝까지 (ctx.after 는 나가면 취소 → 이름표가 남아 원래 움직임이 멈춤)
+  };
   KP.toy = {
     tint,
     paint(img, col) {
@@ -120,6 +164,60 @@
       /** 다시 들어올 때: 웃다가 멈춘 얼굴을 원래대로 */
       el.calm = () => (n++, el.classList.remove("on", "on2"));
       return el;
+    },
+    /** 빈 곳·친구를 콕 눌러도 반응이 있게 (2026-12-25 깊은 검토: 만 3세는 아무 데나 누름 — 반응이 없으면 고장으로 앎).
+        host: 놀이판(position 이 잡힌 상자). 규칙·점수·틀림과는 상관없는 '닿았어요' 표시만.
+        o.skip   : 놀이가 스스로 반응하는 것들의 선택자 (풍선·이빨·단추 …) — 여기서는 아무것도 안 함
+        o.friends: () => [요소…] 눌리면 폴짝 뛰는 친구·소품 (el.cheer 가 있으면 그것을 부름)
+        o.nudge  : () => 요소|[요소…] 빈 곳을 두 번째 누를 때부터 '이걸 눌러요' 하고 살짝 흔들 것
+        o.off    : () => true 인 동안 쉼 (축하·장면 넘김 중) */
+    /** 살짝 흔들기('이걸 눌러요') / hop=true 면 폴짝 — 낱개 속성만 써서 어떤 물건에도 얹힘 */
+    nud(el, hop) {
+      if (el && el.isConnected) again(el, hop ? "ty-pkHop" : "ty-pkNud");
+    },
+    poke(ctx, host, o = {}) {
+      let last = 0,
+        empty = 0;
+      host.addEventListener("pointerdown", (e) => {
+        if (o.off && o.off()) return;
+        const t = e.target;
+        if (o.skip && t.closest && t.closest(o.skip)) return void (empty = 0);
+        const now = performance.now();
+        if (now - last < 150) return;
+        const fast = now - last < 450; // 연타 중이면 조각을 줄임 (저가 태블릿: 조각마다 층이 하나씩 생김)
+        last = now;
+        // 말(안내·칭찬·이어 세기)이 나오는 중에는 효과음을 작게 — 말이 묻히지 않게. (효과음은 말과 다른 길로 나가 말을 끊지는 않음)
+        const talk = !!(KP.voice && KP.voice.busy && KP.voice.busy());
+        // 방금 붙인 조각은 여기서 스스로 치움: pfx 는 ctx.after 로 치워서 놀이를 나가면 취소 → 조각이 놀이판에 남아 다시 열 때마다 DOM 이 늘었음
+        const n0 = host.children.length;
+        const sweep = (ms) => {
+          const made = [...host.children].slice(n0).filter((c) => c.classList.contains("pfxP") || c.classList.contains("pfxRing"));
+          setTimeout(() => made.forEach((c) => c.remove()), ms);
+        };
+        const r = host.getBoundingClientRect(),
+          x = e.clientX - r.left,
+          y = e.clientY - r.top;
+        const fr = ((o.friends && o.friends()) || []).find((f) => {
+          if (!f || !f.isConnected) return false;
+          const q = f.getBoundingClientRect();
+          return q.width > 0 && e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom;
+        });
+        if (fr) {
+          if (fr.cheer) fr.cheer(ctx, 700);
+          else again(fr, "ty-pkHop");
+          KP.pfx.hearts(host, x, y - 10, fast ? 1 : 2, ctx);
+          sweep(1300);
+          if (talk) KP.audio.tone(260, { to: 420, dur: 0.1, vol: 0.05, type: "sine" });
+          else KP.audio.sfx("boing");
+          return;
+        }
+        KP.pfx.ring(host, x, y, o.color || "rgba(255,255,255,.95)", ctx, 58);
+        KP.pfx.burst(host, x, y, "dust", fast ? 2 : 4, ctx);
+        sweep(820);
+        if (talk) KP.audio.tone(260, { to: 420, dur: 0.1, vol: 0.05, type: "sine" });
+        else KP.pfx.sound("soft");
+        if (++empty >= 2 && o.nudge) [].concat(o.nudge() || []).forEach((el) => el && el.isConnected && again(el, "ty-pkNud"));
+      });
     },
     /** 처음 떠 있는 풍선이 앉은 친구와 겹치지 않게 옆으로 비킨 가로 자리 (w: 풍선 폭, W: 놀이판 폭) */
     beside(el, x, w, W) {

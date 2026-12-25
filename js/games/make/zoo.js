@@ -579,6 +579,24 @@
         }
         /* 아주 좁은 폰(360px): 아래 단추 5개(64px)가 한 줄에 들어가게 양옆 여백·간격만 줄임 */
         @media (max-width:370px){ .zpWork{padding-left:1px;padding-right:1px} .zpAct{gap:3px} }
+        /* ---- 점토 책상 (2026-12-25 4차): 도안·칠한 색·저장 형식은 그대로, 바깥만 — 나무 책상, 도안 카드와 종이의 두께·그림자, 점토 단추 ---- */
+        .stage.zpOn{background:#ecd3a4 url(assets/play-clay/table/wood-add.webp) 50% 0/cover}
+        .zpOn .zpCard{background:#fffaf0;box-shadow:0 7px 0 #d6bd92,5px 13px 12px rgba(60,35,15,.26)}
+        .zpOn .zpCard.zpDoll{background:linear-gradient(180deg,#fffaf0 60%,#ffeccb)}
+        .zpOn .zpCard:active{transform:translateY(5px) scale(.96);box-shadow:0 2px 0 #d6bd92,2px 5px 6px rgba(60,35,15,.26)}
+        .zpOn .zpDollHead{color:#6a3d16}
+        .zpOn .zpDollHead::after{background:repeating-linear-gradient(90deg,#a97a45 0 8px,transparent 8px 14px)}
+        .zpOn .zpPaper{box-shadow:0 5px 0 #efe3cc,0 10px 0 #dccdb0,8px 20px 18px rgba(60,35,15,.34)}
+        .zpOn .zpSp{box-shadow:0 4px 0 rgba(90,50,20,.32),3px 8px 7px rgba(60,35,15,.26)}
+        .zpOn .zpB,.zpOn .zpTool,.zpOn .zpSize{background:#fffaf0;box-shadow:0 5px 0 #d6bd92,4px 10px 9px rgba(60,35,15,.24)}
+        .zpOn .zpB:active,.zpOn .zpTool:active,.zpOn .zpSize:active{transform:translateY(4px) scale(.95);box-shadow:0 1px 0 #d6bd92,2px 4px 5px rgba(60,35,15,.24)}
+        .zpOn .zpB.send{background:var(--cat);box-shadow:0 6px 0 color-mix(in srgb,var(--cat) 60%,#000),4px 11px 10px rgba(60,35,15,.26)}
+        .zpOn .zpTool.sel,.zpOn .zpSize.sel{background:#ffe79a;box-shadow:0 0 0 3px var(--ink),0 5px 0 #d6bd92,4px 10px 9px rgba(60,35,15,.24)}
+        .zpOn .zpSep{background:repeating-linear-gradient(90deg,#a97a45 0 6px,transparent 6px 11px)}
+        /* 단추 줄 아래가 넉넉한 화면(태블릿 가로)에서만 책상 위 붓 하나 */
+        @media (orientation:landscape) and (min-height:760px){
+          .zpOn .zpWork::after{content:"";grid-area:act;align-self:end;justify-self:center;width:9vh;height:11vh;background:url(assets/play-clay/paint/brush.png) 50% 50%/contain no-repeat;transform:rotate(24deg);pointer-events:none}
+        }
       `);
       const choose = U.el("div", "zpChoose");
       const work = U.el("div", "zpWork");
@@ -587,6 +605,7 @@
       const act = U.el("div", "zpAct");
       work.append(paper, pal, act);
       ctx.body.append(choose, work);
+      ctx.stage.classList.add("zpOn"); // 점토 책상(바깥만 — 도안·칠·저장 형식은 그대로)
       Object.assign(ctx, { choose, work, paper, pal, act, drafts: {}, undo: [], pp: {}, tool: "brush", size: 1 });
       const SIZES = [4, 8, 14]; // 붓 굵기 (도안 단위)
       const DSIZES = [16, 30, 52]; // 🧸 인형 도안 붓 굵기 (도안 1024 칸 기준)
@@ -1215,7 +1234,7 @@
       const saved = await KP.db.put("art", item);
       if (saved === false) {
         ctx.sending = false;
-        KP.toast("저장하지 못했어요. 기기 저장공간을 확인해 주세요");
+        KP.toast("저장하지 못했어요. 기기 저장 공간을 확인해 주세요.");
         ctx.miss(ctx.bSend, "앗, 저장이 안 됐어요. 다시 눌러 볼까요?", { soft: true });
         return;
       }
@@ -1254,7 +1273,7 @@
       const saved = KP.safeImg(img) && KP.safeImg(thumb) ? await KP.db.put("art", item) : false;
       if (saved === false) {
         ctx.sending = false;
-        KP.toast("저장하지 못했어요. 기기 저장공간을 확인해 주세요");
+        KP.toast("저장하지 못했어요. 기기 저장 공간을 확인해 주세요.");
         ctx.miss(ctx.bSend, "앗, 저장이 안 됐어요. 다시 눌러 볼까요?", { soft: true });
         return;
       }
@@ -1897,7 +1916,7 @@
               // 3D 화면 자원(그래픽 메모리)도 정리 — 다시 3D 로 가면 새로 만듦
               me.dispose();
               ctx.z3 = null;
-              KP.toast("기기가 바빠서 그림 동물원으로 바꿨어요 (3D 동물원 버튼으로 다시 켤 수 있어요)");
+              KP.toast("기기가 힘들어해서 그림 동물원으로 바꿨어요. 3D 동물원 단추로 다시 켤 수 있어요.");
               this.start(ctx);
             };
           }
@@ -1948,7 +1967,7 @@
       }
       if (!items.length) {
         ctx.say("아직 동물원이 비어 있어요. 색칠 공방에서 동물을 색칠해서 보내 주세요!");
-        const em = U.el("div", "zEmpty", '<div class="big-em">' + KP.E("🐻") + "</div><div>동물 친구를 데려와요!</div>");
+        const em = U.el("div", "zEmpty", '<div class="big-em"><img alt="" draggable="false" src="assets/clay/pose/bear-wave.webp" style="display:block;width:min(34vh,44vw,260px);height:auto;margin-bottom:-8%"></div><div>동물 친구를 데려와요!</div>'); // 빈 동물원: 손 흔드는 점토 곰(예전 곰 이모지)
         const go = U.btn(KP.ui("brush", "🖌️") + " 색칠하러 가기", "btn big primary");
         go.addEventListener("click", () => KP.open("zoopaint"));
         em.appendChild(go);
@@ -2341,7 +2360,7 @@
         c.appendChild(fav);
         fav.addEventListener("click", async (e) => {
           e.stopPropagation();
-          if (!(await KEEP.setFav(x, !x.fav))) return KP.toast("저장하지 못했어요");
+          if (!(await KEEP.setFav(x, !x.fav))) return KP.toast("저장하지 못했어요. 기기 저장 공간을 확인해 주세요.");
           fav.classList.toggle("on", !!x.fav);
           KP.audio.sfx(x.fav ? "good" : "tap");
           if (x.fav) KP.voice.say("단짝 친구!");
@@ -2351,7 +2370,7 @@
           c.classList.add("busy");
           const out = await KEEP.setRest(x, !x.rest, all);
           c.classList.remove("busy");
-          if (out === null) return KP.toast("저장하지 못했어요. 기기 저장공간을 확인해 주세요");
+          if (out === null) return KP.toast("저장하지 못했어요. 기기 저장 공간을 확인해 주세요.");
           changed = true;
           KP.audio.sfx(x.rest ? "slide" : "good");
           KP.voice.say(x.rest ? "코 자자~" : "나가 놀자!");
@@ -2406,7 +2425,7 @@
         a.item = it;
         if ((await KEEP.setRest(it, true, ctx.allZoo || [])) === null) {
           b.remove();
-          return KP.toast("저장하지 못했어요. 기기 저장공간을 확인해 주세요");
+          return KP.toast("저장하지 못했어요. 기기 저장 공간을 확인해 주세요.");
         }
         hide();
         b.remove();

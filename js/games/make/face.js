@@ -192,7 +192,17 @@ KP.game({
         .fc-whos{gap:8px}
         .fc-whos .btn{width:64px;height:64px;font-size:36px}
       }
+      /* 거울 바깥(2026-12-25): 고르는 판 뒤도 같은 화장방 벽으로, 단추·보기 칸은 도톰한 점토 조각으로. 얼굴·거울·저장 작품은 그대로 */
+      .stage.fcOn{background:linear-gradient(rgba(255,244,236,.6),rgba(255,244,236,.6)),#f6d9d2 url("${BG}") 88% 18%/cover no-repeat;overflow:hidden}
+      .fcOn .fc{z-index:1;padding-top:8px}
+      .fcOn .fc-stage{box-shadow:0 0 0 4px #fff8ef,0 7px 0 #e3b9ac,8px 16px 14px rgba(90,45,35,.3)}
+      .fcOn .fc-tab{background:#fff6ee;box-shadow:inset 2px 3px 2px rgba(255,255,255,.95),inset -2px -3px 3px rgba(170,110,95,.16),0 4px 0 #e3c3b6,3px 8px 7px rgba(90,45,35,.2)}
+      .fcOn .fc-tab.sel{background:#fff;box-shadow:inset 2px 3px 2px rgba(255,255,255,.95),0 4px 0 #e3c3b6,3px 8px 7px rgba(90,45,35,.24)}
+      .fcOn .fc-opts{background:linear-gradient(160deg,#f6cfc2,#eebbad);box-shadow:inset 3px 5px 6px rgba(140,70,55,.3),inset -2px -2px 2px rgba(255,240,232,.8),0 5px 0 #d9a294,5px 12px 10px rgba(90,45,35,.22)}
+      .fcOn .fc-opt{box-shadow:inset 2px 3px 2px rgba(255,255,255,.95),0 4px 0 #dcb6a8,3px 7px 6px rgba(90,45,35,.2)}
+      .fcOn .fc-opt.sel{box-shadow:0 0 0 4px var(--sun),0 4px 0 #d9a000,3px 7px 6px rgba(90,45,35,.2)}
     `);
+    ctx.stage.classList.add("fcOn");
 
     /* ---------- 점토 색칠 도우미 ---------- */
     const INK = "#3b2b2f";
@@ -459,9 +469,9 @@ KP.game({
     const opts = U.el("div", "fc-opts");
     const colors = U.el("div", "fc-colors");
     const acts = U.el("div", "fc-acts");
-    const bRand = U.btn(KP.ui("dice", "🎲") + '<span class="t"> 랜덤</span>', "btn fc-act");
+    const bRand = U.btn(KP.ui("dice", "🎲") + '<span class="t"> 아무거나</span>', "btn fc-act");
     const bPhoto = U.btn(KP.ui("camera", "📸") + '<span class="t"> 사진 찍기</span>', "btn primary fc-act");
-    const bAlbum = U.btn(KP.ui("hm-dex", "📒") + '<span class="t"> 앨범</span>', "btn fc-act fc-albumBtn");
+    const bAlbum = U.btn(KP.ui("hm-dex", "📒") + '<span class="t"> 내 사진</span>', "btn fc-act fc-albumBtn");
     acts.append(bRand, bPhoto, bAlbum);
     panel.append(line, tabs, opts, colors, acts);
     wrap.append(stage, panel);
@@ -575,7 +585,8 @@ KP.game({
           U.replay(b, "pop");
           A.note(A.SCALE[i % 8], { inst: "marimba", dur: 0.25, vol: 0.24 });
           if (tab === "mouth" || tab === "eyes") A.sfx("boing");
-          if (!checkOrder(tab) && name) KP.voice.say(name);
+          // 눈썹은 "화난 눈썹"처럼 끝까지, "없음"은 "모자 없음"처럼 무엇이 없는지까지 말함 (낱말 음성을 이어 붙임)
+          if (!checkOrder(tab) && name) KP.voice.say(name === "없음" ? PARTS[tab].name + " 없음" : tab === "brows" ? name + " 눈썹" : name);
         });
         opts.appendChild(b);
       });
@@ -1151,7 +1162,8 @@ KP.game({
       if (ok === false) {
         if (!ctx._active) return;
         unlock();
-        KP.toast("저장하지 못했어요. 저장공간을 확인해 주세요");
+        KP.toast("저장하지 못했어요. 기기 저장 공간을 확인해 주세요.");
+        KP.voice.say("앗, 저장이 안 됐어요. 다시 눌러 볼까요?");
         return;
       }
       const f = putFriend(shot); // 나가는 중이어도(같은 판) 저장된 사진과 친구 앨범은 맞춰 둠
@@ -1272,7 +1284,8 @@ KP.game({
       delete btn.dataset.busy;
       if (!live()) return;
       if (!img || ok === false) {
-        KP.toast("저장하지 못했어요. 저장공간을 확인해 주세요");
+        KP.toast("저장하지 못했어요. 기기 저장 공간을 확인해 주세요.");
+        KP.voice.say("앗, 저장이 안 됐어요. 다시 눌러 볼까요?");
         return;
       }
       // 별을 받은 가족 구성 기록(짧은 지문 최근 30개) — 두 얼굴을 번갈아 바꿔 찍어도 별은 구성마다 한 번

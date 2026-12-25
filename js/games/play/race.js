@@ -127,6 +127,8 @@ KP.game({
       .rc-opt .rc-car{position:relative;z-index:0;--cw:clamp(118px,calc(17.4vw - 24px),222px)}
       .rc-opt .rc-beam{display:none!important}
       .rc-opt:active{transform:translateY(5px) scale(.96)}
+      /* 눌리면 단추가 작아져(5px 내려가고 96%) 가장자리를 누른 손가락이 단추 밖이 됨 → 골라지지 않던 것. 누르는 동안만 안 보이는 테두리로 누름 자리를 지킴 */
+      .rc-opt:active::after{content:"";position:absolute;inset:-10px -6px -3px}
       .rc-opt.sel{box-shadow:0 0 0 7px #ffc531,0 9px 0 7px #c98f12}
       @media (orientation: portrait) and (min-width: 481px){
         .rc-opt{width:30%;font-size:26px}
@@ -178,6 +180,8 @@ KP.game({
     const opp = U.el("div", "rc-car idle");
     U.$(".rc-cars", board).append(opp, me);
     const pick = U.el("div", "rc-pick", "<h2>어떤 차를 탈까요?</h2>");
+    // 차 고르는 화면의 빈 곳을 눌러도 반응. 거듭 누르면 차들이 살짝 흔들림
+    KP.toy.poke(ctx, pick, { skip: ".rc-opt", nudge: () => [...pick.querySelectorAll(".rc-opt")] });
     const opts = U.el("div", "rc-opts");
     pick.appendChild(opts);
     board.appendChild(pick);

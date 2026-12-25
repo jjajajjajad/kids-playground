@@ -77,10 +77,19 @@
       ctx.say(items.length ? "내가 만든 작품이 " + items.length + "개 있어요!" : "그림 그리기에서 저장하면 여기에 모여요!", items.length ? "내가 만든 작품이 있어요!" : true);
       ctx.grid.innerHTML = "";
       if (!items.length) {
-        const go = U.btn(KP.Ef("🎨") + " 그림 그리러 가기", "btn big");
-        go.style.gridColumn = "1 / -1";
-        go.addEventListener("click", () => KP.open("draw"));
-        ctx.grid.appendChild(go);
+        // 빈 벽: 빈 액자 + 손 흔드는 친구 + 큰 단추 (예전엔 넓은 빈 벽에 작은 단추 하나뿐이라 뭘 할지 몰랐음)
+        const box = U.el("div", "galEmpty", '<span class="galEmptyPic"><i></i><img src="assets/clay/pose/dino-wave.webp" alt="" draggable="false"></span>');
+        const go = U.btn(KP.Ef("🎨") + " 그림 그리러 가기", "btn big primary");
+        go.addEventListener("click", () => {
+          KP.audio.sfx("open");
+          KP.open("draw");
+        });
+        box.firstChild.addEventListener("click", () => {
+          U.replay(box.firstChild, "jump");
+          KP.audio.sfx("boing");
+        });
+        box.appendChild(go);
+        ctx.grid.appendChild(box);
       }
       // 종류별로 보기 (작품이 많고 두 종류 이상일 때만)
       const kinds = Object.keys(GAL_KIND).filter((k) => items.some((x) => x.kind === k));
@@ -103,7 +112,7 @@
     },
   });
   // 작품 종류 → 만든 놀이 (단추 그림·이름)
-  const GAL_KIND = { draw: "draw", paint: "paintbook", decal: "decal", face: "face", icecream: "icecream", pizza: "pizza", myname: "myname" };
+  const GAL_KIND = { draw: "draw", paint: "paintbook", decal: "decal", face: "face", icecream: "icecream", pizza: "pizza", burger: "burger", myname: "myname" };
   /** 작은 그림 칸: 화면 가까이 왔을 때만 그림을 채움 */
   let galIO = null;
   function thumbCell(m) {
@@ -149,7 +158,10 @@
         const dt = U.el("span", "galDate");
         dt.textContent = String(it.date || "");
         c.append(thumbCell(it), dt);
-        c.addEventListener("click", () => open(ctx, it));
+        c.addEventListener("click", (e) => {
+          if (KP._ghostTap && KP._ghostTap(e, c)) return; // '지우기(꾹)'을 누르던 손가락을 뗀 것 — 그 자리의 다른 작품이 저절로 열리지 않게
+          open(ctx, it);
+        });
         g.appendChild(c);
       });
     };
@@ -401,7 +413,7 @@
     });
     sTime.appendChild(tRow);
     const u = KP.usage();
-    sTime.appendChild(U.el("p", "pNote", "오늘 사용: " + Math.floor(u.s / 60) + "분. 5분 전·1분 전에 미리 알려 주고, 시간이 되면 '잘 시간' 화면으로 잠겨요. 더 놀게 하려면 어른이 오늘 날짜 8자리를 넣어요."));
+    sTime.appendChild(U.el("p", "pNote", "오늘 사용: " + Math.floor(u.s / 60) + "분. 5분 전·1분 전에 미리 알려 주고, 시간이 되면 하던 판을 마치고 '오늘은 여기까지' 화면으로 잠겨요. 더 놀게 하려면 그 화면에서 어른 확인(비밀번호 또는 오늘 날짜 8자리)을 해요."));
     // 이번만 타이머
     const sSess = sec("이번만 타이머 (지금부터)");
     const sRow = U.el("div", "pChips");
@@ -442,7 +454,7 @@
 
     // 게임 잠금
     const sLock = sec("게임 잠금");
-    const lRow = U.el("label", "pRow", "<span>잠긴 카테고리는 오늘 날짜 8자리(한국 시간)를 넣어야 열기</span>");
+    const lRow = U.el("label", "pRow", "<span>아래에서 고른 카테고리 잠그기 (어른 확인·열쇠 별·문지기 퀴즈로 열어요)</span>");
     const lc = U.el("input");
     lc.type = "checkbox";
     lc.checked = s.lock;
@@ -563,7 +575,7 @@
       KP.gate.relock();
       KP.toast("다시 잠갔어요");
     });
-    sLock.appendChild(U.el("p", "pNote", "어른이 날짜로 열 때 '30분만' 또는 '오늘 계속'을 고를 수 있어요. 공부 놀이처럼 잠그지 않은 카테고리는 바로 들어갈 수 있어요."));
+    sLock.appendChild(U.el("p", "pNote", "어른이 열 때(비밀번호 또는 오늘 날짜 8자리, 한국 시간) '30분만' 또는 '오늘 계속'을 고를 수 있어요. 공부 놀이처럼 잠그지 않은 카테고리는 바로 들어갈 수 있어요."));
     sLock.appendChild(bRelock);
 
     // 부모 비밀번호
@@ -900,7 +912,7 @@
       const stNote = U.el("p", "pNote", "");
       const drawSt = () => {
         stNote.textContent = (KP.STATS_URL ? "" : "(아직 받는 서버가 없어 보내지 않아요) ") + (sc.checked
-          ? "보내는 것: 놀이 열기·머문 시간·이김·틀림·단계·문 열기·오류·기기 종류. 안 보내는 것: 이름·사진·작품·소리·위치. 기기번호 " + KP.stats.dev().slice(0, 6) + "… · 보낼 기록 " + KP.stats.pending() + "개"
+          ? "보내는 것: 앱 켬·놀이 열기·머문 시간·이김·틀림·단계·문 열기(방법·분)·오류·설정을 바꾼 것(시간 제한·잠금 등 10가지의 값)·기기 종류·화면 크기·언어·앱 버전·이름을 넣었는지(넣었다/안 넣었다만)·기기번호(무작위). 안 보내는 것: 이름 글자·사진·작품·소리·위치. 기기번호 " + KP.stats.dev().slice(0, 6) + "… · 보낼 기록 " + KP.stats.pending() + "개"
           : "꺼져 있어요. 모아 둔 기록도 지웠어요.");
       };
       sc.addEventListener("change", () => (KP.settings.set({ stats: sc.checked }), drawSt()));

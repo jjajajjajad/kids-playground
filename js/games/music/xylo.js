@@ -256,7 +256,13 @@ KP.game({
     }
     frame.addEventListener("pointerdown", (e) => {
       const b = e.target.closest(".xy-bar");
-      if (!b) return;
+      if (!b) {
+        // 막대 사이·나무 틀을 눌러도 '톡' 나무 소리, 그대로 밀면 막대가 울림 (막대를 누른 길은 그대로 — 소리 지연 변화 없음)
+        A.unlock();
+        A.sfx("tick");
+        held.set(e.pointerId, null);
+        return;
+      }
       e.preventDefault();
       A.unlock();
       try {
@@ -347,7 +353,7 @@ KP.game({
       playing = true;
       const gen = ++playGen;
       bPlay.classList.add("on");
-      bPlay.innerHTML = KP.ui("stop", "⏹️") + " 멈춤";
+      bPlay.innerHTML = KP.ui("stop", "⏹️") + " 그만";
       ctx.hint(null);
       const t0 = saved[0][1];
       saved.forEach(([i, t]) => ctx.after(t - t0 + 250, () => gen === playGen && hit(i)));

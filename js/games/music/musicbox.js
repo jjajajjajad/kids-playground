@@ -471,7 +471,7 @@ KP.game({
         ctx.noStar ? ctx.noStar() : (ctx._fewChoice = true); // 아무 데나 눌러도 되는 놀이 → 열쇠 별 제외
         const rhy = RH.all[1] >= 4 && RH.all[0] / RH.all[1] >= 0.7 && (RH.chg[1] < 2 || RH.chg[0] / RH.chg[1] >= 0.6); // 노래 리듬대로 눌렀어요
         // (2026-11-09 콜드 리뷰) 일정한 간격으로 톡톡 눌러도 한 박 음이 많은 곡은 64~75% 가 '맞음'이라 곡 칭찬이 나왔음 → 긴 음·짧은 음 다음도 60% 이상 맞아야
-        const ok = await ctx.win(Object.assign(mine.full ? { big: true, msg: name + " 완성!" } : { msg: "멋진 연주예요!" }, rhy ? { msg: (mine.full ? name + " 완성! " : "") + "리듬도 딱딱 " + KP.E("🌟"), say: "박자에 딱딱 맞아요!" } : {}));
+        const ok = await ctx.win(Object.assign(mine.full ? { big: true, msg: name + " 완성!" } : { msg: "멋진 연주예요!" }, rhy ? { msg: (mine.full ? name + " 완성! " : "") + "박자도 딱딱 " + KP.E("🌟"), say: "박자에 딱딱 맞아요!" } : {}));
         if (!ok) return;
         idx = 0;
         openBox(false);

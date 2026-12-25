@@ -10,7 +10,7 @@
                    4단계(형님) 받침 낱말 읽기: 받침 그림 카드 25장(KP.hangul.CARDS), 보기는 첫 글자가 같은 낱말끼리 → 끝까지 읽어야 풂
                    (2026-12-24) 다섯 판 중 세 번째는 '자음 모두 찾기'(KP.letterHunt)
    배우기 카드(자음): "기역! 그! 기차의 기!" — 이름 + 소리 + 낱말. 이응은 "이응은 소리가 없어요!"
-   말: 오답·정답 설명은 이미 녹음된 조각("이건 기차!", "기역을 찾아 봐요!")을 이어 자연 음성으로 (natPick)
+   말: 오답·정답 설명은 이미 녹음된 조각("이건 기차!", "기역을 찾아봐요!")을 이어 자연 음성으로 (natPick)
    KP.hangul: 자음·모음 표와 글자 합치기 도우미(이 파일이 내보내고 hmerge.js 가 setup 때 읽음) */
 "use strict";
 /* ---------- 공용 한글 자료 KP.hangul ----------
@@ -74,7 +74,7 @@ KP.hangul = (function () {
   // 글자 합체·퀴즈에서 보여 줄 낱말(그 글자로 시작하는 쉬운 낱말)
   const EXTRA = [
     ["가지", "🍆"], ["고구마", "🍠"], ["구름", "☁️"], ["거미", "🕷️"], ["나무", "🌳"], ["너구리", "🦝"], ["누나", "👧"],
-    ["다리", "🦵"], ["도토리", "🌰"], ["라마", "🦙"], ["로봇", "🤖"], ["모기", "🦟"], ["무", "🥕"],
+    ["다리", "🦵"], ["도토리", "🌰"], ["라마", "🦙"], ["로봇", "🤖"], ["모기", "🦟"], // "무"는 그림이 당근이라 뺌(무 그림이 생기면 다시)
     ["바다", "🌊"], ["비", "🌧️"], ["보라", "💜"], ["사슴", "🦌"], ["소", "🐮"], ["시계", "⏰"], ["아기", "👶"], ["오이", "🥒"],
     ["우유", "🥛"], ["이", "🦷"], ["지도", "🗺️"], ["차", "🚙"], ["치마", "👗"], ["초", "🕯️"],
     ["코", "👃"], ["키위", "🥝"], ["카레", "🍛"], ["토끼", "🐰"], ["포크", "🍴"], ["피아노", "🎹"],
@@ -140,6 +140,7 @@ KP.game({
   setup(ctx) {
     const U = KP.u;
     const self = this;
+    ctx.desk = KP.clayDesk(ctx, { who: "pig" }); // 점토 책상(글자 카드는 그대로, 바깥만)
     KP.css("hangul", `
       .hgModes{display:flex;gap:clamp(6px,1.2vw,12px);justify-content:center;padding:10px 10px 6px;flex:0 0 auto;flex-wrap:wrap}
       .hgMode{font-size:clamp(16px,2.2vw,23px);background:#fff;color:var(--night);border-radius:20px;padding:6px 16px;min-height:64px;display:flex;align-items:center;gap:6px;border:4px solid #fff;box-shadow:0 5px 0 rgba(27,37,80,.18)}
@@ -153,6 +154,17 @@ KP.game({
       @media (orientation:portrait) and (min-width:381px) and (max-width:520px){.hgModes{gap:4px}.hgMode{min-width:64px;padding:3px 4px}}
       .hgView{flex:1;min-height:0;display:none;flex-direction:column;position:relative}
       .hgView.on{display:flex}
+      /* 점토 책상 위: 카드 묶음은 펼친 공책 종이에, 카드·단추는 두께·그림자 */
+      .dkOn .hgMode{box-shadow:0 5px 0 #dcc7a2,3px 8px 9px rgba(60,35,15,.25)}
+      .dkOn .hgMode.sel{box-shadow:0 5px 0 var(--deep),3px 8px 9px rgba(60,35,15,.25)}
+      .dkOn .hgGrid{align-self:center;width:calc(100% - 10px);padding-left:calc(clamp(10px,2vw,22px) - 5px);padding-right:calc(clamp(10px,2vw,22px) - 5px);margin:2px 0 12px;background:#fffdf6;border-radius:22px;padding-top:12px;box-shadow:0 0 0 3px #f3e3c5,0 7px 0 #e2cfae,7px 16px 18px rgba(60,35,15,.3)}
+      /* 진행 점: 나무 위에서는 노란 점이 묻혀 크림색 띠 위에 */
+      .dkOn .hgProg{background:#fff7e3;border-radius:999px;padding:4px 8px;box-shadow:0 2px 0 #e2c9a0,2px 4px 6px rgba(60,35,15,.2)}
+      .dkOn .hgProg i{background:#fff}
+      .dkOn .hgProg i.on{background:#ffc83d;box-shadow:inset 0 0 0 2px #e39b00}
+      .dkOn .hgBig,.dkOn .lhAsk{box-shadow:0 6px 0 #e2cfae,6px 13px 15px rgba(60,35,15,.3)}
+      .dkOn .lhO{box-shadow:0 6px 0 #e2cfae,5px 12px 12px rgba(60,35,15,.3)}
+      .dkOn .lhO.hit{box-shadow:0 0 0 5px rgba(255,210,63,.85),5px 12px 12px rgba(60,35,15,.3)}
       .hgGrid{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(96px,12.5vw,136px),1fr));gap:clamp(10px,1.6vw,16px);padding:6px clamp(10px,2vw,22px) 24px;align-content:start}
       .hgCard{position:relative;background:#fff;border-radius:24px;padding:8px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 55%,#fff);border:3px solid color-mix(in srgb,var(--c) 30%,#fff);
         animation:itemIn .35s backwards;animation-delay:calc(var(--i)*30ms)}
@@ -267,6 +279,7 @@ KP.game({
   },
 
   start(ctx) {
+    ctx.desk.crowd.reset(); // 정답 직후 나갔다 오면 구석 친구가 만세 그림으로 남던 것(푸는 타이머가 나갈 때 지워짐)
     ctx.round = 0;
     ctx.seen = new Set();
     ctx.wordIdx = {};
@@ -348,7 +361,7 @@ KP.game({
     box.append(row, btns);
     ctx.spot.appendChild(box);
     ctx.spot.classList.add("on");
-    ctx.tap(pic, () => KP.voice.say(w + "! " + w[0] + "!"));
+    ctx.tap(pic, () => KP.voice.say(this.natPick([w + "! " + w[0] + "!", w + "의 " + w[0] + "!"]))); // "돼!"처럼 한 글자 음성이 없으면 "돼지의 돼!"
     ctx.tap(bNext, () => this.learn(ctx, kind, i, card));
     ctx.tap(bWrite, () => {
       KP.nbWant = { id: "hwrite", ch: c, from: { id: "hangul", mode: ctx.m, name: "한글 놀이" } }; // 쓰기 공책에서 이 글자로 바로 (돌아오는 단추도)
@@ -424,7 +437,7 @@ KP.game({
       big: KP.E("🔊"),
       onAsk: speak,
       onHit: () => KP.voice.say(nm + "!"),
-      wrongMsg: (v) => this.natPick(["이건 " + ctx.nameOfC(v) + "! " + U.josa(nm, "을/를") + " 찾아 봐요!", "이건 " + U.josa(ctx.nameOfC(v), "이에요/예요") + ". " + U.josa(nm, "을/를") + " 찾아 봐요!"]),
+      wrongMsg: (v) => this.natPick(["이건 " + ctx.nameOfC(v) + "! " + U.josa(nm, "을/를") + " 찾아봐요!", "이건 " + U.josa(ctx.nameOfC(v), "이에요/예요") + ". " + U.josa(nm, "을/를") + " 찾아봐요!"]),
       onDone: async (big) => {
         ctx.hint(null);
         U.replay(big, "pop");
@@ -492,7 +505,7 @@ KP.game({
         await Promise.all([ctx.wait(1300), said]); // "기역! 그! 기차의 기!" 를 끝까지 듣고 다음 문제
         if (!ctx._active || tk !== ctx.qToken) return; // 그새 모드를 바꿨으면 지난 판 축하 안 함
         const bg = ctx.round % 5 === 0;
-        const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 한글 박사!" : "딩동댕!", quiet: !bg });
+        const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 한글 박사!" : ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][(ctx.round - 1) % 5], quiet: !bg });
         if (ok && ctx.m === "quiz" && tk === ctx.qToken) self.quiz(ctx);
       },
     });
@@ -522,11 +535,11 @@ KP.game({
       cls: "hgOpt",
       bubble: c + " " + ask,
       ask,
-      // "이건 기차! 기차의 기! 니은을 찾아 봐요!" (조각이 없으면 "이건 기차! 니은을 찾아 봐요!")
+      // "이건 기차! 기차의 기! 니은을 찾아봐요!" (조각이 없으면 "이건 기차! 니은을 찾아봐요!")
       wrongMsg: (v) =>
         this.natPick([
-          "이건 " + v[0] + "! " + v[0] + "의 " + v[0][0] + "! " + U.josa(nm, "을/를") + " 찾아 봐요!",
-          "이건 " + v[0] + "! " + U.josa(nm, "을/를") + " 찾아 봐요!",
+          "이건 " + v[0] + "! " + v[0] + "의 " + v[0][0] + "! " + U.josa(nm, "을/를") + " 찾아봐요!",
+          "이건 " + v[0] + "! " + U.josa(nm, "을/를") + " 찾아봐요!",
           "이건 " + U.josa(v[0], "이에요/예요") + ". " + U.josa(v[0], "은/는") + " " + U.josa(v[2], "으로/로") + " 시작해요!",
         ]),
       sayRight: (v) => nm + "! " + v[0] + "!",
@@ -587,7 +600,7 @@ KP.game({
       right: (v) => v === c,
       render: (v) => v,
       cls: "hgOpt letter",
-      wrongMsg: (v) => this.natPick(["이건 " + ctx.nameOfC(v) + "! " + U.josa(nm, "을/를") + " 찾아 봐요!", "이건 " + U.josa(ctx.nameOfC(v), "이에요/예요") + ". " + U.josa(nm, "을/를") + " 찾아 봐요!"]),
+      wrongMsg: (v) => this.natPick(["이건 " + ctx.nameOfC(v) + "! " + U.josa(nm, "을/를") + " 찾아봐요!", "이건 " + U.josa(ctx.nameOfC(v), "이에요/예요") + ". " + U.josa(nm, "을/를") + " 찾아봐요!"]),
       sayRight: () => nm + "! 맞아요!",
       szl: "clamp(80px,min(12vw,22vh),130px)",
       szp: "clamp(70px,22vw,96px)",
@@ -616,7 +629,7 @@ KP.game({
       right: (x) => x === v,
       render: (x) => x,
       cls: "hgOpt letter",
-      wrongMsg: (x) => this.natPick(["이건 " + nameV(x) + "! " + U.josa(snd, "을/를") + " 찾아 봐요!", "이건 " + U.josa(nameV(x), "이에요/예요") + ". " + U.josa(snd, "을/를") + " 찾아 봐요!"]),
+      wrongMsg: (x) => this.natPick(["이건 " + nameV(x) + "! " + U.josa(snd, "을/를") + " 찾아봐요!", "이건 " + U.josa(nameV(x), "이에요/예요") + ". " + U.josa(snd, "을/를") + " 찾아봐요!"]),
       sayRight: () => snd + "! " + w0 + "의 " + snd + "!",
       szl: "clamp(80px,min(12vw,22vh),130px)",
       szp: "clamp(70px,22vw,96px)",
@@ -644,7 +657,7 @@ KP.game({
       right: (x) => x === target,
       render: (x) => x,
       cls: "hgOpt letter",
-      wrongMsg: (x) => this.natPick(["이건 " + x + "! " + U.josa(target, "을/를") + " 찾아 봐요!", "이건 " + x + "! 잘 듣고 찾아요! " + target + "!", "이건 " + U.josa(x, "이에요/예요") + ". " + U.josa(target, "을/를") + " 찾아 봐요!"]),
+      wrongMsg: (x) => this.natPick(["이건 " + x + "! " + U.josa(target, "을/를") + " 찾아봐요!", "이건 " + x + "! 잘 듣고 찾아요! " + target + "!", "이건 " + U.josa(x, "이에요/예요") + ". " + U.josa(target, "을/를") + " 찾아봐요!"]),
       sayRight: () => target + "!" + (w ? " " + w[0] + "의 " + target + "!" : ""),
       after: (big) => {
         if (w) big.innerHTML = KP.E(w[1]) + "<span>" + target + "</span>";

@@ -1111,7 +1111,7 @@ KP.game({
         t.appendChild(del);
         del.addEventListener("click", (e) => e.stopPropagation());
         KP.hold(del, 1500, async () => {
-          if ((await KP.db.del("photos", p.id)) === false) return KP.toast("지우지 못했어요. 다시 해 주세요");
+          if ((await KP.db.del("photos", p.id)) === false) return KP.toast("지우지 못했어요. 다시 해 주세요.");
           if (ctx.me && ctx.me.id === p.id) await useMe(null);
           openPick();
         });
@@ -1121,7 +1121,7 @@ KP.game({
         const url = await KP.faceCrop.pick();
         if (!url || !ctx._active) return;
         const rec = { id: "me-" + Date.now(), kind: "me", img: url, t: Date.now() };
-        if ((await KP.db.put("photos", rec)) === false) return KP.toast("저장하지 못했어요. 기기 저장공간을 확인해 주세요");
+        if ((await KP.db.put("photos", rec)) === false) return KP.toast("저장하지 못했어요. 기기 저장 공간을 확인해 주세요.");
         closePick();
         A.sfx("levelup");
         await useMe(rec);

@@ -318,7 +318,7 @@ KP.game({
         ctx.hatSeen++;
         if (!ctx.hatTold) {
           ctx.hatTold = true;
-          ctx.say("모자 쓴 두더지는 쉿! 누르지 마요 🤫", ctx.HAT_TXT);
+          ctx.say("모자 쓴 두더지는 쉿! 누르지 마요 🤫", ctx.HAT_TXT, { queue: true }); // 줄 세움: 시작 안내를 자르지 않게
         }
       } else ctx.face(h, Math.random() < 0.35 ? "happy" : "peek");
       h.state = "up";

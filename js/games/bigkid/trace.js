@@ -16,8 +16,10 @@ KP.game({
   setup(ctx) {
     const U = KP.u,
       A = KP.audio;
+    // 점토 책상: 종이(길·선은 그대로)를 책상에 올려놓고 옆 띠에서 친구가 지켜봄
+    ctx.desk = KP.clayDesk(ctx, { who: "rabbit", strip: true });
     KP.css("trace", `
-      .trBoard{background:radial-gradient(circle at 50% 40%,#ffffff,#f3f7ff)}
+      .trBoard{background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.92),rgba(255,255,255,0) 72%),radial-gradient(#e6d6b8 1.6px,transparent 2.2px) 0 0/26px 26px,#fbf2df}
       .board .trSpot{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;pointer-events:none;left:0;top:0}
       .trSvg{position:absolute;width:0;height:0;overflow:hidden;visibility:hidden}
     `);
@@ -174,11 +176,22 @@ KP.game({
       st.strokes.forEach((s, k) => {
         const cur = k === st.cur;
         polyline(s.pts, 0, s.pts.length - 1);
-        cx.strokeStyle = k < st.cur || st.done ? "rgba(0,0,0,0)" : cur ? "#e3e9fb" : "#eef1f9";
+        // 모랫길처럼: 아래로 살짝 내린 어두운 테두리(그림자) + 밝은 길 (길 폭 st.hw 와 판정은 그대로)
+        if (k >= st.cur && !st.done) {
+          cx.save();
+          cx.translate(0, Math.max(3, st.hw * 0.12));
+          polyline(s.pts, 0, s.pts.length - 1);
+          cx.strokeStyle = cur ? "#d9c196" : "#e9dcc2";
+          cx.lineWidth = st.hw * 2 + 4;
+          cx.stroke();
+          cx.restore();
+          polyline(s.pts, 0, s.pts.length - 1);
+        }
+        cx.strokeStyle = k < st.cur || st.done ? "rgba(0,0,0,0)" : cur ? "#fff3d2" : "#f8eeda";
         cx.lineWidth = st.hw * 2;
         cx.stroke();
         if (k >= st.cur && !st.done) {
-          cx.strokeStyle = cur ? "#9aa6d6" : "#c9d0ea";
+          cx.strokeStyle = cur ? "#c2a36c" : "#dccdb0";
           cx.lineWidth = Math.max(5, st.hw * 0.22);
           cx.setLineDash([0.1, Math.max(14, st.hw * 0.7)]);
           cx.stroke();
@@ -274,6 +287,20 @@ KP.game({
             cx.textBaseline = "middle";
             cx.fillText(String(st.cur + 1), X(a.x) - fs * 0.62, Y(a.y) - fs * 0.05);
           }
+        }
+        // 길을 달릴 친구가 '이어 갈 곳'에서 기다리다 손가락을 따라옴 (그림만 — 판정과 상관없음)
+        {
+          const rs = Math.max(44, st.hw * 1.7),
+            sh = st.shape,
+            q2 = s.pts[Math.min(s.pts.length - 1, Math.min(s.f, s.pts.length - 1) + 3)],
+            ddx = q2.x - f.x,
+            ddy = q2.y - f.y;
+          cx.save();
+          cx.translate(X(f.x), Y(f.y) - rs * 0.28 - (pid === null ? Math.abs(Math.sin(t * 3.2)) * rs * 0.08 : 0));
+          if (sh.face === "rocket") cx.rotate(Math.atan2(ddy, ddx) + Math.PI / 4);
+          else if (sh.face === "left" && ddx > 0) cx.scale(-1, 1);
+          KP.drawE(cx, sh.rider, 0, 0, rs);
+          cx.restore();
         }
         if (st.guide && s.f < 22 && (pid === null || strong)) drawGuide(s, now);
         spot.style.left = X(f.x) + "px";
@@ -481,6 +508,10 @@ KP.game({
     ctx.trDraw = draw;
   },
   start(ctx) {
+    // 정답 직후 바로 나갔다 오면 구석 친구가 '만세' 그림으로 남던 것 되돌리기 (만세를 푸는 타이머가 나갈 때 지워짐)
+    try {
+      ctx.desk && ctx.desk.crowd.reset();
+    } catch (e) {}
     ctx.round = 0;
     ctx.bag = {};
     this.next(ctx);
@@ -504,7 +535,7 @@ KP.game({
     ctx.trBuild(shape, lv);
     if (shape.say) {
       // 화면은 "ㄱ 따라 그려요!", 말(말풍선 다시 듣기·힌트 포함)은 "기역을 따라 그려요!"
-      ctx.say("🚩 깃발에서 시작해서 " + shape.name + " 따라 그려요!", "깃발에서 시작해서 " + U.josa(shape.say, "을/를") + " 따라 그려요!");
+      ctx.say("🚩 깃발에서 시작해서 " + shape.name + U.josa(shape.say, "을/를").slice(-1) + " 따라 그려요!", "깃발에서 시작해서 " + U.josa(shape.say, "을/를") + " 따라 그려요!");
     } else {
       // "무지개 길을" 처럼 자연 음성이 없는 이름은 "무지개 길! 깃발에서 시작해서 따라 그려요!"(조각마다 자연 음성)
       const full = "깃발에서 시작해서 " + U.josa(shape.name, "을/를") + " 따라 그려요!";

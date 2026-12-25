@@ -522,13 +522,19 @@
     const line = U.pick(HELLO);
     KP.voice.say(line);
     // 말풍선(어른이 읽을 수 있게) — 열린 집이 있으면 그 친구 옆에
-    const h = opens[0];
-    if (h) {
+    // 간판 위에 띄움(예전엔 간판 그림과 겹쳐 글자 앞머리가 가려졌음). 위가 좁은 집이면 자리가 있는 다른 열린 집
+    if (opens.length) {
       const b = els.bubble;
       b.textContent = KP.who(line);
-      b.style.left = h.style.left;
-      b.style.top = "calc(" + h.style.top + " - var(--bh, 0px))";
-      b.style.setProperty("--bh", parseFloat(h.style.getPropertyValue("--hw")) * 1.05 + "px");
+      const bw = b.offsetWidth,
+        bh = b.offsetHeight,
+        W = home.clientWidth;
+      const hud = parseFloat(els.vil.style.getPropertyValue("--hud")) || 60;
+      const topOf = (x) => parseFloat(x.style.top) - parseFloat(x.style.getPropertyValue("--hw")) * 1.36; // 집 바닥 → 간판 꼭대기
+      const h = opens.find((x) => topOf(x) - bh >= hud) || opens[0];
+      b.style.left = U.clamp(parseFloat(h.style.left), bw / 2 + 8, W - bw / 2 - 8).toFixed(1) + "px";
+      // 위에 자리가 없으면(폰 가로처럼 집이 위쪽 띠에 붙은 화면) 집 이름표 아래 풀밭에
+      b.style.top = (topOf(h) - bh >= hud ? topOf(h) : parseFloat(h.style.top) + bh + 6).toFixed(1) + "px";
       U.replay(b, "show");
     }
   }

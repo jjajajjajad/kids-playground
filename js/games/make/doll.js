@@ -2,6 +2,8 @@
    🧸 3D 인형 친구 — 불러오기 · 칠하기(도안 위 채우기·크레파스·지우개) · 완성 그림 만들기
    - 미리 구운 도안: assets/doll/<종>.bin(정점 UV) · <종>-map.png(부위·칠하기 영역) · <종>-lines.png(도안 선)
      (tools/doll-bake.js 가 doll-bake.js 의 bake() 로 만듦). 못 읽으면 기기에서 직접 굽기(느리지만 같은 결과)
+   - 번짐 지도: assets/doll/<종>-bleed.bin (같은 도구가 구움, 약 32KB) — 3D 텍스처를 만들 때 읽기만 함.
+     없거나 못 읽으면 예전처럼 기기에서 계산(nearestSeed 1024×1024, 저가 기기에서 화면이 잠깐 멈춤 — 결과는 같음)
    - 모든 그림 좌표 = 정면 직교 투영 (S×S). 아이 그림판 = 도안 = 3D 텍스처
    - 저장(동물원): KP.db "art" {kind:"zoo", tid:"doll", species, img(3D 텍스처 JPEG), thumb(정면 그림 PNG, 2D·카드용)}
 ===================================================================== */
@@ -87,6 +89,8 @@
     for (let i = 0; i < nv * 2; i++) uv[i] = Math.round(Math.max(0, Math.min(1, B.uv[i])) * 65535);
     return { bin: buf, mapC, linesC: B.lineC, meta };
   };
+  /** 화면에 차례 넘기기 — 무거운 단계 사이에 넣어 한 번에 길게 멈추지 않게 */
+  const breath = () => new Promise((r) => setTimeout(r, 0));
   async function loadPre(sp, model) {
     const spec = D.SPECIES[sp];
     const [buf, mapIm, lineIm] = await Promise.all([
@@ -109,28 +113,35 @@
     const mc = cv(W), mg = mc.getContext("2d", { willReadFrequently: true });
     mg.drawImage(mapIm, 0, 0);
     const d = mg.getImageData(0, 0, W, W).data;
+    mc.width = mc.height = 1; // 다 읽었으니 메모리 돌려줌
+    await breath();
     const label = new Uint8Array(W * W), fillOf = new Int32Array(W * W), inner = new Uint8Array(W * W);
-    for (let i = 0; i < W * W; i++) {
-      label[i] = d[i * 4];
-      fillOf[i] = (d[i * 4 + 1] | ((d[i * 4 + 2] & 127) << 8)) - 1;
-      inner[i] = d[i * 4 + 2] >> 7;
+    // 영역별 칸 목록 (CSR) 의 칸 수도 같이 셈. 영역 번호가 nReg 를 넘으면(파일이 맞지 않음) 직접 굽기로
+    const nReg = meta.nReg, cnt = new Int32Array(nReg + 1);
+    let over = 0;
+    for (let i = 0, j = 0; i < W * W; i++, j += 4) {
+      const b = d[j + 2], fo = (d[j + 1] | ((b & 127) << 8)) - 1;
+      label[i] = d[j];
+      fillOf[i] = fo;
+      inner[i] = b >> 7;
+      if (fo >= nReg) over = 1;
+      else if (fo >= 0) cnt[fo + 1]++;
     }
-    if (sumOf(label, fillOf, inner) !== meta.sum) throw new Error("도안 지도 값이 달라요");
+    if (over || sumOf(label, fillOf, inner) !== meta.sum) throw new Error("도안 지도 값이 달라요");
+    await breath();
     const lineC = cv(W);
     lineC.getContext("2d").drawImage(lineIm, 0, 0);
-    // 영역별 칸 목록 (CSR)
-    const nReg = meta.nReg, cnt = new Int32Array(nReg + 1);
-    for (let i = 0; i < W * W; i++) if (fillOf[i] >= 0) cnt[fillOf[i] + 1]++;
     for (let r = 0; r < nReg; r++) cnt[r + 1] += cnt[r];
     const list = new Int32Array(cnt[nReg]), at = cnt.slice();
     for (let i = 0; i < W * W; i++) if (fillOf[i] >= 0) list[at[fillOf[i]]++] = i;
+    await breath();
     // 정점 부위·움직임 가중치 (빠름 — 굽기와 같은 규칙)
     const pos = model.POSITION, part = new Uint8Array(nv);
     for (let v = 0; v < nv; v++) part[v] = spec.part(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]);
     const f = W / 1024, K = spec.K * f, CX = spec.CX * f, OY = spec.OY * f;
     return {
       S: W, f, spec, label, lineC, fillOf, regPart: meta.regPart, nReg, regStart: cnt, regList: list, inner, uv, part,
-      weights: D.makeWeights(model, part, spec), box: meta.box || {}, X: (x) => CX + x * K, Y: (y) => OY - y * K, pre: true,
+      weights: D.makeWeights(model, part, spec), box: meta.box || {}, X: (x) => CX + x * K, Y: (y) => OY - y * K, pre: true, sp, sum: meta.sum,
     };
   }
   const cache = {};
@@ -157,7 +168,75 @@
     return cache[sp];
   };
   /** 실루엣 밖 칸 → 가장 가까운 안쪽 칸 (3D 텍스처 번지기, 종마다 한 번) */
-  D.bleedOf = (B) => B.bleed || (B.bleed = D.nearestSeed(B.inner, B.S, B.S, null));
+  D.bleedOf = (B) => B.bleed || keepBleed(B, D.nearestSeed(B.inner, B.S, B.S, null));
+  /* 번짐 지도는 종마다 4MB — 최근에 쓴 2종 것만 쥐고 있음(나머지는 놓았다가 필요하면 다시 읽음, 저장본에서 수십 ms).
+     기본 색 인형 그림은 doll-actor 가 따로 기억하므로 한 번 만든 뒤에는 지도가 필요 없음 */
+  const BLEED_KEEP = 2, bleedHeld = [];
+  function keepBleed(B, a) {
+    B.bleed = a;
+    const i = bleedHeld.indexOf(B);
+    if (i >= 0) bleedHeld.splice(i, 1);
+    bleedHeld.push(B);
+    while (bleedHeld.length > BLEED_KEEP) {
+      const o = bleedHeld.shift();
+      o.bleed = null;
+      o._blP = null;
+    }
+    return a;
+  }
+  /* 번짐 지도 파일 <종>-bleed.bin: [KPB1][S][도안 지도 검사값][번짐 검사값] + zlib( Int32 near[i]-near[i-1]-1 )
+     — 이웃 칸은 거의 '바로 옆 칸'을 가리켜 차이가 0 → 4MB 가 약 32KB 로 줄어듦 */
+  const BLEED_MAGIC = 0x3142504b; // "KPB1"
+  function bleedSum(a) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < a.length; i += 5) h = Math.imul(h ^ a[i], 16777619) >>> 0;
+    return h;
+  }
+  /** 번짐 지도 → 파일 머리(16바이트) + 압축할 차이 값 — tools/doll-bake.js 가 씀 */
+  D.encodeBleed = function (B) {
+    const a = D.bleedOf(B), n = a.length, diff = new Int32Array(n);
+    for (let i = 0; i < n; i++) diff[i] = a[i] - (i ? a[i - 1] + 1 : 0);
+    const head = new ArrayBuffer(16), dv = new DataView(head);
+    dv.setUint32(0, BLEED_MAGIC, true);
+    dv.setUint32(4, B.S, true);
+    dv.setUint32(8, sumOf(B.label, B.fillOf, B.inner), true);
+    dv.setUint32(12, bleedSum(a), true);
+    return { head, diff };
+  };
+  /** 미리 구운 번짐 지도를 읽어 B.bleed 에 둠 (bleedOf 가 계산하지 않게). 실패해도 던지지 않음 → false (그러면 bleedOf 가 계산)
+      maxMs(기본 1.2초) 안에 못 읽으면 기다리지 않고 false — 느린 통신에서 인형이 늦게 뜨지 않게(읽기는 뒤에서 계속, 다 되면 다음부터 씀) */
+  D.loadBleed = function (sp, B, maxMs) {
+    if (B.bleed) return Promise.resolve(true);
+    if (!B.pre || B.sum == null || typeof DecompressionStream !== "function" || typeof Blob.prototype.stream !== "function") return Promise.resolve(false);
+    if (!B._blP) {
+      const me = (B._blP = (async () => {
+        const r = await fetch(BASE + sp + "-bleed.bin");
+        if (!r.ok) throw new Error("bleed " + r.status);
+        const buf = await r.arrayBuffer(), dv = new DataView(buf), n = B.S * B.S;
+        if (dv.getUint32(0, true) !== BLEED_MAGIC || dv.getUint32(4, true) !== B.S) throw new Error("형식이 달라요");
+        if (dv.getUint32(8, true) !== B.sum) throw new Error("도안 지도와 맞지 않아요");
+        const raw = await new Response(new Blob([new Uint8Array(buf, 16)]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer();
+        if (raw.byteLength !== n * 4) throw new Error("크기가 달라요");
+        const a = new Int32Array(raw);
+        let bad = a[0] < 0 || a[0] >= n ? 1 : 0;
+        for (let i = 1; i < n; i++) {
+          const v = (a[i] += a[i - 1] + 1);
+          if (v < 0 || v >= n) bad = 1;
+        }
+        if (bad || bleedSum(a) !== dv.getUint32(12, true)) throw new Error("번짐 지도 값이 달라요");
+        if (!B.bleed) keepBleed(B, a);
+        return true;
+      })().catch((e) => {
+        console.warn("인형 번짐 지도 직접 계산:", sp, e && e.message);
+        if (B._blP === me && navigator.onLine === false) B._blP = null; // 통신이 끊겨 못 읽은 것이면 다음에 다시 읽어 봄
+        return false;
+      }));
+    }
+    const ms = maxMs == null ? 1200 : maxMs;
+    if (!(ms > 0) || ms === Infinity) return B._blP;
+    let tm;
+    return Promise.race([B._blP, new Promise((r) => (tm = setTimeout(r, ms, false)))]).then((v) => (clearTimeout(tm), v));
+  };
   /** 실루엣(도안 선 포함) 가리개 — 크레파스가 동물 밖으로 안 나가게, 완성 그림 오려 내기 */
   function maskOf(B) {
     if (B._mask) return B._mask;
@@ -225,6 +304,7 @@
     const fg = fillC.getContext("2d", { willReadFrequently: true }), cg = crayC.getContext("2d", { willReadFrequently: true });
     lineC.getContext("2d").drawImage(B.lineC, 0, 0);
     const mask = maskOf(B);
+    if (B.sp) D.loadBleed(B.sp, B); // [완성] 때 번짐 계산으로 멈추지 않게 미리 읽어 둠 (못 읽으면 그때 계산)
     let fillImg = null, fill32 = null;
     const clayRGB = hexRGB(CLAY), clay32 = ((255 << 24) | (clayRGB[2] << 16) | (clayRGB[1] << 8) | clayRGB[0]) >>> 0; // Uint32Array 값과 비교하려면 양수로
     const st = { tool: "brush", color: "#ff5b6e", size: 30, onChange: null, onStroke: null };

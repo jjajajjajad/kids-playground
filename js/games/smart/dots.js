@@ -56,13 +56,18 @@ KP.game({
       .dtB.help{z-index:2;animation:dtHelp .55s ease-in-out 5 alternate}
       @keyframes dtHelp{from{transform:scale(1)}to{transform:scale(1.18)}}
       /* 하늘: 풀밭에서 기다리는 바구니 손님 */
-      .dtRide{position:absolute;bottom:2.5%;left:var(--x);width:var(--rw);height:calc(var(--rw)*1.1);margin-left:calc(var(--rw)/-2);pointer-events:none}
+      .dtRide{position:absolute;bottom:2.5%;left:var(--x);width:var(--rw);height:calc(var(--rw)*1.1);margin-left:calc(var(--rw)/-2);touch-action:none}
+      .dtRide.up,.dtRide.yay{pointer-events:none}
+      .dtRide img{pointer-events:none}
       .dtRide::before{content:"";position:absolute;left:4%;bottom:-5%;width:108%;height:20%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,45,20,.5),rgba(20,45,20,.22) 62%,transparent)}
       .dtRide.up::before{opacity:0}
       .dtRide img{position:absolute;left:0;bottom:0;width:100%}
       .dtRide .pal{left:4%;width:92%;bottom:31%;transform-origin:50% 100%;animation:dtPal 3.4s ease-in-out infinite}
       .dtRide .pal.w{opacity:0}
-      .dtRide.yay .pal.w{opacity:1}
+      .dtRide.yay .pal.w,.dtRide.pk .pal.w{opacity:1}
+      .dtRide.pk .pal.s{opacity:0}
+      .dtRide.pk{animation:dtPk .36s cubic-bezier(.3,1.5,.5,1)}
+      @keyframes dtPk{0%{transform:scale(1.1,.88)}45%{transform:translateY(-7%) scale(.96,1.05)}75%{transform:scale(1.03,.97)}}
       .dtRide.yay .pal.s{opacity:0}
       @keyframes dtPal{50%{transform:scale(1.015,.975)}}
       /* 연못 */
@@ -286,6 +291,16 @@ KP.game({
       ride = U.el("div", "dtRide", ["fruit/basket", "blocks/f-" + who + "-peek", "blocks/f-" + who + "-peek-wow", "fruit/basket-front"].map((n, k) => '<img class="' + ["", "pal s", "pal w", ""][k] + '" alt="" draggable="false" src="assets/' + n + '.webp">').join(""));
       ride.style.cssText = "--rw:" + Math.round(rw) + "px;--x:" + ((bx / W) * 100).toFixed(1) + "%";
       ctx.board.insertBefore(ride, svg);
+      // 바구니 친구를 콕 누르면 깜짝 표정 + 폴짝 (꾸밈뿐 — 차례 판정과 무관)
+      const rd = ride;
+      rd.addEventListener("pointerdown", () => {
+        const now = performance.now();
+        if (busy || now - (ctx.pokeAt || 0) < 420 || rd.classList.contains("yay")) return;
+        ctx.pokeAt = now;
+        U.replay(rd, "pk");
+        A.sfx("boing");
+        ctx.after(400, () => rd.classList.remove("pk"));
+      });
     }
     /** 선 잇기 (아래 그림자 한 줄 + 점토 끈) */
     const link = (a, b) => {
@@ -445,7 +460,7 @@ KP.game({
           seen[theme] = (seen[theme] || 0) + 1;
           const long = seen[theme] % 3 === 1; // 무대마다 첫 번째와 그 뒤 세 번에 한 번은 길게
           const nat = (a, b) => (KP.voice._natUrls && KP.voice._natUrls(a) ? a : b);
-          const said = KP.voice.say(theme === "night" ? nat("로켓이 별나라로 슝!", "로켓은 우주로 슝") : theme ? nat("개구리가 연못을 다 건넜어요!", "와아, 성공!") : "풍선이 날아가요! 와아!");
+          const said = KP.voice.say(theme === "night" ? nat("로켓이 별나라로 슝!", "로켓은 우주로 슝!") : theme ? nat("개구리가 연못을 다 건넜어요!", "와아, 성공!") : "풍선이 날아가요! 와아!");
           let ms = 700;
           if (long) ms = show(p);
           else {

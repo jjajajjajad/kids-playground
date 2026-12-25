@@ -38,6 +38,10 @@ KP.game({
         --hmC1:#ffa286;--hmC2:#ec6447;--hmC3:#b5462f;--hmV1:#8ccfff;--hmV2:#3a93e4;--hmV3:#276aab;--hmS1:#fff6da;--hmS2:#f1cd86;--hmS3:#bd8a43}
       .hmWrap [hidden]{display:none!important}
       .hmStage{position:absolute;left:0;top:0;z-index:0}
+      /* 가로로 긴 화면(폰 가로): 양옆 자모판 뒤도 작업실 그림으로 — 가운데 그림을 이음매에서 거울처럼 뒤집어 이어 붙임(예전엔 갈색 빈 면) */
+      .hmSide{position:absolute;z-index:0;pointer-events:none;background-repeat:no-repeat;transform:scaleX(-1)}
+      .hmSide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(70,38,14,.08),rgba(70,38,14,.34))}
+      .hmSide.r::after{background:linear-gradient(270deg,rgba(70,38,14,.08),rgba(70,38,14,.34))}
       /* 단계 단추: 작업대 위 나무 선반의 작은 점토 단추 */
       .hmModes{position:absolute;left:0;right:0;top:0;height:var(--mh);z-index:10;display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.2vw,12px);
         background:linear-gradient(#a86a3b,#8a532b);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 3px 6px rgba(60,30,10,.3)}
@@ -262,6 +266,8 @@ KP.game({
     /* ---------- 화면 틀 ---------- */
     const wrap = (ctx.wrap = U.el("div", "hmWrap"));
     ctx.stage = U.el("div", "hmStage");
+    ctx.sides = [U.el("div", "hmSide"), U.el("div", "hmSide r")];
+    ctx.sides.forEach((el) => ((el.style.backgroundImage = 'url("' + IMG + '")'), (el.hidden = true)));
     ctx.mach = U.el("div", "hmMach");
     ctx.mach.style.backgroundImage = 'url("' + IMG + '")';
     ctx.winGlow = U.el("div", "hmWinG");
@@ -281,7 +287,7 @@ KP.game({
     ctx.dexV = U.el("div", "hmDexV");
     ctx.dexV.hidden = true;
     ctx.modes = U.el("div", "hmModes");
-    wrap.append(ctx.stage, ctx.mach, ctx.winGlow, ...ctx.plates, ctx.doll, ctx.tray, ctx.spin, ctx.fx, ctx.dexV, ctx.modes);
+    wrap.append(ctx.stage, ...ctx.sides, ctx.mach, ctx.winGlow, ...ctx.plates, ctx.doll, ctx.tray, ctx.spin, ctx.fx, ctx.dexV, ctx.modes);
     ctx.body.appendChild(wrap);
 
     ctx.STAGES = [
@@ -385,26 +391,26 @@ KP.game({
     hintV: "이번엔 모음!",
     spin: "모음을 돌려 봐요!",
     // 2단계
-    make: (s, w) => (w ? w[0] + "의 " + s + "! " : s + "! ") + "만들어 봐요! 먼저 자음!",
+    make: (s, w) => (w && w[0] !== s ? w[0] + "의 " + s + "! " : s + "! ") + "만들어 봐요! 먼저 자음!",
     cWrong: (s) => "첫 소리를 잘 들어 봐요! " + s + "!",
     vWrong: (s, snd) => s + "! " + snd + " 소리를 찾아요!",
     cRight: (nm) => nm + "! 이번엔 모음!",
     // 3단계
     w1: (w) => w + "! 첫 글자를 찾아요!",
     w2: (t) => t + "! 다음 글자를 찾아요!",
-    wWrong: (w, k) => "아니에요! " + w + "! " + (k ? "다음 글자를 찾아요!" : "첫 글자를 찾아요!"),
+    wWrong: (w, k) => w + "! " + (k ? "다음 글자를 찾아요!" : "첫 글자를 찾아요!"),
     wDone: (w) => w + "! " + w + "!",
     // 4단계
     cut: (s) => s + "! 싹둑싹둑!",
     cutC: "먼저 자음!",
-    cutCWrong: (s) => "아니에요! " + s + "! 첫 소리를 잘 들어 봐요!",
-    cutVWrong: (s, snd) => "아니에요! " + s + "! " + snd + " 소리를 찾아요!",
+    cutCWrong: (s) => s + "! 첫 소리를 잘 들어 봐요!",
+    cutVWrong: (s, snd) => s + "! " + snd + " 소리를 찾아요!",
     // 5단계
     bat: (s, base) => s + "! " + base + "! 받침을 붙여 봐요!",
-    batWrong: (s) => "아니에요! " + s + "! 잘 들어 봐요!",
+    batWrong: (s) => s + "! 잘 들어 봐요!",
     batRight: (base, jn, s) => base + "에 " + jn + " 받침, " + s + "!",
     // 5-2 받침 낱말 (첫·다음 글자 안내는 3단계 w1·w2 를 같이 씀)
-    bwWrong: (w) => "아니에요! " + w + "! 받침을 잘 봐요!",
+    bwWrong: (w) => w + "! 받침을 잘 봐요!",
     bwJ: (s, jn) => s + "! " + jn + " 받침!",
     // 5-3 받침 소리
     bs: (s) => s + "! " + s + "! 받침 소리를 잘 들어요!",
@@ -491,6 +497,14 @@ KP.game({
       cs.resize();
       if (!cs.bc) return;
       const v = cs.bc.view, UV = ctx.UV;
+      // 양옆 그림(가로로 긴 화면만): 이음매에서 가운데 그림과 같은 줄이 만나게 자리 맞춤
+      ctx.sides.forEach((el, i) => {
+        el.hidden = mode !== "wide";
+        if (mode !== "wide") return;
+        this.box(el, i ? sx + sw : 0, sy, sx, sh);
+        el.style.backgroundSize = v.fw + "px " + v.fh + "px";
+        el.style.backgroundPosition = (i ? sx - v.ox - sw : -v.ox) + "px " + -v.oy + "px";
+      });
       const P = (u, vv) => ({ x: sx + u * v.fw - v.ox, y: sy + vv * v.fh - v.oy });
       L.P = P;
       // 접시와 접시 위 조각 자리
@@ -955,7 +969,7 @@ KP.game({
     const D = KP.hangul;
     const s = D.compose(D.H[ci][0], D.V[vi][0]);
     const w = withWord && D.wordFor(s);
-    return D.H[ci][1] + "에 " + D.V[vi][1] + " 하면, " + s + "!" + (w ? " " + w[0] + "의 " + s + "!" : "");
+    return D.H[ci][1] + "에 " + D.V[vi][1] + " 하면, " + s + "!" + (w && w[0] !== s ? " " + w[0] + "의 " + s + "!" : "");
   },
   sayMerge(ctx, ci, vi) {
     KP.voice.say(this.mergeLine(ci, vi, true));
@@ -1362,7 +1376,7 @@ KP.game({
     const [c, nm] = D.H[ci];
     const [v, snd] = D.V[vi];
     const w = D.wordFor(s);
-    if (w) this.setAsk(ctx, { em: w[1], word: w[0], say: w[0] + "의 " + s + "!" });
+    if (w) this.setAsk(ctx, { em: w[1], word: w[0], say: w[0] === s ? s + "!" : w[0] + "의 " + s + "!" });
     // 글자 타일이 기계에서 톡 나와 자리로
     const el = this.newShowSyl(ctx, { c, v });
     const box = el.box;
@@ -1725,7 +1739,7 @@ KP.game({
         add(T.cutVWrong(s, snd));
         const w = D.wordFor(s);
         if (w) {
-          add(w[0] + "의 " + s + "!");
+          add(w[0] === s ? s + "!" : w[0] + "의 " + s + "!");
           add(T.make(s, w));
         }
       });

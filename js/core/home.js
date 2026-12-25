@@ -50,9 +50,11 @@
   /* ---------------- 게임 잠금 (오늘 날짜 8자리) ----------------
      공부 놀이 외의 카테고리는 한국 시간 기준 오늘 날짜(예: 20261010)를 넣어야 열린다.
      한 번 풀면 앱을 다시 열 때까지(또는 날짜가 바뀔 때까지) 열려 있다. */
+  let kstFmt = null; // 날짜 도구는 한 번만 만듦(만드는 데만 놀이를 열 때마다 11~24ms 들었음 — 결과 글자는 그대로, 날짜는 부를 때마다 새로 읽음)
   const todayKST = () => {
     try {
-      const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+      if (!kstFmt) kstFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" });
+      const p = kstFmt.formatToParts(new Date());
       const g = (t) => (p.find((x) => x.type === t) || {}).value || "";
       const v = g("year") + g("month") + g("day");
       if (/^\d{8}$/.test(v)) return v;
@@ -240,7 +242,14 @@
       box.appendChild(kid);
     }
     pad.appendChild(box);
-    pad.addEventListener("click", (e) => e.target === pad && close());
+    // 바깥(어두운 곳)을 눌러 닫기 — '판이 뜬 뒤 바깥에서 새로 누른 손가락'만.
+    // (톱니를 2초 꾹 눌러 판이 뜬 뒤 손을 떼면 그 손가락의 click 이 바깥에 떨어져 판이 바로 닫히는 일이 있었음 — touch 시험으로 확인)
+    let downOut = false;
+    pad.addEventListener("pointerdown", (e) => (downOut = e.target === pad));
+    pad.addEventListener("click", (e) => {
+      if (e.target === pad && downOut) close();
+      downOut = false;
+    });
     document.body.appendChild(pad);
     draw();
   }
@@ -319,7 +328,7 @@
             U.replay(b, "wrong");
             KP.audio.sfx("bad");
             busy = true;
-            KP.voice.say("아니에요! 다른 문제를 줄게요.");
+            KP.voice.say("다시 해 볼까요? 다른 문제를 줄게요.");
             setTimeout(() => box.isConnected && next(), 1300); // 닫은 뒤 새로 연 입력판에 이전 퀴즈가 끼어들지 않게
             return;
           }
@@ -381,7 +390,7 @@
     if (KP.current()) KP.home();
     const ov = U.el("div", "doorOv");
     const earnOn = KP.earn && KP.earn.active();
-    ov.innerHTML = '<div class="doorBox"><div class="doorEm">' + KP.Ef("🐻") + KP.Ef("🚪") + '</div><div class="doorTxt">문이 닫혔어요<br><small>' + (earnOn ? "별을 모으면 또 열려요" : "공부 놀이를 하고 또 열어요") + "</small></div></div>";
+    ov.innerHTML = '<div class="doorBox"><div class="doorEm"><img class="doorFr" src="assets/train/bear-happy-n.webp" alt="" draggable="false"><span class="doorDr"><i></i></span></div><div class="doorTxt">문이 닫혔어요<br><small>' + (earnOn ? "별을 모으면 또 열려요" : "공부 놀이는 할 수 있어요") + "</small></div></div>";
     const box = ov.firstChild;
     const row = U.el("div", "doorBtns");
     const bGo = U.btn(KP.Ef("📚") + (earnOn ? " 별 모으러 가기" : " 공부 놀이로"), "btn big primary");
@@ -406,7 +415,7 @@
     });
     document.body.appendChild(ov);
     KP.audio.sfx("back");
-    KP.voice.say(earnOn ? "문이 닫혔어요. 별을 모으면 또 열려요!" : "놀이 시간이 끝났어요! 공부 놀이를 하고 또 열어요.");
+    KP.voice.say(earnOn ? "문이 닫혔어요. 별을 모으면 또 열려요!" : "문이 닫혔어요."); // 열쇠 별을 끈 집: 공부 놀이를 해도 문은 안 열리므로 "…하고 또 열어요"는 지키지 못할 약속이었음
     KP.renderHome();
   }
 
@@ -529,11 +538,20 @@
     if (KP.current()) KP.home();
     const sess = why === "session";
     bed = U.el("div", "bedtime");
+    // 점토 밤 마을: 달 + 불 켜진 집 + 잠든 곰 (그림은 홈이 이미 쓰는 것 — 새로 받는 것 없음). 곰을 누르면 코 골며 들썩
+    const pic = (f, cls) => '<img class="' + cls + '" src="assets/' + f + '" alt="" draggable="false">';
     bed.innerHTML =
-      '<div class="bedSky"><div class="bedMoon">' + KP.Ef("🌙") + '</div><div class="bedBear">' + KP.Ef("🐻") +
-      '<span class="zzz">Z z z</span></div><div class="bedTxt">' + (sess ? "놀이 시간 끝!<br>눈을 쉬고 또 놀아요" : "오늘은 여기까지!<br>내일 또 놀자") + "</div></div>";
+      '<div class="bedSky"><div class="bedPic"><div class="bedMoon">' + pic("clay/crescent-moon.webp", "") + "</div>" + pic("train/station-n.webp", "bedHouse") +
+      '<button class="bedBear" aria-label="잠든 곰">' + pic("train/bear-happy-n.webp", "") + '<span class="zzz">Z z z</span></button></div>' +
+      '<div class="bedTxt">' + (sess ? "놀이 시간 끝!<br>눈을 쉬고 또 놀아요" : "오늘은 여기까지!<br>내일 또 놀자") + "</div></div>";
+    const bedBtns = U.el("div", "bedBtns");
+    bed.appendChild(bedBtns);
+    U.$(".bedBear", bed).addEventListener("click", (e) => {
+      U.replay(e.currentTarget, "snore");
+      KP.audio.sfx("boing");
+    });
     const unlock = U.btn(KP.Ef("🔒") + " 어른 확인", "bedUnlock");
-    bed.appendChild(unlock);
+    bedBtns.appendChild(unlock);
     // 아이: 하루 한 번만 "한 번만 더" (2분)
     if (KP.earn && KP.earn.canOneMore()) {
       const one = U.btn(KP.Ef("☝️") + " 한 번만 더", "bedUnlock bedOne");
@@ -542,7 +560,7 @@
         KP.voice.say("딱 한 번만 더!");
         extend(2, true);
       });
-      bed.appendChild(one);
+      bedBtns.insertBefore(one, unlock); // 아이 단추가 먼저(크게), 어른 단추는 그 아래 작게
     }
     document.body.appendChild(bed);
     KP.audio.bgm.stop();
@@ -562,7 +580,7 @@
         add(KP.Ef("⏰") + " 10분 더", 10);
         add(KP.Ef("⏰") + " 30분 더", 30);
         add(KP.Ef("🔓") + " 오늘은 제한 없이", -1);
-        bed.appendChild(row);
+        bedBtns.appendChild(row);
       });
     });
   }

@@ -5,7 +5,10 @@
    - 틀림·시간 제한 없음(noLevel). 주문은 가끔 그림으로만, 안 따라도 맛있게 먹음
    - 반죽·소스·녹는 치즈는 작은 WebGL 판(PizzaSkin)에서 한 장으로 그려 2D 캔버스에 얹음. WebGL 이 안 되면 2D 로 단순하게
    - 좌표: 피자 단위 = 도우 반지름 1, (0,0) 가운데, y 는 아래로. 그림 640 칸에서 도우 반지름 300
-   - 그림 규격: tools/out/newgames4/pizza-assets.md (assets/pizza) */
+   - 그림 규격: tools/out/newgames4/pizza-assets.md (assets/pizza)
+   - 여러 가지 피자(2026-12-25): 반죽 모양 6 · 소스 6 · 치즈 2 · 재료는 그릇을 바꿔 가며. 고르는 것은 가로 화면 왼쪽 줄 / 세로 화면 아래 줄.
+     안 골라도 기본값으로 흘러감. 좌표가 둘: 화면 피자 좌표 p(모양대로 눌린 것) ↔ 그림 좌표 q(동그라미, 소스·치즈·거품) — toQ / fromQ
+   - 주문한 그림은 assets/pizza/more.svg 에 이름이 적혀 있을 때만 켜짐 (tools/out/newgames4/pizza2/order) */
 "use strict";
 (function () {
   const U = KP.u, A = KP.audio;
@@ -29,9 +32,47 @@
     egg: { n: "달걀", s: 0.55, c: "#ffd152" },
     heart: { n: "하트", s: 0.42, c: "#ff6f7f" },
     bacon: { n: "베이컨", s: 0.62, c: "#d8614f" },
+    // 점토 소품(assets/clay)을 그대로 씀. src 그림 자리, sweet 달콤한 것, like 먹고 난 반응(react 의 갈래), f 얼굴의 눈(e)·입(m)이 될 만한 것
+    strawberry: { n: "딸기", s: 0.44, c: "#e5463c", src: "clay/strawberry", sweet: 1, like: "heart", f: "e" },
+    banana: { n: "바나나", s: 0.58, c: "#ffd23f", src: "clay/banana", sweet: 1, like: "pineapple", f: "m" },
+    cherry: { n: "체리", s: 0.5, c: "#d9342b", src: "clay/cherries", sweet: 1, like: "heart" },
+    kiwi: { n: "키위", s: 0.42, c: "#8fbf3a", src: "clay/kiwi-fruit", sweet: 1, like: "pepper", f: "e" },
+    cookie: { n: "쿠키", s: 0.42, c: "#c98a4b", src: "clay/cookie", sweet: 1, like: "pop", f: "e" },
+    candy: { n: "사탕", s: 0.52, c: "#ef5a5a", src: "clay/candy", sweet: 1, like: "shrimp", f: "m" },
+    sweetpotato: { n: "고구마", s: 0.56, c: "#a2506a", src: "clay/roasted-sweet-potato", like: "ham", f: "m" },
+    carrot: { n: "당근", s: 0.52, c: "#f08a2c", src: "clay/carrot", like: "egg", f: "m" },
+    star: { n: "별", s: 0.44, c: "#ffd43a", src: "clay/star", like: "pop", f: "e" },
+    watermelon: { n: "수박", s: 0.52, c: "#e8504a", src: "clay/watermelon", sweet: 1, like: "tomato", f: "m" },
+    // 주문한 그림(more: 파일이 생겨 more.svg 에 이름이 적히면 켜짐). puff 구우면 부푸는 정도
+    sausage: { n: "소시지", s: 0.5, c: "#d9765a", more: 1, like: "ham", f: "m" },
+    potato: { n: "감자", s: 0.5, c: "#e8c36a", more: 1, like: "egg", f: "m" },
+    pepperoni: { n: "페퍼로니", s: 0.4, c: "#c8402c", more: 1, like: "ham", f: "e" },
+    onion: { n: "양파", s: 0.46, c: "#efe3f0", more: 1, like: "pepper", f: "e" },
+    paprika: { n: "파프리카", s: 0.5, c: "#ffc531", more: 1, like: "pepper", f: "m" },
+    meatball: { n: "고기", s: 0.38, c: "#9a5a3a", more: 1, like: "mushroom", f: "e" },
+    cheeseball: { n: "치즈", s: 0.38, c: "#fff3d6", more: 1, like: "egg", f: "e" },
+    basil: { n: "바질", s: 0.46, c: "#4f9a3a", more: 1, like: "pineapple", f: "m" },
+    fish: { n: "물고기", s: 0.54, c: "#5f9fe0", more: 1, like: "shrimp", f: "m" },
+    marshmallow: { n: "마시멜로", s: 0.4, c: "#fff4ea", more: 1, sweet: 1, like: "mushroom", f: "e", puff: 0.42 },
+    blueberry: { n: "블루베리", s: 0.36, c: "#4a5fc0", more: 1, sweet: 1, like: "pop", f: "e" },
+    chocolate: { n: "초콜릿", s: 0.42, c: "#6a3c20", more: 1, sweet: 1, like: "olive", f: "e" },
+    bananaslice: { n: "바나나", s: 0.38, c: "#ffe08a", more: 1, sweet: 1, like: "pineapple", f: "e" },
+    cream: { n: "생크림", s: 0.44, c: "#fffaf0", more: 1, sweet: 1, like: "mushroom", f: "e", puff: 0.15 },
+    jelly: { n: "젤리", s: 0.44, c: "#ff7aa8", more: 1, sweet: 1, like: "shrimp", f: "m" },
+    apple: { n: "사과", s: 0.5, c: "#f2d59a", more: 1, sweet: 1, like: "heart", f: "m" },
+    peach: { n: "복숭아", s: 0.5, c: "#ffb38a", more: 1, sweet: 1, like: "heart", f: "m" },
+    sprinkles: { n: "별사탕", s: 0.46, c: "#ffb3d0", more: 1, sweet: 1, like: "pop", f: "m" },
   };
-  const ROUND = ["ham", "tomato", "olive", "egg", "mushroom", "corn"]; // 눈이 될 만한 것
-  const LONG = ["bacon", "pepper", "shrimp", "pineapple", "heart"]; // 입이 될 만한 것
+  const ROUND = ["ham", "tomato", "olive", "egg", "mushroom", "corn"].concat(Object.keys(TOPS).filter((k) => TOPS[k].f === "e")); // 눈이 될 만한 것
+  const LONG = ["bacon", "pepper", "shrimp", "pineapple", "heart"].concat(Object.keys(TOPS).filter((k) => TOPS[k].f === "m")); // 입이 될 만한 것
+  /* 고르는 것 — 반죽 모양(말 이름), 소스(색), 치즈. 안 골라도 기본값으로 흘러감 */
+  const SHAPE_N = { circle: "동그라미", heart: "하트", star: "별", square: "네모", bear: "곰돌이", flower: "꽃" };
+  const SAUCES = { tomato: [219, 48, 18], cream: [255, 247, 228], basil: [118, 164, 54], choco: [118, 66, 32], berry: [246, 128, 160], sweet: [250, 186, 58] };
+  const SAUCE_N = { tomato: "토마토", choco: "초코", berry: "딸기", sweet: "고구마" }; // 음성이 있는 이름만
+  const SWEET_SAUCE = { choco: 1, berry: 1 };
+  const rgb = (k) => SAUCES[k].join(",");
+  let MORE = new Set(); // 주문한 그림 가운데 지금 있는 것 (assets/pizza/more.svg)
+  const clip = (t) => !!(KP.VOICE_CLIPS && KP.VOICE_CLIPS[t]); // 녹음된 말이 있나 (없으면 그 말은 쓰지 않음)
   const POSES = ["wait", "open", "chew", "wow", "yum", "full"];
   const CUTOFF = { wow: 1, yum: 1, full: 1 }; // 몸 밑이 평평하게 잘린 그림 → 탁자 끝선에서 가림
   /* 손님: k 키 비율, mouth·belly·eyes([x,y,반지름]) = 그림 안 자리(비율), lid 눈꺼풀 색 */
@@ -46,7 +87,7 @@
     p: { img: "bg-p", w: 688, h: 1024, edge: 0.322, oven: [0.504, 0.2], ow: 0.21 },
   };
   const NAMES = ["dough-ball", "dough", "sauce", "cheese", "crust", "board", "pin", "ladle", "shaker", "cutter", "peel", "bowl", "bowl-sauce"]
-    .concat(Object.keys(TOPS).map((k) => "t-" + k))
+    .concat(Object.keys(TOPS).filter((k) => !TOPS[k].src && !TOPS[k].more).map((k) => "t-" + k)) // 나머지 재료 그림은 쓰는 판에 그때 불러옴
     .concat(Object.keys(WHO).flatMap((k) => POSES.map((p) => k + "-" + p)));
 
   /* ================= 그림 ================= */
@@ -69,7 +110,8 @@
             const im = new Image();
             im.onload = () => ((box[n] = im), res());
             im.onerror = () => ((box[n] = stand(n)), res()); // 그림이 없어도 놀이는 멈추지 않게
-            im.src = DIR + n + ".webp";
+            const t = n.startsWith("t-") && TOPS[n.slice(2)];
+            im.src = (t && t.src && !MORE.has(n) ? "assets/" + t.src : DIR + n) + ".webp"; // 주문한 그림이 왔으면 점토 소품 대신 그것
           })
       )
     );
@@ -142,8 +184,8 @@
     return c;
   }
   /** 가루 치즈 한 가닥 (모양 6가지) */
-  function shred(i, L) {
-    const key = "shred" + i + "|" + Math.round(L);
+  function shred(i, L, ched) {
+    const key = "shred" + i + "|" + Math.round(L) + (ched ? "c" : "");
     let c = SPR.get(key);
     if (c) return c;
     c = mk(L * 1.5, L * 1.1);
@@ -159,9 +201,9 @@
       x.stroke();
     };
     line(w * 0.18, w * 0.42, w, "rgba(110,50,10,.38)");
-    line(0, 0, w, "#e9c671");
-    line(-w * 0.05, -w * 0.08, w * 0.78, "#fbe6a2");
-    line(-w * 0.1, -w * 0.2, w * 0.3, "#fffbe0");
+    line(0, 0, w, ched ? "#e08a24" : "#e9c671");
+    line(-w * 0.05, -w * 0.08, w * 0.78, ched ? "#f8ac3c" : "#fbe6a2");
+    line(-w * 0.1, -w * 0.2, w * 0.3, ched ? "#ffd58a" : "#fffbe0");
     SPR.set(key, c);
     return c;
   }
@@ -174,15 +216,110 @@
     return d;
   }
 
+  /** 토마토 소스 그림(그릇·국자)의 소스 자리만 다른 색으로, 치즈 통은 노란 치즈로 — 밝기 결은 그대로 둠. 주문한 그림이 있으면 그것을 씀 */
+  const SAUCE_AT = { "bowl-sauce": [0.506, 0.417, 0.374, 0.292], ladle: [0.296, 0.73, 0.201, 0.117] }; // 소스 자리(타원: 가운데·반지름, 비율)
+  function tinted(n, kind) {
+    if (!kind || kind === "tomato" || kind === "mozz") return n;
+    const key = n + "-" + kind, im = IMG[n];
+    if (IMG[key] || !im) return IMG[key] ? key : n;
+    const c = mk(iw(im), ih(im)), x = c.getContext("2d"), W = c.width, H = c.height, E = SAUCE_AT[n], col = SAUCES[kind];
+    x.drawImage(im, 0, 0);
+    try {
+      // 소스 자리(타원)를 둘러싼 네모만 읽고 씀 (그림 전체를 돌면 소스 단계 시작이 멈칫함)
+      const X0 = E ? Math.max(0, Math.floor((E[0] - E[2] * 1.12) * W)) : 0, Y0 = E ? Math.max(0, Math.floor((E[1] - E[3] * 1.12) * H)) : 0;
+      const X1 = E ? Math.min(W, Math.ceil((E[0] + E[2] * 1.12) * W) + 1) : W, Y1 = E ? Math.min(H, Math.ceil((E[1] + E[3] * 1.12) * H) + 1) : H;
+      const d = x.getImageData(X0, Y0, X1 - X0, Y1 - Y0), p = d.data;
+      for (let j = Y0, o = 0; j < Y1; j++)
+        for (let i = X0; i < X1; i++, o += 4) {
+          const r = p[o], g = p[o + 1], b = p[o + 2];
+          if (!p[o + 3]) continue;
+          if (!E) {
+            // 치즈 통: 노르스름한 곳만 진한 노랑으로
+            const mx = Math.max(r, g, b), w = clamp(((mx - Math.min(r, g, b)) / Math.max(mx, 1) - 0.16) / 0.14, 0, 1) * clamp((r - b) / 40, 0, 1) * (g > b);
+            p[o] = r + (Math.min(255, r * 1.03) - r) * w;
+            p[o + 1] = g - g * 0.2 * w;
+            p[o + 2] = b - b * 0.58 * w;
+            continue;
+          }
+          const e = Math.hypot((i / W - E[0]) / E[2], (j / H - E[1]) / E[3]);
+          if (e > 1.12) continue;
+          const w = e < 0.88 ? 1 : clamp((0.52 - g / Math.max(r, 1)) / 0.14, 0, 1) * clamp((r - 90) / 50, 0, 1) * clamp((1.12 - e) / 0.08, 0, 1);
+          const k = clamp((0.5 * r + 0.4 * g + 0.1 * b) / 115, 0.45, 1.5), lo = Math.min(k, 1), hi = clamp(k - 1, 0, 1) * 0.9;
+          for (let q = 0; q < 3; q++) p[o + q] += (col[q] * lo + (255 - col[q]) * hi - p[o + q]) * w;
+        }
+      x.putImageData(d, X0, Y0);
+    } catch (e) {
+      return n;
+    }
+    IMG[key] = c;
+    return key;
+  }
+
+  /* ================= 반죽 모양 =================
+     각도마다 가운데에서 가장자리까지의 거리(가장 먼 곳 = 1). 그물(rad)이 이 값을 따라가서 테두리·소스·치즈·자른 조각·사진이 모두 모양대로 나옴 */
+  const NA = 96, NR = 12; // 반죽 그물: 각도 × 고리
+  const SHAPES = (() => {
+    const make = (f, soft) => {
+      let r = Array.from({ length: NA }, (_, i) => f((i / NA) * TAU));
+      for (let n = 0; n < soft; n++) r = r.map((v, i) => (r[(i + NA - 1) % NA] + v * 2 + r[(i + 1) % NA]) / 4);
+      const m = Math.max(...r);
+      return Float32Array.from(r, (v) => v / m);
+    };
+    // 동그라미 여럿을 합친 모양 (곰 얼굴: 머리 + 귀 둘)
+    const blobs = (L) => (a) => {
+      const dx = Math.cos(a), dy = Math.sin(a);
+      let best = 0.2;
+      for (const [cx, cy, rr] of L) {
+        const b = dx * cx + dy * cy, D = rr * rr - cx * cx - cy * cy + b * b;
+        if (D >= 0) best = Math.max(best, b + Math.sqrt(D));
+      }
+      return best;
+    };
+    // 별: 꼭짓점 n 개 (위로 하나), inner 안쪽 꼭짓점 거리
+    const starF = (n, inner) => (a) => {
+      const seg = TAU / n;
+      let t = (((a + Math.PI / 2) % seg) + seg) % seg;
+      if (t > seg / 2) t = seg - t;
+      const x1 = inner * Math.cos(seg / 2), y1 = inner * Math.sin(seg / 2);
+      return y1 / (Math.cos(t) * y1 + Math.sin(t) * (1 - x1));
+    };
+    // 하트: 곡선 위의 점을 각도별로 (가운데는 위아래 한가운데)
+    const H = [];
+    for (let i = 0; i < 1800; i++) {
+      const t = (i / 1800) * TAU, x = 16 * Math.sin(t) ** 3, y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) - 2.5;
+      H.push([Math.atan2(y, x), Math.hypot(x, y)]);
+    }
+    const heart = (a) => {
+      let b = 1, bd = 9;
+      for (const h of H) {
+        const d = Math.abs(Math.atan2(Math.sin(h[0] - a), Math.cos(h[0] - a)));
+        if (d < bd) (bd = d), (b = h[1]);
+      }
+      return b;
+    };
+    return {
+      circle: new Float32Array(NA).fill(1),
+      heart: make(heart, 1),
+      star: make(starF(5, 0.56), 2),
+      square: make((a) => Math.min(0.75 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), 0.99), 2),
+      bear: make(blobs([[0, 0.1, 0.86], [-0.53, -0.5, 0.31], [0.53, -0.5, 0.31]]), 2),
+      flower: make((a) => 0.74 + 0.26 * Math.pow(0.5 + 0.5 * Math.cos(6 * a), 0.8), 1),
+    };
+  })();
+  /** 각도 a 쪽 가장자리까지의 거리 (rad: 각도별 반지름 표) */
+  function radAt(rad, a) {
+    const f = ((((a / TAU) % 1) + 1) % 1) * NA, i = Math.floor(f) % NA;
+    return lerp(rad[i], rad[(i + 1) % NA], f - Math.floor(f));
+  }
+
   /* ================= 피자 겉면 (WebGL 한 장) =================
-     mask: R 소스 두께, G 치즈 양, B 붓이 지나간 결. rad: 각도별 반죽 반지름 */
-  const NA = 48, NR = 12; // 반죽 그물: 각도 × 고리
+     mask: R 소스 두께, G 치즈 양, B 붓이 지나간 결. tint: 소스 색. rad: 각도별 반죽 반지름. ched: 노란 치즈의 비율 */
   const VS = "attribute vec2 a;attribute vec2 b;varying vec2 q;void main(){q=b;gl_Position=vec4(a.x/" + UV.toFixed(5) + ",-a.y/" + UV.toFixed(5) + ",0.,1.);}";
   const FS = `
 precision highp float;
 varying vec2 q;
-uniform sampler2D tD,tC,tS,tH,tM;
-uniform float thick,melt,bake,time;
+uniform sampler2D tD,tC,tS,tH,tM,tK;
+uniform float thick,melt,bake,time,ched;
 uniform vec3 touch;
 uniform vec3 bub[8];
 float limit(vec2 p){float r=length(p),a=atan(p.y,p.x);return r+.012*sin(a*7.)+.009*sin(a*13.+1.);}
@@ -238,7 +375,10 @@ void main(){
   float sh=clamp(max(kx.x+ky.x,kx.y+ky.y)*.5-max(k.x,k.y),0.,1.);
   col*=1.-sh*.28;
   vec3 s=texture2D(tS,.5+q*.36).rgb;
-  s=mix(s,vec3(.86,.19,.07),.45);
+  vec3 kc=texture2D(tK,uv).rgb;
+  float kw=smoothstep(.03,.14,distance(kc,vec3(.86,.19,.07))); // 토마토가 아닌 소스
+  float sl=mix(1.,clamp(dot(s,vec3(.5,.4,.1))/.45,.55,1.4),.75);
+  s=mix(mix(s,vec3(.86,.19,.07),.45),kc*min(sl,1.)+(1.-kc)*clamp(sl-1.,0.,1.)*.8,kw);
   s*=.74+.52*dif+n2*.2;
   s+=vec3(1.,.72,.55)*sp*.6*(1.-bake*.4);
   s*=1.-bake*.13;
@@ -248,11 +388,15 @@ void main(){
   float shine=sin(q.x*19.+time*1.7)*sin(q.y*17.-time*1.3);
   vec3 pale=vec3(1.,.90,.60)*(.97+n*.35+shine*.06*(1.-abs(bake-.5)));
   vec3 c=mix(pale,ht,smoothstep(.3,1.,bake));
+  float cw=ched<=0.?0.:(ched>=1.?1.:smoothstep(.38,.62,ched+n*2.4)); // 노란 치즈 (섞이면 얼룩덜룩)
+  c=mix(c,c*vec3(1.03,.76,.38)+vec3(.05,.015,0.),cw);
+  c=mix(c,s,kw*k.x*(.14+.26*smoothstep(-.06,.1,n2))*(1.-.4*cw)); // 다른 소스는 치즈 사이로 은은히 비침
   c*=(.74+.42*dif)*mix(vec3(1.08,.94,.66),vec3(1.),smoothstep(.12,.55,dif));
   c+=vec3(1.,.95,.8)*sp*.4;
   if(bubA>0.){
     vec3 bN=normalize(vec3(bn,.75));
     vec3 bc=mix(vec3(1.,.93,.66),vec3(.95,.68,.28),rim*.75)*(.62+.52*dot(bN,L));
+    bc=mix(bc,bc*vec3(1.,.8,.48),cw);
     bc+=vec3(1.)*pow(max(0.,dot(bN,HV)),30.)*.85;
     c=mix(c,bc,bubA);
   }
@@ -268,6 +412,8 @@ void main(){
       this.mx = this.mask.getContext("2d");
       this.raw = mk(512); // 내려앉은 가루 치즈
       this.rx = this.raw.getContext("2d");
+      this.tint = mk(256); // 소스 색 (칠한 자리마다)
+      this.kx = this.tint.getContext("2d");
       this.rad = new Float32Array(NA).fill(1);
       this.bub = new Float32Array(24);
       this.touch = [0, 0, 0];
@@ -289,6 +435,8 @@ void main(){
       this.mx.fillStyle = "#000";
       this.mx.fillRect(0, 0, 256, 256);
       this.rx.clearRect(0, 0, 512, 512);
+      this.fillTint("tomato");
+      this.ched = 0;
       if (this.sa) [this.sa, this.ca].forEach((c) => c.getContext("2d").clearRect(0, 0, 256, 256));
       this.melt = this.bake = 0;
       this.bub.fill(0);
@@ -298,6 +446,14 @@ void main(){
     }
     resize(px) {
       this.cv.width = this.cv.height = this.out.width = this.out.height = px;
+    }
+    /** 아직 아무것도 안 발랐을 때: 판 전체를 그 소스 색으로 (칠한 가장자리에 딴 색이 비치지 않게) */
+    fillTint(kind) {
+      this.kx.globalAlpha = 1;
+      this.kx.fillStyle = "rgb(" + rgb(kind) + ")";
+      this.kx.fillRect(0, 0, 256, 256);
+      this.tinted = kind !== "tomato";
+      this.tintDirty = true;
     }
     initGL() {
       const gl = this.cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
@@ -316,7 +472,7 @@ void main(){
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("link");
       gl.useProgram(p);
       this.u = {};
-      ["tD", "tC", "tS", "tH", "tM", "thick", "melt", "bake", "time", "touch", "bub"].forEach((n) => (this.u[n] = gl.getUniformLocation(p, n)));
+      ["tD", "tC", "tS", "tH", "tM", "tK", "thick", "melt", "bake", "time", "ched", "touch", "bub"].forEach((n) => (this.u[n] = gl.getUniformLocation(p, n)));
       const tex = (unit, src) => {
         gl.activeTexture(gl.TEXTURE0 + unit);
         gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -334,6 +490,8 @@ void main(){
       });
       tex(4, this.mask);
       gl.uniform1i(this.u.tM, 4);
+      tex(5, this.tint);
+      gl.uniform1i(this.u.tK, 5);
       const idx = [], uv = (this.uv = new Float32Array(NA * (NR + 1) * 2));
       this.pos = new Float32Array(NA * (NR + 1) * 2);
       for (let k = 0; k <= NR; k++)
@@ -366,8 +524,8 @@ void main(){
     get lost() {
       return !!(this.gl && this.gl.isContextLost());
     }
-    /** 소스 붓 자국: 붓털 여러 가닥이 지나간 방향으로 결을 남김 */
-    sauce(x0, y0, x1, y1, r) {
+    /** 소스 붓 자국: 붓털 여러 가닥이 지나간 방향으로 결을 남김. kind: 소스 색(없으면 색은 그대로 두고 두께만) */
+    sauce(x0, y0, x1, y1, r, kind) {
       const g = this.mx, S = 128 / UV, d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / (r * 0.3)));
       const nx = d ? -(y1 - y0) / d : 0, ny = d ? (x1 - x0) / d : 1, R = r * S * 1.3;
       g.globalCompositeOperation = "lighter";
@@ -375,6 +533,7 @@ void main(){
         const x = lerp(x0, x1, i / n), y = lerp(y0, y1, i / n);
         g.globalAlpha = 0.6;
         g.drawImage(puff("150,0,0"), 128 + x * S - R, 128 + y * S - R, R * 2, R * 2);
+        if (kind) this.kx.drawImage(puff(rgb(kind), 0.6), 128 + x * S - R * 1.5, 128 + y * S - R * 1.5, R * 3, R * 3);
         for (let k = -3; k <= 3; k++) {
           const o = (k / 3) * r * 0.85 + Math.sin(k * 5.3) * r * 0.06, q = r * S * (0.2 + 0.1 * Math.abs(Math.sin(k * 2.7)));
           g.globalAlpha = 0.18 + 0.14 * Math.abs(Math.sin(k * 7.1));
@@ -384,10 +543,11 @@ void main(){
       }
       g.globalAlpha = 1;
       this.maskDirty = true;
+      if (kind) (this.tintDirty = true), (this.tinted = this.tinted || kind !== "tomato");
     }
     /** 치즈 한 가닥이 내려앉음 */
-    cheese(x, y, rot, i, len) {
-      const S = 128 / UV, g = this.mx, R = 0.18 * S, T = 256 / UV, s = shred(i, len * T), r = this.rx;
+    cheese(x, y, rot, i, len, ched) {
+      const S = 128 / UV, g = this.mx, R = 0.18 * S, T = 256 / UV, s = shred(i, len * T, ched), r = this.rx;
       g.globalCompositeOperation = "lighter";
       g.globalAlpha = 0.62;
       g.drawImage(puff("0,120,0"), 128 + x * S - R, 128 + y * S - R, R * 2, R * 2);
@@ -419,6 +579,12 @@ void main(){
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.mask);
           this.maskDirty = false;
         }
+        if (this.tintDirty) {
+          gl.activeTexture(gl.TEXTURE5);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.tint);
+          this.tintDirty = false;
+        }
+        gl.uniform1f(u.ched, this.ched);
         gl.uniform1f(u.thick, this.thick);
         gl.uniform1f(u.melt, this.melt);
         gl.uniform1f(u.bake, this.bake);
@@ -438,9 +604,14 @@ void main(){
     }
     /** WebGL 이 없을 때: 그림을 모양대로 오려 겹침 */
     flat(o, W) {
-      const m = this.rad.reduce((a, b) => a + b, 0) / NA;
+      const shaped = this.shape && this.shape !== SHAPES.circle, m = shaped ? Math.max(...this.rad) : this.rad.reduce((a, b) => a + b, 0) / NA;
       o.save();
       o.translate(W / 2, W / 2);
+      if (shaped) {
+        o.beginPath();
+        for (let i = 0; i < NA; i++) o.lineTo((Math.cos((i / NA) * TAU) * this.rad[i] * W) / 2 / UV, (Math.sin((i / NA) * TAU) * this.rad[i] * W) / 2 / UV);
+        o.clip();
+      }
       o.scale(m, m);
       const put = (n, a, mask) => {
         if (a <= 0) return;
@@ -450,11 +621,24 @@ void main(){
         x.drawImage(mask, 0, 0);
         x.globalCompositeOperation = "source-in";
         x.drawImage(IMG[n], 0, 0, 256, 256);
+        if (n === "sauce" && this.tinted) {
+          x.globalCompositeOperation = "source-atop";
+          x.globalAlpha = 0.82;
+          x.drawImage(this.tint, 0, 0);
+        }
         o.drawImage(t, -W / 2, -W / 2, W, W);
       };
       put("dough", 1);
       put("crust", clamp(this.bake * 1.3, 0, 1));
       if (this.sa) {
+        if (shaped) {
+          // 모양 반죽: 소스·치즈는 가장자리 조금 안쪽까지만 → 도우 테두리가 모양을 따라 보임
+          o.scale(1 / m, 1 / m);
+          o.beginPath();
+          for (let i = 0; i < NA; i++) o.lineTo((Math.cos((i / NA) * TAU) * this.rad[i] * 0.86 * W) / 2 / UV, (Math.sin((i / NA) * TAU) * this.rad[i] * 0.86 * W) / 2 / UV);
+          o.clip();
+          o.scale(m, m);
+        }
         put("sauce", 1, this.sa);
         put("cheese", this.melt, this.ca);
       }
@@ -464,7 +648,7 @@ void main(){
       const e = this.gl && this.gl.getExtension("WEBGL_lose_context");
       if (e) e.loseContext();
       this.gl = null;
-      [this.cv, this.out, this.mask, this.raw].forEach((c) => (c.width = c.height = 1));
+      [this.cv, this.out, this.mask, this.raw, this.tint].forEach((c) => (c.width = c.height = 1));
     }
   }
 
@@ -527,12 +711,14 @@ void main(){
       this.go.setAttribute("aria-label", "오븐에 넣기");
       this.cam = U.btn(KP.ui("camera", "📸"), "pzCam");
       this.cam.setAttribute("aria-label", "사진 찍기");
-      host.append(this.bg, this.glow, this.cv, this.go, this.cam);
+      this.more = U.btn(KP.ui("redo", "🔄"), "pzMore");
+      this.more.setAttribute("aria-label", "다른 재료 보기");
+      host.append(this.bg, this.glow, this.cv, this.go, this.cam, this.more);
       this.x = this.cv.getContext("2d");
       this.parts = [];
       this.an = [];
       this.rub = new Rub();
-      this.q = 1; // 화질 (느리면 낮춤)
+      this.q = Q_KEEP; // 화질 (느리면 낮춤). 한 번 낮춘 기기는 다시 열어도 그 화질에서 시작 — 열 때마다 처음부터 다시 낮추느라 한참 끊기던 것
       this.t = 0;
       this.zoom = 0; // 오븐 속 들여다보기 0~1
       this.shake = 0;
@@ -542,6 +728,7 @@ void main(){
       this.round = 0;
       this.frames = [];
       this.boardQ = this.boardV = this.rubAmt = 0;
+      this.sh = SHAPES.circle;
       this.size();
       this.skin = new PizzaSkin(this.skinPx());
       this.bind();
@@ -620,6 +807,163 @@ void main(){
     toS(px, py) {
       return [this.cx + px * this.R, this.cy + py * this.R * this.ky];
     }
+    /** 화면 피자 좌표 p → 그림 좌표 q (모양대로 눌린 것을 동그라미로 폄). snap: 도마 위인데 반죽 밖이면 가까운 가장자리로 */
+    toQ(px, py, snap) {
+      const r = radAt(this.sh, Math.atan2(py, px)), L = Math.hypot(px, py), k = snap && L > r * 0.94 && L < 1.12 ? 0.94 / (L || 1) : 1 / r;
+      return [px * k, py * k];
+    }
+    fromQ(qx, qy) {
+      const r = radAt(this.sh, Math.atan2(qy, qx));
+      return [qx * r, qy * r];
+    }
+    /** 덜 밀린 반죽은 덜 뾰족하게 (동그란 덩어리 → 모양) */
+    shf(i) {
+      return lerp(1, this.sh[i], 0.6 + 0.4 * clamp((this.rT[i] - 0.47) / 0.4, 0, 1));
+    }
+    setShape(k) {
+      this.shapeK = k;
+      this.sh = this.skin.shape = SHAPES[k];
+    }
+
+    /* ---------- 고르기: 반죽 모양 · 소스 · 치즈 (가로: 왼쪽 세로줄, 세로: 피자 아래 한 줄) ---------- */
+    setOpts(kind, list, sel) {
+      this.opts = { kind, list, sel: Math.max(0, sel), k: 0, out: false, used: false, next: this.t + 1.4, hop: 0, sq: list.map(() => ({ sq: 0, sv: 0 })) };
+    }
+    /** i 번째 자리 [x, y, 크기] */
+    optSpot(i, n) {
+      if (!this.tall) {
+        const t = n === 3 ? i / 2 : n === 2 ? 0.2 + i * 0.6 : 0.5, a = this.spots[0], b = this.spots[2];
+        return [lerp(a[0], b[0], t) + (i === 1 ? -0.07 : 0.05) * this.bw, lerp(a[1], b[1], t), this.bw * 0.9];
+      }
+      const y0 = this.cyMid + this.R * this.ky * 1.16, z = Math.min(this.W * 0.23, (this.H - y0) * 0.54);
+      return [this.W * (0.5 + (i - (n - 1) / 2) * 0.3), y0 + z * 0.5, z];
+    }
+    optAt(x, y) {
+      const o = this.opts;
+      if (!o || o.out || o.k < 0.6 || o.kind !== this.phase) return -1;
+      let b = -1, bd = 1e9;
+      o.list.forEach((_, i) => {
+        const q = this.optSpot(i, o.list.length), d = Math.hypot(x - q[0], y - q[1]);
+        if (d < Math.max(40, q[2] * 0.62) && d < bd) (bd = d), (b = i);
+      });
+      return b;
+    }
+    choose(i) {
+      const o = this.opts, k = o.list[i], q = this.optSpot(i, o.list.length);
+      o.sq[i].sv += 6;
+      o.used = true;
+      this.idle = 0;
+      if (o.sel === i) return void A.sfx("tap2");
+      o.sel = i;
+      A.sfx("select");
+      A.tone(260, { to: 520, dur: 0.12, vol: 0.18, type: "triangle" });
+      if (o.kind === "dough") {
+        this.setShape(k);
+        this.ballGo = true; // 덩어리 그림을 걷어 모양이 바로 보이게
+        for (let j = 0; j < NA; j++) this.rv[j] += 1.1;
+        this.flour(this.cx, this.cy, 8);
+        if (clip(SHAPE_N[k])) this.talk(SHAPE_N[k]);
+      } else if (o.kind === "sauce") {
+        this.sauceK = k;
+        if (!this.coverN) this.skin.fillTint(k);
+        this.spit(q[0], q[1] - q[2] * 0.15, rgb(k), 8);
+        A.tone(320, { to: 130, dur: 0.14, vol: 0.2 });
+        if (SAUCE_N[k] && clip(SAUCE_N[k])) this.talk(SAUCE_N[k]);
+      } else {
+        this.cheeseK = k;
+        A.noise({ dur: 0.08, vol: 0.12, hp: 3000 });
+      }
+      this.dirty = true;
+    }
+    stepOpts(dt) {
+      const o = this.opts;
+      o.k += ((o.out ? 0 : 1) - o.k) * Math.min(1, dt * 7);
+      if (o.out && o.k < 0.02) return void (this.opts = null);
+      for (const q of o.sq) this.spring(q, dt, 260, 13);
+      if (!o.out && !o.used && !this.finger && this.t > o.next) {
+        o.next = this.t + 2.3; // 안 고른 것이 차례로 '나도 있어요' 하고 들썩
+        const i = (o.sel + 1 + (o.hop++ % (o.list.length - 1))) % o.list.length;
+        o.sq[i].sv += 5;
+        A.tone(520, { to: 700, dur: 0.07, vol: 0.06, type: "triangle" });
+      }
+    }
+    /** 작은 도마 위의 반죽 모양 (모양 고르기 단추) */
+    chipSprite(k, z) {
+      const w = Math.round(z * this.k), key = "chip:" + k + "|" + w;
+      let c = SPR.get(key);
+      if (c) return c;
+      const pad = w * 0.12;
+      c = mk(w + pad * 2, w * 0.8 + pad * 2);
+      const x = c.getContext("2d"), r = w * 0.34, S = SHAPES[k];
+      x.imageSmoothingQuality = "high";
+      x.translate(c.width / 2, c.height / 2);
+      x.scale(1, 0.78);
+      x.globalAlpha = 0.55;
+      x.drawImage(puff("50,20,5", 0.45), -w * 0.55, -w * 0.47, w * 1.16, w * 1.16);
+      x.globalAlpha = 1;
+      x.drawImage(IMG.board, -w / 2, -w / 2, w, w);
+      const path = (dy) => {
+        x.beginPath();
+        for (let i = 0; i < NA; i++) x.lineTo(Math.cos((i / NA) * TAU) * S[i] * r, Math.sin((i / NA) * TAU) * S[i] * r + dy);
+        x.closePath();
+      };
+      x.lineJoin = "round";
+      x.fillStyle = x.strokeStyle = "#b98f58";
+      x.lineWidth = r * 0.16;
+      path(r * 0.13);
+      x.fill();
+      x.stroke();
+      const g = x.createRadialGradient(-r * 0.3, -r * 0.4, r * 0.05, 0, 0, r * 1.15);
+      g.addColorStop(0, "#fffaf0");
+      g.addColorStop(0.45, "#f6e4c0");
+      g.addColorStop(1, "#dfbf8b");
+      x.fillStyle = x.strokeStyle = g;
+      path(0);
+      x.fill();
+      x.stroke();
+      SPR.set(key, c);
+      return c;
+    }
+    drawOpts(x) {
+      const o = this.opts, n = o.list.length, k = this.k, t = this.t;
+      o.list.forEach((key, i) => {
+        const [X, Y, z] = this.optSpot(i, n), sel = i === o.sel, out = 1 - o.k, q = o.sq[i].sq;
+        if (o.kind === "cheese" && sel) return; // 고른 치즈 통은 손에 든 도구가 그 자리에 서 있음
+        x.save();
+        x.translate(X + (this.tall ? 0 : -z * 2.4 * out), Y + (this.tall ? z * 3 * out : 0));
+        if (sel) {
+          const b = 0.7 + 0.3 * Math.sin(t * 5);
+          x.globalAlpha *= 0.75 * b;
+          x.drawImage(puff("255,244,170", 0.3), -z * 0.8, -z * 0.62, z * 1.6, z * 1.3);
+          x.globalAlpha /= 0.75 * b;
+          x.strokeStyle = "rgba(255,247,196," + (0.55 + 0.4 * b).toFixed(2) + ")"; // 고른 것: 밝은 테
+          x.lineWidth = Math.max(3, z * 0.05);
+          x.beginPath();
+          x.ellipse(0, z * 0.02, z * 0.57, z * 0.46, 0, 0, TAU);
+          x.stroke();
+        }
+        x.translate(0, z * 0.36);
+        x.scale((1 + q * 0.6) * (sel && o.kind === "dough" ? 1.1 : 1), (1 - q * 0.6) * (sel && o.kind === "dough" ? 1.1 : 1));
+        x.translate(0, -z * 0.36);
+        if (o.kind === "dough") {
+          const c = this.chipSprite(key, z);
+          x.drawImage(c, -c.width / k / 2, -c.height / k / 2, c.width / k, c.height / k);
+        } else if (o.kind === "sauce") {
+          const c = spr(tinted("bowl-sauce", key), z * k), h = (z * c.height) / c.width;
+          x.globalAlpha *= 0.5;
+          x.drawImage(puff("60,22,5", 0.4), -z * 0.5, z * 0.05, z * 1.12, h * 0.75);
+          x.globalAlpha /= 0.5;
+          x.drawImage(c, -z / 2, -h / 2, z, h);
+        } else {
+          const w = z * 0.62, c = spr(tinted("shaker", key), w * k), h = (w * c.height) / c.width;
+          x.globalAlpha *= 0.42;
+          x.drawImage(puff("60,22,5", 0.2), -w * 0.5, h * 0.36, w, h * 0.22);
+          x.globalAlpha /= 0.42;
+          x.drawImage(c, -w / 2, -h / 2, w, h);
+        }
+        x.restore();
+      });
+    }
 
     /* ---------- 말 (서로 자르지 않게: 말하는 중이면 덜 중요한 말은 건너뛰고, 안내는 뒤에 이어 말함) ---------- */
     talk(text, must) {
@@ -652,7 +996,28 @@ void main(){
       this.rT = new Float32Array(NA); // 반죽이 가려는 반지름 (rad 는 출렁이며 따라감)
       this.rv = new Float32Array(NA);
       const p = Math.random() * 6;
-      for (let i = 0; i < NA; i++) sk.rad[i] = this.rT[i] = 0.47 + 0.015 * Math.sin((i / NA) * TAU * 2 + p) + 0.01 * Math.sin((i / NA) * TAU * 3 + p * 2);
+      // 이번 판에 고를 수 있는 것 셋씩. 첫 판은 늘 보던 동그란 토마토 피자가 기본, 그 뒤로는 기본이 가끔 바뀜
+      const first = this.round === 1, base = (L) => (first || Math.random() < 0.4 ? L[0] : U.pick(L.slice(1)));
+      this.shapes = ["circle", ...U.sample(Object.keys(SHAPES).filter((k) => k !== "circle"), 2)];
+      this.sauces = ["tomato", ...U.sample(Object.keys(SAUCES).filter((k) => k !== "tomato"), 2)];
+      this.setShape(base(this.shapes));
+      this.sauceK = base(this.sauces);
+      this.cheeseK = first || Math.random() < 0.6 ? "mozz" : "cheddar";
+      this.chedN = this.cheeseN = this.swap = 0;
+      this.opts = null;
+      this.ballGo = false;
+      this.more.classList.remove("on");
+      loadArt(this.sauces.flatMap((k) => ["bowl-sauce-" + k, "ladle-" + k]).concat("shaker-cheddar").filter((q) => MORE.has(q))); // 주문한 그림이 있으면 색 바꾼 것 대신
+      // 소스 그릇·국자·치즈 통의 색은 손님이 들어오는 동안 하나씩 미리 만들어 둠 (소스 단계를 시작할 때 한꺼번에 만들면 느린 기기에서 멈칫)
+      const warm = this.round;
+      this.sauces.flatMap((k) => [["bowl-sauce", k], ["ladle", k]]).concat([["shaker", "cheddar"]]).forEach((q, i) =>
+        this.ctx.after(600 + i * 220, () => {
+          if (warm !== this.round || this.dead) return;
+          const n = tinted(q[0], q[1]); // 화면에 놓일 크기의 그림까지
+          if (q[0] !== "shaker") spr(n, (q[0] === "ladle" ? 0.98 * this.R : this.optSpot(0, 3)[2]) * this.k);
+        })
+      );
+      for (let i = 0; i < NA; i++) (this.rT[i] = 0.47 + 0.015 * Math.sin((i / NA) * TAU * 2 + p) + 0.01 * Math.sin((i / NA) * TAU * 3 + p * 2)), (sk.rad[i] = this.rT[i] * this.shf(i));
       sk.thick = 1;
       this.ball = 1; // 처음 반죽 덩어리 그림의 진하기
       this.ballY = -this.H;
@@ -680,11 +1045,19 @@ void main(){
       this.pal = this.animal(ks[1], 1 - side);
       this.extra = ks[2]; // 식탁 밑에 숨은 친구
       this.an = [this.main, this.pal];
-      // 재료 6가지: 눈·입이 될 것을 꼭 넣어 얼굴을 만들 수 있게
-      const eyes = U.sample(ROUND, 2), mouths = U.sample(LONG, 2);
-      this.kinds = U.shuffle([...eyes, ...mouths, ...U.sample(Object.keys(TOPS).filter((k) => !eyes.includes(k) && !mouths.includes(k)), 2)]);
-      this.bowls = this.kinds.map((k) => ({ k, sq: 0, sv: 0, seed: U.rand(1000) }));
-      this.order = this.round > 1 && Math.random() < 0.45 ? { k: U.pick(this.kinds), done: false } : null;
+      // 재료 6가지: 눈·입이 될 것을 꼭 넣어 얼굴을 만들 수 있게. 나머지는 다음 그릇 묶음으로 (🔄 로 넘겨 봄)
+      const all = Object.keys(TOPS).filter((k) => !TOPS[k].more || MORE.has("t-" + k)), has = (L) => L.filter((k) => all.includes(k));
+      const eyes = U.sample(has(ROUND), 2), mouths = U.sample(has(LONG), 2), rest = U.shuffle(all.filter((k) => !eyes.includes(k) && !mouths.includes(k)));
+      this.pages = [U.shuffle([...eyes, ...mouths, ...rest.splice(0, 2)])];
+      while (rest.length) {
+        const pg = rest.splice(0, 6);
+        if (pg.length < 6) pg.push(...U.sample(all.filter((k) => !pg.includes(k)), 6 - pg.length));
+        this.pages.push(pg);
+      }
+      this.page = 0;
+      this.setKinds(this.pages[0]);
+      const can = this.kinds.filter((k) => clip(TOPS[k].n)); // 이름 음성이 있는 재료만 주문
+      this.order = this.round > 1 && can.length && Math.random() < 0.45 ? { k: U.pick(can), done: false } : null;
       this.dirty = true;
       this.talkEnd = 0;
       this.setPhase("enter");
@@ -697,6 +1070,35 @@ void main(){
         this.talk("피자 주세요!", true);
       });
       this.ctx.after(2300, () => this.toDough());
+    }
+    /** 그릇 6개에 담을 재료. 그림은 그때 불러옴 (오기 전에는 그릇이 안 나옴) */
+    setKinds(kinds) {
+      this.kinds = kinds;
+      this.bowls = kinds.map((k) => ({ k, sq: 0, sv: 0, seed: U.rand(1000) }));
+      return loadArt(kinds.map((k) => "t-" + k));
+    }
+    /** 다른 재료 그릇으로 바꾸기: 그릇이 물러났다가 새 그릇이 들어옴 */
+    nextPage() {
+      if (this.phase !== "tops" || this.swap) return;
+      this.swap = 1;
+      this.idle = 0;
+      A.sfx("whoosh");
+      this.ctx.after(250, () => {
+        if (this.phase !== "tops") return void (this.swap = 0);
+        const me = this.round;
+        this.page = (this.page + 1) % this.pages.length;
+        const pg = this.pages[this.page].slice(), od = this.order;
+        if (od && !od.done && !pg.includes(od.k)) pg[U.rand(6)] = od.k; // 주문받은 재료는 늘 보이게
+        this.setKinds(pg).then(() => me === this.round && ((this.swap = 0), A.sfx("pop")));
+      });
+    }
+    /** 도구 물러나기 + 고르던 것 치우기 */
+    toolOff() {
+      const T = this.tool;
+      if (this.opts) this.opts.out = true;
+      if (!T) return;
+      T.leave = true;
+      T.vx = (!this.tall && T.x < this.W / 2 ? -1 : 1) * this.W * 1.6;
     }
     rumble() {
       for (let i = 0; i < 4; i++) A.tone(95 + Math.random() * 40, { to: 60 + Math.random() * 40, dur: 0.16, vol: 0.22, when: i * 0.14, type: "triangle" });
@@ -735,15 +1137,25 @@ void main(){
       this.touched = false;
       this.rub.stop();
     }
-    /** 도구 자리: 오른쪽 아래 빈 탁자 */
+    /** 도구 자리 [x, y, 쉴 때 크기]: 국자·치즈 통은 고른 그릇 자리, 밀대는 오른쪽 아래(세로 화면은 맨 아래) 빈 탁자 */
+    toolHome(k) {
+      const t = this.tall, o = this.opts;
+      if (o && !o.out && ((k === "ladle" && o.kind === "sauce") || (k === "shaker" && o.kind === "cheese"))) {
+        const [x, y, z] = this.optSpot(o.sel, o.list.length);
+        return k === "ladle" ? [x, y - z * 0.103, z / (this.R * 0.86)] : [x, y, (z * 0.62) / (this.R * 0.5)];
+      }
+      if (k === "pin" && t) return [this.W * 0.5, Math.max(this.H * 0.9, this.H - this.R * 0.22), 1];
+      return [t ? this.W * 0.64 : Math.min(this.W - this.R * 0.5, this.cx + this.R * 1.66), t ? this.H * 0.9 : this.H * 0.72, 1];
+    }
     takeTool(k) {
-      const t = this.tall;
-      this.tool = { k, hx: t ? this.W * 0.64 : Math.min(this.W - this.R * 0.5, this.cx + this.R * 1.66), hy: t ? this.H * 0.9 : this.H * 0.72, x: this.W * 1.4, y: this.H * 0.7, rot: 0, roll: 0, sh: 0, held: false };
+      const h = this.toolHome(k);
+      this.tool = { k, hx: h[0], hy: h[1], sc: h[2], x: !this.tall && h[0] < this.W / 2 ? -this.W * 0.4 : this.W * 1.4, y: this.H * 0.7, rot: 0, roll: 0, sh: 0, held: false };
     }
 
     /* ---------- ① 반죽 ---------- */
     toDough() {
       this.setPhase("dough");
+      this.setOpts("dough", this.shapes, this.shapes.indexOf(this.shapeK));
       this.takeTool("pin");
       this.guide("반죽을 쭉쭉 밀어요!");
     }
@@ -778,11 +1190,11 @@ void main(){
       A.tone(180, { to: 420, dur: 0.22, vol: 0.25, type: "triangle" });
       A.sfx("sparkle");
       for (let i = 0; i < 24; i++) {
-        const a = (i / 24) * TAU, [x, y] = this.toS(Math.cos(a), Math.sin(a));
+        const a = (i / 24) * TAU, r = radAt(this.sh, a), [x, y] = this.toS(Math.cos(a) * r, Math.sin(a) * r);
         this.part({ x, y, vx: Math.cos(a) * 130, vy: Math.sin(a) * 90 - 20, g: 30, life: 0.7, col: "255,250,238", s: this.R * 0.18, fade: true, gro: 1.3 });
       }
       this.cheer("wow");
-      this.tool.leave = true;
+      this.toolOff();
       this.ctx.after(900, () => this.toSauce());
     }
 
@@ -791,7 +1203,9 @@ void main(){
       this.setPhase("sauce");
       this.cover.fill(0);
       this.coverN = 0;
-      this.skin.rad.fill(1);
+      this.skin.rad.set(this.sh);
+      this.skin.fillTint(this.sauceK);
+      this.setOpts("sauce", this.sauces, this.sauces.indexOf(this.sauceK));
       this.takeTool("ladle");
       this.guide("소스를 쓱쓱 발라요!");
     }
@@ -822,21 +1236,21 @@ void main(){
       const q = this.gap(x, y, 1);
       if (!q) return;
       const d = Math.hypot(q[0] - x, q[1] - y) || 1, k = Math.min(0.2, d) / d;
-      this.skin.sauce(q[0] + (x - q[0]) * k, q[1] + (y - q[1]) * k, q[0], q[1], 0.17);
+      this.skin.sauce(q[0] + (x - q[0]) * k, q[1] + (y - q[1]) * k, q[0], q[1], 0.17, this.sauceK);
       this.dirty = true;
       this.sauceCheck(this.mark(q[0], q[1], 0.19, 1));
     }
     spread(x0, y0, x1, y1) {
-      const a = this.toP(x0, y0), b = this.toP(x1, y1), d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const a = this.toQ(...this.toP(x0, y0), true), b = this.toQ(...this.toP(x1, y1), true), d = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (Math.hypot(b[0], b[1]) > 1.05) return;
-      this.skin.sauce(a[0], a[1], b[0], b[1], 0.17);
+      this.skin.sauce(a[0], a[1], b[0], b[1], 0.17, this.sauceK);
       this.skin.touch = [b[0], b[1], 0.5];
       this.dirty = true;
       const n = Math.ceil(d / 0.12) || 1, c0 = this.coverN;
       let c = 0;
       for (let i = 1; i <= n; i++) c = this.mark(lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n), 0.19, 1);
       this.rubAmt = Math.min(1, this.rubAmt + d * 1.7);
-      if (Math.random() < d * 1.2) this.spit(x1, y1, "214,48,20", 1);
+      if (Math.random() < d * 1.2) this.spit(x1, y1, this.sauceK === "tomato" ? "214,48,20" : rgb(this.sauceK), 1);
       this.sauceCheck(c);
       if (this.coverN === c0) this.ooze(b[0], b[1], d);
     }
@@ -846,7 +1260,7 @@ void main(){
         this.fill = 1; // 남은 틈은 저절로 스르르 퍼짐
         A.sfx("sparkle");
         this.cheer("yum");
-        this.tool.leave = true;
+        this.toolOff();
         this.ctx.after(850, () => this.toCheese());
       }
     }
@@ -858,6 +1272,7 @@ void main(){
       this.cover.fill(0);
       this.coverN = 0;
       this.shaken = 0;
+      this.setOpts("cheese", ["mozz", "cheddar"], this.cheeseK === "cheddar" ? 1 : 0);
       this.takeTool("shaker");
       this.guide("치즈를 솔솔 뿌려요!");
     }
@@ -865,28 +1280,38 @@ void main(){
       for (let i = 0; i < n && this.falls.length < 90; i++) {
         const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * this.R * 0.27, c = Math.cos(a) * r;
         let g = [x + c, y + Math.sin(a) * r * this.ky + this.R * 0.1];
-        const p = this.toP(g[0], g[1]);
+        const pp = this.toP(g[0], g[1]), far = Math.hypot(pp[0], pp[1]);
+        let p = this.toQ(pp[0], pp[1]);
+        if (Math.hypot(p[0], p[1]) > 0.84 && far < 0.98 && this.sh !== SHAPES.circle) {
+          // 모양 반죽: 도마 위 빈 데로 떨어질 것은 가까운 반죽 가장자리로
+          const k = U.randf(0.6, 0.82) / Math.hypot(p[0], p[1]);
+          p = [p[0] * k, p[1] * k];
+          g = this.toS(...this.fromQ(p[0], p[1]));
+        }
         if (Math.hypot(p[0], p[1]) < 0.86 && this.cover[clamp(Math.floor((p[1] + 1) * 10), 0, 19) * 20 + clamp(Math.floor((p[0] + 1) * 10), 0, 19)] >= 3) {
           const q = this.gap(p[0], p[1], 3); // 이미 수북한 자리면 옆의 빈 곳으로 흩어짐
-          if (q) g = this.toS(q[0] + U.randf(-0.08, 0.08), q[1] + U.randf(-0.08, 0.08));
+          if (q) g = this.toS(...this.fromQ(q[0] + U.randf(-0.08, 0.08), q[1] + U.randf(-0.08, 0.08)));
         }
-        this.falls.push({ x: x + c * 0.4, y: y - this.R * 0.16, gx: g[0], gy: g[1], z: 1, v: 0, rot: Math.random() * TAU, vr: U.randf(-9, 9), i: U.rand(6) });
+        this.falls.push({ x: x + c * 0.4, y: y - this.R * 0.16, gx: g[0], gy: g[1], z: 1, v: 0, rot: Math.random() * TAU, vr: U.randf(-9, 9), i: U.rand(6), ched: this.cheeseK === "cheddar" });
       }
     }
     land(f) {
-      const p = this.toP(f.gx, f.gy);
+      const p = this.toQ(...this.toP(f.gx, f.gy));
       if (Math.hypot(p[0], p[1]) > 0.86) {
         if (this.crumbs.length < 60 && f.gy > this.line) this.crumbs.push(f); // 밖에 떨어진 것은 탁자에 남음
         return;
       }
-      this.skin.cheese(p[0], p[1], f.rot, f.i, 0.13 + Math.random() * 0.03);
+      this.skin.cheese(p[0], p[1], f.rot, f.i, 0.13 + Math.random() * 0.03, f.ched);
+      this.cheeseN++;
+      if (f.ched) this.chedN++;
+      this.skin.ched = this.chedN / this.cheeseN; // 두 가지를 다 뿌리면 섞인 치즈
       this.dirty = true;
       if (Math.random() < 0.35) A.tone(900 + Math.random() * 700, { to: 500, dur: 0.035, vol: 0.05 });
       if (this.mark(p[0], p[1], 0.17, 3) > 0.84 && this.phase === "cheese") {
         this.setPhase("cheeseEnd");
         A.sfx("sparkle");
         this.cheer("wow");
-        this.tool.leave = true;
+        this.toolOff();
         this.ctx.after(800, () => this.toTops());
       }
     }
@@ -895,12 +1320,17 @@ void main(){
     toTops() {
       this.setPhase("tops");
       this.tool = null;
+      if (this.opts) this.opts.out = true;
       A.sfx("whoosh");
+      if (this.pages.length > 1) {
+        this.more.classList.toggle("l", this.main.seat === 1); // 손님의 주문 구름을 가리지 않는 쪽
+        this.ctx.after(900, () => this.phase === "tops" && this.show(this.more));
+      }
       if (this.order) this.main.hop(1);
       this.guide(this.order ? TOPS[this.order.k].n + " 많이 주세요!" : "맛있는 걸 올려 봐요!");
     }
     addTop(k, x, y) {
-      const p = this.toP(x, y), L = Math.hypot(p[0], p[1]), m = Math.min(0.84, 1.03 - TOPS[k].s * 0.5);
+      const p = this.toP(x, y), L = Math.hypot(p[0], p[1]), r = radAt(this.sh, Math.atan2(p[1], p[0])), m = Math.max(0.08, Math.min(0.84 * r, 1.03 * r - TOPS[k].s * 0.5)); // 모양 반죽은 그 가장자리 안으로
       if (L > m) (p[0] *= m / L), (p[1] *= m / L);
       const t = { k, x: p[0], y: p[1], rot: U.randf(-0.25, 0.25), sq: 0, sv: 6 };
       this.tops.push(t);
@@ -951,6 +1381,7 @@ void main(){
     toCarry() {
       if (this.phase !== "tops") return;
       this.go.classList.remove("on");
+      this.more.classList.remove("on");
       this.setPhase("carry");
       this.fails = 0;
       this.held = null;
@@ -981,8 +1412,12 @@ void main(){
       const c = Math.cos(this.rot), s = Math.sin(this.rot);
       return this.toS(px * c - py * s, px * s + py * c);
     }
+    /** 거품(그림 좌표)의 화면 자리 */
+    bubS(b) {
+      return this.bakeS(...this.fromQ(b.x, b.y));
+    }
     popBub(b, byHand) {
-      const [x, y] = this.bakeS(b.x, b.y);
+      const [x, y] = this.bubS(b), bp = this.fromQ(b.x, b.y);
       b.dead = true;
       A.tone(360 + Math.random() * 260, { to: 1100, dur: 0.09, vol: byHand ? 0.26 : 0.08 });
       this.spit(x, y, "255,222,130", byHand ? 9 : 3);
@@ -990,7 +1425,7 @@ void main(){
       this.bakeT += 0.055;
       this.steam(x, y, 2);
       this.boardV += 1.2;
-      for (const t of this.tops) if (Math.hypot(t.x - b.x, t.y - b.y) < 0.35) t.sv += 4;
+      for (const t of this.tops) if (Math.hypot(t.x - bp[0], t.y - bp[1]) < 0.35) t.sv += 4;
     }
     bakeDone() {
       const sk = this.skin;
@@ -1019,7 +1454,8 @@ void main(){
           this.liveFace = Object.assign(f, { until: this.t + 3.2, big: true });
           this.talk("안녕!", true);
           [0, 0.13, 0.26, 0.42, 0.55].forEach((w, i) => A.tone(520 + (i % 2) * 180, { to: 760, dur: 0.1, vol: 0.18, when: 0.7 + w, type: "triangle" }));
-        } else this.talk("우와!");
+        } else if (this.shapeK !== "circle" && clip("피자다!")) this.talk("우와! " + SHAPE_N[this.shapeK] + " 피자다!", true);
+        else this.talk("우와!");
         this.ctx.after(f ? 3300 : 1300, () => this.toCut());
       });
     }
@@ -1044,7 +1480,7 @@ void main(){
     paintTops(x, cx, cy, R) {
       for (const t of this.tops) {
         const s = spr("t-" + t.k, TOPS[t.k].s * R, true);
-        this.put(x, s, cx + t.x * R, cy + t.y * R, t.rot, 1, 1);
+        this.put(x, s, cx + t.x * R, cy + t.y * R, t.rot, 1 + (TOPS[t.k].puff || 0), 1);
       }
     }
     /** 칼을 굴림: 문지른 만큼 선을 따라 나아감 */
@@ -1075,7 +1511,7 @@ void main(){
     toPull() {
       this.setPhase("pull");
       this.fails = 0;
-      this.tool.leave = true;
+      this.toolOff();
       const S = this.baked.width, r = S / 2 / UV, w = r * 1.12, h = r * 1.05;
       const angTo = (t, m) => Math.abs(Math.atan2(Math.sin(Math.atan2(t.y, t.x) - m), Math.cos(Math.atan2(t.y, t.x) - m)));
       this.slices = [];
@@ -1116,8 +1552,9 @@ void main(){
         this.strOf = s;
         for (const side of [-1, 1]) {
           if (this.slices[(s.i + side + 6) % 6].state !== "rest") continue;
+          const lim = radAt(this.sh, s.mid + (side * Math.PI) / 6) * 0.76; // 모양 반죽: 자른 선이 짧은 쪽은 가닥도 그 안에서
           for (let k = 0; k < 6; k++) {
-            const v = 0.14 + k * 0.11 + U.randf(-0.03, 0.03), u = side * v * 0.5, p = this.slicePt(s, side * (v * 0.6 + 0.045), v);
+            const v = Math.min(lim, 0.14 + k * 0.11) + U.randf(-0.03, 0.03), u = side * v * 0.5, p = this.slicePt(s, side * (v * 0.6 + 0.045), v);
             this.strands.push({ u, v, ax: p[0], ay: p[1], w: this.R * U.randf(0.055, 0.105), max: this.R * U.randf(0.65, 1.3), ph: Math.random() * 6, cut: 0 });
           }
         }
@@ -1146,10 +1583,14 @@ void main(){
           A.noise({ dur: 0.09, vol: 0.3, bp: 900 + Math.random() * 500, q: 1.2 });
           A.tone(170, { to: 95, dur: 0.09, vol: 0.2, type: "triangle" });
           this.spit(...a.mouth(), U.pick(["240,180,90", "255,225,140", "210,60,30"]), 6);
-          if (i === N - 1) s.state = "gone";
+          if (i === N - 1) {
+            s.state = "gone";
+            if (this.sauceK !== "tomato" && this.sauceK !== "basil") a.smear = { c: rgb(this.sauceK), until: this.t + 8 }; // 입가에 소스가 묻음 (초록 바질은 얼굴에 묻으면 지저분해 보여 뺌)
+          }
         });
       for (let i = 0; i < 5; i++) after(90 + N * 330 + i * 150, () => ((a.sv += i % 2 ? -2.4 : 2.4), A.noise({ dur: 0.05, vol: 0.12, bp: 700, q: 2 })));
-      this.talk(U.pick(["냠냠냠!", "맛있다!", "정말 맛있어요!"]));
+      const sweet = SWEET_SAUCE[this.sauceK] || s.tops.some((k) => TOPS[k].sweet);
+      this.talk(sweet && clip("달콤해요!") && Math.random() < 0.6 ? "달콤해요!" : U.pick(["냠냠냠!", "맛있다!", "정말 맛있어요!"]));
       a.fatT += 0.4;
       after(90 + N * 330 + 760, () => {
         this.react(a, s.tops);
@@ -1163,16 +1604,17 @@ void main(){
     }
     /** 재료마다 다른 반응 */
     react(a, ks) {
-      const after = (ms, f) => this.ctx.after(ms, f), k = ks.length ? U.pick(ks) : "cheese", R = this.R;
+      const after = (ms, f) => this.ctx.after(ms, f), k0 = ks.length ? U.pick(ks) : "cheese", k = (TOPS[k0] && TOPS[k0].like) || k0, R = this.R;
       const boing = () => A.sfx("boing");
       a.set("yum", 1.6);
       switch (k) {
-        case "corn": // 옥수수가 팡팡
+        case "pop":
+        case "corn": // 옥수수가 팡팡 (별·쿠키도 제 모양으로)
           a.set("wow", 1.5);
           for (let i = 0; i < 9; i++)
             after(i * 110, () => {
               const [x, y] = a.mouth();
-              this.part({ x, y, vx: U.randf(-170, 170), vy: U.randf(-420, -240), g: 900, life: 1.1, sp: "t-corn", s: R * 0.15, vr: 8 });
+              this.part({ x, y, vx: U.randf(-170, 170), vy: U.randf(-420, -240), g: 900, life: 1.1, sp: "t-" + k0, s: R * 0.15, vr: 8 });
               A.sfx("pop");
               a.sv += 1.5;
             });
@@ -1432,7 +1874,7 @@ void main(){
       const ok = await KP.db.put("art", { id: KP.newId(), kind: "pizza", img, t: Date.now(), date: KP.gate.monthDay() });
       this.saving = false;
       if (this.dead || !this.ctx._active) return;
-      if (ok === false) return void KP.toast("저장하지 못했어요");
+      if (ok === false) return void (KP.toast("저장하지 못했어요. 기기 저장 공간을 확인해 주세요."), this.talk("앗, 저장이 안 됐어요. 다시 눌러 볼까요?", true));
       KP.toast("🖼️ 내 작품에 저장했어요!");
       this.flyHome(img, from);
       A.sfx("sticker");
@@ -1442,7 +1884,9 @@ void main(){
       this.talk("찰칵! 내 작품에 저장했어요!", true);
       if (this.phase === "photo") {
         if (this.card) this.card.classList.add("gone");
-        this.ctx.after(2300, () => this.finish());
+        // "사진을 찰칵!" 이 끝나기 전에 찍으면 "찰칵! 내 작품에…" 가 뒤로 밀림 → 그 말이 끝난 뒤에 마무리 (다음 말에 잘리지 않게, 길어도 6초)
+        const t0 = performance.now(), go = () => (performance.now() - t0 < 6000 && (this.talkNext || performance.now() < this.talkEnd) ? this.ctx.after(150, go) : this.finish());
+        this.ctx.after(2300, go);
       }
     }
     flyHome(img, el) {
@@ -1510,9 +1954,11 @@ void main(){
         this.move(ox, oy, x, y);
       });
       ["pointerup", "pointercancel", "lostpointercapture"].forEach((n) => this.cv.addEventListener(n, (e) => this.finger && this.finger.id === e.pointerId && this.up()));
-      this.host.addEventListener("pointerdown", () => (this.pressAt = performance.now()), true);
+      this.onHostDown = () => (this.pressAt = performance.now());
+      this.host.addEventListener("pointerdown", this.onHostDown, true);
       this.ctx.tap(this.go, (e) => this.meant(e, this.go) && this.toCarry());
       this.ctx.tap(this.cam, (e) => this.meant(e, this.cam) && this.save(this.cam));
+      this.ctx.tap(this.more, (e) => this.meant(e, this.more) && this.nextPage());
     }
     show(btn) {
       btn.shownAt = performance.now();
@@ -1534,8 +1980,15 @@ void main(){
       return true;
     }
     down(x, y) {
-      const p = this.phase, T = this.tool, [px, py] = this.toP(x, y), on = Math.hypot(px, py) < 1.1;
+      const p = this.phase, T = this.tool, [px, py] = this.toP(x, y), [qx, qy] = this.toQ(px, py, true), on = Math.hypot(px, py) < 1.1;
       if (on) this.boardV += 0.5;
+      const onPin = p === "dough" && T && !T.leave && Math.abs(x - T.x) < this.R * 0.62 && Math.abs(y - T.y) < this.R * 0.2; // 밀대 몸통은 모양 단추보다 먼저 (세로 화면: 단추 줄 바로 아래)
+      const oi = on || onPin ? -1 : this.optAt(x, y);
+      if (oi >= 0) {
+        this.choose(oi);
+        if (T && !T.leave && p !== "dough") T.held = true; // 고른 그릇에서 바로 끌고 나올 수 있게
+        return;
+      }
       if (T && !T.leave && (p === "dough" || p === "sauce" || p === "cheese")) {
         const onTool = Math.hypot(x - T.x, y - T.y) < Math.max(64, this.R * 0.5);
         T.held = p !== "dough" || onTool; // 반죽은 맨손도, 밀대도 됨
@@ -1553,7 +2006,7 @@ void main(){
       if (p === "sauce" && on) {
         A.tone(320, { to: 130, dur: 0.14, vol: 0.2 });
         this.spread(x, y, x + 1, y + 1);
-        return this.ooze(px, py, 0.3);
+        return this.ooze(qx, qy, 0.3);
       }
       if (p === "cheese" && y > this.line) {
         A.noise({ dur: 0.08, vol: 0.12, hp: 3000 });
@@ -1567,7 +2020,7 @@ void main(){
       if (p === "bake") {
         let b = null, bd = 1e9;
         for (const q of this.bubs) {
-          const s = this.bakeS(q.x, q.y), d = Math.hypot(s[0] - x, s[1] - y);
+          const s = this.bubS(q), d = Math.hypot(s[0] - x, s[1] - y);
           if (q.r > 0.02 && !q.dead && d < bd) (bd = d), (b = q);
         }
         if (b && bd < Math.max(44, b.r * this.R * 1.4)) this.popBub(b, true);
@@ -1614,6 +2067,7 @@ void main(){
         return true;
       }
       let b = null, bd = Math.max(48, this.bw * 0.66);
+      if (this.swap) return false; // 그릇을 바꾸는 중
       this.bowls.forEach((q, i) => {
         const d = Math.hypot(this.spots[i][0] - x, this.spots[i][1] - y);
         if (d < bd) (bd = d), (b = q);
@@ -1665,7 +2119,7 @@ void main(){
           this.bakeT += Math.abs(d) * 0.018;
         }
         for (const b of this.bubs) {
-          const s = this.bakeS(b.x, b.y);
+          const s = this.bubS(b);
           if (!b.dead && b.r > 0.03 && Math.hypot(s[0] - x, s[1] - y) < 30) this.popBub(b, true);
         }
         return;
@@ -1697,7 +2151,7 @@ void main(){
           // 콕 누르기만 해도 빈자리로 폴짝
           let b = [0, 0], bd = -1;
           for (let i = 0; i < 14; i++) {
-            const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 0.7, q = [Math.cos(a) * r, Math.sin(a) * r], d = Math.min(9, ...this.tops.map((t) => Math.hypot(t.x - q[0], t.y - q[1])));
+            const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 0.7, q = this.fromQ(Math.cos(a) * r, Math.sin(a) * r), d = Math.min(9, ...this.tops.map((t) => Math.hypot(t.x - q[0], t.y - q[1])));
             if (d > bd) (bd = d), (b = q);
           }
           const to = this.toS(...b);
@@ -1772,7 +2226,8 @@ void main(){
         this.talk(this.guideT);
       }
       if (p === "enter" || p === "dough" || p === "doughEnd") this.stepDough(dt);
-      if (this.ball > 0 && !/^(enter|dough)$/.test(p)) this.ball = Math.max(0, this.ball - dt * 4); // 덩어리 그림이 남지 않게
+      if (this.ball > 0 && (this.ballGo || !/^(enter|dough)$/.test(p))) this.ball = Math.max(0, this.ball - dt * 4); // 덩어리 그림이 남지 않게
+      if (this.opts) this.stepOpts(dt);
       if (this.fill) {
         for (let i = 0; i < 5; i++) {
           const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 0.78;
@@ -1792,7 +2247,7 @@ void main(){
         this.sprinkle(f.x, f.y, 1);
       }
       if (p === "sauce" && f) {
-        const q = this.toP(f.x, f.y);
+        const q = this.toQ(...this.toP(f.x, f.y), true);
         if (Math.hypot(q[0], q[1]) < 1.05) this.ooze(q[0], q[1], dt * 1.6);
       }
       this.rubAmt = Math.max(0, this.rubAmt - dt * 3.4);
@@ -1805,7 +2260,8 @@ void main(){
       this.cy = lerp(this.cyMid, this.cyTop, this.bowlIn);
       const early = /^(enter|dough|sauce|cheese)/.test(p);
       for (let i = 0; i < 6; i++) {
-        const on = p === "tops" || (p !== "enter" && (this.tall ? !early && i > 2 : !early || i < 3)); // 가로: 왼쪽 그릇은 처음부터, 세로: 아랫줄만 남음
+        // 가로: 오른쪽 그릇은 소스 때부터(왼쪽 줄은 고르는 자리), 세로: 재료 단계 뒤 아랫줄만 남음. 그릇을 바꾸는 동안은 모두 물러남
+        const on = !this.swap && (p === "tops" || (this.tall ? !early && i > 2 : !early || (i > 2 && /^(sauce|cheese)/.test(p))));
         this.bowlK[i] += (on - this.bowlK[i]) * Math.min(1, dt * 7);
       }
       this.peelK = clamp(this.peelK + (/^(carry|into|bake|ding|out)$/.test(p) ? 1 : -1) * dt * 3.2, 0, 1);
@@ -1863,7 +2319,7 @@ void main(){
       for (let i = 0; i < NA; i++) {
         const side = (rT[(i + NA - 1) % NA] + rT[(i + 1) % NA]) / 2;
         rT[i] += Math.max(0, side - rT[i]) * Math.min(1, dt * 3);
-        this.rv[i] += ((rT[i] - r[i]) * 190 - this.rv[i] * 13) * dt;
+        this.rv[i] += ((rT[i] * this.shf(i) - r[i]) * 190 - this.rv[i] * 13) * dt;
         r[i] += this.rv[i] * dt;
         mv = Math.max(mv, Math.abs(this.rv[i]));
         mean += rT[i] / NA;
@@ -2099,9 +2555,13 @@ void main(){
       const T = this.tool, f = this.finger, slow = Math.min(1, dt * 7);
       T.sh = Math.max(0, T.sh - dt * 3);
       if (T.leave) {
-        T.x += this.W * 1.6 * dt;
+        T.x += (T.vx || this.W * 1.6) * dt;
         return;
       }
+      const hm = this.toolHome(T.k);
+      T.hx = hm[0];
+      T.hy = hm[1];
+      T.sc += ((T.held && f ? 1 : hm[2]) - T.sc) * Math.min(1, dt * 12);
       if (T.k === "cutter") {
         const a = this.cutA(this.cutN), u = clamp(this.cutP * 2 - 1, -0.86, 1), s = this.toS(Math.cos(a) * u, Math.sin(a) * u);
         T.x += (s[0] - T.x) * Math.min(1, dt * 14);
@@ -2159,15 +2619,16 @@ void main(){
         x.globalAlpha = 1 - z;
         x.translate(0, z * H * 0.8);
         this.drawBoard(x);
-        for (const c of this.crumbs) this.put(x, shred(c.i, R * 0.13), c.gx, c.gy, c.rot, 1, this.ky);
+        for (const c of this.crumbs) this.put(x, shred(c.i, R * 0.13, c.ched), c.gx, c.gy, c.rot, 1, this.ky);
         this.drawBowls(x);
+        if (this.opts) this.drawOpts(x);
         x.restore();
       }
       this.drawPizza(x, z);
       if (this.tool) this.drawTool(x);
       for (const c of this.falls) {
         const u = clamp(c.z, 0, 1);
-        this.put(x, shred(c.i, R * 0.13), lerp(c.gx, c.x, u), lerp(c.gy, c.y, u), c.rot, 1 + u * 0.3, 1);
+        this.put(x, shred(c.i, R * 0.13, c.ched), lerp(c.gx, c.x, u), lerp(c.gy, c.y, u), c.rot, 1 + u * 0.3, 1);
       }
       if (this.thief && this.thief.k2 > 0.02) {
         const T = this.thief;
@@ -2234,6 +2695,13 @@ void main(){
         x.fill();
       } else if (cutoff) x.drawImage(s, 0, s.height * 0.965, s.width, s.height * 0.02, -w / 2, -H * 0.03, w, H * 0.5); // 폴짝 뛰어도 몸이 이어져 보이게
       x.drawImage(s, -w / 2, -H, w, H);
+      if (a.smear && this.t < a.smear.until) {
+        // 입가에 묻은 소스 (크림 수염, 초코 수염)
+        const m = WHO[a.k].mouth, r = w * 0.13;
+        x.globalAlpha = alpha * 0.9 * clamp((a.smear.until - this.t) / 1.5, 0, 1);
+        x.drawImage(puff(a.smear.c, 0.6), (m[0] - 0.5) * w - r * 1.3, (m[1] - 1) * H - r * 0.45, r * 2.6, r * 1.25);
+        x.globalAlpha = alpha;
+      }
       const E = a.bl > 0 && WHO[a.k].eyes[a.pose];
       if (E && Math.sin(a.bl * Math.PI) > 0.3)
         for (const e of E) {
@@ -2327,7 +2795,7 @@ void main(){
       x.drawImage(src, -P, -P, P * 2, P * 2);
       if (this.ball > 0) {
         // 처음 반죽 덩어리 그림 → 문지르면 그물 반죽으로 스르르
-        const w = R * 1.04 * (this.skin.rad[0] / 0.47), s = spr("dough-ball", R * 1.1 * k), h = (w * s.height) / s.width / ky;
+        const w = R * 1.04 * (this.skin.rad[0] / this.shf(0) / 0.47), s = spr("dough-ball", R * 1.1 * k), h = (w * s.height) / s.width / ky;
         x.globalAlpha = clamp(this.ball * 1.6, 0, 1);
         x.drawImage(s, -w / 2, -h * 0.55, w, h);
         x.globalAlpha = 1;
@@ -2340,7 +2808,8 @@ void main(){
       const F = this.liveFace && this.t < this.liveFace.until ? this.liveFace : null, t = this.t, k = this.k;
       for (const o of this.tops) {
         const s = spr("t-" + o.k, TOPS[o.k].s * R * k, true);
-        let sx = 1 + o.sq * 0.7, sy = 1 - o.sq * 0.7, dy = 0;
+        const pf = 1 + (TOPS[o.k].puff || 0) * this.skin.bake; // 구우면 부푸는 재료
+        let sx = (1 + o.sq * 0.7) * pf, sy = (1 - o.sq * 0.7) * pf, dy = 0;
         if (F && F.eyes.includes(o)) {
           const g = 1 + (F.big ? 0.12 : 0.06) * Math.sin(t * 7);
           sx *= g;
@@ -2440,7 +2909,7 @@ void main(){
     drawStrands(x, s) {
       const R = this.R;
       for (const pass of [0, 1, 2]) {
-        x.fillStyle = ["rgba(110,50,10,.28)", "#f8cf68", "#fff0b4"][pass];
+        x.fillStyle = (this.skin.ched > 0.5 ? ["rgba(110,50,10,.28)", "#f3a53c", "#ffd590"] : ["rgba(110,50,10,.28)", "#f8cf68", "#fff0b4"])[pass];
         const sc = pass === 2 ? 0.42 : 1;
         for (const q of this.strands) {
           if (q.cut > 1) continue;
@@ -2500,6 +2969,7 @@ void main(){
       const key = "bowl:" + b.k + "|" + b.seed + "|" + Math.round(this.bw * this.k);
       let c = SPR.get(key);
       if (c) return c;
+      if (!IMG["t-" + b.k]) return null; // 그림이 아직 안 옴
       const w = this.bw * this.k, im = IMG.bowl, h = (w * ih(im)) / iw(im), pad = w * 0.14;
       c = mk(w + pad * 2, h + pad * 2.4);
       const x = c.getContext("2d");
@@ -2524,7 +2994,9 @@ void main(){
       this.bowls.forEach((b, i) => {
         const out = 1 - this.bowlK[i];
         if (out > 0.99) return;
-        const s = this.bowlSprite(b), w = s.width / this.k, h = s.height / this.k, dx = this.tall ? 0 : (i < 3 ? -1 : 1) * this.bw * 2 * out, dy = this.tall ? this.bw * 2.4 * out : 0;
+        const s = this.bowlSprite(b);
+        if (!s) return;
+        const w = s.width / this.k, h = s.height / this.k, dx = this.tall ? 0 : (i < 3 ? -1 : 1) * this.bw * 2 * out, dy = this.tall ? this.bw * 2.4 * out : 0;
         x.save();
         x.translate(this.spots[i][0] + dx, this.spots[i][1] + dy + h * 0.46);
         x.scale(1 + b.sq * 0.6, 1 - b.sq * 0.6);
@@ -2535,15 +3007,8 @@ void main(){
     drawTool(x) {
       // w 폭(피자 반지름 대비), tip 그림에서 피자에 닿는 자리(비율), up 닿는 자리보다 들어 올린 높이
       const T = this.tool, R = this.R, D = { pin: [1.5, 0.5, 0.5, 0], ladle: [0.98, 0.28, 0.73, 0.06], shaker: [0.5, 0.5, 1, 0.12], cutter: [0.46, 0.5, 0.95, 0] }[T.k];
-      const w = D[0] * R, s = spr(T.k, w * this.k), h = (w * s.height) / s.width, live = T.held || T.k === "cutter", bob = live ? 0 : Math.sin(this.t * 3) * 3;
-      if (T.k === "ladle") {
-        // 국자가 나가 있을 때도 소스 그릇은 자리에
-        const bw = R * 0.86, b = spr("bowl-sauce", bw * this.k), X = T.leave ? T.x : lerp(T.x, T.hx, T.held ? 1 : 0), bh = (bw * b.height) / b.width;
-        x.globalAlpha = 0.5;
-        x.drawImage(puff("60,22,5", 0.4), X - bw * 0.5, T.hy - bh * 0.05, bw * 1.12, bh * 0.75);
-        x.globalAlpha = 1;
-        x.drawImage(b, X - bw / 2, T.hy - bh * 0.38, bw, bh);
-      }
+      const name = T.k === "ladle" ? tinted("ladle", this.sauceK) : T.k === "shaker" ? tinted("shaker", this.cheeseK) : T.k; // 국자·치즈 통은 고른 색으로
+      const w = D[0] * R * (T.sc || 1), s = spr(name, D[0] * R * this.k), h = (w * s.height) / s.width, live = T.held || T.k === "cutter", bob = live ? 0 : Math.sin(this.t * 3) * 3;
       const flip = T.k === "shaker" && live;
       const cx = live ? (0.5 - D[1]) * w : 0, cy = (live ? (0.5 - D[2]) * h - D[3] * R : T.k === "ladle" ? -h * 0.24 : 0) + bob;
       if (T.k !== "ladle" || live) {
@@ -2585,7 +3050,12 @@ void main(){
       const n = Math.floor((this.idle - wait) / 2.4), u = ((this.idle - wait) % 2.4) / 2.4, e = ease(clamp(u * 1.25, 0, 1)), R = this.R;
       const mix = (a, b) => [lerp(a[0], b[0], e), lerp(a[1], b[1], e)];
       let P = null;
-      if (p === "dough") P = this.toS(Math.sin(u * TAU * 2) * 0.55, 0.1);
+      const o = this.opts;
+      if (o && !o.out && !o.used && o.kind === p && n === 0 && this.round <= 4) {
+        // 처음 몇 판: 고를 수 있는 것을 먼저 한 번 콕 가리킴 (안 눌러도 그다음부터는 하던 대로 시범)
+        const q = this.optSpot((o.sel + 1) % o.list.length, o.list.length);
+        P = [q[0], q[1] + Math.sin(u * TAU * 3) * 6];
+      } else if (p === "dough") P = this.toS(Math.sin(u * TAU * 2) * 0.55, 0.1);
       else if (p === "sauce") P = this.toS(Math.cos(u * TAU) * (0.2 + u * 0.4), Math.sin(u * TAU) * (0.2 + u * 0.4));
       else if (p === "cheese") P = this.toS(Math.sin(u * TAU * 3) * 0.3 - 0.2 + u * 0.4, 0);
       else if (p === "tops") {
@@ -2598,7 +3068,7 @@ void main(){
       } else if (p === "carry") P = mix([this.cx, this.cy], this.ov);
       else if (p === "bake") {
         const b = this.bubs.find((q) => q.r > 0.05);
-        if (b) P = this.bakeS(b.x, b.y);
+        if (b) P = this.bubS(b);
       } else if (p === "cut") {
         const a = this.cutA(this.cutN);
         P = this.toS(Math.cos(a) * (e * 2 - 1), Math.sin(a) * (e * 2 - 1));
@@ -2619,11 +3089,13 @@ void main(){
     watch(ms) {
       const F = this.frames;
       F.push(ms);
-      if (F.length < 90) return;
-      const m = F.sort((a, b) => a - b)[45];
+      // 아주 느릴 때(가운데값 50ms 넘음)는 90장(=5~10초)을 기다리지 않고 24장 만에 낮춤. 그 밖에는 예전과 같음
+      if (F.length < 90 && !(F.length % 24 === 0 && this.t > 1.5 && this.q > 0.62 && [...F].sort((a, b) => a - b)[12] > 50)) return;
+      const m = F.sort((a, b) => a - b)[F.length >> 1];
       F.length = 0;
       if (m > 24 && this.q > 0.62) {
         this.q *= 0.84;
+        Q_KEEP = this.q;
         this.size();
       }
     }
@@ -2633,20 +3105,24 @@ void main(){
       n.mx.drawImage(o.mask, 0, 0);
       n.rx.drawImage(o.raw, 0, 0);
       n.rad.set(o.rad);
-      ["thick", "melt", "bake"].forEach((k) => (n[k] = o[k]));
+      n.kx.drawImage(o.tint, 0, 0);
+      n.tintDirty = true;
+      ["thick", "melt", "bake", "ched", "tinted", "shape"].forEach((k) => (n[k] = o[k]));
       this.dirty = true;
     }
     dispose() {
       this.dead = true;
       this.rub.stop();
       this.skin.dispose();
+      this.host.removeEventListener("pointerdown", this.onHostDown, true); // 나갔다 들어올 때마다 쌓이지 않게
       this.host.querySelectorAll(".pzFlash,.pzCard").forEach((e) => e.remove());
-      [this.bg, this.glow, this.cv, this.go, this.cam].forEach((e) => e.remove());
+      [this.bg, this.glow, this.cv, this.go, this.cam, this.more].forEach((e) => e.remove());
       this.cv.width = this.cv.height = 1;
       this.parts.length = 0;
     }
   }
 
+  let Q_KEEP = 1; // 이번에 앱을 켠 동안 낮춰 둔 화질 (앱을 다시 켜면 처음부터)
   KP.game({
     id: "pizza",
     icon: "🍕",
@@ -2657,7 +3133,7 @@ void main(){
     bubble: false,
     setup(ctx) {
       KP.css("pizza", `
-        .pzBox{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:inherit;background:#b9743c;touch-action:none;user-select:none;-webkit-user-select:none;container-type:size}
+        .pzBox{flex:1;min-height:0;position:relative;overflow:hidden;overflow:clip;border-radius:inherit;background:#b9743c;touch-action:none;user-select:none;-webkit-user-select:none;container-type:size}
         .pzBg{position:absolute;left:0;top:0;background-size:100% 100%;transform-origin:0 0;will-change:transform}
         .pzGlow{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(255,150,50,.1) 0 30%,rgba(120,38,8,.55) 75%,rgba(56,14,2,.88))}
         .pzCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -2670,6 +3146,11 @@ void main(){
         .pzCam{position:absolute;right:12px;top:12px;width:76px;height:76px;padding:0;border:0;border-radius:26px;background:linear-gradient(#fffaf0,#ffe3b8);box-shadow:0 6px 0 #c98d4f,0 10px 16px rgba(80,30,0,.3);font-size:42px;display:grid;place-items:center;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
         .pzCam.on{transform:none}
         .pzCam.on:active{transform:translateY(5px);box-shadow:0 1px 0 #c98d4f}
+        .pzMore{position:absolute;right:12px;top:12px;width:min(76px,25cqh,19cqw);height:min(76px,25cqh,19cqw);padding:0;border:0;border-radius:34%;background:linear-gradient(#fffaf0,#ffe3b8);box-shadow:0 6px 0 #c98d4f,0 10px 16px rgba(80,30,0,.3);font-size:min(42px,14cqh,10.5cqw);display:grid;place-items:center;transform:scale(0);pointer-events:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+        .pzMore.l{right:auto;left:12px}
+        .pzMore.on{transform:none;pointer-events:auto}
+        .pzMore.on>*{animation:pzRing 1.6s ease-in-out infinite}
+        .pzMore.on:active{transform:translateY(5px);box-shadow:0 1px 0 #c98d4f}
         .pzCard{position:absolute;left:50%;top:48%;width:min(86cqw,calc((100cqh - 110px)*1.28),620px);border:0;padding:14px 14px 58px;background:#fffdf7;border-radius:14px;box-shadow:0 16px 36px rgba(60,20,0,.45),0 0 0 200vmax rgba(50,18,0,.38);transform:translate(-50%,-50%) rotate(-3deg);animation:pzCard .6s cubic-bezier(.3,1.4,.5,1);transition:opacity .3s}
         .pzCard.gone{opacity:0;pointer-events:none}
         .pzCard img{display:block;width:100%;border-radius:6px}
@@ -2686,7 +3167,15 @@ void main(){
     async start(ctx) {
       const tok = (ctx.tok = (ctx.tok || 0) + 1), wait = U.el("div", "pzLoad", KP.E("🍕") + " 준비 중");
       const wt = ctx.after(350, () => ctx.box.appendChild(wait));
-      await Promise.all([loadArt(NAMES.concat("bg-l", ctx.box.clientHeight > ctx.box.clientWidth * 1.05 ? "bg-p" : [])), KP.loadE(["👆"])]);
+      // 주문한 그림 가운데 와 있는 것의 이름 (없으면 빈 목록 → 그 재료는 안 나옴)
+      const more = fetch(DIR + "more.svg")
+        .then((r) => (r.ok ? r.text() : ""))
+        .then((t) => {
+          const m = /<desc>([^<]*)<\/desc>/.exec(t);
+          MORE = new Set(m ? m[1].trim().split(/\s+/).filter(Boolean) : []);
+        })
+        .catch(() => {});
+      await Promise.all([loadArt(NAMES.concat("bg-l", ctx.box.clientHeight > ctx.box.clientWidth * 1.05 ? "bg-p" : [])), KP.loadE(["👆"]), Promise.race([more, ctx.wait(1500)])]);
       ctx.cancel(wt);
       wait.remove();
       if (tok !== ctx.tok || !ctx._active) return;

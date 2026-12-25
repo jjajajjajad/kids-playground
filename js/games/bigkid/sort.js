@@ -69,6 +69,15 @@ KP.game({
     ctx.wrap.append(ctx.items, ctx.baskets);
     ctx.body.classList.add("soPark");
     ctx.body.appendChild(ctx.wrap);
+    // 빈 풀밭을 콕 눌러도 반응: 남은 물건들이 폴짝 (바구니·물건은 제 반응이 따로 있음)
+    // 폴짝·집는 순간 멈춤·연타 막기는 공용 KP.poke(js/games/_shared/poke.js)
+    KP.poke(ctx, ctx.wrap, {
+      skip: ".soItem,.soBasket",
+      grab: ".soItem",
+      step: 60,
+      hop: () => [...ctx.items.querySelectorAll(".soItem")],
+      ok: (p) => p.parentElement === ctx.items,
+    });
     // 바구니 그림(뒤·앞) — 색은 캔버스로 한 번만 물들임. k: 물들이는 세기
     const load = (f) => {
       const im = new Image();
@@ -312,7 +321,7 @@ KP.game({
         if (!ctx._active || tk0 !== ctx.round || ses !== ctx._session) return;
       }
       const big = ctx.round % 4 === 0;
-      const ok = await ctx.win({ big, msg: big ? "{부름} 정리 대장!" : "다 나눴어요!" });
+      const ok = await ctx.win({ big, msg: big ? "{부름} 정리 대장!" : ["다 나눴어요!", "참 잘했어요!", "멋져요!"][((ctx.prN = (ctx.prN || 0) + 1) - 1) % 3] });
       if (ok) this.next(ctx);
     };
   },

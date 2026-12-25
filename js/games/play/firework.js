@@ -493,7 +493,7 @@ KP.game({
     });
     cv.addEventListener("pointermove", (e) => {
       if (!e.buttons && e.pointerType === "mouse") return;
-      if (e.pointerType !== "mouse" && e.pressure === 0) return;
+      if (e.pointerType !== "mouse" && e.pointerType !== "touch" && e.pressure === 0) return; // 펜이 떠 있을 때만 무시 (손가락은 압력 0 을 주는 기기가 있음)
       const r = cv.getBoundingClientRect(),
         x = e.clientX - r.left,
         y = e.clientY - r.top;

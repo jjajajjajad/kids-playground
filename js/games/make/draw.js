@@ -107,6 +107,36 @@ KP.game({
       @media (orientation:landscape) and (max-height:500px) and (max-width:720px){
         .dw{--tb:52px;--sw:46px;--ab:46px}
       }
+      /* ---- 점토 책상 (2026-12-25 4차): 종이·그림은 그대로, 바깥만 — 나무 책상, 책상에 놓인 종이 그림자, 크림색 점토 단추, 구경하는 친구 ---- */
+      .stage.dwOn{background:#ecd3a4 url(assets/play-clay/table/wood-add.webp) 50% 0/cover}
+      .dwOn .dw .board{box-shadow:0 4px 0 #efe3cc,0 8px 0 #dccdb0,8px 18px 18px rgba(60,35,15,.34)}
+      .dwOn .dw-tool,.dwOn .dw-act,.dwOn .dw-size,.dwOn .dw-stamp{background:#fffaf0;box-shadow:0 5px 0 #d6bd92,4px 10px 9px rgba(60,35,15,.24)}
+      .dwOn .dw-tool:active,.dwOn .dw-act:active,.dwOn .dw-size:active{transform:translateY(4px) scale(.94);box-shadow:0 1px 0 #d6bd92,2px 4px 5px rgba(60,35,15,.24)}
+      .dwOn .dw-tool.sel,.dwOn .dw-size.sel{background:#fff3bf;box-shadow:0 0 0 4px var(--sun),0 5px 0 #d9a000,4px 11px 9px rgba(60,35,15,.26)}
+      .dwOn .dw-stamp.sel{background:#fff3bf;box-shadow:0 0 0 4px var(--sun),4px 9px 8px rgba(60,35,15,.24)}
+      .dwOn .dw-act.save{background:var(--cat);box-shadow:0 5px 0 color-mix(in srgb,var(--cat) 60%,#000),4px 10px 9px rgba(60,35,15,.24)}
+      .dwOn .dw-act.live{background:#e9dcff;box-shadow:0 5px 0 #a98be0,4px 10px 9px rgba(60,35,15,.24)}
+      .dwOn .dw-sw{box-shadow:0 4px 0 rgba(90,55,25,.3),3px 8px 7px rgba(60,35,15,.26)}
+      .dwOn .dw-sw.sel{box-shadow:0 0 0 4px var(--ink),0 4px 0 rgba(90,55,25,.3),3px 8px 7px rgba(60,35,15,.26)}
+      .dwOn .dw-sep{background:repeating-linear-gradient(90deg,#b08a58 0 6px,transparent 6px 11px)}
+      /* 구경하는 친구: 색 칸 아래 빈 자리가 넉넉할 때만(태블릿 가로) — 종이 위로는 절대 안 나옴 */
+      .dw-fr{display:none;grid-area:pal;align-self:end;justify-self:center;--fs:clamp(84px,12.5vh,108px);width:var(--fs);height:calc(var(--fs) * .86);overflow:hidden;position:relative;z-index:0}
+      .dw.hasFr .dw-fr{display:block}
+      .dw.hasFr .dw-pal{align-content:start;padding-top:6px}
+      .dw-fr span{position:absolute;left:-50%;top:-30%;width:200%;height:calc(var(--fs) * 2);transform-origin:50% 60%;animation:dwBr 3.6s ease-in-out infinite}
+      .dw-fr img{position:absolute;inset:0;width:100%;height:100%}
+      .dw-fr img.hp,.dw-fr.yay img{visibility:hidden}
+      .dw-fr.yay img.hp{visibility:visible}
+      .dw-fr.yay span{animation:dwYay .5s ease-in-out 4}
+      .dw-fr.tap span{animation:dwYay .4s ease-in-out 1}
+      @keyframes dwBr{50%{transform:translateY(-1.2%) scale(1.012,1.022)}}
+      @keyframes dwYay{0%,100%{transform:translateY(3%) scale(1.04,.96)}50%{transform:translateY(-5%) scale(.97,1.04)}}
+      @media (prefers-reduced-motion:reduce){.dw-fr span{animation:none}}
+      /* 저장했을 때: 책상 아래에서 친구가 크게 올라와 만세 — 폰에도 나옴. 누르는 것을 막지 않고(pointer-events 없음) 2초 뒤 내려감 */
+      .dwBig{position:absolute;z-index:6;left:50%;bottom:0;width:min(40vh,46vw,300px);aspect-ratio:1;margin-left:calc(min(40vh,46vw,300px) / -2);pointer-events:none;visibility:hidden}
+      .dwBig img{position:absolute;inset:0;width:100%;height:100%}
+      .dwBig.on{visibility:visible;animation:dwBig 2.1s ease-in-out both}
+      @keyframes dwBig{0%{transform:translateY(112%)}15%{transform:translateY(12%) scale(.97,1.05)}26%{transform:translateY(22%) scale(1.05,.95)}38%{transform:translateY(11%)}50%{transform:translateY(21%) scale(1.04,.96)}62%{transform:translateY(13%)}82%{transform:translateY(17%)}100%{transform:translateY(112%)}}
     `);
 
     const COLORS = [
@@ -177,6 +207,43 @@ KP.game({
     board.append(paperCv, inkCv);
     wrap.append(toolsEl, sizesEl, board, palEl, actsEl);
     ctx.body.appendChild(wrap);
+    /* 점토 책상 + 구경하는 고양이 (그림·종이·저장과는 무관한 꾸밈) */
+    ctx.stage.classList.add("dwOn");
+    const fr = U.el("div", "dw-fr", '<span><img src="assets/clay/pose/cat-stand.webp" alt="" draggable="false"><img class="hp" src="assets/clay/pose/cat-happy.webp" alt="" draggable="false"></span>');
+    wrap.appendChild(fr);
+    const roomy = window.matchMedia("(orientation:landscape) and (min-height:500px)");
+    let frT = 0;
+    /** 색 칸 아래 빈 자리가 친구 키보다 넉넉할 때만 보임 */
+    function placeFr() {
+      const k = palEl.children;
+      const used = k.length ? k[k.length - 1].offsetTop + k[k.length - 1].offsetHeight - k[0].offsetTop : 0;
+      // 친구 키는 CSS(--fs × .86)와 같은 식으로 계산 — 숨어 있을 때 잰 키(0)를 쓰면 빈 자리 96~111px 에서 보였다 숨었다 함
+      const frH = U.clamp(window.innerHeight * 0.125, 84, 108) * 0.86;
+      wrap.classList.toggle("hasFr", roomy.matches && used > 0 && palEl.offsetHeight - used >= Math.max(96, frH + 18));
+    }
+    /** 친구가 만세 (저장·따라 그리기 완성) */
+    function cheer(ms) {
+      fr.classList.remove("tap");
+      fr.classList.add("yay");
+      ctx.cancel(frT);
+      frT = ctx.after(ms || 2000, () => fr.classList.remove("yay"));
+    }
+    /* 저장했을 때 크게 올라와 만세하는 친구 (검사에서 더함: 구석 친구가 작고 폰에는 없어서) */
+    const bigFr = U.el("div", "dwBig", '<img src="assets/clay/pose/cat-happy.webp" alt="" draggable="false">');
+    ctx.stage.appendChild(bigFr);
+    let bigT = 0;
+    const bigYay = () => {
+      U.replay(bigFr, "on");
+      ctx.cancel(bigT);
+      bigT = ctx.after(2200, () => bigFr.classList.remove("on"));
+    };
+    /* 저장 직후 나가면 만세를 푸는 타이머가 지워져 '만세' 그림으로 남던 것 → 들어올 때 되돌림 */
+    ctx.frReset = () => (fr.classList.remove("yay", "tap"), bigFr.classList.remove("on"));
+    ctx.fast(fr, () => {
+      if (fr.classList.contains("yay")) return;
+      U.replay(fr, "tap");
+      A.sfx("boing");
+    });
     const pg = paperCv.getContext("2d");
     const ig = inkCv.getContext("2d");
     const base = document.createElement("canvas");
@@ -231,6 +298,7 @@ KP.game({
           });
           palEl.appendChild(b);
         });
+        placeFr();
         return;
       }
       // 내 물감(물감 실험실에서 담은 색, 최근 6개)을 맨 앞에 🎨 표시로
@@ -252,6 +320,7 @@ KP.game({
         });
         palEl.appendChild(b);
       });
+      placeFr();
     }
     function myPaints() {
       return KP.paint ? KP.paint.mine().map((m) => ({ hex: m.hex.toLowerCase(), n: m.n })).filter((m) => !COLORS.some((c) => c[0] === m.hex)).slice(0, 6) : [];
@@ -302,6 +371,7 @@ KP.game({
       if (active) return true; // 긋는 중에 화면 크기가 바뀌면(주소창 등) 다 긋고 나서
       if (live) stopLive();
       placeLive();
+      placeFr();
       const r = { width: board.offsetWidth, height: board.offsetHeight }; // 열리는 움직임(0.96배) 중에 재도 진짜 크기로
       const w = Math.round(r.width - 8),
         h = Math.round(r.height - 8); // 테두리 4px 제외
@@ -535,6 +605,7 @@ KP.game({
       ["C5", "E5", "G5", "C6"].forEach((nt, i) => A.note(nt, { inst: "bell", dur: 0.5, vol: 0.16, when: i * 0.08 }));
       U.replay(bSave, "jump");
       KP.voice.say("잘 따라 그렸어요! 저장을 눌러 봐요!");
+      cheer(1600);
       ctx.hint(() => bSave, "저장을 눌러 봐요!");
     }
     /** 되돌리기 뒤: 따라 그린 선이 지워졌으면 금색 선·열쇠 별도 처음으로 (말 없이) */
@@ -1057,6 +1128,8 @@ KP.game({
         }
         KP.toast("🖼️ 내 작품에 저장했어요!");
         A.sfx("sticker");
+        cheer(2200);
+        bigYay();
         delete bSave.dataset.busy; // 기다리는 중에 나가도 버튼이 잠기지 않게
         // 열쇠 별: 지난 저장 뒤로 6획 이상 그렸을 때만 (점 하나 + 💾 반복 방지)
         const few = strokesSince < 6 && !traceFresh; // 따라 그리기를 끝낸 그림은 획이 적어도 별
@@ -1071,7 +1144,7 @@ KP.game({
             if (!ctx._active) return;
           }
           if (few) ctx._fewChoice = true;
-          const ok2 = await ctx.win({ msg: "내 작품에 저장했어요!" });
+          const ok2 = await ctx.win({ msg: U.pick(["내 작품에 저장했어요!", "우와, 정말 예뻐요!", "멋져요!", "참 잘했어요!"]) }); // 칭찬 돌려 쓰기(모두 녹음된 말)
           // 부탁 종이는 저장됐으면 새 종이 + 다음 친구 부탁 (그림은 내 작품에 있고, 되돌리기로도 다시 나옴)
           if (ok2 && pref.paper === "ask" && rev === at && !unsaved && !active) {
             commit({ tool: "clear" });
@@ -1086,7 +1159,8 @@ KP.game({
         });
       } else {
         delete bSave.dataset.busy;
-        KP.toast("저장하지 못했어요. 저장공간을 확인해 주세요");
+        KP.toast("저장하지 못했어요. 기기 저장 공간을 확인해 주세요.");
+        KP.voice.say("앗, 저장이 안 됐어요. 다시 눌러 볼까요?");
       }
     });
     /** 부탁 종이: 친구 자리에서 하트가 퐁퐁 */
@@ -1146,6 +1220,7 @@ KP.game({
     refresh();
   },
   start(ctx) {
+    ctx.frReset();
     ctx.refresh();
     const go = () => {
       if (!ctx._active) return;
@@ -1158,7 +1233,7 @@ KP.game({
         ctx.rescue().then((ok) => {
           if (!ctx._active || ctx._session !== sess) return;
           if (!ok) {
-            KP.toast("저장공간이 모자라 이어 그리기를 열지 못했어요. 그리던 그림은 그대로 있어요");
+            KP.toast("저장 공간이 모자라 이어 그리기를 열지 못했어요. 그리던 그림은 그대로 있어요.");
             if (first) {
               ctx.loadedOnce = false; // 그리던 그림을 다시 불러옴
               go();

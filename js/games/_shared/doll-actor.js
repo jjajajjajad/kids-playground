@@ -420,7 +420,12 @@ varying float vAO; varying float vFront; varying float vSide; varying float vBac
     }
     if (stage.dead) return null;
     const painted = !!src;
-    if (!src) src = DA.defaultTex(B, sp);
+    if (!src) {
+      // 기본 색 텍스처는 번짐 지도가 필요 — 미리 구운 파일을 읽음(없으면 defaultTex 안에서 예전처럼 계산)
+      if (!texCache[sp] && D.loadBleed) await D.loadBleed(sp, B);
+      if (stage.dead) return null;
+      src = DA.defaultTex(B, sp);
+    }
     const tex = new THREE.Texture(src);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;

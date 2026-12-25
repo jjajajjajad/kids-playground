@@ -65,6 +65,7 @@ KP.game({
       @keyframes bb-drop{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
       .bb-free{position:absolute;font-size:clamp(76px,11vw,124px);width:1em;height:1em;line-height:1;z-index:5;pointer-events:none;margin:-.5em 0 0 -.5em}
       .bb-free>img{width:100%;height:100%;display:block;transform-origin:50% 100%}
+      @supports not (translate:0px){.bb-free b{transform:translateX(-50%)}.bb-wand{transform:rotate(-16deg)}} /* 옛 아이패드(iOS 14.5 미만) 대비 */
       .bb-free b{position:absolute;left:50%;bottom:105%;translate:-50% 0;font-size:.28em;font-weight:400;white-space:nowrap;background:#fff3da;color:#5b3517;
         padding:3px 14px 4px;border-radius:16px;box-shadow:inset 2px 2px 1px #fff,0 4px 0 #d3a874,2px 7px 6px rgba(80,40,10,.3);transition:opacity .12s;animation:popBig .4s cubic-bezier(.2,1.6,.4,1)}
       .bb-free.nolb b{opacity:0}

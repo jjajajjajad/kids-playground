@@ -16,6 +16,7 @@ KP.game({
   setup(ctx) {
     const U = KP.u;
     const self = this;
+    ctx.desk = KP.clayDesk(ctx, { who: "elephant" }); // 점토 책상(숫자판·막대는 그대로, 바깥만)
     KP.css("n100", `
       .n1Modes{display:flex;gap:clamp(6px,1.2vw,12px);justify-content:center;padding:10px 10px 6px;flex:0 0 auto;flex-wrap:wrap}
       .n1Mode{font-size:clamp(16px,2.2vw,23px);background:#fff;color:var(--night);border-radius:20px;padding:6px 16px;min-height:64px;display:flex;align-items:center;gap:6px;border:4px solid #fff;box-shadow:0 5px 0 rgba(27,37,80,.18)}
@@ -24,6 +25,20 @@ KP.game({
       @media (max-width:560px){.n1Modes{gap:5px;padding:8px 4px 4px;flex-wrap:nowrap}.n1Mode{font-size:14px;padding:3px 9px;min-height:64px;white-space:nowrap}.n1Mode .e{display:none}}
       .n1View{flex:1;min-height:0;display:none;position:relative}
       .n1View.on{display:flex}
+      /* 점토 책상 위: 숫자판은 크림색 쟁반에, 글자는 판에, 카드는 두께·그림자 */
+      .dkOn .n1Mode{box-shadow:0 5px 0 #dcc7a2,3px 8px 9px rgba(60,35,15,.25)}
+      .dkOn .n1Mode.sel{box-shadow:0 5px 0 #0f1738,3px 8px 9px rgba(60,35,15,.25)}
+      .dkOn .n1Chart{background:#fff7e3;border-radius:6px;box-shadow:0 0 0 7px #fff7e3,0 7px 0 7px #e2cfae,8px 16px 16px 7px rgba(60,35,15,.3)}
+      /* 진행 점: 나무 위에서는 노란 점이 묻혀 크림색 띠 위에 */
+      .dkOn .n1Prog{background:#fff7e3;border-radius:999px;padding:4px 8px;box-shadow:0 2px 0 #e2c9a0,2px 4px 6px rgba(60,35,15,.2)}
+      .dkOn .n1Prog i{background:#fff}
+      .dkOn .n1Prog i.on{background:#ffc83d;box-shadow:inset 0 0 0 2px #e39b00}
+      .dkOn .n1N{box-shadow:0 2px 0 #e3d6bd}
+      .dkOn .n1Say{background:#fff7e3;border-radius:16px;padding:2px 14px;box-shadow:0 3px 0 #e2c9a0,3px 7px 9px rgba(60,35,15,.22)}
+      .dkOn .n1Big,.dkOn .n1Ask,.dkOn .n1Cnt{box-shadow:0 6px 0 #e2cfae,6px 13px 15px rgba(60,35,15,.3)}
+      .dkOn .n1Panel .n1Blocks,.dkOn .n1Stack{background:#fff7e3;border-radius:18px;padding:8px 12px;box-shadow:0 3px 0 #e2c9a0,3px 7px 9px rgba(60,35,15,.22)}
+      .dkOn .n1Stack:empty{visibility:hidden}
+      .dkOn .n1T{box-shadow:0 5px 0 color-mix(in srgb,var(--c) 45%,#fff),4px 10px 10px rgba(60,35,15,.28)}
       /* 100판 */
       .n1Learn{flex:1;min-height:0;display:flex;gap:clamp(10px,2vw,24px);align-items:center;justify-content:center;padding:4px 12px 12px}
       .n1Chart{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(2px,.45vw,5px);width:min(100%,var(--cw));aspect-ratio:1;flex:0 0 auto}
@@ -70,6 +85,8 @@ KP.game({
       /* 손가락으로 세기 (1단계): 하나씩 눌러 세고 → 몇 개인지 고르기 */
       .n1Cnt{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(6px,1.2vw,12px);max-width:min(94vw,760px);background:#fff;border-radius:30px;padding:clamp(8px,1.6vw,16px);box-shadow:var(--shadow)}
       .n1Thing{position:relative;width:clamp(64px,min(9vw,12vh),96px);height:clamp(64px,min(9vw,12vh),96px);font-size:clamp(40px,min(6.4vw,8.5vh),68px);border-radius:20px;background:#f4f6fb;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+      /* 폰 세로: 세는 칸이 64px 로 작고 아래위가 비어 있었음 → 한 줄 4칸이 들어가는 만큼 크게(390 폭 78px) */
+      @media (max-width:560px) and (max-aspect-ratio:1/1){.n1Thing{width:clamp(64px,20vw,84px);height:clamp(64px,20vw,84px);font-size:clamp(40px,13vw,54px)}}
       .n1Thing.on{background:color-mix(in srgb,var(--c) 22%,#fff);box-shadow:inset 0 0 0 3px var(--c)}
       .n1Thing b{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:var(--c);color:#fff;font-size:16px;line-height:26px;text-align:center;display:none}
       .n1Thing.on b{display:block}
@@ -161,6 +178,7 @@ KP.game({
     addEventListener("resize", () => ctx._active && ctx.m === "chart" && self.fit(ctx));
   },
   start(ctx) {
+    if (ctx.desk) ctx.desk.crowd.reset(); // 정답 직후 바로 나갔다 오면 구석 친구가 만세 그림으로 남던 것(만세를 푸는 타이머가 나갈 때 지워짐)
     ctx.round = 0;
     ctx.seen = new Set(KP.store.get("n100:seen", []));
     ctx.cur = 0;
@@ -247,7 +265,7 @@ KP.game({
       o = n % 10;
     const big = U.el("div", "n1Big", String(n));
     const say = U.el("div", "n1Say", "<b>" + U.numSino(n) + "</b>" + (n < 100 ? " · " + U.numNative(n) : ""));
-    const how = U.el("div", "n1Say", n === 100 ? "십 막대 열 개 = 백!" : (t ? "십 막대 " + t + "개" : "") + (t && o ? " + " : "") + (o ? "낱개 " + o + "개" : ""));
+    const how = U.el("div", "n1Say", n === 100 ? "십 막대 열 개 = 백!" : (t ? "십 막대 " + t + "개" : "") + (t && o ? " + " : "") + (o ? "하나짜리 " + o + "개" : ""));
     how.style.fontSize = "clamp(15px,1.8vw,20px)";
     ctx.panel.append(big, say, this.blocks(n, col), how);
     if (quiet) return;
@@ -425,7 +443,7 @@ KP.game({
         await Promise.all([ctx.wait(1300), said]); // 정답 말을 끝까지 듣고 칭찬
         if (!ctx._active || tk !== ctx.tok) return; // 그새 탭(100판·10씩 세기)을 바꿨으면 그 화면에서 축하하지 않음
         const bg = ctx.round % 5 === 0;
-        const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 숫자 박사!" : "딩동댕!", quiet: !bg });
+        const ok = await ctx.win({ big: bg, msg: bg ? "{부름} 숫자 박사!" : ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][(ctx.round - 1) % 5], quiet: !bg });
         if (ok && ctx.m === "quiz" && tk === ctx.tok) this.quiz(ctx);
       },
     });

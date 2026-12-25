@@ -210,6 +210,8 @@ KP.game({
     });
     // 웃긴 장면 건너뛰기: 장면이 나온 뒤 '새로' 콕 누르면 남은 기다림을 끝냄
     stage.addEventListener("pointerdown", () => ctx.crSkip && ctx.crSkip());
+    // 연못·악어 얼굴·새를 눌러도 반응 (이빨은 스스로 반응, 웃긴 장면 중에는 쉼)
+    KP.toy.poke(ctx, stage, { skip: ".cr-t", off: () => !!ctx.crSkip, friends: () => [U.$(".cr-bird", croc), U.$(".cr-head", croc)] });
   },
   start(ctx) {
     ctx.round = 0; // 끝난 판 수

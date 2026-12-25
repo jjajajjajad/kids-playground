@@ -64,7 +64,13 @@ KP.game({
         background:linear-gradient(180deg,rgba(255,232,184,.9) 0,rgba(255,220,164,.72) 38%,rgba(255,240,208,.95) 40%,rgba(240,172,94,.55) 50%,rgba(214,134,64,.55) 86%,rgba(120,58,18,.6)),var(--wood) 50% 42%/170%;box-shadow:0 9px 9px -2px rgba(96,44,8,.34)}
       .msRow{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--rg,30px) var(--mg,14px);padding-bottom:var(--pl,30px)}
       .msSpot{position:relative;width:var(--ms,120px);height:var(--ms,120px);display:flex;align-items:flex-end;justify-content:center;font-size:calc(var(--ms,120px)*.86);line-height:1;border-radius:24px}
-      .msSpot .eb{position:relative;display:block;width:1em;height:1em;margin-bottom:calc(var(--fb,.04) * -1em - var(--pl,30px) * .2);animation:itemIn .4s backwards cubic-bezier(.2,1.4,.4,1);animation-delay:calc(var(--i,0)*90ms)}
+      .msSpot .eb{position:relative;display:block;width:1em;height:1em;margin-bottom:calc(var(--fb,.04) * -1em - var(--pl,30px) * .2);pointer-events:none;animation:msDrop .5s backwards cubic-bezier(.3,.7,.4,1);animation-delay:calc(var(--i,0)*90ms)}
+      /* 들어오기: 그림이 위에서 통통 떨어져 선반에 앉음 / 틀리면 선반 친구들이 도리도리 / 보기에 닿는 순간 꾹 눌렸다 튐 */
+      @keyframes msDrop{0%{transform:translateY(-70%) scale(.5);opacity:0}55%{transform:translateY(0) scale(1.15,.83);opacity:1}76%{transform:translateY(-11%) scale(.95,1.06)}}
+      .msSpot.msNo .e{animation:msNo .52s;transform-origin:50% 92%}
+      @keyframes msNo{20%{transform:rotate(-9deg)}45%{transform:rotate(9deg)}70%{transform:rotate(-6deg)}90%{transform:rotate(3deg)}}
+      .msAns .choice.msPk .e{animation:msPk .32s}
+      @keyframes msPk{0%{transform:scale(1.14,.8)}45%{transform:scale(.92,1.12)}75%{transform:scale(1.04,.97)}}
       .msSpot .eb::before{content:"";position:absolute;left:var(--fx,50%);bottom:calc(var(--fb,.04) * 100%);width:var(--fw,70%);height:.12em;transform:translate(-44%,44%);border-radius:50%;background:radial-gradient(closest-side,rgba(80,36,6,.6),rgba(80,36,6,.32) 55%,rgba(80,36,6,0))}
       .msSpot .e{position:relative;display:block;width:1em;height:1em}
       .msSpot.jump{animation:none}
@@ -131,7 +137,7 @@ KP.game({
       [["🍎", "사과"], ["🍌", "바나나"], ["🍇", "포도"], ["🍓", "딸기"], ["🍉", "수박"], ["🍑", "복숭아"], ["🍒", "체리"], ["🍊", "귤"], ["🍋", "레몬"]],
       [["🐶", "강아지"], ["🐱", "고양이"], ["🐰", "토끼"], ["🐻", "곰"], ["🐼", "판다"], ["🐸", "개구리"], ["🦁", "사자"], ["🐯", "호랑이"], ["🐵", "원숭이"]],
       [["🚗", "자동차"], ["🚌", "버스"], ["🚒", "소방차"], ["🚓", "경찰차"], ["🚜", "트랙터"], ["🚲", "자전거"], ["✈️", "비행기"], ["🚀", "로켓"], ["🚂", "기차"]],
-      [["⚽", "공"], ["🎈", "풍선"], ["🧸", "곰인형"], ["🪀", "요요"], ["🎁", "선물"], ["🥁", "북"], ["🪁", "연"], ["🎨", "물감"], ["🧩", "퍼즐"]],
+      [["⚽", "공"], ["🎈", "풍선"], ["🧸", "곰 인형"], ["🪀", "요요"], ["🎁", "선물"], ["🥁", "북"], ["🪁", "연"], ["🎨", "물감"], ["🧩", "퍼즐"]],
       [["🍦", "아이스크림"], ["🍩", "도넛"], ["🍪", "쿠키"], ["🧁", "컵케이크"], ["🍭", "사탕"], ["🍰", "케이크"], ["🍕", "피자"], ["🍔", "햄버거"], ["🍞", "빵"]],
     ];
     ctx.msSize = () => {
@@ -169,6 +175,14 @@ KP.game({
       ctx.planks.lastChild.style.height = pl * 1.2 + 1 + "px";
     };
     addEventListener("resize", () => ctx._active && ctx.msSize());
+    // 보기에 손이 닿는 순간: 그림이 꾹 눌렸다 튀고 통 소리 (고르기·정답과 무관한 꾸밈 — smart/listen 과 같은 방식)
+    ctx.ans.addEventListener("pointerdown", (e) => {
+      const b = e.target.closest && e.target.closest(".choice");
+      if (!b || b.classList.contains("off") || KP.celebrating) return;
+      KP.audio.unlock();
+      U.replay(b, "msPk");
+      KP.audio.note(KP.audio.SCALE[2 + (+b.style.getPropertyValue("--i") || 0) * 2], { inst: "marimba", dur: 0.14, vol: 0.12 });
+    });
     // 기다리는 동안에도 반응: 보는 중엔 누른 그림이 튀며 이름, 커튼이 닫혀 있으면 인형이 폴짝
     ctx.fast(ctx.stage, (e) => {
       const g = ctx.ms;
@@ -247,6 +261,7 @@ KP.game({
     const tok = (ctx.msTok = (ctx.msTok || 0) + 1);
     const g = (ctx.ms = { phase: "names", spots, openNow: null });
     const alive = () => ctx._active && ctx.msTok === tok;
+    for (let k = 0; k < n; k++) ctx.after(k * 90 + 275, () => alive() && A.note(A.SCALE[[0, 2, 4, 5, 7, 9][k % 6]], { inst: "marimba", dur: 0.1, vol: 0.08 }));
     // 안내는 짧게 — 첫 판은 이름을 불러 주고, 그다음부터는 통통+소리만
     const quick = ctx.round > 0;
     const intro = ctx.say("잘 봐요!");
@@ -267,12 +282,13 @@ KP.game({
         U.replay(spots[k], "jump");
         A.note(A.SCALE[k] || "C6", { inst: "marimba", dur: 0.3, vol: 0.22 });
         // 앞 이름이 끝난 뒤 다음 이름 (0.7초마다 부르면 이름끼리 서로 잘렸음)
-        const said = names ? KP.voice.say(shown[k][1]) : null;
+        // 둘째 이름부터는 줄 세움 — 끝 소식이 온 뒤에도 앞 이름 소리가 조금 남아 다음 이름에 잘렸음 (기다림은 늘지 않음)
+        const said = names ? KP.voice.say(shown[k][1], { queue: k > 0 }) : null;
         await Promise.all([ctx.wait(STEP), Promise.race([said, ctx.wait(3000)])]);
       }
       if (!alive()) return;
       // "눈 감아요!"를 말하는 동안 한 번 더 보고, 커튼은 그 말 뒤에 닫힘 (보는 시간은 그대로, 기다림만 줄임)
-      const shut = KP.voice.say("눈 감아요! 하나, 둘, 셋!");
+      const shut = KP.voice.say("눈 감아요! 하나, 둘, 셋!", { queue: !!names }); // 마지막 이름을 자르지 않게 줄 세움
       await ctx.wait(look);
       if (!alive()) return;
       g.phase = "closed";
@@ -329,8 +345,15 @@ KP.game({
             sh.classList.add("msShade");
             spots[gone].appendChild(sh);
           }
+          const here = present.some((p) => p[0] === em) ? spots.find((x) => x.dataset.em === em && x.isConnected) : null;
+          spots.forEach((x) => {
+            if (x === here || !x.firstChild || x.firstChild.classList.contains("msShade")) return;
+            x.classList.remove("jump");
+            U.replay(x, "msNo");
+          });
+          ctx.after(600, () => spots.forEach((x) => x.classList.remove("msNo")));
           if (present.some((p) => p[0] === em)) {
-            const s = spots.find((x) => x.dataset.em === em && x.isConnected);
+            const s = here;
             if (s) U.replay(s, "jump");
             // 말은 "컵케이크! 여기 있어요! 다시 찾아봐요." — 이름(조사 없이)·공용 조각 모두 자연 음성
             KP.voice.say(name + "! 여기 있어요! 다시 찾아봐요.");

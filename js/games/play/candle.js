@@ -141,6 +141,8 @@ KP.game({
       '<div class="cd-trim"></div><div class="cd-candles"></div>';
     room.appendChild(wrap);
     ctx.body.appendChild(room);
+    // 케이크·친구·벽을 눌러도 반응 (촛불·토핑·선물은 스스로 반응). 빈 곳을 거듭 누르면 남은 촛불이 살짝 흔들림
+    KP.toy.poke(ctx, room, { skip: ".cd-c,.cd-top,.cd-tops,.cd-gift", friends: () => [...room.querySelectorAll(".cd-pal")], nudge: () => [...room.querySelectorAll(".cd-c:not(.out)")] });
     Object.assign(ctx, { room, wrap, back: U.$(".cd-back", room), candlesEl: U.$(".cd-candles", wrap), banner: U.$(".cd-banner", room) });
     // 점토 인형: [이름, 그림, 머리 꼭대기 자리(고깔), 코 자리(크림)] — 자리는 그림 높이에 대한 비율
     ctx.HEROES = [
@@ -504,7 +506,8 @@ KP.game({
       ctx.round++;
       const big = ctx.round % 4 === 0;
       if (!numbered) ctx.noStar(); // 1단계: 누르기만 하면 꺼지는 촛불(틀릴 수 없음) → 열쇠 별 없음 (2·3단계는 숫자 차례)
-      const ok = await ctx.win({ big, msg: U.josa(hero[0], "아/야") + " 생일 축하해!", say: "생일 축하해!" });
+      const alt = !big && ctx.round % 2 === 0; // 칭찬 돌려 쓰기: 두 판에 한 번은 "생일 축하합니다!"(녹음된 문장)
+      const ok = await ctx.win({ big, msg: alt ? "생일 축하합니다!" : U.josa(hero[0], "아/야") + " 생일 축하해!", say: alt ? "생일 축하합니다!" : "생일 축하해!" });
       if (ok) this.next(ctx);
     };
   },

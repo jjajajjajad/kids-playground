@@ -1,5 +1,5 @@
 /* 자동 생성 */
-KP.VERSION="13f6c5f5 (2026-12-25 08:50 KST)";
+KP.VERSION="b11c61c5 (2026-12-25 18:54 KST)";
 KP.STATS_URL="https://kp-stats.jdhgto.workers.dev";
 KP.HOME_ART=["friend-bigkid","friend-make","friend-music","friend-play","friend-smart","friend-study","train","v-bigkid","v-bigkid-n","v-make","v-make-n","v-music","v-music-n","v-play","v-play-n","v-smart","v-smart-n","v-study","v-study-n"];
 KP.ICON_ART=["TAB-bigkid","TAB-make","TAB-music","TAB-play","TAB-smart","TAB-study","TOP-key","TOP-music","abc","add","animals","awrite","balloon","band","bath","blocks","brush","bubble","candle","candy","color","colororder","colorpop","connect","count","croc","decal","dotdot","dots","draw","dress","drum","egg","emotion","face","feed","firework","fish","floatsink","fruit","gallery","grow","handwash","hangul","hmerge","hospital","hwrite","icecream","inst","jigsaw","light","listen","maze","memory","missing","mix","mole","more","musicbox","myname","n100","numbers","nwrite","odd","paintbook","paintlab","pattern","peekaboo","piano","pizza","potty","race","realpiano","robot","rocket","rps","seasons","sequence","shadow","shape","simon","size","sort","sorter","spatial","stickers","storybook","trace","train","wipe","xylo","zoo","zoopaint"];

@@ -555,7 +555,7 @@ KP.game({
         if (!ctx._active) return;
         const rec = { id: KP.newId(), kind: "jigsaw", img: got[0], t: Date.now() };
         const saved = await KP.db.put("photos", rec);
-        if (saved === false) KP.toast("사진을 저장하지 못했어요. 이번에만 쓸 수 있어요");
+        if (saved === false) KP.toast("사진을 저장하지 못했어요. 이번에만 쓸 수 있어요.");
         KP.persist && KP.persist();
         const p = await photoPic(rec);
         ctx.pics.push(p);
@@ -589,7 +589,7 @@ KP.game({
             // 지우기에 실패하면(false) 목록에서 빼지 않음 — 다음에 열면 다시 나타나는 일 방지
             if ((await KP.db.del("photos", p.id)) === false) {
               th.classList.remove("armed");
-              return KP.toast("지우지 못했어요. 다시 해 주세요");
+              return KP.toast("지우지 못했어요. 다시 해 주세요.");
             }
             const i = ctx.pics.indexOf(p);
             ctx.pics.splice(i, 1);

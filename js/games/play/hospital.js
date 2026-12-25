@@ -81,7 +81,7 @@ KP.game({
       .hpGuide img{width:100%;height:100%;object-fit:contain;opacity:.85}
       .hpLoad{left:50%!important;top:45%!important;transform:translate(-50%,-50%);background:rgba(255,250,240,.9);border-radius:999px;padding:.4em 1em;font-size:22px}
       /* 도구 쟁반 (점토) */
-      .hpTray{flex:0 0 auto;display:flex;gap:clamp(10px,2.2vw,22px);justify-content:center;flex-wrap:wrap;align-items:center;min-height:clamp(96px,12vw,128px);
+      .hpTray{position:relative;flex:0 0 auto;display:flex;gap:clamp(10px,2.2vw,22px);justify-content:center;flex-wrap:wrap;align-items:center;min-height:clamp(96px,12vw,128px);
         background:linear-gradient(#f7ead6,#efdcc0);border-radius:28px;padding:8px 12px;box-shadow:inset 0 -6px 0 rgba(160,110,60,.16),0 4px 0 rgba(120,80,40,.12);transition:opacity .3s}
       .hpTray.off{opacity:.5;pointer-events:none}
       .hpTool{position:relative;width:clamp(80px,10.5vw,112px);height:clamp(80px,10.5vw,112px);border-radius:26px;background:radial-gradient(circle at 50% 38%,#fffaf2,#f6e7d2);box-shadow:0 6px 0 rgba(140,95,50,.18),inset 0 -4px 0 rgba(160,110,60,.1);display:flex;align-items:center;justify-content:center;animation:itemIn .4s backwards cubic-bezier(.2,1.4,.4,1)}
@@ -142,6 +142,10 @@ KP.game({
     ctx.tray = U.el("div", "hpTray");
     ctx.wrap.append(ctx.room, ctx.tray);
     ctx.body.appendChild(ctx.wrap);
+    // 진료실·친구를 눌러도 반응 (도구를 끌어다 대는 판에서 친구를 콕 누르면 쏙 들어갔다 나오고, 거듭 누르면 도구가 흔들림)
+    ctx.room.addEventListener("pointerdown", (e) => ctx.hpPoke && ctx.hpPoke(e));
+    // 도구 쟁반의 빈칸(도구 사이·쓴 도구 자리)을 눌러도 작은 고리·톡 소리 (도구 자체는 끌기라 건너뜀)
+    KP.toy.poke(ctx, ctx.tray, { skip: ".hpTool:not(.used)" });
     ctx.round = 0;
     ctx.token = 0;
   },
@@ -577,6 +581,31 @@ KP.game({
     };
     zone.addEventListener("pointerup", up);
     zone.addEventListener("pointercancel", up);
+    let pokes = 0,
+      pokeT = 0;
+    ctx.hpPoke = (e) => {
+      if (!live() || busy || mode || performance.now() - pokeT < 150) return;
+      pokeT = performance.now();
+      const p = toRoom(e.clientX, e.clientY),
+        b = act.box && act.box();
+      const onDoll = b && p.x >= b.l && p.x <= b.r && p.y >= b.t && p.y <= b.b;
+      const n0 = host.children.length;
+      if (onDoll) {
+        act.poke(act.hit(p.x, p.y) || "belly", -0.03, 0.14);
+        act.a.sqv = 3;
+        FX.hearts(host, p.x, p.y, 1, ctx);
+      } else {
+        FX.ring(host, p.x, p.y, "rgba(255,255,255,.95)", ctx, 58);
+        FX.burst(host, p.x, p.y, "dust", 4, ctx);
+      }
+      if (KP.voice.busy()) A.tone(260, { to: 420, dur: 0.1, vol: 0.05, type: "sine" }); // 말하는 중에는 작게 (말이 묻히지 않게)
+      else FX.sound("soft");
+      // 방금 붙인 조각은 스스로 치움 (ctx 타이머는 나가면 취소돼 조각이 놀이판에 남음)
+      const made = [...host.children].slice(n0).filter((c) => c.classList.contains("pfxP") || c.classList.contains("pfxRing"));
+      setTimeout(() => made.forEach((c) => c.remove()), 1300);
+      // 거듭 누르면 '도구를 써요' — 1단계는 반짝이는 도구만, 그 밖에는 아직 안 쓴 도구 모두(정답이 드러나지 않게)
+      if (++pokes >= 2) Object.values(els).forEach((t) => !t.classList.contains("used") && (lv > 1 || t.classList.contains("glow")) && KP.toy.nud(t));
+    };
 
     /* ---------- 진행 ---------- */
     let dots = [];
@@ -776,13 +805,13 @@ KP.game({
       ctx.round++;
       const big = ctx.round % 4 === 0;
       // 말은 자연 음성이 있는 문장으로 (화면 글자는 그대로)
-      const ok = await ctx.win({ big, msg: big ? "{부름} 최고의 의사 선생님!" : "친구가 다 나았어요!", say: big ? "{부름} 최고예요!" : "참 잘했어요!" });
+      const ok = await ctx.win({ big, msg: big ? "{부름} 최고의 의사 선생님!" : "친구가 다 나았어요!", say: big ? "{부름} 최고예요!" : U.pick(["참 잘했어요!", "잘했어요!", "멋져요!"]) }); // 칭찬 돌려 쓰기(모두 녹음된 문장)
       if (ok && live()) this.next(ctx);
     };
 
     // 안내
     const intro = U.josa(name, "이/가") + " 아파요! " + P.say + " " + (lv === 1 ? T[P.one].ask : lv === 2 ? "무엇이 필요할까요?" : P.seqSay);
-    ctx.say("🏥 " + intro);
+    ctx.say("🏥 " + intro, true, { queue: true }); // 줄 세움: 방금 누른 도구 안내("○○! 끌어서 아픈 곳에 대 줘요!")를 자르지 않게
     // 점검용
     ctx.hpState = () => ({ tok, steps, si, mode, busy, who: name, sym: P.id, painted: act.painted, gl: !!st.gl, off: tray.classList.contains("off"), spot: T[steps[si]] ? spotOf(steps[si]) : null });
     ctx.hpPoint = (nm) => {

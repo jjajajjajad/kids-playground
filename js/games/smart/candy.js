@@ -207,6 +207,16 @@ KP.game({
     };
     addEventListener("resize", () => ctx._active && ctx.layout());
     ctx.st.addEventListener("pointerdown", () => ctx.cdSkip && ctx.cdSkip());
+    // 손님을 콕 누르면 폴짝 + 소리 (꾸밈뿐 — 판정과 무관)
+    ctx.st.addEventListener("pointerdown", (e) => {
+      if (KP.celebrating || (e.target.closest && e.target.closest(".cdC,button"))) return;
+      const r = ctx.guest.getBoundingClientRect(),
+        now = performance.now();
+      if (e.clientX < r.left + r.width * 0.1 || e.clientX > r.right - r.width * 0.1 || e.clientY < r.top || e.clientY > r.bottom || now - (ctx.pokeAt || 0) < 320) return;
+      ctx.pokeAt = now;
+      U.replay(ctx.guest, "hop");
+      KP.audio.sfx("boing");
+    });
     ctx.round = 0;
   },
   start(ctx) {
@@ -294,7 +304,8 @@ KP.game({
         },
         onDrop: (t) => {
           if (!busy) ctx.pose("wait");
-          if (!t) return;
+          // 콕 누르기만 했거나 빈 곳에 놓았을 때: 병이 꿀렁 — 어디에 담는지 눈으로 알려 줌(말·판정 없음)
+          if (!t) return void (!busy && got < need && U.replay(ctx.jar, "sq"));
           if (busy || got >= need) return d.home(); // 이미 다 담았으면 더 받지 않음
           d.lock();
           c.dataset.done = "1";

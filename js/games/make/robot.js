@@ -770,7 +770,7 @@ KP.game({
           ctx.score.add();
           ctx.round++;
           const big = ctx.round % 4 === 0;
-          const ok = await ctx.win({ big, msg: big ? "{부름} 로봇 박사!" : "말 잘 듣는 로봇!" });
+          const ok = await ctx.win({ big, msg: big ? "{부름} 로봇 박사!" : U.pick(["말 잘 듣는 로봇!", "참 잘했어요!", "멋져요!"]) }); // 칭찬 돌려 쓰기(모두 녹음된 말)
           if (ok && tok === ctx.tok) self.next(ctx);
           return;
         }
@@ -858,7 +858,7 @@ KP.game({
     if (tok !== ctx.tok) return;
     ctx.round++;
     const big = ctx.round % 4 === 0;
-    const ok = await ctx.win({ big, msg: big ? "{부름} 출동 대장!" : msg });
+    const ok = await ctx.win({ big, msg: big ? "{부름} 출동 대장!" : U.pick([msg, msg, "참 잘했어요!", "최고예요!"]) }); // 칭찬 돌려 쓰기(모두 녹음된 말)
     if (ok && tok === ctx.tok) this.next(ctx);
   },
   /** 도와줄 그림을 로봇 상자 안 (px%, py%) 자리로 옮김 (끌어오기·막기) */

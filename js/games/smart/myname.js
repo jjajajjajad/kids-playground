@@ -172,6 +172,7 @@
     setup(ctx, eng) {
       const U = KP.u;
       ctx.root.classList.add("mn");
+      ctx.desk = KP.clayDesk(ctx, { who: "dog" }); // 점토 책상(바깥 꾸밈만)
       KP.css("myname", `
         /* 쓰기 칸 줄: 글자 수 × 3단계라 칸을 작게, 단계 사이는 조금 띄움 */
         .screen.mn .hwLine{flex-wrap:wrap;gap:5px;row-gap:5px}
@@ -182,6 +183,16 @@
         @media (min-aspect-ratio:1/1) and (max-height:500px){.screen.mn .hwCell{width:30px}.screen.mn .hwLine{gap:3px;row-gap:3px}.screen.mn .hwCell.gEnd{margin-right:4px}}
         .mnView{flex:1;min-height:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.2vh,22px);padding:10px 12px 14px;position:relative;overflow:hidden}
         .mnView.on{display:flex}
+        /* 점토 책상 위: 글자는 크림색 판에, 카드는 두께·그림자 */
+        .dkOn .mnNo .t,.dkOn .mnNo .s,.dkOn .mnShelf h3{background:#fff7e3;border-radius:16px;padding:3px 14px;box-shadow:0 3px 0 #e2c9a0,3px 7px 9px rgba(60,35,15,.22)}
+        .dkOn .mnName span{box-shadow:0 6px 0 #e2cfae,5px 12px 14px rgba(60,35,15,.3),0 0 0 4px var(--c) inset}
+        .dkOn .mnSlots span{box-shadow:0 0 0 4px #e3e7f2 inset,3px 6px 8px rgba(60,35,15,.2)}
+        .dkOn .mnSlots span.cur{box-shadow:0 0 0 5px var(--star) inset,0 0 18px rgba(255,210,63,.7)}
+        .dkOn .mnSlots span.in{box-shadow:0 6px 0 #e2cfae,5px 12px 14px rgba(60,35,15,.3),0 0 0 4px var(--c) inset}
+        .dkOn .mnCard{box-shadow:0 7px 0 rgba(0,0,0,.18),5px 13px 14px rgba(60,35,15,.3)}
+        .dkOn .mnArrow{color:#fff7e3}
+        .dkOn .mnProg{background:#fff7e3;border-radius:999px;padding:5px 10px}
+        .dkOn .mnTagCard img,.dkOn .mnTags button{box-shadow:0 6px 0 #e2cfae,6px 13px 15px rgba(60,35,15,.3)}
         /* 이름 글자 (처음 화면·퍼즐 칸) */
         .mnName{display:flex;gap:clamp(8px,1.6vw,16px);justify-content:center}
         .mnName span{width:clamp(70px,min(13vw,17vh),130px);aspect-ratio:1;border-radius:22px;background:#fff;color:var(--c);display:flex;align-items:center;justify-content:center;
@@ -252,6 +263,7 @@
     },
 
     start(ctx, eng) {
+      ctx.desk.crowd.reset(); // 정답 직후 나갔다 오면 구석 친구가 만세 그림으로 남던 것
       if (nameOk() !== ctx.bookSig) eng.buildBook(ctx); // 엔진 start 가 맞춰 두지만, 설정 화면에서 이름을 바꿔 바로 다시 부를 때
       ctx.mnName = nameOk();
       ctx.big.classList.remove("on");
@@ -261,6 +273,7 @@
       showMenu(ctx);
     },
     onCell(ctx, cell, T) {
+      ctx.desk.clap();
       if (cell.mode === "alone") ctx.mnInk[ctx.ci] = { ch: cell.ch, segs: T.segs.map((s) => s.slice()) };
       // 한 단계(따라 쓰기 / 흐린 글씨)를 마침 → 작은 축하 (마지막 단계는 이름표 축하가 따로 있음)
       const n = ctx.it.parts.length;
@@ -272,6 +285,7 @@
     },
     onDone(ctx, stars) {
       showTag(ctx, stars);
+      ctx.desk.cheer(); // 구석의 친구가 만세
       return true;
     },
   });

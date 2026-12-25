@@ -14,8 +14,16 @@ KP.game({
   setup(ctx) {
     const U = KP.u;
     KP.css("shape", `
-      .shpWrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,26px);padding:6px 12px 20px}
-      .shpRef{display:none;align-items:center;gap:12px;background:#fff;border-radius:28px;padding:10px 22px;box-shadow:var(--shadow)}
+      .shpWrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,26px);padding:calc(var(--hz) + 10px) 12px 18px}
+      /* 점토 탁자 위 크림색 점토 판: 모양은 자로 잰 듯 그대로, 판 두께와 닿은 그림자만 (빛은 왼쪽 위) */
+      .shpRef{display:none;align-items:center;gap:12px;background:#fff7e3;border-radius:28px;padding:10px 22px;box-shadow:0 6px 0 #dcc8a2,5px 13px 12px rgba(60,35,15,.3)}
+      .shpOn .shpBtn,.shpOn .shpObj{background:#fffaf0;box-shadow:0 7px 0 #dcc8a2,5px 13px 12px rgba(60,35,15,.3)}
+      .shpOn .shpBtn:active,.shpOn .shpObj:active{transform:translateY(5px) scale(.94);box-shadow:0 2px 0 #dcc8a2,2px 5px 6px rgba(60,35,15,.3)}
+      .shpOn .shpBtn.right,.shpOn .shpObj.right{background:#d9ffe4;box-shadow:0 7px 0 #8fd3a3,5px 13px 12px rgba(60,35,15,.3)}
+      .shpOn .tbFr{left:15%}
+      @media (max-aspect-ratio:1/1){.shpOn .tbFr{left:22%}}
+      /* 키 작은 가로 폰: 본보기 모양은 왼쪽, 보기는 오른쪽 (탁자 뒤 벽만큼 높이가 줄어서) */
+      @media (max-height:500px) and (min-aspect-ratio:1/1){.shpWrap{flex-direction:row;gap:clamp(14px,3vw,30px)}.shpRef{padding:8px 12px}}
       .shpRef.on{display:flex}
       .shpRef svg{width:clamp(70px,min(16vw,14vh),130px);height:clamp(70px,min(16vw,14vh),130px)}
       .shpGrid{--sz:var(--szl);display:grid;grid-template-columns:repeat(var(--cl),auto);justify-content:center;align-content:center;gap:clamp(14px,3vw,34px)}
@@ -36,6 +44,9 @@ KP.game({
     ctx.grid = U.el("div", "shpGrid");
     ctx.wrap.append(ctx.ref, ctx.grid);
     ctx.body.appendChild(ctx.wrap);
+    // 점토 탁자(공용): 벽·탁자·구경하는 사자. 모양은 코드로 그린 그대로
+    ctx.tb = KP.clayTable(ctx, { skin: "count", who: "lion" });
+    ctx.stage.classList.add("shpOn");
     const star = (() => {
       const p = [];
       for (let i = 0; i < 10; i++) {
@@ -70,6 +81,7 @@ KP.game({
     ctx.round = 0;
   },
   start(ctx) {
+    ctx.tb.pose("wait"); // 정답 직후 바로 나갔다 오면 친구가 깜짝 놀란 그림으로 남던 것(되돌리는 타이머가 나갈 때 지워짐)
     ctx.round = 0;
     this.next(ctx);
   },
@@ -79,7 +91,7 @@ KP.game({
     const style = dashed
       ? 'fill="#f3f6fc" stroke="#9aa6c8" stroke-width="5" stroke-dasharray="10 8"'
       : 'fill="' + color + '" stroke="rgba(0,0,0,.16)" stroke-width="4"';
-    let s = '<svg viewBox="0 0 100 100"><g ' + style + ">" + body + "</g>";
+    let s = '<svg viewBox="0 0 100 100">' + (dashed ? "" : '<g transform="translate(2.5,5)" fill="rgba(60,35,15,.17)">' + body + "</g>") + "<g " + style + ">" + body + "</g>";
     if (face)
       s +=
         '<g transform="translate(0,' + (fy - 50) + ')"><circle cx="39" cy="48" r="5.5" fill="#2f3a66"/><circle cx="61" cy="48" r="5.5" fill="#2f3a66"/>' +
@@ -111,8 +123,8 @@ KP.game({
       ask = U.josa(S[target.k][0], "을/를") + " 찾아요!";
       ctx.grid.style.setProperty("--cl", list.length);
       ctx.grid.style.setProperty("--cp", lv === 1 ? 1 : 2);
-      ctx.grid.style.setProperty("--szl", lv === 1 ? "clamp(90px,min(18vw,30vh),200px)" : "clamp(90px,min(15vw,24vh),170px)");
-      ctx.grid.style.setProperty("--szp", lv === 1 ? "clamp(90px,min(40vw,19vh),170px)" : "clamp(90px,min(34vw,19vh),160px)");
+      ctx.grid.style.setProperty("--szl", lv === 1 ? "clamp(90px,min(18vw,27vh),200px)" : "clamp(90px,min(15vw,24vh),170px)");
+      ctx.grid.style.setProperty("--szp", lv === 1 ? "clamp(90px,min(40vw,16.5vh),170px)" : "clamp(90px,min(34vw,19vh),160px)");
     } else {
       const groups = ["circle", "triangle", "square", "diamond", "star", "heart"];
       let tk = U.pick(groups);
@@ -140,11 +152,19 @@ KP.game({
       wrongMsg: (v) =>
         lv < 3
           ? "이건 " + U.josa(nameOf(v), "이에요/예요") + ". " + ask
+          : nameOf(v) === S[v[2]][0]
+          ? "이건 " + U.josa(nameOf(v), "이에요/예요") + ". " + ask // "별은 별 모양이에요" 같은 되풀이 말 대신
           : nat(U.josa(nameOf(v), "은/는") + " " + S[v[2]][0] + " 모양이에요. " + ask, "이건 " + nameOf(v) + "! " + S[v[2]][0] + " 모양이에요. " + ask),
       onRight: async (v, b) => {
         b.classList.add("shpHappy", "shpRing");
         KP.audio.sfx("boing");
-        KP.voice.say(lv < 3 ? nameOf(v) + "! 딩동댕!" : nat(U.josa(nameOf(v), "은/는") + " " + S[v[2]][0] + " 모양! 딩동댕!", nameOf(v) + "! " + S[v[2]][0] + " 모양! 딩동댕!"));
+        // 구경하던 사자가 놀라며 폴짝
+        ctx.tb.pose("wow");
+        ctx.tb.hop();
+        ctx.cancel(ctx.cheerT);
+        ctx.cheerT = ctx.after(1300, () => ctx.tb.pose("wait"));
+        const pr = ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][ctx.round % 5]; // 칭찬 돌려 쓰기(모두 녹음된 말)
+        KP.voice.say(lv < 3 || nameOf(v) === S[v[2]][0] ? nameOf(v) + "! " + pr : nat(U.josa(nameOf(v), "은/는") + " " + S[v[2]][0] + " 모양! " + pr, nameOf(v) + "! " + S[v[2]][0] + " 모양! " + pr));
         if (lv === 3) U.replay(ctx.ref, "jump");
         ctx.score.add();
         ctx.round++;

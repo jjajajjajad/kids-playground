@@ -35,7 +35,7 @@ KP.game({
       .mxRoom .psJars.row.tight{gap:1px;padding:6px 3px 8px}
       .mxRoom .psJars.row.wrap{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:4px 8px}
       .mxRoom .psJars.row.wrap .psJar{height:76px}
-      .mxBub{position:absolute;left:0;top:0;z-index:6;display:flex;align-items:center;gap:.35em;background:#fffaf2;border-radius:26px;padding:.3em .5em .3em .35em;box-shadow:0 5px 0 rgba(120,80,40,.16);font-size:max(18px,min(30px,calc(var(--dh,300px)*.1)));color:var(--ink);cursor:pointer;will-change:transform}
+      .mxBub{position:absolute;left:0;top:0;z-index:6;display:flex;align-items:center;gap:.35em;background:#fffaf2;border-radius:26px;padding:.3em .5em .3em .35em;box-shadow:0 5px 0 rgba(120,80,40,.16);font-size:max(20px,min(34px,calc(var(--dh,300px)*.13)));color:var(--ink);cursor:pointer;will-change:transform}
       .mxBub:after{content:"";position:absolute;left:var(--tx,18%);bottom:-.4em;width:.8em;height:.8em;background:#fffaf2;transform:rotate(45deg);border-radius:0 0 .18em 0}
       .mxBub.in{animation:popIn .4s .5s backwards}
       .mxSw{width:2.3em;height:2.3em;border-radius:46% 54% 50% 50%/52% 46% 54% 48%;background:var(--t);box-shadow:inset -.2em -.25em 0 rgba(0,0,0,.14),inset .2em .2em 0 rgba(255,255,255,.3),0 0 0 .14em #fff;flex:0 0 auto}
@@ -81,6 +81,18 @@ KP.game({
       U.replay(ctx.bub, "pop");
       if (ctx.order) KP.voice.say(this.nat("이런 색 물감 주세요! " + U.josa(ctx.order.name, "이에요/예요") + ".", "이런 색 물감 주세요! " + ctx.order.name + "!"));
       if (ctx.actor) ctx.actor.react("headTop");
+    });
+    // 인형 친구를 콕 누르면 폴짝 + 소리 (꾸밈뿐 — 판정과 무관)
+    ctx.room.addEventListener("pointerdown", (e) => {
+      const act = ctx.actor,
+        now = performance.now();
+      if (!act || !act.hit || KP.celebrating || now - (ctx.pokeAt || 0) < 400 || ctx.busy || (e.target.closest && e.target.closest("button,.mxBub")) || studio.bowlEl.contains(e.target) || studio.jarsEl.contains(e.target)) return;
+      if (act._jump || (act.a && act.a.state !== "idle")) return;
+      const r = ctx.room.getBoundingClientRect();
+      if (!act.hit(e.clientX - r.left, e.clientY - r.top)) return;
+      ctx.pokeAt = now;
+      act.hop();
+      KP.audio.sfx("boing");
     });
     ctx.round = 0;
     ctx.token = 0;
@@ -512,7 +524,7 @@ KP.game({
       if (now - (o.askT || 0) < 6000) return;
       o.askT = now;
       ctx.dirty = false;
-      KP.voice.say("좋아요! 하나 더 넣어 볼까요?");
+      KP.voice.say("좋아요! 하나 더 넣어 볼까요?", { queue: true }); // 줄 세움: 방금 비우며 한 말("쏴아! 비웠어요…")을 자르지 않게
       ctx.hint(() => studio.jar(missing[0]), "물감 통을 눌러 그릇에 넣어요!");
       return;
     }
@@ -528,13 +540,13 @@ KP.game({
     // 되돌릴 수 없거나, 엉뚱한 물감이 든 채 도움말 2번째부터: 비우기 단추를 반짝여 먼저 권함 (넣어서 맞추기보다 빠름)
     if ((foreign && o.advN >= 2) || !best) {
       ctx.bDrain.classList.add("mxBlink");
-      KP.voice.say("앗, 물감이 너무 많이 들어갔어요. 비우고 다시 해 볼까요?");
+      KP.voice.say("앗, 물감이 너무 많이 들어갔어요. 비우고 다시 해 볼까요?", { queue: true }); // 줄 세움: 앞 말("쏴아! 비웠어요…")을 자르지 않게
       ctx.hint(() => ctx.bDrain, "비우기를 누르고 다시 해 봐요!");
       return;
     }
     const p = P.BASE[best.id];
     const tip = U.josa(p.n, "을/를") + (best.lot ? " 많이 넣어 봐요!" : " 조금 더 넣어 봐요!");
-    KP.voice.say("음, 조금 달라요. " + (best.lot ? "훨씬 더 " : "조금 더 ") + this.MORE[best.id] + " 해 볼까요? " + tip);
+    KP.voice.say("음, 조금 달라요. " + (best.lot ? "훨씬 더 " : "조금 더 ") + this.MORE[best.id] + " 해 볼까요? " + tip, { queue: true });
     ctx.hint(() => studio.jar(best.id), tip);
   },
 

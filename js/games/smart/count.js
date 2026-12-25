@@ -50,6 +50,16 @@ KP.game({
         .stage.tbOn .countItems~.qAns .choice{min-width:92px;min-height:88px;font-size:52px}.countItems~.qAns{padding-bottom:10px}}
     `);
     ctx.tb = KP.clayTable(ctx, { skin: "count", who: "bear" });
+    // 친구를 콕 누르면 폴짝 + 소리 (꾸밈뿐 — 정답·단계와 무관). 친구 그림은 손가락을 받지 않아 무대에서 자리를 재어 봄
+    ctx.stage.addEventListener("pointerdown", (e) => {
+      if (KP.celebrating || (e.target.closest && e.target.closest("button,.choice,.item"))) return;
+      const r = ctx.tb.el.getBoundingClientRect(),
+        now = performance.now();
+      if (e.clientX < r.left + r.width * 0.1 || e.clientX > r.right - r.width * 0.1 || e.clientY < r.top || e.clientY > r.bottom || now - (ctx.pokeAt || 0) < 320) return;
+      ctx.pokeAt = now;
+      ctx.tb.hop();
+      KP.audio.sfx("boing");
+    });
     ctx.tb.el.classList.add("cnFr");
     ctx.items = U.el("div", "qStage countItems");
     ctx.ans = U.el("div", "qAns");
@@ -64,8 +74,8 @@ KP.game({
     // 말풍선이 두 줄이 되면 놀이판 높이만 바뀜 → 줄 맞춘 판은 크기를 다시 맞춤 (흩어진 판은 자리가 뛰지 않게 그대로)
     if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(() => ctx._active && ctx.tiles && !ctx.items.classList.contains("scat") && self.fit(ctx))).observe(ctx.stage);
     ctx.THINGS = [
-      ["🍎", "사과"], ["🍌", "바나나"], ["🐟", "물고기"], ["🚗", "자동차"], ["🌼", "꽃"], ["🍪", "쿠키"],
-      ["🐥", "병아리"], ["⚽", "공"], ["🦆", "오리"], ["🍓", "딸기"], ["🦋", "나비"], ["⭐", "별"],
+      ["🍎", "사과"], ["🍌", "바나나"], ["🎈", "풍선"], ["🚗", "자동차"], ["🌼", "꽃"], ["🍪", "쿠키"], // 동물은 '개'로 세지 않아 뺌(물고기·병아리·오리·나비 → 풍선·포도·수박·도넛)
+      ["🍇", "포도"], ["⚽", "공"], ["🍉", "수박"], ["🍓", "딸기"], ["🍩", "도넛"], ["⭐", "별"],
     ];
     ctx.round = 0;
   },
@@ -159,7 +169,7 @@ KP.game({
           const big = ctx.round % 5 === 0;
           await (ctx.tb.long(ctx.round) ? this.pile(ctx, tiles) : this.cheer(ctx, tiles));
           const CNT = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
-          const ok = await ctx.win({ big, msg: big ? "{부름} 숫자 박사!" : (CNT[answer] || answer) + " 개! 딩동댕!" });
+          const ok = await ctx.win({ big, msg: big ? "{부름} 숫자 박사!" : (CNT[answer] || answer) + " 개! " + ["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][(ctx.round - 1) % 5] }); // 칭찬 돌려 쓰기(모두 녹음된 말)
           if (ok) this.next(ctx);
         } else {
           ctx.miss(b, counted < answer ? "하나씩 눌러서 같이 세어 볼까?" : "다시 세어 볼까요?");

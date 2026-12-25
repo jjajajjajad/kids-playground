@@ -7,14 +7,26 @@ KP.game({
   icon: "🌓",
   name: "그림자 찾기",
   cat: "smart",
+  art: "clay", // 문제의 그림·그림자는 모두 "flat"(또렷한 SVG) — 맞힌 뒤 나타나는 주인공 그림만 점토
   levels: 3,
   score: "⭐",
   setup(ctx) {
     const U = KP.u;
     KP.css("shadow", `
-      .shdWrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:4px 12px 18px}
-      .shdPic{position:relative;font-size:var(--psz);line-height:1;background:#fff;border-radius:36px;padding:clamp(12px,2vw,22px);box-shadow:0 8px 0 rgba(47,58,102,.12);border:5px solid #ffe7a3}
+      .shdWrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:calc(var(--hz) + 6px) 12px 16px}
+      /* 점토 탁자 위: 그림 카드와 그림자 판에 두께·닿은 그림자만. 그림자 그림은 또렷한 SVG 그대로 */
+      .shdPic{position:relative;font-size:var(--psz);line-height:1;background:#fff;border-radius:36px;padding:clamp(12px,2vw,22px);box-shadow:0 8px 0 #e0c98f,5px 13px 12px rgba(60,35,15,.3);border:5px solid #ffe7a3}
       .shdPic .e{display:block}
+      .shdPic .shdClay{position:absolute;left:8%;top:8%;width:84%;height:84%;animation:shdIn .45s cubic-bezier(.2,1.6,.4,1) backwards}
+      .shdPic.clay>.e:first-child{visibility:hidden}
+      @keyframes shdIn{from{transform:scale(.3) rotate(-14deg);opacity:0}}
+      .shdOn .shdBtn{box-shadow:0 7px 0 #b9c3d8,5px 13px 12px rgba(60,35,15,.3)}
+      .shdOn .shdBtn:active{transform:translateY(5px) scale(.94);box-shadow:0 2px 0 #b9c3d8,2px 5px 6px rgba(60,35,15,.3)}
+      .shdOn .shdBtn.right{box-shadow:0 7px 0 #8fd3a3,5px 13px 12px rgba(60,35,15,.3)}
+      .shdOn .tbFr{left:15%}
+      @media (max-aspect-ratio:1/1){.shdOn .tbFr{left:20%}}
+      /* 가로 화면: 그림은 왼쪽, 그림자는 오른쪽 (탁자 뒤 벽만큼 높이가 줄어도 그림 크기는 그대로) */
+      @media (min-aspect-ratio:1/1){.shdWrap{flex-direction:row;justify-content:center;gap:clamp(16px,3.4vw,44px)}}
       .shdPic.fly{animation:shdFly .9s}
       @keyframes shdFly{30%{transform:translateY(-18px) rotate(-6deg) scale(1.08)}60%{transform:translateY(0) rotate(4deg)}}
       .shdGrid{--sz:var(--szl);display:grid;grid-template-columns:repeat(var(--cl),auto);gap:clamp(12px,2.4vw,28px);justify-content:center}
@@ -36,6 +48,9 @@ KP.game({
     ctx.grid = U.el("div", "shdGrid");
     ctx.wrap.append(ctx.pic, ctx.grid);
     ctx.body.appendChild(ctx.wrap);
+    // 점토 탁자(공용): 벽·탁자·구경하는 곰
+    ctx.tb = KP.clayTable(ctx, { skin: "more", who: "bear" });
+    ctx.stage.classList.add("shdOn");
     ctx.EASY = [
       ["🐘", "코끼리"], ["🦒", "기린"], ["🐌", "달팽이"], ["⭐", "별"], ["🎈", "풍선"], ["🌙", "달"], ["☂️", "우산"], ["🍌", "바나나"],
       ["✈️", "비행기"], ["🚲", "자전거"], ["🦖", "공룡"], ["🐟", "물고기"], ["🍎", "사과"], ["🐢", "거북이"], ["🦀", "꽃게"],
@@ -53,6 +68,7 @@ KP.game({
     ctx.round = 0;
   },
   start(ctx) {
+    ctx.tb.pose("wait"); // 정답 직후 바로 나갔다 오면 친구가 깜짝 놀란 그림으로 남던 것(되돌리는 타이머가 나갈 때 지워짐)
     ctx.round = 0;
     this.next(ctx);
   },
@@ -73,14 +89,15 @@ KP.game({
     let target = U.pick(list);
     if (ctx.last && target[0] === ctx.last) target = list.find((x) => x !== target);
     ctx.last = target[0];
-    ctx.pic.innerHTML = KP.E(target[0]);
+    ctx.pic.classList.remove("clay");
+    ctx.pic.innerHTML = KP.E(target[0], "flat");
     U.replay(ctx.pic, "pop");
     ctx.wrap.style.setProperty("--psz", "clamp(90px,min(16vw,22vh),170px)");
     ctx.wrap.style.setProperty("--pszp", "clamp(90px,34vw,150px)");
     ctx.grid.style.setProperty("--cl", list.length);
     ctx.grid.style.setProperty("--cp", 2);
     ctx.grid.classList.toggle("three", list.length === 3);
-    ctx.grid.style.setProperty("--szl", list.length === 3 ? "clamp(80px,min(15vw,24vh),170px)" : "clamp(76px,min(13vw,22vh),150px)");
+    ctx.grid.style.setProperty("--szl", list.length === 3 ? "clamp(80px,min(15vw,24vh),170px)" : "clamp(76px,min(12vw,22vh),150px)");
     ctx.grid.style.setProperty("--szp", list.length === 3 ? "clamp(80px,min(36vw,16vh),150px)" : "clamp(76px,min(34vw,15vh),130px)");
     const ask = U.josa(target[1], "이/가") + " 숨었어요! " + target[1] + " 그림자를 찾아요!";
     // "트랙터가"처럼 녹음 없는 조각이면 "트랙터! 숨었어요! …"(이미 있는 조각)로
@@ -88,14 +105,25 @@ KP.game({
     ctx.say("🌓 " + ask, askV);
     const btns = ctx.choices(ctx.grid, U.shuffle(list), {
       cls: "shdBtn",
-      render: (v) => '<span class="shdBox"><span class="shdSil">' + KP.E(v[0]) + '</span><span class="shdCol">' + KP.E(v[0]) + "</span></span>",
+      render: (v) => '<span class="shdBox"><span class="shdSil">' + KP.E(v[0], "flat") + '</span><span class="shdCol">' + KP.E(v[0], "flat") + "</span></span>",
       right: (v) => v === target,
       wrongMsg: (v) => "이건 " + v[1] + " 그림자예요. " + target[1] + " 그림자를 찾아봐요!",
       onRight: async (v, b) => {
         b.classList.add("shdFill");
         U.replay(ctx.pic, "fly");
+        // 구경하던 곰이 놀라며 폴짝, 색이 다 차오르면(1초) 주인공이 점토 친구로 짠 — 점토 그림이 있는 것만
+        ctx.tb.pose("wow");
+        ctx.tb.hop();
+        ctx.cancel(ctx.cheerT);
+        ctx.cheerT = ctx.after(1500, () => ctx.tb.pose("wait"));
+        if (KP.clayAll([target[0]]))
+          ctx.after(1050, () => {
+            ctx.pic.insertAdjacentHTML("beforeend", KP.E(target[0], "shdClay"));
+            ctx.pic.classList.add("clay");
+            KP.audio.sfx("pop");
+          });
         [0, 0.12, 0.24, 0.36, 0.48].forEach((w, i) => KP.audio.note(KP.audio.SCALE[i * 2], { inst: "bell", dur: 0.4, vol: 0.18, when: w }));
-        KP.voice.say("딩동댕! " + target[1] + " 그림자!");
+        KP.voice.say(["딩동댕!", "맞았어요!", "참 잘했어요!", "멋져요!", "최고예요!"][ctx.round % 5] + " " + target[1] + " 그림자!"); // 칭찬 돌려 쓰기(모두 녹음된 말)
         ctx.score.add();
         ctx.round++;
         await ctx.wait(1700);

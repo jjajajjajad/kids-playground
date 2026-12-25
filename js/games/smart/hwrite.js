@@ -227,5 +227,18 @@
     partSyl: tier, // 받침 글자 칸은 3층(안내 선을 가늘게)
     bookSig: kidName, // 이름을 바꾸면 목차를 다시 만듦
     firstHint: "선 긋기부터 시작해 볼까요?",
+    // 점토 책상(바깥 꾸밈만 — 공책 칸·획은 그대로): 구석에서 지켜보는 친구가 칸을 다 쓰면 폴짝, 한 줄을 다 쓰면 만세
+    setup: (ctx) => (ctx.desk = KP.clayDesk(ctx, { who: "rabbit" })),
+    onCell: (ctx) => ctx.desk.clap(),
+    onDone: (ctx) => void (ctx.desk.cheer(), ctx.desk.yayIn(ctx.stamp)),
   });
+  // 정답 직후 나갔다 오면 구석 친구가 만세 그림으로 남던 것 → 열 때마다 처음 자세 (공책 엔진의 start 는 그대로 부름)
+  {
+    const G = KP.GAMES.hwrite,
+      start0 = G.start;
+    G.start = function (ctx) {
+      if (ctx.desk) ctx.desk.crowd.reset();
+      return start0.apply(this, arguments);
+    };
+  }
 })();

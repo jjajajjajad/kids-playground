@@ -70,7 +70,7 @@ KP.game({
       /* 단추 (무대 위 왼쪽 위) */
       .bnCtl{position:absolute;left:10px;top:10px;display:flex;gap:6px;z-index:7;pointer-events:none;flex-wrap:wrap;max-width:calc(100% - 100px)}
       .bnGrp{display:flex;gap:4px;background:rgba(255,248,235,.82);border-radius:40px;padding:4px;pointer-events:auto;box-shadow:0 3px 0 rgba(90,40,20,.25)}
-      .bnB{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(120,70,30,.25);font-size:27px;display:flex;align-items:center;justify-content:center}
+      .bnB{width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(120,70,30,.25);font-size:31px;display:flex;align-items:center;justify-content:center}
       .bnB.sel{background:var(--sun);box-shadow:0 4px 0 #d9a000}
       .bnEar{position:absolute;right:12px;top:10px;width:72px;height:72px;font-size:38px;border-radius:50%;background:#ffe0f0;box-shadow:0 6px 0 #e79cbf;z-index:7;display:flex;align-items:center;justify-content:center}
       .bnEar.go{animation:bnPulse 1s ease-in-out infinite}
@@ -95,12 +95,12 @@ KP.game({
         .bnBench{max-width:calc(3 * clamp(70px,19vw,104px) + 2 * 12px + 30px);gap:10px 12px}
       }
       @media (orientation:portrait) and (min-width:700px){.bnBench{max-width:none}}
-      @media (max-width:430px){.bnB{width:44px;height:44px;font-size:23px}.bnEar{width:64px;height:64px;font-size:33px}}
+      @media (max-width:430px){.bnB{width:50px;height:50px;font-size:26px}.bnEar{width:64px;height:64px;font-size:33px}}
       @media (orientation:landscape) and (max-height:520px){
         .bnWrap{flex-direction:row;padding:0 10px 8px}
         .bnBench{flex-direction:row;width:calc(2*72px + 34px);gap:8px;align-content:center;padding:6px;align-self:stretch}
         .bnCard{width:72px;height:72px;border-radius:20px}
-        .bnB{width:44px;height:44px;font-size:23px}
+        .bnB{width:50px;height:50px;font-size:26px}
       }
     `);
 
@@ -419,6 +419,19 @@ KP.game({
     const occupant = (i) => PLAYERS.find((p) => where[p.id] === i);
     const key = () => PLAYERS.filter((p) => where[p.id] != null).map((p) => p.id).join(",") + "|" + mood + "|" + tempo;
 
+    // 빈 무대를 콕 눌러도 반응: 빈 자리가 반짝이고, 기다리는 친구들이 폴짝 (누를 것을 알려 줌)
+    // 폴짝·집는 순간 멈춤·연타 막기는 공용 KP.poke(js/games/_shared/poke.js)
+    KP.poke(ctx, room, {
+      skip: ".bnHit,.bnGrp,.bnEar,button",
+      grab: ".bnCard",
+      unlock: false,
+      lift: 18,
+      step: 60,
+      bump: () => spots.forEach((s, i) => !occupant(i) && U.replay(s.el, "ask")),
+      hop: () => PLAYERS.map((p) => (where[p.id] == null ? cards[p.id] : null)),
+      ok: (c, i) => where[PLAYERS[i].id] == null,
+    });
+
     function tapped(id) {
       if (where[id] != null) return unplace(id);
       const free = spots.findIndex((s, i) => !occupant(i));
@@ -681,7 +694,7 @@ KP.game({
         onSlow: () => {
           if (!ctx._active || st !== s) return;
           KP.store.set("band:flat", { t: Date.now() });
-          KP.toast("기기가 바빠서 그림으로 바꿨어요");
+          KP.toast("조금 느려서 그림으로 바꿨어요");
           rebuild();
         },
       };
@@ -1058,7 +1071,7 @@ KP.game({
       const sess = ctx._session;
       PLAYERS.forEach((p) => dolls[p.id] && dolls[p.id].act && dolls[p.id].act.happy());
       ctx.noStar(); // 맞힐 것이 없는 자유 합주 → 열쇠 별 없음 (축하·단계는 그대로)
-      const ok = await ctx.win(U.pick([{ msg: "멋진 합주예요!", say: "멋진 연주예요!" }, { msg: "{부름} 최고!" }]));
+      const ok = await ctx.win(U.pick([{ msg: "멋진 연주예요!" }, { msg: "{부름} 최고!" }]));
       if (sess !== ctx._session) return;
       winning = false;
       muted = false;
@@ -2040,7 +2053,8 @@ KP.game({
       // 틀리면 정답 소리를 다시 들려주기 — 연달아 틀려도 예약은 하나만 (소리가 겹치지 않게)
       btns.forEach((b, i) => {
         if (!b.dataset.right)
-          b.addEventListener("click", () => {
+          b.addEventListener("click", (e) => {
+            if (KP._ghostTap(e, b)) return; // 다른 곳을 누르던 손가락을 뗀 것 — 새 보기가 저절로 눌리지 않게 (코어 보기와 같은 검사)
             if (KP.celebrating || bListen.classList.contains("open")) return; // 맞힌 뒤 누른 오답은 조용히
             tryOn(b, opts[i]);
             ctx.cancel(replayT);
@@ -2545,7 +2559,7 @@ KP.game({
         ctx.noStar ? ctx.noStar() : (ctx._fewChoice = true); // 아무 데나 눌러도 되는 놀이 → 열쇠 별 제외
         const rhy = RH.all[1] >= 4 && RH.all[0] / RH.all[1] >= 0.7 && (RH.chg[1] < 2 || RH.chg[0] / RH.chg[1] >= 0.6); // 노래 리듬대로 눌렀어요
         // (2026-11-09 콜드 리뷰) 일정한 간격으로 톡톡 눌러도 한 박 음이 많은 곡은 64~75% 가 '맞음'이라 곡 칭찬이 나왔음 → 긴 음·짧은 음 다음도 60% 이상 맞아야
-        const ok = await ctx.win(Object.assign(mine.full ? { big: true, msg: name + " 완성!" } : { msg: "멋진 연주예요!" }, rhy ? { msg: (mine.full ? name + " 완성! " : "") + "리듬도 딱딱 " + KP.E("🌟"), say: "박자에 딱딱 맞아요!" } : {}));
+        const ok = await ctx.win(Object.assign(mine.full ? { big: true, msg: name + " 완성!" } : { msg: "멋진 연주예요!" }, rhy ? { msg: (mine.full ? name + " 완성! " : "") + "박자도 딱딱 " + KP.E("🌟"), say: "박자에 딱딱 맞아요!" } : {}));
         if (!ok) return;
         idx = 0;
         openBox(false);
@@ -3388,7 +3402,7 @@ KP.game({
     ["C4", "도", "#ff4f5e", 0], ["D4", "레", "#ff9a2e", 2], ["E4", "미", "#f2c200", 4], ["F4", "파", "#3cc45a", 5],
     ["G4", "솔", "#2fb6e8", 7], ["A4", "라", "#3f6cf0", 9], ["B4", "시", "#8a5cf0", 11], ["C5", "도", "#ff5fae", 0],
   ];
-  const FINGER = ["엄지", "검지", "가운데 손가락", "약지", "새끼손가락"];
+  const FINGER = ["엄지", "둘째 손가락", "가운뎃손가락", "넷째 손가락", "새끼손가락"];
   const SONGS = [
     // 도레미 계단은 단계마다 따로: 1단계 올라가기(5) → 2단계 올라갔다 내려오기(9) → 3단계 + 건너뛰기 미솔미도(13)
     {
@@ -3539,6 +3553,39 @@ KP.game({
           .rp-cards.songs{gap:10px}
           .rp-cards.songs .rp-card{min-height:0;padding:10px 6px}
         }
+        /* 점토 음악 방(2026-12-25): 건반·악보(떨어지는 칸)·글자·색·크기는 그대로. 무대 배경, 나무 피아노 몸통, 크림색 글 판, 점토 카드, 듣는 친구 둘만 */
+        .stage.rpOn{background:linear-gradient(rgba(255,246,232,.34),rgba(255,246,232,.34)),#e9c9a2 url(assets/play-clay/band/bg.jpg) 50% 22%/cover no-repeat;overflow:hidden}
+        .rpOn .rp{z-index:1}
+        .rpOn .rp-ov{background:linear-gradient(rgba(255,247,232,.9),rgba(255,247,232,.9)),#f6e6cd url(assets/play-clay/band/bg.jpg) 50% 22%/cover no-repeat}
+        .rpOn .rp-card{background:#fffaf0;box-shadow:inset 3px 4px 3px rgba(255,255,255,.95),inset -3px -5px 5px rgba(150,110,70,.18),0 7px 0 #d9c7a6,6px 14px 12px rgba(60,35,15,.26)}
+        .rpOn .rp-cards.nomic .rp-card.rec{box-shadow:0 0 0 4px #ffd23f,0 7px 0 #d9a000,6px 14px 12px rgba(60,35,15,.26)}
+        .rpOn .rp-card:active{transform:translateY(3px) scale(.96)}
+        .rpOn .rp-ov p{color:#4f4a5e}
+        .rpOn .rp-mid{position:relative;--cw:min(30vh,20vw,230px)}
+        .rpOn .rp-mid>*{position:relative;z-index:1}
+        .rpOn .rp-mid>.cwd{position:absolute;z-index:0;bottom:-4px;pointer-events:none} /* 누르면 나는 '뽀잉' 소리를 마이크가 음으로 알아들을 수 있어 누르기는 끔 */
+        .rpOn .rp-big:not(:empty){background:#fff7e3;border-radius:.24em;padding:.04em .26em .02em;box-shadow:inset 3px 4px 3px rgba(255,255,255,.9),0 6px 0 #d9c7a6,6px 13px 12px rgba(60,35,15,.26);text-shadow:none}
+        .rpOn .rp-sub:not(:empty){background:#fff7e3;border-radius:999px;padding:3px 18px 1px;color:#4a4560;box-shadow:0 4px 0 #d9c7a6,4px 9px 8px rgba(60,35,15,.2)}
+        .rpOn .rp-dots i{background:#fff7e3;box-shadow:0 2px 0 rgba(90,50,20,.3)}
+        .rpOn .rp-dots i.ok{background:var(--c)}
+        .rpOn .rp-dots i.now{background:#fff}
+        .rpOn .rp-diag{color:#6a607a}
+        .rpOn .rp-ear{background:#fffaf0;box-shadow:0 4px 0 #d9c7a6,4px 8px 8px rgba(60,35,15,.2)}
+        /* 나무 피아노 몸통: 건반 뒤에 한 장(배치·건반 크기는 그대로, 움직이지 않음) */
+        .rpOn .rp-kb::before{content:"";position:absolute;z-index:0;left:-12px;right:-12px;bottom:-12px;top:calc(42% - 18px);pointer-events:none;border-radius:22px 22px 0 0;
+          background:linear-gradient(#b5492f 0 5px,transparent 5px) 0 13px/100% 5px no-repeat,linear-gradient(170deg,#c98a4e,#a8662f 60%,#8f5425);box-shadow:inset 0 4px 3px rgba(255,225,180,.55),inset 0 -6px 8px rgba(60,30,10,.3),0 -6px 12px rgba(60,35,15,.25)}
+        .rpOn .rp.game .rp-kb::before{top:-16px}
+        .rpOn .rp-key{box-shadow:0 6px 0 #cfc6b8,inset 0 -10px 0 color-mix(in srgb,var(--c) 22%,#fff)}
+        .rpOn .rp-key.lit{box-shadow:0 2px 0 #cfc6b8}
+        .rpOn .rp-key.heard{box-shadow:0 6px 0 #cfc6b8,inset 0 0 0 5px color-mix(in srgb,var(--c) 50%,#fff)}
+        /* 노래 게임: 떨어지는 칸 뒤를 크림색 악보 판으로(색 블록·글자가 무대 그림에 묻히지 않게) */
+        .rpOn .rp-field{background:rgba(255,249,236,.9);box-shadow:5px 10px 12px rgba(60,35,15,.2)}
+        .rpOn .rp-lane{background:repeating-linear-gradient(180deg,rgba(190,160,120,.28) 0 2px,transparent 2px 46px)}
+        .rpOn .rp-lane:nth-child(odd){background-color:rgba(236,220,196,.45)}
+        .rpOn .rp-track{background:#fff7e3;box-shadow:inset 0 2px 2px rgba(120,80,40,.3)}
+        .rpOn .rp-score{background:#fff7e3;border-radius:999px;padding:2px 10px;box-shadow:0 3px 0 #d9c7a6}
+        @media (max-aspect-ratio:1/1){.rpOn .rp-mid{--cw:min(17vh,34vw)}}
+        @media (max-height:500px) and (min-aspect-ratio:1/1){.rpOn .rp-mid{--cw:min(36vh,16vw)}.rpOn .rp-kb::before{top:calc(42% - 12px)}}
       `);
 
       /* ---------- 화면 ---------- */
@@ -3588,6 +3635,10 @@ KP.game({
         return k;
       });
       wrap.append(top, mid, lanes, kb);
+      // 무대 양옆에서 듣는 점토 친구 둘 — 소리를 먼저 내고, 들썩임은 다음 장면에(heard 의 requestAnimationFrame). transform 만 움직여 건반 반응에 영향 없음
+      ctx.stage.classList.add("rpOn");
+      const crowd = KP.clayCrowd && KP.clayCrowd(ctx, mid, [["bear", "left:11%"], ["rabbit", "left:89%"]]);
+      ctx.rpCrowd = crowd;
       ctx.tap(bListen, () => self.gameListen(ctx));
       addEventListener("resize", () => ctx._active && ctx.mode && self.fitKeys(ctx)); // 폰을 돌리면 5건반/8건반 다시
       const ovStart = U.el("div", "rp-ov");
@@ -3700,6 +3751,7 @@ KP.game({
         big.style.color = KEYS[i][2];
         U.replay(big, "pop");
         self.onNote(ctx, i, byTap);
+        if (crowd) requestAnimationFrame(() => ctx._active && crowd.hit(i % 2)); // 그림은 소리 다음 장면에
       }
 
       /* ---------- 시작(마이크 켜기) 화면 ---------- */
@@ -3728,7 +3780,7 @@ KP.game({
           KP.store.set("rp:nomic", false);
           ovStart.classList.remove("show");
           self.menu(ctx);
-        } else if (r === "denied") sMsg.textContent = "마이크가 허용되지 않았어요. 기기 설정에서 이 앱(또는 인터넷 앱)의 마이크를 허용한 뒤 다시 눌러 주세요. 화면 건반으로도 놀 수 있어요.";
+        } else if (r === "denied") sMsg.textContent = "마이크가 허용되지 않았어요. 기기 설정에서 이 앱(또는 크롬·사파리 같은 인터넷 앱)의 마이크를 허용한 뒤 다시 눌러 주세요. 화면 건반으로도 놀 수 있어요.";
         else if (r !== "left") sMsg.textContent = "이 기기에서는 마이크를 쓸 수 없어요. 화면 건반으로 놀아요.";
       });
       ctx.tap(bNoMic, () => {
@@ -3787,6 +3839,10 @@ KP.game({
     },
 
     start(ctx) {
+      // 신나게 친 직후 나갔다 오면 양옆 친구가 '만세' 그림으로 남던 것 되돌리기
+      try {
+        ctx.rpCrowd && ctx.rpCrowd.reset();
+      } catch (e) {}
       ctx.mode = null;
       ctx.wantIdx = -1;
       this.clearMarks(ctx);
@@ -4121,7 +4177,7 @@ KP.game({
       this.gameProg(ctx);
       KP.audio.sfx("tap");
       ctx.deafFor(120);
-      if (g.combo > 0 && g.combo % 5 === 0) this.cheer(ctx, g.combo + "번 연속! " + KP.E("🔥"));
+      if (g.combo > 0 && g.combo % 5 === 0) this.cheer(ctx, g.combo + "번 이어서! " + KP.E("🔥"));
       if (g.pos < g.list.length) {
         this.mark(ctx, g.list[g.pos].k);
         ctx.fingEls.forEach((f) => f.classList.remove("go"));
@@ -4920,7 +4976,13 @@ KP.game({
     }
     frame.addEventListener("pointerdown", (e) => {
       const b = e.target.closest(".xy-bar");
-      if (!b) return;
+      if (!b) {
+        // 막대 사이·나무 틀을 눌러도 '톡' 나무 소리, 그대로 밀면 막대가 울림 (막대를 누른 길은 그대로 — 소리 지연 변화 없음)
+        A.unlock();
+        A.sfx("tick");
+        held.set(e.pointerId, null);
+        return;
+      }
       e.preventDefault();
       A.unlock();
       try {
@@ -5011,7 +5073,7 @@ KP.game({
       playing = true;
       const gen = ++playGen;
       bPlay.classList.add("on");
-      bPlay.innerHTML = KP.ui("stop", "⏹️") + " 멈춤";
+      bPlay.innerHTML = KP.ui("stop", "⏹️") + " 그만";
       ctx.hint(null);
       const t0 = saved[0][1];
       saved.forEach(([i, t]) => ctx.after(t - t0 + 250, () => gen === playGen && hit(i)));

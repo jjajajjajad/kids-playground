@@ -268,7 +268,8 @@ KP.game({
       // 틀리면 정답 소리를 다시 들려주기 — 연달아 틀려도 예약은 하나만 (소리가 겹치지 않게)
       btns.forEach((b, i) => {
         if (!b.dataset.right)
-          b.addEventListener("click", () => {
+          b.addEventListener("click", (e) => {
+            if (KP._ghostTap(e, b)) return; // 다른 곳을 누르던 손가락을 뗀 것 — 새 보기가 저절로 눌리지 않게 (코어 보기와 같은 검사)
             if (KP.celebrating || bListen.classList.contains("open")) return; // 맞힌 뒤 누른 오답은 조용히
             tryOn(b, opts[i]);
             ctx.cancel(replayT);

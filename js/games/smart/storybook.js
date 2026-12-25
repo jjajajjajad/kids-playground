@@ -1,6 +1,6 @@
 /* 동화책 — 책장에서 책을 골라 그림을 보며 이야기를 들어요 (2026-12-06)
    - 그림: 힉스필드(gpt_image_2_6) 장면 그림 → assets/books/<책>/NN.webp (00 = 표지). 원본·주문서·굽기: tools/out/book/
-   - 글: 문장마다 차례로 읽어 주고, 읽는 문장을 색으로 표시. {이름} → 아이 이름(동훈이/근호), 없으면 "우리 친구는"
+   - 글: 문장마다 차례로 읽어 주고, 읽는 문장을 색으로 표시. {이름} → 아이 이름+는(하늘이는/서아는), 없으면 "우리 친구는"
      (음성은 [이름 음성] + [문장 음성] 이어 붙임 — 이름은 문장 맨 앞에만 둘 것)
    - 넘기기: ▶·◀ 단추, 그림을 옆으로 밀기. 그림을 콕 → 그 장 다시 읽기. 다 읽고 4초 가만있으면 다음 장으로
    - 책장(2026-12-24, 37권): 위쪽 그림 단추로 주제별로 나눠 보기(SHELVES), '모두' 칸 맨 위에는 요즘 읽은 책, ❤️ 를 누른 책은 ❤️ 칸에.
@@ -775,9 +775,40 @@
   KP.BOOKS = BOOKS.map((b) => ({ id: b.id, title: b.title })); // 조각 퍼즐(jigsaw)이 '읽은 책 그림'으로 씀
   const IMG = (b, n) => "assets/books/" + b.id + "/" + String(n).padStart(2, "0") + ".webp";
   const THUMB = (b) => "assets/books/" + b.id + "/t.webp";
-  const who = () => (KP.kid && KP.kid.nick()) || "우리 친구는"; // 이름 없을 때: "우리 친구는 아빠랑…" (예전 "우리 친구 아빠랑…" 은 '친구의 아빠'로 들림)
+  /* {이름} 자리: 이름 없으면 "우리 친구는", 있으면 "하늘이는"/"서아는" (2026-12-25 글 교정).
+     예전엔 이름만("서아 엄마 아빠를 꼭 안았어요") 넣어 '서아의 엄마'로 들림 — "우리 친구 아빠랑…"과 같은 문제.
+     소리: 이름 음성이 없는 이름은 [이름+는: 기기 목소리] + [문장: 자연 음성] (sayLine).
+           미리 만든 이름 음성(NAME_VOICES 의 n: "OO이"/"OO")만 있는 이름은 '는'을 붙일 소리가 없어 글·소리 모두 예전대로("OO이 엄마랑…").
+           NAME_VOICES 항목에 t: "OO이는"/"OO는" 음성 주소를 넣으면 그 이름도 글·소리 모두 "OO이는"이 됨 */
+  const topicOf = (nk) => (/[가-힣]$/.test(nk) ? nk + "는" : nk); // nick 은 한글이면 늘 받침 없이 끝남(하늘이·서아) → "는"
+  const who = () => {
+    const nk = KP.kid && KP.kid.nick();
+    if (!nk) return "우리 친구는";
+    const tp = topicOf(nk);
+    if (KP.kid.clip && KP.kid.clip(nk)) {
+      // 미리 만든 이름 음성("OO이")이 있는 이름: '는' 붙인 음성(t)이 있을 때만 "OO이는"
+      const v = KP.kid.voice();
+      if (!v || !v.t || tp === nk || !KP.VOICE_CLIPS) return nk;
+      if (!KP.VOICE_CLIPS[tp]) KP.VOICE_CLIPS[tp] = v.t;
+    }
+    return tp;
+  };
   const U0 = (sel, el) => KP.u.$(sel, el);
   const fill = (s) => s.replace(/\{이름\}/g, who());
+  /* 책 문장 말하기. 통째로 자연 음성이 되면 그대로, 아니면 [이름+는: 기기 목소리] → [나머지: 자연 음성].
+     (voice.js 의 이름 떼어 말하기는 "하늘이"처럼 이름 뒤가 띄어쓰기일 때만 되어 "하늘이는"은 문장 전체가 기기 목소리가 됨)
+     alive: 이름을 말하는 사이 장을 넘겼으면 나머지를 말하지 않음 */
+  const sayLine = async (s, o, alive) => {
+    const V = KP.voice,
+      full = fill(s),
+      m = /^\{이름\} (.+)$/.exec(s),
+      nk = KP.kid && KP.kid.nick();
+    const natOn = !KP.settings || KP.settings.get().natural !== false;
+    if (!m || !nk || !natOn || !V._natUrls || V._natUrls(full) || !V._natUrls(m[1])) return V.say(full, o);
+    await V.say(who(), o);
+    if (alive && !alive()) return;
+    return V.say(m[1], Object.assign({}, o, { queue: true }));
+  };
 
   KP.game({
     id: "storybook",
@@ -868,6 +899,12 @@
         @keyframes sb-no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
         @keyframes rl-beat{50%{transform:scale(1.1)}}
         .sb-nav:active{transform:translateY(3px)}
+        /* 세로로 긴 화면(폰 세로): 그림 아래가 많이 비므로 넘김 단추를 그림 위(56px)에서 글 아래 빈자리로 내려 크게(76px) — 그림도 안 가림 */
+        .sb.tall .sb-read{position:relative;padding-bottom:92px}
+        .sb.tall .sb-pic{position:static}
+        .sb.tall .sb-nav{top:auto;bottom:8px;margin-top:0;width:76px;height:76px}
+        .sb.tall .sb-nav.prev{left:14%}
+        .sb.tall .sb-nav.next{right:14%}
         .sb-top{position:absolute;left:14px;top:8px;z-index:5;display:flex;gap:8px}
         .sb-sbtn{width:64px;height:64px;border-radius:30%;background:linear-gradient(#fff,#f3ece2);border:2.5px solid #fff;
           box-shadow:0 4px 0 #c9b49a;padding:0;display:flex;align-items:center;justify-content:center}
@@ -883,6 +920,37 @@
         .sb-end .sb-sbtn{width:clamp(66px,9.6vw,110px);height:clamp(66px,9.6vw,110px)}
         .sb-end .sb-sbtn.go{animation:rl-beat 1.2s ease-in-out infinite}
         .sb.low .sb-end{gap:8px}
+        /* 점토 방(2026-12-25): 책 그림·글·읽기 규칙은 그대로. 방 배경, 나무 책장, 도톰한 표지·액자·글 판, 옆에서 같이 듣는 곰만 */
+        .stage.sbOn{background:linear-gradient(rgba(255,246,238,.3),rgba(255,246,238,.3)),#e7cdb5 url(assets/spatial/bedroom.webp) 50% 50%/cover no-repeat;overflow:hidden}
+        .sbOn .sb{z-index:1}
+        .sbOn .sb-shelf{border-radius:24px;padding:14px 14px 18px;background:linear-gradient(rgba(255,240,214,.5),rgba(255,240,214,.5)),#e3b680 url(assets/play-clay/table/wood-count.webp) 50% 50%/cover;
+          box-shadow:inset 0 0 0 5px #d9a468,inset 5px 10px 10px rgba(110,70,30,.3),0 6px 0 #b9824a}
+        .sbOn .sb-cv{border-color:#fff8ea;background:#fff8ea;box-shadow:0 7px 0 #b9824a,7px 15px 10px rgba(60,35,15,.32)}
+        .sbOn .sb-cv:active{box-shadow:0 3px 0 #b9824a,3px 6px 6px rgba(60,35,15,.3)}
+        .sbOn .sb-cv.last{border-color:var(--sun)}
+        .sbOn .sb-sec{color:#5b3a1c}
+        .sbOn .sb-sec.line{border-top-color:rgba(120,75,30,.3)}
+        .sbOn .sb-tab{background:#fffaf0;color:#5b4a3a;box-shadow:inset 2px 3px 2px rgba(255,255,255,.95),inset -2px -4px 4px rgba(150,110,70,.2),0 5px 0 #d9c7a6,4px 9px 8px rgba(60,35,15,.25)}
+        .sbOn .sb-tab.sel{background:var(--sun);color:#2f3a66;box-shadow:inset 2px 3px 2px rgba(255,255,255,.6),0 5px 0 #d9a000,4px 9px 8px rgba(60,35,15,.25)}
+        .sbOn .sb-frame{border-color:#fff8ea;background:#fff8ea;box-shadow:0 0 0 3px #e6cfa6,0 8px 0 #d2b78a,9px 20px 16px rgba(60,35,15,.34)}
+        .sbOn .sb-text{background:#fff7e3;box-shadow:inset 2px 3px 2px rgba(255,255,255,.9),inset -2px -4px 4px rgba(150,110,70,.16),0 5px 0 #d9c7a6,5px 11px 10px rgba(60,35,15,.25)}
+        .sbOn .sb-dots i{background:#fff8ea;box-shadow:0 1px 0 rgba(90,50,20,.35)}
+        .sbOn .sb-dots i.on{background:var(--c)}
+        .sbOn .sb-qc{border-color:#fff8ea;background:#fff8ea;box-shadow:0 7px 0 #d2b78a,7px 15px 12px rgba(60,35,15,.32)}
+        .sbOn .sb-qc.ok{border-color:#2fb466}
+        .sbOn .sb-qc.help{border-color:var(--sun)}
+        .sb-pal{position:absolute;z-index:0;left:2px;bottom:var(--pb,4px);width:var(--pw,0);height:var(--pw,0);pointer-events:none;display:none}
+        .sb.reading.pal:not(.quiz) .sb-pal{display:block}
+        .sb-pal::before{content:"";position:absolute;left:22%;right:16%;bottom:3.5%;height:11%;background:radial-gradient(closest-side,rgba(60,30,15,.42),rgba(60,30,15,0))}
+        .sb-pal div{position:absolute;inset:0;transform-origin:50% 92%;animation:sb-br 4s ease-in-out infinite}
+        .sb-pal img{position:absolute;inset:0;width:100%;height:100%}
+        .sb-pal img+img,.sb-pal.yay img{visibility:hidden}
+        .sb-pal.yay img+img{visibility:visible}
+        .sb-pal.yay{z-index:5} /* '끝!' 판(반투명, z 4)이 곰까지 덮어 만세가 뿌옇게 가려졌음 → 만세 때만 판 위로 (단추는 가운데라 안 겹침) */
+        .sb-pal.yay div{animation:sb-yay .5s ease-in-out 3}
+        @keyframes sb-br{50%{transform:scale(1.008,1.02)}}
+        @keyframes sb-yay{50%{transform:translateY(-9%) scale(.97,1.05)}}
+        @media (prefers-reduced-motion:reduce){.sb-pal div{animation:none}}
       `);
       const root = U.el("div", "sb");
       const lib = U.el("div", "sb-lib");
@@ -917,8 +985,12 @@
       const q = U.el("div", "sb-q", '<div class="sb-qtop"><div class="sb-qst"></div></div><div class="sb-qrow"></div>');
       const ear = U.el("button", "sb-sbtn", KP.ui("listen", "👂"));
       U.$(".sb-qtop", q).prepend(ear);
-      root.append(lib, read, q, top);
+      // 책 읽을 때 옆에 앉아 같이 듣는 곰(숨쉬기만 — 글·그림 옆 빈자리가 넉넉할 때만 보임, 누를 수 없음). 다 읽으면 만세
+      const pal = U.el("div", "sb-pal", '<div><img alt="" draggable="false" src="assets/clay/pose/bear-stand.webp"><img alt="" draggable="false" src="assets/clay/pose/bear-happy.webp"></div>');
+      root.append(pal, lib, read, q, top);
       ctx.body.append(root);
+      ctx.stage.classList.add("sbOn");
+      ctx.sbPal = pal;
       Object.assign(ctx, { sbRoot: root, sbShelf: shelf, sbFrame: frame, sbImg: U.$("img", frame), sbTitle: U.$(".sb-title", frame),
         sbPrev: prev, sbNext: next, sbText: text, sbDots: dots, sbTop: top, sbEnd: end,
         sbTabs: tabs, sbHeart: heart, sbQuizBtn: quiz, sbPuz: puz, sbQ: q, sbQRow: U.$(".sb-qrow", q), sbQSt: U.$(".sb-qst", q), sbEar: ear, sbTab: "all" });
@@ -941,6 +1013,11 @@
         const ph = wide ? read.clientHeight : read.clientHeight - side.offsetHeight - 8;
         if (pw <= 0 || ph <= 0) return;
         const fw = Math.min(pw, (ph * 4) / 3);
+        const free = wide ? 0 : (read.clientWidth - fw) / 2 - 8; // 그림 왼쪽 빈자리
+        root.classList.toggle("tall", !wide && ph - (fw * 3) / 4 >= 110); // 그림 아래 빈자리가 넉넉하면 넘김 단추를 아래로
+        root.classList.toggle("pal", free >= 130);
+        root.style.setProperty("--pw", Math.floor(Math.min(free, 250)) + "px");
+        root.style.setProperty("--pb", side.offsetHeight + 14 + "px"); // 글 판 위에 서 있게(글을 가리지 않음)
         root.style.setProperty("--fw", Math.floor(fw) + "px");
         root.style.setProperty("--fh", Math.floor((fw * 3) / 4) + "px");
       };
@@ -1020,6 +1097,7 @@
       ctx.sbRoot.classList.remove("reading", "quiz");
       ctx.sbTop.style.display = "none";
       ctx.sbEnd.classList.remove("show");
+      ctx.sbPal.classList.remove("yay");
       this.drawTabs(ctx);
       this.drawShelf(ctx, last);
       if (!first) KP.audio.sfx("back");
@@ -1107,6 +1185,7 @@
       ctx.sbRoot.style.setProperty("--c", b.col);
       ctx.sbTop.style.display = "";
       ctx.sbEnd.classList.remove("show");
+      ctx.sbPal.classList.remove("yay");
       ctx.hint(null);
       ctx.sbDots.innerHTML = "<i></i>".repeat(b.pages.length + 1);
       ctx.sbHeard = {}; // 이번에 끝까지 읽어 준 장
@@ -1131,6 +1210,7 @@
         b = ctx.sbBook;
       ctx.sbPage = n;
       ctx.sbEnd.classList.remove("show");
+      ctx.sbPal.classList.remove("yay");
       ctx.sbImg.src = IMG(b, n);
       if (n < b.pages.length) new Image().src = IMG(b, n + 1); // 다음 장 미리
       U.replay(ctx.sbFrame, dir > 0 ? "in-r" : "in-l");
@@ -1167,7 +1247,7 @@
       for (let i = 0; i < lines.length; i++) {
         if (tok !== ctx.sbTok || !ctx._active) return;
         ctx.sbLines.forEach((s, k) => s.classList.toggle("on", k === i));
-        await Promise.all([KP.voice.say(fill(lines[i])), ctx.wait(700)]);
+        await Promise.all([sayLine(lines[i], {}, () => tok === ctx.sbTok && ctx._active), ctx.wait(700)]);
         if (tok !== ctx.sbTok || !ctx._active) return;
         await ctx.wait(350);
       }
@@ -1195,10 +1275,12 @@
       // 시간이 끝나 '마지막 판'을 기다리는 중이면 책 한 권 끝 = 바로 마무리 (다시 읽기로 미루지 못하게)
       if (KP.lastRoundWaiting && KP.lastRoundWaiting()) {
         ctx.sbEnd.classList.add("show");
+        ctx.sbPal.classList.add("yay");
         KP.voice.say("끝! 재미있었지?");
         return KP.lastRoundNow();
       }
       ctx.sbEnd.classList.add("show");
+      ctx.sbPal.classList.add("yay");
       ctx.sbNext.classList.remove("go");
       KP.audio.sfx("levelup");
       const r = ctx.sbFrame.getBoundingClientRect();
@@ -1221,6 +1303,7 @@
       if (!set) return;
       ctx.sbTok = (ctx.sbTok || 0) + 1;
       ctx.sbEnd.classList.remove("show");
+      ctx.sbPal.classList.remove("yay");
       ctx.sbRoot.classList.add("quiz");
       KP.audio.sfx("open");
       const asks = U.sample(set, 3).sort((x, y) => x[0] - y[0]); // 이야기 차례대로
@@ -1261,7 +1344,7 @@
       if (first) await KP.voice.say("잘 들어 보세요!");
       if (!ok()) return;
       KP.u.replay(ctx.sbEar, "pop");
-      await KP.voice.say(fill(ctx.sbBook.pages[p - 1][l]), { queue: !!queue });
+      await sayLine(ctx.sbBook.pages[p - 1][l], { queue: !!queue }, ok);
       if (!ok()) return;
       await ctx.wait(250);
       if (ok()) KP.voice.say("어떤 그림일까?");

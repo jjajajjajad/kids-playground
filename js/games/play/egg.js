@@ -87,6 +87,8 @@ KP.game({
     const row = U.el("div", "eg-row");
     stage.appendChild(row);
     ctx.body.appendChild(stage);
+    // 풀밭·하늘을 눌러도 반응 (달걀은 스스로 반응). 빈 곳을 거듭 누르면 달걀이 살짝 흔들림
+    KP.toy.poke(ctx, stage, { skip: ".eg-in", nudge: () => [...row.querySelectorAll(".eg-in")] });
     ctx.stage = stage;
     ctx.row = row;
     // [이모지, 이름, 울음소리, 그림] — 그림은 assets/egg/baby-<그림>.webp
@@ -469,7 +471,7 @@ KP.game({
             ctx.round++;
             const big = ctx.round % 4 === 0;
             if (!order) ctx.noStar(); // 1단계: 두드리기만 하면 깨지는 판(틀릴 수 없음) → 열쇠 별 없음 (2·3단계는 '움직이는 알' 고르기)
-            const ok = await ctx.win({ big, msg: big ? "아기 동물 친구 부자!" : "모두 태어났어요!" });
+            const ok = await ctx.win({ big, msg: big ? "아기 동물 친구 부자!" : U.pick(["모두 태어났어요!", "알이 톡톡 깨졌어요!", "우와! 모두 태어났어요!"]) }); // 칭찬 돌려 쓰기(모두 녹음된 문장)
             if (ok) this.next(ctx);
           });
         } else hint();

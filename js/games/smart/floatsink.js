@@ -30,6 +30,9 @@ KP.game({
     const IMG = (ctx.IMG = "assets/play-clay/floatsink/");
     KP.css("floatsink", `
       .fsWrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(6px,1.2vh,12px);padding:2px 12px 12px}
+      /* 어항 아래 빈 단색 면 → 나무 탁자(있는 그림 재사용). 쟁반이 탁자 위에 놓인 것처럼 */
+      .fsWrap{padding-top:10px;border-radius:22px;background:#d9a469 url(assets/play-clay/table/wood-count.webp) center/cover}
+      .fsTray{box-shadow:inset 0 -6px 0 rgba(160,110,60,.16),0 5px 0 rgba(96,58,24,.3),0 12px 14px rgba(60,35,15,.22)!important}
       .fsScene{position:relative;flex:1 1 0;min-height:150px;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);background:#e9dcc6}
       .fsGlass{position:absolute;left:0;top:0;width:100%;height:100%;background-repeat:no-repeat;pointer-events:none;mix-blend-mode:screen;opacity:.32;z-index:0}
       .fsZone{position:absolute;left:0;top:0;border-radius:46% 46% 44% 44%;pointer-events:none!important;transition:box-shadow .2s}
@@ -102,6 +105,18 @@ KP.game({
     `);
     const wrap = (ctx.fsWrap = U.el("div", "fsWrap"));
     const scene = (ctx.scene = U.el("div", "fsScene"));
+    // 인형 친구를 콕 누르면 폴짝 + 소리 (꾸밈뿐 — 판정과 무관)
+    scene.addEventListener("pointerdown", (e) => {
+      const act = ctx.actor,
+        now = performance.now();
+      if (!act || !act.hit || KP.celebrating || now - (ctx.pokeAt || 0) < 400 || ctx._entering || (e.target.closest && e.target.closest("button,.fsItem,.fo"))) return;
+      if (act._jump || (act.a && act.a.state !== "idle")) return;
+      const r = scene.getBoundingClientRect();
+      if (!act.hit(e.clientX - r.left, e.clientY - r.top)) return;
+      ctx.pokeAt = now;
+      act.hop();
+      KP.audio.sfx("boing");
+    });
     const side = U.el("div", "fsSide");
     ctx.pred = U.el("div", "fsPred");
     ctx.pred.hidden = true;

@@ -73,9 +73,10 @@ KP.game({
         .plJarsCell .psJars{display:grid;grid-template-columns:repeat(2,auto);gap:4px 6px}
         .plJarsCell .psJar{width:clamp(64px,7.8vh,82px);height:clamp(84px,12vh,112px)} /* 64px 이상 (2026-11-09 2라운드) */
         .plActs{display:grid;grid-template-columns:repeat(2,auto)}
-        .plB{min-width:92px;min-height:76px;font-size:15px}
-        .plB .e{font-size:34px}
-        .plB .pi{width:44px;height:38px}
+        /* 글을 못 읽어도 그림으로 고르게: 그림을 크게 (2026-12-25, 34px → 46px) */
+        .plB{min-width:104px;min-height:92px;font-size:15.5px;gap:3px}
+        .plB .e{font-size:46px}
+        .plB .pi{width:58px;height:48px}
       }
       @media (orientation:portrait) and (max-width:480px){
         .plStage{margin:0 6px 6px}
@@ -256,7 +257,7 @@ KP.game({
         // 부은 뒤 가만히 있으면 젓기 안내
         if (ctx.changed && st.even < 0.78 && now - st.lastPourAt > 2600 && now - st.lastStirAt > 2600 && now - stirTold > 9000) {
           stirTold = now;
-          KP.voice.say("숟가락으로 빙글빙글 저어 봐요!");
+          KP.voice.say("숟가락으로 빙글빙글 저어 봐요!", { queue: true }); // 줄 세움: 목표 안내 같은 앞 말을 자르지 않게
         }
         // 다 섞이면 색 이름 / 새 색깔 발견
         if (st.even >= 0.8 && ctx.changed && now - st.lastPourAt > 600) {
@@ -401,7 +402,7 @@ KP.game({
       if (ctx._active) KP.voice.say(nm.n + "! 도감에 생겼어요! 마음에 들면 내 물감에 담아요."); // 색 이름 + 공용 조각 → 자연 음성 (2026-11-09)
     } else if (nm.n !== ctx.lastName) {
       KP.audio.sfx("sparkle");
-      KP.voice.say(nm.n + "! 됐어요!");
+      KP.voice.say(nm.n + "! 됐어요!", { queue: true }); // 줄 세움: 방금 나온 안내("먼저 물감을 넣어 봐요!" 등)를 자르지 않게
     }
     ctx.lastName = nm.n;
     if (ctx._active && ctx.goal) this.helpNext(ctx);
@@ -478,7 +479,7 @@ KP.game({
     const list = P.mine();
     ctx.mine.innerHTML = '<span class="lb">' + KP.E("🎨") + " 내 물감</span>";
     if (!list.length) {
-      ctx.mine.appendChild(U.el("span", "lb", "· 아직 없어요. 섞어서 담아 보세요!"));
+      ctx.mine.appendChild(U.el("span", "lb", "· 아직 없어요. 섞어서 담아 봐요!"));
       return;
     }
     list.forEach((m) => {

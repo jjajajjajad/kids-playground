@@ -18,7 +18,7 @@ npm install                      # 최초 1회
 npx playwright install chromium  # 최초 1회 (로컬 PC)
 node tools/build.js              # 필수: js/css 바꾼 뒤 항상 실행
 node tools/serve.js              # 로컬 서버 (기기에서 같은 와이파이로 접속 가능)
-node tools/test.js               # 전체 86개 놀이 자동 점검 (태블릿+폰)
+node tools/test.js               # 전체 87개 놀이 자동 점검 (태블릿+폰)
 node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 예외)
 ```
 - `build.js`가 생성: `index.html`, `sw.js`, `js/gen/{clips,version,emoji-map}.js`, `js/gen/*.bundle.js`, `assets/e/`, `fonts/`, `css/fonts.css`.
@@ -59,12 +59,16 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
     도안은 미리 구워 둠(`assets/doll/<종>.bin·-map.png·-lines.png`) — 모델·종 설정을 바꾸면 `node tools/doll-bake.js` 다시 실행.
   - 도안 동물은 Clay 2.0(`zoo-clay.js`: 저장 SVG → 점토 조각, 11종 관절 RIG). 시험판은 `lab/doll`, `lab/zoo`.
 - `js/games/make/pizza.js` — 피자 가게(반죽→소스→치즈→재료→굽기→자르기→먹이기→사진). 그림 `assets/pizza`. 만 3세가 톡톡만 해도 느리게라도 다음 단계로 가야 함(막힘 금지).
+- `js/games/make/burger.js` — 햄버거 가게(2026-12-25: 주문→굽기→쌓기→꾹 누르기→먹기→사진, 한 판 40~45초). 그림 `assets/burger`(주문서·굽기 `tools/out/newgames4/burger/order/` — `mk.py` 는 임시 그림용이라 진짜 그림을 넣은 뒤에는 돌리지 말 것). 저장 kind "burger"(내 작품 고르기는 pages.js `GAL_KIND`). 유명 햄버거 가게와 닮지 않게.
+  피자 가게 다양하게(2026-12-25): 반죽 모양 6·소스 6(반반)·치즈 2·재료 22(🔄 로 그릇 바꾸기). 안 고르면 예전과 같은 동그란 토마토 피자. 새 재료 그림을 넣으면 `assets/pizza/more.svg` 목록으로 켜짐(주문 `tools/out/newgames4/pizza2/order/`).
 - `js/games/make/blocks.js` — 블록 와르르. 물리 엔진 matter-js 0.20.0(`vendor/matter.min.js`), 그림 `assets/blocks`. 꾸미기는 40개까지. 느린 기기 화질 낮추기는 카메라가 멈춘 뒤에만(겹치면 화면이 튐).
 - **점토 화풍**(2026-12-24 차장 결정: 모든 놀이를 점토 디오라마로): 기준은 `docs/CLAY_STYLE.md`, 함께 쓰는 소품은 `assets/clay`. 소품 색이 이모지와 다른 것이 있어 색깔 문제에는 쓰지 말 것.
   - 1차 묶음 17개(2026-12-25): icecream train candle light mole egg fruit balloon colorpop roulette bubble count add more size memory missing. 놀이 등록에 `art:"clay"` → 그 놀이 안에서만 `KP.E` 등이 점토 그림을 씀(코어 화면은 `KP.Ef`=늘 SVG). 한 문제의 그림은 `KP.clayCls([...])` 로 한 화풍.
     그림은 `assets/<놀이>/`, 탁자 놀이 공용 `js/games/_shared/clay-table.js`, 풍선 물들이기 `js/games/play/_toy.js`, 인형 자세 `node tools/doll-poses.js` → `assets/clay/pose/`. 계획·브리프·검사 기록 `tools/out/newgames4/`(style.md, batch1-brief.md, b1-review-brief.md).
   - 2·3차 묶음 28개(2026-12-25): feed rps croc candy firework fish rocket race simon colororder dots peekaboo sorter spatial maze wipe sort listen animals connect jigsaw drum inst piano xylo dress grow musicbox. 기록 `tools/out/newgames4/`(batch2-brief.md, b2-*.md, b2-rev-*.md). dress·grow·musicbox·fish·rocket·race 의 일부 소품은 코드로 구운 임시 그림(주문 목록 props-sheets2.json).
     음악 놀이는 **소리를 먼저 내고 그림은 다음 장면에** — 누를 때마다 층을 만들었다 없애면 소리가 두 배 늦어짐(실로폰 15→30ms). 관객은 `js/games/_shared/clay-crowd.js`(`KP.clayCrowd`).
+  - 4차 묶음 25개(2026-12-25, 아이 작품·글자·획 판정은 그대로 두고 둘레만 점토로): 쓰기·글자 10개는 공부 책상 `js/games/_shared/clay-desk.js`(`KP.clayDesk(ctx,{who,strip})`, 배경 `assets/clay/bg/desk-*.webp`), 그리기·색 7개, 읽기·순서 8개, 내 작품·스티커북은 css/app.css 의 `#g-gallery`·`#g-stickers`. 기록 `tools/out/newgames4/`(batch4-brief.md, b4-*.md, b4-rev-*.md).
+  - **그림은 제미나이로도 됨**(코인 없음): `timeout 420 agy --model gemini-4-neon-medium --mode accept-edits --print-timeout 400s -p "<영어 주문>" < /dev/null` — 시간에 `s` 단위 필수. 그림은 요청 폴더가 아니라 `~/.gemini/antigravity-cli/brain/<대화 id>/` 에 저장됨(복사만, 지우지 말 것). 그림 한도는 따로(5시간에 약 11장, 넘으면 429). 3×3 소품 시트·분홍/초록 바탕 따내기 도구 `tools/out/newgames4/gem-art/`(기록 gem-art.md).
   - 축하(celebrate.js, 2026-12-25): 점토 놀이는 장면이 비치는 크림빛 막 + 점토 인형. 단계 올라감+스티커는 "한 단계 올라갔어요!"만 말해 8.5초 → 4.8초("이제 N단계! 최고!"와 스티커 이름 말은 뺌 — 되살리면 약 8초). 말 끝 소식 뒤에도 소리가 나면 더 기다림(최대 1.6초).
   - 보기 저절로 눌림: `ctx.choices` 는 '그 단추에서 누르기 시작한 손가락'만 받음(`KP._ghostTap`, ui.js). `ctx.tap` 일반 단추는 놀이 쪽에서 `KP._ghostTap` 을 쓸 것. 사파리는 '뗀 지 0.7초 안'으로 판단(실기기 미확인).
   - **이모지만 점토로 바꾸면 허전함** — 배경·바닥·만지는 물건·그림자까지 한 장면으로. 웃긴 장면은 첫 판과 가끔만 길게, 콕 누르면 건너뛰기.
@@ -116,7 +120,7 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
 - 악기 소리: `tools/make-sounds.js`(CC0 녹음, `assets/sounds/LICENSES.md`). 시험할 때는 출력 폴더를 인자로 줄 것. 이모지 CSS 에서 변수 이름 `--r` 은 겹치니 쓰지 말 것.
 - `css/app.css`, `css/games/*.css`.
 - **홈 = 점토 마을**(2026-12-25 차장 결정, `js/core/village.js`): 집 6채 = 탭 6개(열린 집 낮·잠긴 집 밤, 잠긴 집은 예전 탭과 같은 `gate.ask`), 기차 3칸(또 하자·오늘의 놀이·새 놀이), 집 안 = 나무 선반에서 놀이 고르기. 놀이에서 나오면 그 집 안, 앱을 새로 켤 때만 마을(`KP.goVillage`/`KP.goCat`).
-  그림은 `node tools/home-art.js` 가 기존 그림을 합쳐 `assets/home/` 에 구움(원본이 바뀌면 다시). `assets/home/house-<탭id>.webp` 를 넣고 빌드하면 그 집 그림을 먼저 씀. 시안·측정 기록 `tools/out/newgames4/home-mock/`, 작업 사본 기록 `home-build.md`.
+  그림은 `node tools/home-art.js` 가 기존 그림을 합쳐 `assets/home/` 에 구움(원본이 바뀌면 다시). 집 6채 원본은 `tools/home-src/house-<탭id>.png`(제미나이 그림, 2026-12-25). 시안·측정 기록 `tools/out/newgames4/home-mock/`, 작업 사본 기록 `home-build.md`.
 - 홈 메뉴: 탭 6개(`KP.CATS`, id 는 잠금 설정과 묶여 있어 바꾸지 말 것). `name` 은 화면·음성용, `short` 는 폰(세로·가로)에서 보이는 짧은 이름.
   탭 안 순서는 `catalog.js` 의 `ORDER_HINT`(쉬운 것 → 어려운 것), 탭 소속은 각 놀이 파일의 `cat`. 놀이 아이콘은 서로 겹치지 않게.
 
@@ -150,6 +154,7 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
   이름·사진·소리·위치는 안 보냄(이름은 있음/없음만). 설정 `stats`(기본 켜짐) 끄면 모은 것도 지우고 기기번호 새로. 점검: `tools/out/stats-test.js`.
 - 서버: `server/`(Cloudflare Worker + D1). 주소는 `.env` 의 `KP_STATS_URL` → 빌드가 `js/gen/version.js` 의 `KP.STATS_URL` 로 넣음(빈 값이면 아무것도 안 보냄).
   CSP connect-src 에 `https://*.workers.dev` 허용. 집계 Excel: `node tools/stats-report.js [일수]` (`.env` 의 `KP_STATS_KEY`).
+- 서버 코드를 바꾸면 `node server/test/worker.test.mjs`·`node server/test/compat.test.mjs`(지금 깔린 앱·옛 앱 묶음과 집계가 원본과 같은지). 배포는 차장 확인 뒤(`server/README.md`).
 - 놀이 코드는 손대지 않음 — `KP.open`/`KP.home`/`KP.level.save`/`KP.gate.unlockFor`/`KP.settings.set` 을 감싸서 알아냄. 이 함수들 이름·역할을 바꾸면 stats.js 도 확인.
 
 ## 테스트 습관
@@ -160,6 +165,18 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
 - **누르기 시험은 마우스가 아니라 손가락(touch)으로도** — 누르는 순간 새로 나타난 단추·물건이 손 뗄 때의 click 을 받아 저절로 눌림(2026-12-25 아이스크림 덩이가 도로 빠짐·피자 오븐·블록 와르르). CDP `Input.dispatchTouchEvent` 로 80~150ms 눌렀다 떼기. 막을 때는 '나타난 뒤 새로 누른 것인가'로 판단(`e.detail` 은 손가락에서 0일 수 있음).
 - 여러 팀이 함께 일할 때 임시 스크립트는 `tools/out/<자기 폴더>/` 에만(%TEMP% 에서 이름이 겹쳐 덮어쓴 일이 있었음).
 - 말이 서로 잘리는지는 진짜 음성을 틀어 놓고 잴 것. 점검 도구는 일부러 말을 끊어 보고 잡히는지부터 확인(2026-12-25: 끊김을 못 잡는 도구로 "없음"이 나왔음).
+
+## 2026-12-25 깊은 점검에서 바뀐 공용 규칙 (기록 `tools/out/newgames4/deep/*.md`)
+- `ctx.tap` 단추는 이제 스스로 `KP._ghostTap` 을 검사함(저절로 눌림 방지). 직접 단 `addEventListener("click")` 는 놀이 쪽에서 넣을 것. `_ghostTap` 은 pointerup 의 종류도 기억(새 사파리는 손가락 click 을 mouse 로 냄).
+- `ctx.say(문장, 옵션, {queue:true})` — 타이머 말·권유 말은 줄 세우기. 말 잘림 전수 점검: `node tools/out/newgames4/deep/probe/sp.js <이름> 1 [id…]`(실제 음성, 호출 위치까지 기록).
+- 빈 곳 톡 반응: play 폴더는 `KP.toy.poke`(`_toy.js`), bigkid·band 는 `KP.poke`(`_shared/poke.js`). `.item` 등장 움직임이 붙은 요소는 `U.replay(el,"jump")` 가 안 보임 → `el.animate`.
+- 끌기: `_shared/drag.js` 가 `KP.drag` 를 감싸 집는 순간 등장 움직임을 끝냄(나타나자마자 집어도 손가락을 따라옴).
+- 놀이 start() 에서 구석 친구 자세를 되돌릴 것(정답 직후 나가면 만세로 굳음) — `ctx.desk.crowd.reset()` 등.
+- 3D 인형 무대(`_shared/clay-stage.js`): 고화질(0단계)은 예전 배율 그대로, 느린 것이 측정될 때만 점 수 상한(170만)·30장 제한. **0단계에 상한을 걸면 옛 iPad 에서 눈·코 선이 뭉개짐**(stagerev.md). 조각 치우기는 `setTimeout`(놀이를 나가도 지워지게).
+- 인형 번짐 지도 미리 굽기: `assets/doll/<종>-bleed.bin`(`node tools/doll-bake.js --bleed`), 1.2초 안에 못 읽으면 예전 계산.
+- 입력칸은 `user-select:text`(옛 iOS 타자), 소리 풀림은 pointerup·touchend·click 에도.
+- 쓰기 공책 [다 썼어요] 기준은 '전체 70% + 획마다 50% + 획마다 직접 25%'(nbcheck.md — 65%로 낮출지는 차장 결정 대기).
+- 아직 안 넣은 것(차장 결정·실기기 확인 대기): 첫 설치 이어 받기(`deep/swinstall-final.patch`, 시험 `D:/hasung/kp-sw-wt/tools/out/swtest/all.js`), 통계 서버 새 코드(`server/`, 미배포), 용량 줄이기(size.md), 시험판 5종(`lab/salon·carwash·laundry·cake·kimbap`, 임시 그림).
 
 ## 보류 중인 아이디어 (사용자가 요청하면)
 - Higgsfield 3D 소품(동물원 2단계), 서버 기능(가족 동기화 등), 앱스토어 준비(학교종·곰 세 마리 곡 교체, 라이선스 고지, 음성 자체 호스팅, 부모 확인 묶기 — `tools/out/ai-review/` 의 Gemini·Codex 판매 검토 참고).

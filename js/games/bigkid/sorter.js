@@ -117,6 +117,19 @@ KP.game({
     ctx.boardEl.append(ctx.box, ctx.tray);
     ctx.body.appendChild(ctx.boardEl);
     ctx.round = 0;
+    // 빈 곳·구멍을 콕 눌러도 반응: 구멍이 통통, 기다리는 조각들이 폴짝 (끌 것을 알려 줌)
+    // 폴짝·집는 순간 멈춤·연타 막기는 공용 KP.poke(js/games/_shared/poke.js)
+    KP.poke(ctx, ctx.boardEl, {
+      skip: ".srtPiece",
+      grab: ".srtPiece",
+      step: 70,
+      bump: (e) => {
+        const h = e.target.closest(".srtHole");
+        if (h && !h.classList.contains("filled")) U.replay(h, "bump");
+      },
+      hop: () => [...ctx.tray.querySelectorAll(".srtPiece")],
+      ok: (p) => p.parentElement === ctx.tray,
+    });
   },
   start(ctx) {
     ctx.round = 0;

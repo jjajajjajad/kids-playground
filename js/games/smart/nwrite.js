@@ -80,5 +80,17 @@
     paper: "num",
     book,
     firstHint: "숫자 0부터 써 볼까요?",
+    // 점토 책상(바깥 꾸밈만 — 공책 칸·획은 그대로): 구석에서 지켜보는 친구가 칸을 다 쓰면 폴짝, 한 줄을 다 쓰면 만세
+    setup: (ctx) => (ctx.desk = KP.clayDesk(ctx, { who: "bear" })),
+    onCell: (ctx) => ctx.desk.clap(),
+    onDone: (ctx) => void (ctx.desk.cheer(), ctx.desk.yayIn(ctx.stamp)),
   });
+  // 한 줄을 다 쓴 직후 바로 나갔다 오면 구석 친구가 만세 그림으로 남던 것(만세를 푸는 타이머가 나갈 때 지워짐) → 열 때마다 처음 자세로
+  const NW = KP.GAMES.nwrite,
+    start0 = NW && NW.start;
+  if (start0)
+    NW.start = function (ctx) {
+      if (ctx.desk) ctx.desk.crowd.reset();
+      return start0.apply(this, arguments);
+    };
 })();

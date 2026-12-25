@@ -7,6 +7,7 @@
 "use strict";
 KP.game({
   id: "dotdot",
+  art: "clay", // 완성 그림만 점토로(점·번호·선은 캔버스에 그대로) — 점토 그림이 없는 모양은 예전 그림
   icon: "📍",
   name: "점 잇기",
   cat: "bigkid",
@@ -15,8 +16,10 @@ KP.game({
   setup(ctx) {
     const U = KP.u,
       A = KP.audio;
+    // 점토 책상: 종이(점·번호·선은 그대로)를 책상에 올려놓고 옆 띠에서 친구가 지켜봄
+    ctx.desk = KP.clayDesk(ctx, { who: "cat", strip: true });
     KP.css("dotdot", `
-      .ddBoard{background:radial-gradient(circle at 50% 45%,#ffffff,#eef6ff)}
+      .ddBoard{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.92),rgba(255,255,255,0) 72%),linear-gradient(rgba(150,190,230,.2) 2px,transparent 2px) 0 0/34px 34px,linear-gradient(90deg,rgba(150,190,230,.2) 2px,transparent 2px) 0 0/34px 34px,#f6fbff}
       .board .ddSpot{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;left:0;top:0}
     `);
     const board = U.el("div", "board ddBoard");
@@ -175,6 +178,10 @@ KP.game({
         cx.strokeStyle = "#2f3a66";
         cx.lineWidth = lw;
         cx.stroke();
+        // 끈처럼 가운데 밝은 줄 (그림만)
+        cx.strokeStyle = "rgba(255,255,255,.28)";
+        cx.lineWidth = lw * 0.3;
+        cx.stroke();
         cx.globalAlpha = 1;
       }
       // 고무줄 선
@@ -213,12 +220,22 @@ KP.game({
             cx.fill();
           }
           const done = k < st.next;
+          // 점토 알처럼: 아래 그림자 → 알 → 왼쪽 위 반짝 (점 크기 r·누르는 범위 hitR 은 그대로)
+          cx.fillStyle = "rgba(60,50,90,.2)";
+          cx.beginPath();
+          cx.arc(X(p) + dx, Y(p) + r * 0.2, r * 1.04, 0, 7);
+          cx.fill();
           cx.fillStyle = done ? st.shape.color : "#fff";
           cx.strokeStyle = done ? "#2f3a66" : isNext ? "#ff7452" : "#6a76a3";
           cx.lineWidth = 4;
           cx.beginPath();
           cx.arc(X(p) + dx, Y(p), r, 0, 7);
           cx.fill();
+          cx.stroke();
+          cx.strokeStyle = "rgba(255,255,255,.75)";
+          cx.lineWidth = Math.max(2.5, r * 0.14);
+          cx.beginPath();
+          cx.arc(X(p) + dx, Y(p), r * 0.68, Math.PI * 1.08, Math.PI * 1.45);
           cx.stroke();
           cx.fillStyle = done ? "#2f3a66" : isNext ? "#ff7452" : "#2f3a66";
           cx.font = Math.round(r * (k >= 9 ? 0.95 : 1.15)) + "px Jua, sans-serif";
@@ -371,6 +388,10 @@ KP.game({
     ctx.ddDraw = draw;
   },
   start(ctx) {
+    // 정답 직후 바로 나갔다 오면 구석 친구가 '만세' 그림으로 남던 것 되돌리기 (만세를 푸는 타이머가 나갈 때 지워짐)
+    try {
+      ctx.desk && ctx.desk.crowd.reset();
+    } catch (e) {}
     ctx.round = 0;
     ctx.bag = {};
     this.next(ctx);

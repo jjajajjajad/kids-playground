@@ -6,7 +6,8 @@
    - train.webp : 기관차 + 화물칸 3량 한 장
    나중에 진짜 집 그림이 생기면 assets/home/house-<탭id>.webp(+ 밤은 -n)로 넣으면 그것을 먼저 씀(village.js, 빌드가 목록을 KP.HOME_ART 로 넣음).
    캔버스: 400x408 = 집 그림 칸(340x320)이 (0,88)에, 간판은 위 가운데, 친구는 오른쪽으로 조금 삐져나옴 — css 의 .house.baked 와 맞물림
-   그림 생성 도구·코인은 쓰지 않음(브라우저 캔버스로 합성만). */
+   그림 생성 도구·코인은 쓰지 않음(브라우저 캔버스로 합성만).
+   집마다 다른 점토 집 원본(tools/home-src/house-<탭id>.png, 투명 배경·정면)이 있으면 기차역 집 대신 그것을 씀(OWN 의 폭·창 자리). 밤 집은 낮 집을 어둡게 하고 창만 밝힘. */
 "use strict";
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -18,10 +19,19 @@ const PORT = 21000 + (process.pid % 9000);
 const HOUSES = {
   play: { hue: 208, sat: 0.95, lum: 1.04, flip: false, deco: [["clay/balloon.webp", 258, 0, 80, true], ["clay/tulip.webp", 0, 250, 50]] },
   make: { hue: 322, sat: 0.85, lum: 1.1, flip: true, deco: [["clay/kite.webp", 0, 0, 92, true], ["clay/blossom.webp", 292, 262, 46]] },
-  music: { hue: 266, sat: 0.8, lum: 1.06, flip: false, deco: [["clay/bell.webp", 254, 8, 70, true], ["blocks/d-flower.webp", 2, 238, 44]] },
-  smart: { hue: 138, sat: 0.8, lum: 0.96, flip: true, deco: [["blocks/d-star.webp", 6, 4, 84, true], ["clay/sunflower.webp", 292, 246, 48]] },
-  study: { hue: 4, sat: 1, lum: 1, flip: false, deco: [["blocks/d-flag.webp", 236, 0, 92, true], ["clay/tulip.webp", 294, 252, 46]] },
+  music: { hue: 266, sat: 0.8, lum: 1.06, flip: false, deco: [["blocks/d-flower.webp", 2, 238, 44]] },
+  smart: { hue: 138, sat: 0.8, lum: 0.96, flip: true, deco: [["clay/sunflower.webp", 292, 246, 48]] },
+  study: { hue: 4, sat: 1, lum: 1, flip: false, deco: [["clay/tulip.webp", 294, 252, 46]] },
   bigkid: { hue: 30, sat: 1.05, lum: 1.08, flip: true, deco: [["clay/rainbow.webp", 0, 4, 190, true], ["blocks/d-flower.webp", 296, 240, 42]] },
+};
+// 집마다 다른 원본(tools/home-src/house-<id>.png): w = 그릴 폭(칸 340 기준), dx = 가운데에서 옆으로, win = 밤에 불 켤 창 [x0,y0,x1,y1(,연한 유리면 1)](원본 그림의 비율)
+const OWN = {
+  play: { w: 330, dx: -4, win: [[0.55, 0.46, 0.9, 0.85]] },
+  make: { w: 292, dx: -6, win: [[0.3, 0.05, 0.68, 0.33, 1], [0.66, 0.52, 0.88, 0.78]] },
+  music: { w: 318, dx: 0, win: [[0.08, 0.55, 0.29, 0.84], [0.68, 0.55, 0.92, 0.84]] },
+  smart: { w: 296, dx: -4, win: [[0.62, 0.55, 0.9, 0.84]] },
+  study: { w: 300, dx: -4, win: [[0.07, 0.53, 0.3, 0.82], [0.7, 0.53, 0.93, 0.82]] },
+  bigkid: { w: 338, dx: 0, win: [[0.21, 0.47, 0.4, 0.76], [0.6, 0.47, 0.79, 0.76]] },
 };
 // 친구: [깨어 있음, 잠듦, 잠든 그림을 밤빛으로 물들일지]
 const FRIENDS = {
@@ -34,7 +44,8 @@ const FRIENDS = {
 };
 
 const PAGE = () => {
-  const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("그림 없음: " + src)); i.src = "/assets/" + src; });
+  const loadAt = (url) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("그림 없음: " + url)); i.src = url; });
+  const load = (src) => loadAt("/assets/" + src);
   const cv = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
   const hsl = (r, g, b) => {
     r /= 255; g /= 255; b /= 255;
@@ -86,7 +97,32 @@ const PAGE = () => {
     return o;
   };
   const out = (c, q = 0.86) => c.toDataURL("image/webp", q);
-  window.bake = async (HOUSES, FRIENDS) => {
+  // 밤 집(집마다 다른 원본용): 어둡게 + 창(win 칸 안의 노란 곳)만 밝게 남기고 불빛 번짐
+  const nightOwn = (img, w, h, wins) => {
+    const c = cv(w, h), x = c.getContext("2d"); // 지붕 색이 밤에도 남게 night() 보다 색을 덜 뺌
+    x.filter = "brightness(.66) saturate(.9)";
+    x.drawImage(img, 0, 0, w, h);
+    x.filter = "none";
+    x.globalCompositeOperation = "source-atop";
+    x.fillStyle = "rgba(96,84,170,.24)";
+    x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = "source-over";
+    const m = cv(w, h), mx = m.getContext("2d");
+    mx.drawImage(img, 0, 0, w, h);
+    const d = mx.getImageData(0, 0, w, h), p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const X = ((i / 4) % w) / w, Y = (((i / 4) / w) | 0) / h;
+      const r = wins.find((r) => X >= r[0] && X <= r[2] && Y >= r[1] && Y <= r[3]);
+      // 창 유리 = 진한 노랑. 다섯째 값이 있으면(연한 노랑 유리) 느슨하게 — 둘레가 벽이 아닐 때만 쓸 것
+      const yellow = p[i + 3] > 200 && p[i] > 205 && (r && r[4] ? p[i + 1] > 170 && p[i + 2] < p[i] * 0.78 : p[i + 1] > 150 && p[i + 2] < p[i] * 0.48);
+      if (!(r && yellow)) p[i + 3] = 0;
+    }
+    mx.putImageData(d, 0, 0);
+    x.drawImage(m, 0, 0);
+    x.save(); x.globalCompositeOperation = "lighter"; x.filter = "blur(" + Math.round(w * 0.045) + "px)"; x.globalAlpha = 0.5; x.drawImage(m, 0, 0); x.restore();
+    return c;
+  };
+  window.bake = async (HOUSES, FRIENDS, OWN) => {
     const res = {};
     const day = await load("train/station.webp"), ngt = await load("train/station-n.webp");
     for (const id in HOUSES) {
@@ -107,12 +143,20 @@ const PAGE = () => {
         sh.addColorStop(0, "rgba(40,30,10,.34)"); sh.addColorStop(1, "rgba(40,30,10,0)");
         x.save(); x.translate(190, OY + 300); x.scale(190, 26); x.fillStyle = sh; x.beginPath(); x.arc(0, 0, 1, 0, 7); x.fill(); x.restore();
         decos.filter((d) => d[1][4]).forEach(put);
-        const hs = roof(n ? ngt : day, n ? Object.assign({}, o, { sat: o.sat * 0.9 }) : o);
-        x.save();
-        if (o.flip) { x.translate(340, 0); x.scale(-1, 1); }
-        x.drawImage(hs, 20, OY + 68);
-        x.restore();
-        if (n) {
+        const own = OWN[id] && (await loadAt("/tools/home-src/house-" + id + ".png").catch(() => null));
+        if (own) {
+          // 집마다 다른 원본: 바닥선은 기차역 집과 같은 곳(칸의 맨 아래), 가운데 맞춤
+          const w = OWN[id].w, h = Math.round((own.height / own.width) * w);
+          x.imageSmoothingQuality = "high";
+          x.drawImage(n ? nightOwn(own, w * 2, h * 2, OWN[id].win) : own, Math.round(170 - w / 2 + OWN[id].dx), OY + 320 - h, w, h);
+        } else {
+          const hs = roof(n ? ngt : day, n ? Object.assign({}, o, { sat: o.sat * 0.9 }) : o);
+          x.save();
+          if (o.flip) { x.translate(340, 0); x.scale(-1, 1); }
+          x.drawImage(hs, 20, OY + 68);
+          x.restore();
+        }
+        if (n && !own) {
           // 포근한 창 불빛
           x.globalCompositeOperation = "lighter";
           [[92, 226], [248, 226]].forEach(([gx, gy]) => {
@@ -181,7 +225,7 @@ const PAGE = () => {
     const p = decodeURIComponent(q.url.split("?")[0]);
     if (p === "/") { s.writeHead(200, { "Content-Type": "text/html" }); return s.end("<!doctype html><title>bake</title>"); }
     const f = path.join(ROOT, p);
-    if (!f.startsWith(path.join(ROOT, "assets")) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); }
+    if (!(f.startsWith(path.join(ROOT, "assets")) || f.startsWith(path.join(ROOT, "tools", "home-src"))) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); }
     s.writeHead(200, { "Content-Type": T[path.extname(f)] || "application/octet-stream" });
     fs.createReadStream(f).pipe(s);
   });
@@ -191,7 +235,7 @@ const PAGE = () => {
     const p = await b.newPage();
     await p.goto("http://localhost:" + PORT + "/");
     await p.evaluate(PAGE);
-    const res = await p.evaluate(([h, f]) => window.bake(h, f), [HOUSES, FRIENDS]);
+    const res = await p.evaluate(([h, f, o]) => window.bake(h, f, o), [HOUSES, FRIENDS, OWN]);
     fs.mkdirSync(OUT, { recursive: true });
     console.log("기차 치수", JSON.stringify(res._train));
     delete res._train;

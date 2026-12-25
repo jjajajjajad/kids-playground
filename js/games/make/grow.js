@@ -838,7 +838,8 @@ KP.game({
       const fruits = bloomed.filter((i) => isFruit(pots[i]));
       if (fruits.length) await harvest(fruits);
       ctx.round = (ctx.round || 0) + 1;
-      const ok = await ctx.win({ big: ctx.round % 3 === 0, msg: grown });
+      // 바로 앞에서 "… 꽃이 피었어요!" 를 이미 말함 → 축하는 칭찬으로(모두 녹음된 말)
+      const ok = await ctx.win({ big: ctx.round % 3 === 0, msg: U.pick(isFruit(first) ? ["참 잘했어요!", "멋져요!", "최고예요!"] : ["우와, 정말 예뻐요!", "참 잘했어요!", "멋져요!"]) });
       if (!ok) return;
       // 핀 꽃은 정원으로 날아가고 빈 화분 → 씨앗 고르기
       for (const i of bloomed) {
@@ -910,10 +911,17 @@ KP.game({
       view.append(top, scroll);
       view.classList.add("show");
       KP.voice.say(g.length ? "내 정원에 꽃이 피었어요!" : "아직 핀 꽃이 없어요. 꽃을 피워 봐요!"); // 송이 수는 화면 위에
-      back.addEventListener("click", () => {
+      const close = () => {
+        if (!view.classList.contains("show") || back !== view.querySelector(".gr-vtop .btn")) return;
         A.sfx("back");
         view.classList.remove("show");
-      });
+      };
+      back.addEventListener("click", close);
+      if (!g.length) {
+        // 빈 정원에는 만질 것이 없음 → 아무 데나 누르거나 잠깐 뒤 저절로 화분으로 돌아감 (글을 못 읽는 아이가 갇히지 않게)
+        scroll.addEventListener("click", close);
+        ctx.after(5200, close);
+      }
     });
 
     function setHint() {

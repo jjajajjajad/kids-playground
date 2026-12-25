@@ -187,6 +187,8 @@ KP.game({
     if (window.ResizeObserver) new ResizeObserver(ctx.size).observe(stage);
     else addEventListener("resize", () => ctx._active && ctx.size());
     stage.addEventListener("pointerdown", () => ctx.skip && ctx.skip());
+    // 탁자·곰돌이·응원 친구를 눌러도 반응 (손을 고르기 전에만). 빈 곳을 거듭 누르면 손 단추가 살짝 흔들림
+    KP.toy.poke(ctx, stage, { skip: ".rp-b", off: () => ctx.busy || !!ctx.skip, friends: () => [...stage.querySelectorAll(".rp-fan,.rp-body")], nudge: () => ctx.choiceBtns });
     // 고르기 단추 (한 번만 만듦)
     ctx.choiceBtns = ctx.HANDS.map((h) => {
       const b = U.el("button", "rp-b", '<div class="rp-sh"></div><div class="pad"></div><div class="hd">' + img(H + "kid-" + h.k) + "</div><span>" + h.name + '</span><div class="rp-beat">' + img(H + "bear-" + h.beats) + img("assets/clay/star", "st") + "</div>");
@@ -446,7 +448,7 @@ KP.game({
     // 틀림: 곰돌이가 깔깔 + 이기는 까닭을 말해 줌 (곰돌이 손은 그대로, 다시 고르기)
     ctx.wrongN++;
     ctx.btnsEl.classList.add("beats"); // 3단계도 한 번 틀리면 '이기는 손' 그림을 보여 줌
-    ctx.word.textContent = mine === bear ? "비겼다!" : "곰돌이 승!";
+    ctx.word.textContent = mine === bear ? "비겼다!" : "곰돌이가 이겼다!";
     U.replay(ctx.word, "show");
     ctx.res.textContent = this.why(right, bear);
     ctx.miss(btn, (mine === bear ? "똑같네! " : "") + this.why(right, bear));
@@ -572,7 +574,7 @@ KP.game({
       this.bump(ctx);
       await Promise.all([ctx.wait(1900), KP.voice.say("똑같네! 비겼다! 하하")]);
     } else {
-      ctx.word.textContent = "곰돌이 승!";
+      ctx.word.textContent = "곰돌이가 이겼다!";
       U.replay(ctx.word, "show");
       ctx.res.textContent = this.why(bear, mine);
       ctx.bearPts++;

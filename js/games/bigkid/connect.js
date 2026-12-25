@@ -298,7 +298,7 @@ KP.game({
       bad.draw(anchor(l), anchor(r), SAG() * 1.6);
       ctx.after(60, () => bad.g.classList.add("off"));
       ctx.after(850, () => bad.g.remove());
-      ctx.miss(b, "음, 짝이 아니에요. 다른 친구를 찾아볼까?");
+      ctx.miss(b, "음, 짝이 아니에요. 다른 그림을 찾아볼까?");
       // 같은 그림을 두 번 틀리면 그 짝을 알려 줌
       const mk = l.dataset.k;
       missBy[mk] = (missBy[mk] || 0) + 1;
@@ -324,10 +324,22 @@ KP.game({
       if (selected) selected.classList.remove("sel");
       selected = null;
     };
+    // 폴짝·집는 순간 멈춤·연타 막기는 공용 KP.poke(js/games/_shared/poke.js)
+    // 빈 곳을 콕 눌러도 반응: 아직 안 이은 그림들이 폴짝 (누를 것을 알려 줌) — 누름 처리(onDown) 안에서 부름
+    const poke = KP.poke(ctx, ctx.board, {
+      listen: false,
+      step: 50,
+      hop: () => [...ctx.board.querySelectorAll(".cnItem:not(.done):not(.sel)")],
+      ok: (c) => !c.classList.contains("done"),
+    });
     const onDown = (e) => {
       if (busy || pid !== null || tok !== ctx.token) return;
       const el = e.target.closest(".cnItem");
-      if (!el || el.classList.contains("done")) return;
+      if (!el) {
+        poke(e);
+        return;
+      }
+      if (el.classList.contains("done")) return;
       e.preventDefault();
       A.unlock();
       // 톡톡 모드: 이미 고른 그림이 반대쪽에 있으면 바로 잇기
@@ -453,7 +465,7 @@ KP.game({
         if (tok !== ctx.token || !ctx._active) return;
       } else all.forEach((x, i) => ctx.after(i * 60, () => U.replay(x, "jump")));
       const big = ctx.round % 4 === 0;
-      const ok = await ctx.win({ big, msg: big ? "{부름} 짝꿍 박사!" : "모두 짝을 찾았어요!" });
+      const ok = await ctx.win({ big, msg: big ? "{부름} 짝꿍 박사!" : ["모두 짝을 찾았어요!", "참 잘했어요!", "멋져요!"][((ctx.prN = (ctx.prN || 0) + 1) - 1) % 3] });
       if (ok && tok === ctx.token) this.next(ctx);
     };
   },

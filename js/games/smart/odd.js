@@ -11,6 +11,7 @@ KP.game({
   cat: "smart",
   levels: 3,
   score: "⭐",
+  art: "clay", // 한 문제의 그림은 KP.clayCls 로 한 화풍 — 점토 그림이 없는 물건이 섞인 판은 그 판 전체가 옛 그림
   setup(ctx) {
     const U = KP.u;
     KP.css("odd", `
@@ -28,7 +29,17 @@ KP.game({
       @keyframes oddDance{0%,100%{transform:rotate(-13deg)}50%{transform:translateY(-9%) rotate(13deg)}}
       .oddLook{animation:wig .5s}
       .oddMag{position:absolute;font-size:.55em;right:-10px;bottom:-10px;animation:popIn .3s}
+      /* 점토 탁자(공용 clay-table): 벽·탁자·탁자 뒤 사자 → 보기는 도톰한 흰 점토 카드. 그림·칸 수·크기 규칙은 그대로 */
+      .tbOn .oddGrid{padding-top:calc(var(--hz) + 10px)}
+      .tbOn .oddBtn{position:relative;border-radius:30px;padding:clamp(7px,1.1vw,13px) clamp(9px,1.3vw,15px) clamp(13px,1.9vw,21px);background:url(assets/play-clay/table/card.webp) 0 0/100% 100% no-repeat;box-shadow:none;transition:transform .08s,opacity .2s}
+      .tbOn .oddBtn::before{content:"";position:absolute;z-index:-1;left:6%;right:-6%;bottom:-6%;height:22%;background:radial-gradient(closest-side,rgba(60,35,15,.5),rgba(60,35,15,.24) 60%,rgba(60,35,15,0))}
+      .tbOn .oddBtn.right{background-image:url(assets/play-clay/table/card-ok.webp)}
+      .tbOn .oddBtn:active{transform:translateY(3px) scale(.95,.92)}
+      @media (min-aspect-ratio:1/1) and (max-height:500px){.tbOn .oddGrid{padding-top:calc(var(--hz) + 2px);gap:8px 14px}}
+      /* 태블릿 가로: 벽만큼 낮아진 탁자에 9칸 3줄이 안 들어가 카드가 납작해지고 사자·아래 테두리와 겹쳤음 → 폰 가로처럼 5+4 두 줄 (4칸·6칸은 --cs 가 --cl 과 같아 그대로, 그림 크기도 그대로) */
+      @media (min-aspect-ratio:1/1) and (min-height:501px){.tbOn .oddGrid{grid-template-columns:repeat(var(--cs),auto)}}
     `);
+    ctx.tb = KP.clayTable(ctx, { skin: "count", who: "lion" });
     ctx.grid = U.el("div", "oddGrid");
     ctx.body.appendChild(ctx.grid);
     // 1단계: 서로 확 다른 것들
@@ -105,22 +116,31 @@ KP.game({
     ctx.grid.style.setProperty("--szp", { 4: "clamp(80px,34vw,160px)", 6: "clamp(70px,min(32vw,16vh),140px)", 9: "clamp(60px,min(22vw,14vh),110px)" }[n]);
     const ask = "하나만 달라요! 다른 걸 찾아요!";
     const nat = (...l) => (KP.voice._natUrls && l.find((t) => KP.voice._natUrls(t))) || l[0]; // 같은 뜻 중 자연 음성(이미 있는 조각)이 있는 문장
+    // 이 판의 두 그림이 모두 점토로 있으면 점토, 하나라도 없으면 둘 다 옛 그림.
+    // 점토 기린·코끼리·공룡은 앞을 보고 있어 좌우로 뒤집어도 차이가 안 보임 → '반대쪽 보기' 판은 옛 그림으로
+    const cls = mode === "flip" && ["🦒", "🐘", "🦖"].includes(same) ? "flat" : KP.clayCls([same, odd]);
+    ctx.tb.pose("wait");
     ctx.say("🔍 " + ask);
     const btns = ctx.choices(ctx.grid, list, {
       cls: "oddBtn",
-      render: (v) => KP.E(v.odd ? odd : same),
+      render: (v) => KP.E(v.odd ? odd : same, cls),
       right: (v) => v.odd,
       wrongMsg: () => nat("이건 똑같은 " + U.josa(sameName, "이에요/예요") + ". 다른 걸 찾아봐요!", "이건 똑같은 " + sameName + "! 다른 걸 찾아봐요!", "이건 똑같아요. 다른 걸 찾아봐요!"),
       onRight: async (v, b) => {
-        b.appendChild(U.el("span", "oddMag", KP.E("🔍")));
+        b.appendChild(U.el("span", "oddMag", KP.E("🔍", "flat")));
+        ctx.tb.pose("wow"); // 탁자 뒤 사자가 깜짝 + 폴짝
+        ctx.tb.hop();
         btns.forEach((x, i) => x !== b && ctx.after(i * 50, () => U.replay(x, "oddLook")));
         KP.audio.sfx("sparkle");
-        KP.voice.say(nat("찾았다! " + why, "찾았다! " + oddName + "!", "찾았다!"));
+        const said = KP.voice.say(nat("찾았다! " + why, "찾았다! " + oddName + "!", "찾았다!"));
         ctx.score.add();
         ctx.round++;
         await ctx.wait(1300);
         const big = ctx.round % 5 === 0;
-        const ok = await ctx.win({ big, msg: big ? "{부름} 눈이 반짝!" : "찾았다!", quiet: !big });
+        // 설명("…거꾸로예요!")을 다 들은 뒤 다음 문제 — 예전엔 다음 묻는 말에 잘렸음. 보통 판은 조용한 축하와 함께 기다려 판이 거의 길어지지 않음(길어도 3초)
+        const heard = Promise.race([said, ctx.wait(3000)]);
+        if (big) await heard; // 큰 축하는 칭찬 말이 나오므로 설명을 먼저 다 들음
+        const [ok] = await Promise.all([ctx.win({ big, msg: big ? "{부름} 눈이 반짝!" : "찾았다!", quiet: !big }), heard]);
         if (ok) self.next(ctx);
       },
     });
