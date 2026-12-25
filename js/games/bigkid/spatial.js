@@ -6,7 +6,10 @@
    말은 자연 음성 조각으로: "고양이를"+"상자"+"위에 올려 줘!", 맞으면 "고양이가 상자 위!", 틀리면 "거기는 상자 안!"
    손가락이 아니라 '보이는 친구 그림의 가운데'로 판정하고, 경계(상자 윗변 등)에서는 부탁한 자리로 봐 줌
    두 번 틀리면 맞는 자리에 친구가 흐리게 보임(보고 배우기)
-   놓인 자리를 넉넉하게 판정하고, 틀리면 "거기는 옆이에요" 하고 알려 준다. */
+   놓인 자리를 넉넉하게 판정하고, 틀리면 "거기는 옆이에요" 하고 알려 준다.
+   화면(2026-12-25): 점토 마당·방(놀이판 전체) 위에 상자·책상·침대. 소품은 뒷그림(back) → 친구 → 앞그림(front) 두 장이라 '안·아래'가 앞면에 가려 보임.
+   상자는 앞이 트이고 뚜껑이 있는 장난감 상자(위 = 뚜껑 위, 안 = 앞턱 뒤), 앞·뒤 판은 막힌 상자. 그림 assets/spatial (tools/out/newgames4/b2-shapes/bake-spatial.py, 1cqw = 12px).
+   놓이는 순간이 말마다 다름: 위 = 쿵 눌림, 안 = 쏙 숨었다 까꿍, 아래 = 엉금엉금, 옆 = 폴짝, 앞 = 다가옴, 뒤 = 숨었다 빼꼼 */
 "use strict";
 KP.game({
   id: "spatial",
@@ -16,78 +19,86 @@ KP.game({
   levels: 3,
   hardMiss: 3, // 한 판에 여러 번 답하므로 3번 틀려야 "힘든 판"
   score: "⭐",
+  art: "clay",
   setup(ctx) {
     const U = KP.u;
     KP.css("spatial", `
-      .spWrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 10px 10px;gap:6px}
+      .spWrap{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+      .spBg{position:absolute;inset:0;background-size:cover;background-position:50% 100%}
       .spBox0{flex:1;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
-      .spScene{width:min(100cqw,133cqh);aspect-ratio:4/3;container-type:size;position:relative;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);
-        background:linear-gradient(180deg,#bfe8ff 0,#e6f6ff 52%,#c9e9a5 52.2%,#a8d987 100%)}
-      @media (orientation:portrait){.spScene{width:min(100cqw,100cqh);aspect-ratio:1}}
-      .spScene.indoor{background:linear-gradient(180deg,#fff1d6 0,#ffe7c2 52%,#e9c49a 52.2%,#d9ad7c 100%)}
-      .spScene.indoor:before{content:"";position:absolute;left:8%;top:10%;width:18cqw;height:14cqw;border-radius:10px;background:linear-gradient(#bfe8ff,#e6f6ff);box-shadow:inset 0 0 0 1.2cqw #fff,0 4px 0 rgba(0,0,0,.08)}
-      .spSun{position:absolute;right:6%;top:6%;font-size:11cqw;line-height:1}
-      .spScene.beach{background:linear-gradient(180deg,#9fdcff 0,#d6f1ff 38%,#4fb3e8 38.2%,#7fcdf0 52%,#f6e3a6 52.2%,#eccf85 100%)}
-      .spShell{position:absolute;left:8%;bottom:6%;font-size:8cqw;line-height:1;transform:rotate(-14deg)}
-      .spScene.bedroom{background:linear-gradient(180deg,#e7dcff 0,#d9ccff 52%,#c99c78 52.2%,#b98a66 100%)}
-      .spScene.bedroom:before{content:"";position:absolute;left:8%;top:10%;width:18cqw;height:14cqw;border-radius:10px;background:linear-gradient(#2c3e7a,#4b5fa8);box-shadow:inset 0 0 0 1.2cqw #fff,0 4px 0 rgba(0,0,0,.08)}
-      .spMoon{position:absolute;left:13%;top:12.5%;font-size:8cqw;line-height:1;z-index:1}
-      /* 침대 */
-      .spBed{width:56cqw;height:24cqw}
-      .spBed .mat{position:absolute;left:0;right:0;top:0;height:6cqw;background:linear-gradient(#ffffff,#e9eef8);border-radius:2cqw 2cqw .6cqw .6cqw;z-index:3;box-shadow:0 .8cqw 0 rgba(0,0,0,.1)}
-      .spBed .blanket{position:absolute;left:30%;right:-.6cqw;top:1.2cqw;height:6.6cqw;background:repeating-linear-gradient(90deg,#7cc7ff 0 3cqw,#a5d8ff 3cqw 6cqw);border-radius:1.4cqw;z-index:4}
-      .spBed.b2 .blanket{background:repeating-linear-gradient(90deg,#ff9fbf 0 3cqw,#ffc2d6 3cqw 6cqw)}
-      .spBed .pillow{position:absolute;left:3cqw;top:-2.2cqw;width:12cqw;height:4.4cqw;background:#fff;border-radius:2.2cqw;box-shadow:inset 0 -.6cqw 0 rgba(0,0,0,.08);z-index:4}
-      .spBed .head{position:absolute;left:-2cqw;top:-9cqw;bottom:0;width:3.2cqw;background:linear-gradient(90deg,#b0743f,#93582a);border-radius:1.6cqw 1.6cqw .6cqw .6cqw;z-index:2}
-      .spBed .foot{position:absolute;right:-2cqw;top:-3cqw;bottom:0;width:3cqw;background:linear-gradient(90deg,#b0743f,#93582a);border-radius:1.4cqw 1.4cqw .6cqw .6cqw;z-index:5}
-      .spBed .leg{position:absolute;top:5cqw;bottom:0;width:2.6cqw;background:#93582a;z-index:3}
-      .spBed .leg.l{left:2.4cqw}.spBed .leg.r{right:2.4cqw}
-      .spBed .spPut.r-위{bottom:calc(100% - 1.6cqw);z-index:6}
-      .spBed .spPut.r-아래{font-size:16cqw}
-      .spTable .spPut.r-옆L{right:calc(100% + .5cqw)}.spTable .spPut.r-옆R{left:calc(100% + .5cqw)}
-      .spBed .spPut.r-옆L{right:calc(100% + 2.1cqw)}.spBed .spPut.r-옆R{left:calc(100% + 2.1cqw)}
-      .spCloud{position:absolute;left:10%;top:8%;font-size:12cqw;line-height:1;opacity:.95}
+      .spScene{width:min(100cqw,133cqh);aspect-ratio:4/3;container-type:size;position:relative}
+      @media (orientation:portrait){.spBox0{padding-top:7vh}.spScene{width:min(100cqw,100cqh);aspect-ratio:1}}
       .spProp{position:absolute;left:50%;bottom:19cqh;transform:translateX(-50%);z-index:2}
-      /* 상자 */
-      .spCrate{width:38cqw;height:19cqw}
-      .spCrate .back{position:absolute;left:0;right:0;top:-3.2cqw;height:3.4cqw;background:#a86a2c;border-radius:1cqw 1cqw 0 0;z-index:1}
-      .spCrate .front{position:absolute;inset:0;background:linear-gradient(180deg,#e8a65a,#d48a3c);border-radius:.6cqw .6cqw 1.2cqw 1.2cqw;z-index:3;box-shadow:inset 0 -1cqw 0 rgba(0,0,0,.12)}
-      .spCrate .front:after{content:"";position:absolute;left:44%;width:12%;top:0;bottom:0;background:rgba(255,255,255,.22)}
-      .spCrate .flap{position:absolute;top:-1.2cqw;width:11cqw;height:3cqw;background:#f0b46c;z-index:4;border-radius:.6cqw}
-      .spCrate .flap.l{left:-6.5cqw;transform:rotate(-24deg)}.spCrate .flap.r{right:-6.5cqw;transform:rotate(24deg)}
-      .spCrate.c2 .front{background:linear-gradient(180deg,#7cc7ff,#4aa6ee)}.spCrate.c2 .back{background:#2f74b5}.spCrate.c2 .flap{background:#a5d8ff}
-      .spCrate.c3 .front{background:linear-gradient(180deg,#ff9fbf,#f2709c)}.spCrate.c3 .back{background:#b8436b}.spCrate.c3 .flap{background:#ffc2d6}
-      /* 책상 */
-      .spTable{width:54cqw;height:28cqw}
-      .spTable .top{position:absolute;left:-1cqw;right:-1cqw;top:0;height:3.2cqw;background:linear-gradient(#c98a4f,#a96a33);border-radius:1cqw;z-index:3;box-shadow:0 .8cqw 0 rgba(0,0,0,.12)}
-      .spTable .leg{position:absolute;top:2cqw;bottom:0;width:3cqw;background:#9a5f2c;border-radius:0 0 .8cqw .8cqw;z-index:3}
-      .spTable .leg.l{left:2cqw}.spTable .leg.r{right:2cqw}
-      .spTable .leg.bl,.spTable .leg.br{z-index:0;top:1cqw;bottom:2.2cqw;background:#7e4c22}
-      .spTable .leg.bl{left:6cqw}.spTable .leg.br{right:6cqw}
-      .spShadow{position:absolute;left:4%;right:4%;bottom:-1.4cqw;height:2.8cqw;border-radius:50%;background:rgba(60,80,40,.22);z-index:0}
-      /* 캐릭터 */
-      .spChar{font-size:clamp(84px,12vw,124px);line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.14))}
-      .spTray{flex:0 0 auto;display:flex;justify-content:center;align-items:center;min-height:clamp(100px,14vw,140px)}
-      .spPut{position:absolute;font-size:20cqw;line-height:1;animation:spPut .4s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
-      @keyframes spPut{from{transform:translate(var(--tx,-50%),12%) scale(.7)}}
-      .spPut{--tx:-50%;transform:translateX(var(--tx))}
-      .spPut.r-위{left:50%;bottom:100%;z-index:5}
-      .spCrate .spPut.r-위{bottom:calc(100% - 1.4cqw)}
-      .spPut.r-안{left:50%;bottom:8cqw;z-index:2}
-      .spPut.r-아래{left:50%;bottom:-.4cqw;z-index:1}
-      .spPut.r-옆L{left:auto;right:calc(100% + 4cqw);bottom:-.6cqw;--tx:0%}
-      .spPut.r-옆R{left:calc(100% + 4cqw);bottom:-.6cqw;--tx:0%}
-      .spPut.r-앞{left:50%;bottom:-10cqw;z-index:6;font-size:21cqw}
-      .spPut.r-뒤{left:64%;bottom:13cqw;z-index:0;font-size:18cqw}
-      .spPut.ghost{opacity:.45;animation:spGhost 1.2s ease-in-out infinite}
-      @keyframes spGhost{50%{opacity:.75}}
-      .spGlow{position:absolute;inset:-2cqw;border-radius:3cqw;box-shadow:0 0 0 1cqw rgba(255,213,74,.9),0 0 5cqw 2cqw rgba(255,213,74,.7);animation:spGlow 1s ease-in-out 2;pointer-events:none;z-index:7;opacity:0}
+      .spProp>img{position:absolute;pointer-events:none;max-width:none}
+      .spProp>.bk{z-index:1}.spProp>.ft{z-index:3}
+      .spShadow{position:absolute;left:-3%;right:-9%;bottom:-2.6cqw;height:7cqw;border-radius:50%;background:radial-gradient(closest-side,rgba(60,35,15,.5),rgba(60,35,15,.28) 60%,rgba(60,35,15,0));z-index:0}
+      .spCrate{width:38cqw;height:26cqw}.spCrate>img{left:-3cqw;top:-5cqw;width:44cqw}
+      .spTable{width:54cqw;height:28cqw}.spTable>img{left:-4cqw;top:-5cqw;width:62cqw}
+      .spBed{width:56cqw;height:24cqw}.spBed>img{left:-5cqw;top:-12cqw;width:66cqw}
+      .spProp.sag>.ft{animation:spSag .4s .16s ease-out}
+      @keyframes spSag{35%{transform:translateY(2%) scale(1.02,.96)}70%{transform:scale(.99,1.02)}}
+      .spProp.wob>.ft,.spProp.wob>.bk{animation:spWob .5s .18s}
+      @keyframes spWob{20%{transform:rotate(-2.2deg)}45%{transform:rotate(2deg)}70%{transform:rotate(-1.2deg)}}
+      .spProp.leap{animation:spLeap .62s ease-out}
+      @keyframes spLeap{0%{transform:translateX(-50%)}16%{transform:translateX(-50%) scale(1.05,.88)}50%{transform:translateX(-50%) translateY(-7cqw) rotate(2deg)}78%{transform:translateX(-50%) scale(1.05,.9)}100%{transform:translateX(-50%)}}
+      /* 친구 */
+      .spA{display:block;position:relative;width:1em;height:1em}
+      .spA img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+      .spA img+img{opacity:0}.spA.joy img:not(:only-child){opacity:0}.spA.joy img+img:not(:only-child){opacity:1}
+      .spChar,.spPut{line-height:1}
+      .spChar::before,.spPut::before{content:"";position:absolute;left:6%;right:-6%;bottom:-6%;height:20%;background:radial-gradient(closest-side,rgba(60,35,15,.45),rgba(60,35,15,.22) 60%,rgba(60,35,15,0))}
+      .spChar{font-size:clamp(96px,15vh,150px)}
+      .spChar.dragging{filter:none}.spChar.dragging::before{transform:translate(8%,40%) scale(.8);opacity:.6}
+      .spChar .spA{transform-origin:50% 100%;animation:spBr 3.4s ease-in-out infinite}
+      .spChar.dragging .spA{animation:spGrab .16s}
+      @keyframes spGrab{45%{transform:scale(1.12,.86)}}
+      @keyframes spBr{50%{transform:scale(1.012,1.025)}}
+      .spTray{position:relative;flex:0 0 auto;display:flex;justify-content:center;align-items:center;min-height:clamp(120px,19vh,180px)}
+      .spPut{position:absolute;font-size:20cqw;pointer-events:none;transform:translateX(var(--tx));--tx:-50%}
+      .spPut .spA{transform-origin:50% 100%;animation:var(--in,spHop) .55s ease-out,spBr 3.4s .6s ease-in-out infinite}
+      .spPut.r-위{left:50%;bottom:calc(100% + 1.2cqw);z-index:5;--in:spDrop}
+      .spBed .spPut.r-위{left:56%;bottom:calc(100% - .4cqw)}
+      .spPut.r-안{left:50%;bottom:1.8cqw;font-size:18cqw;z-index:2;--in:spInto}
+      .spPut.r-아래{left:50%;bottom:-.2cqw;z-index:2;--in:spCrawl}
+      .spBed .spPut.r-아래{font-size:15cqw}
+      .spPut.r-옆L{right:calc(100% + 1.6cqw);bottom:-1cqw;--tx:0%}
+      .spPut.r-옆R{left:calc(100% + 1.6cqw);bottom:-1cqw;--tx:0%}
+      .spBed .spPut.r-옆L{right:calc(100% + 2.8cqw);font-size:18cqw}.spBed .spPut.r-옆R{left:calc(100% + 2.8cqw);font-size:18cqw}
+      .spPut.r-앞{left:46%;bottom:-10cqw;z-index:6;font-size:21cqw;--in:spNear}
+      .spPut.r-뒤{left:62%;bottom:20.6cqw;z-index:0;--in:spPeek}
+      .spPut.r-뒤::before,.spPut.ghost::before{display:none}
+      @keyframes spDrop{0%{transform:translateY(-34%)}38%{transform:scale(1.2,.72)}62%{transform:translateY(-10%) scale(.94,1.1)}82%{transform:scale(1.06,.93)}}
+      @keyframes spInto{0%{transform:translateY(-16%) scale(.92,1.08)}40%{transform:translateY(62%) scale(1.1,.8)}58%{transform:translateY(62%)}82%{transform:translateY(-5%) scale(.95,1.07)}}
+      @keyframes spCrawl{0%{transform:translateX(24%) scale(1.12,.7)}30%{transform:translateX(16%) scale(1.02,.78)}55%{transform:translateX(8%) scale(1.12,.7)}80%{transform:scale(.97,1.05)}}
+      @keyframes spHop{0%{transform:translateY(-14%)}35%{transform:scale(1.14,.82)}62%{transform:translateY(-12%) scale(.95,1.08)}85%{transform:scale(1.05,.94)}}
+      @keyframes spNear{0%{transform:scale(.8)}50%{transform:scale(1.12)}80%{transform:scale(.97,1.03)}}
+      @keyframes spPeek{0%{transform:translateY(50%)}45%{transform:translateY(50%)}78%{transform:translateY(-7%) rotate(5deg)}}
+      .spPut.again .spA{animation:spHop .5s ease-out}
+      .spPut.ghost{opacity:.45;animation:spGhost 1.2s ease-in-out infinite}.spPut.ghost .spA{animation:none}
+      @keyframes spGhost{50%{opacity:.8}}
+      .spGlow{position:absolute;inset:-14cqw -16cqw -8cqw;border-radius:50%;background:radial-gradient(closest-side,rgba(255,232,130,.95),rgba(255,220,100,.55) 55%,rgba(255,220,100,0));animation:spGlow 1s ease-in-out 2;pointer-events:none;z-index:-1;opacity:0}
       @keyframes spGlow{50%{opacity:1}}
-      /* 폰 가로(높이 500 미만): 장면 | 친구 쟁반 을 옆으로 — 위아래로 쌓으면 장면이 작아짐 */
-      @media (orientation:landscape) and (max-height:499px){.spWrap{flex-direction:row;padding:0 10px 8px;gap:10px}.spTray{min-height:0;min-width:clamp(120px,18vw,170px);background:rgba(255,255,255,.45);border-radius:26px}.spChar{font-size:clamp(84px,24vh,112px)}}
+      /* 세로 화면(폰): 상자와 친구를 1.2배로 — 양옆 '옆' 자리까지 장면 너비 93% 안. 책상·침대는 이미 너비를 다 씀 */
+      @media (orientation:portrait){.spCrate{width:45.6cqw;height:31.2cqw}.spCrate>img{left:-3.6cqw;top:-6cqw;width:52.8cqw}
+        .spCrate .spPut{font-size:22cqw}.spCrate .spPut.r-안{font-size:21cqw;bottom:2.2cqw}.spCrate .spPut.r-뒤{bottom:24.7cqw}}
+      /* 거북이 그림은 아래에 빈 곳이 있어 떠 보임 → 그만큼 내림 */
+      .spA img[data-clay="turtle"]{transform:translateY(15%)}
+      /* 가로 화면: 장면 | 친구 를 옆으로 — 위아래로 쌓으면 장면이 작아짐 */
+      @media (orientation:landscape){.spWrap{flex-direction:row;padding-left:2vw}.spTray{min-height:0;width:clamp(130px,20vw,270px);align-items:flex-end;padding-bottom:13vh}.spChar{font-size:clamp(90px,23vh,176px)}}
+      @media (prefers-reduced-motion:reduce){.spChar .spA{animation:none}.spPut .spA{animation:var(--in,spHop) .55s ease-out}}
     `);
-    // (판다는 "판다를" 자연 음성이 없어서 오리로)
-    ctx.CHARS = [["🐱", "고양이"], ["🐶", "강아지"], ["🐰", "토끼"], ["🐥", "병아리"], ["🦆", "오리"], ["🧸", "곰 인형"], ["⚽", "공"], ["🐸", "개구리"]];
+    // (판다는 "판다를" 자연 음성이 없어서 오리로. 개구리는 점토 그림이 얼굴뿐이라 몸이 있는 거북이로 — "거북이를·거북이가" 자연 음성 있음, 2026-12-25)
+    ctx.CHARS = [["🐱", "고양이"], ["🐶", "강아지"], ["🐰", "토끼"], ["🐥", "병아리"], ["🦆", "오리"], ["🧸", "곰 인형"], ["⚽", "공"], ["🐢", "거북이"]];
+    // 앉은 인형 그림이 있는 친구는 그것으로(웃는 얼굴 포함), 나머지는 공용 점토 소품
+    const DOLL = { "🐱": "cat", "🐶": "dog", "🐰": "rabbit" };
+    ctx.spr = (em) => '<span class="spA">' + (DOLL[em] ? '<img alt="" draggable="false" src="assets/blocks/f-' + DOLL[em] + '.webp"><img alt="" draggable="false" src="assets/blocks/f-' + DOLL[em] + '-wow.webp">' : KP.E(em)) + "</span>";
+    // 그림을 미리 풀어 둠 (놓는 순간·다음 판에서 깜빡이지 않게)
+    ctx.pre = (src) => {
+      const im = new Image();
+      im.src = src;
+      return im.decode ? im.decode().catch(() => {}) : null;
+    };
+    ctx.spKeep = Object.values(DOLL).flatMap((n) => ["", "-wow"].map((k) => ctx.pre("assets/blocks/f-" + n + k + ".webp")));
     // 관계 → 말
     ctx.REL = {
       위: { ask: (x, p) => U.josa(x, "을/를") + " " + p + " 위에 올려 줘!", got: "위" },
@@ -102,7 +113,8 @@ KP.game({
     ctx.scene = U.el("div", "spScene");
     ctx.box0.appendChild(ctx.scene);
     ctx.tray = U.el("div", "spTray");
-    ctx.wrap.append(ctx.box0, ctx.tray);
+    ctx.bg = U.el("div", "spBg");
+    ctx.wrap.append(ctx.bg, ctx.box0, ctx.tray);
     ctx.body.appendChild(ctx.wrap);
     ctx.round = 0;
     ctx.token = 0;
@@ -136,27 +148,27 @@ KP.game({
     const pName = kind === "table" ? "책상" : kind === "bed" ? "침대" : "상자";
     const flat = kind === "table" || kind === "bed";
 
-    // 장면 (배경도 판마다 조금씩: 마당·바닷가 / 방·침실)
+    // 장면 (상자는 마당 세 곳을 돌아가며, 책상은 놀이방, 침대는 침실)
     const sc = ctx.scene;
     sc.innerHTML = "";
-    const bg = kind === "table" ? "indoor" : kind === "bed" ? "bedroom" : U.pick(["", "beach"]);
-    sc.className = "spScene item" + (bg ? " " + bg : "");
-    if (bg === "") sc.append(U.el("div", "spSun", KP.E("☀️")), U.el("div", "spCloud", KP.E("☁️")));
-    else if (bg === "beach") sc.append(U.el("div", "spSun", KP.E("☀️")), U.el("div", "spShell", KP.E("🐚")));
-    else if (bg === "bedroom") sc.append(U.el("div", "spMoon", KP.E("🌙")));
+    sc.className = "spScene item";
+    const D = "assets/spatial/";
+    ctx.yard = ((ctx.yard == null ? U.rand(3) : ctx.yard) + 1) % 3;
+    const bg = kind === "table" ? D + "room.webp" : kind === "bed" ? D + "bedroom.webp" : ["assets/zoo-bg/bg-E-camp.jpg", "assets/fruit/bg.webp", "assets/roulette/bg-l.webp"][ctx.yard];
+    ctx.bg.style.backgroundImage = "url(" + bg + ")";
+    const pics = (b, f) => '<div class="spShadow"></div><img class="bk" alt="" draggable="false" src="' + D + b + '.webp"><img class="ft" alt="" draggable="false" src="' + D + f + '.webp">';
     let prop;
-    if (kind === "table") {
-      prop = U.el("div", "spProp spTable", '<div class="spShadow"></div><div class="leg bl"></div><div class="leg br"></div><div class="top"></div><div class="leg l"></div><div class="leg r"></div>');
-    } else if (kind === "bed") {
-      prop = U.el("div", "spProp spBed " + U.pick(["", "b2"]), '<div class="spShadow"></div><div class="head"></div><div class="foot"></div><div class="mat"></div><div class="blanket"></div><div class="pillow"></div><div class="leg l"></div><div class="leg r"></div>');
-    } else {
-      prop = U.el("div", "spProp spCrate " + U.pick(["", "c2", "c3"]), '<div class="spShadow"></div><div class="back"></div><div class="front"></div><div class="flap l"></div><div class="flap r"></div>');
+    if (kind === "table") prop = U.el("div", "spProp spTable", pics("table-back", "table-front"));
+    else if (kind === "bed") prop = U.el("div", "spProp spBed", pics("bed-back", "bed-" + U.pick(["blue", "pink"])));
+    else {
+      const c = U.pick(["wood", "blue", "pink"]);
+      prop = U.el("div", "spProp spCrate", pics("crate-" + c + "-back", "crate-" + c + (kind === "crateFB" ? "-closed" : "-front")));
     }
     sc.appendChild(prop);
 
     /* 놓은 자리 판정 (화면 좌표) — 소품 모양 기준, 넉넉하게 */
     const classify = (x, y, want) => {
-      const P = (flat ? prop : prop.querySelector(".front")).getBoundingClientRect();
+      const P = prop.getBoundingClientRect();
       const S = sc.getBoundingClientRect();
       const c = S.width * 0.2; // 캐릭터 크기
       const inX = x >= P.left - c * 0.35 && x <= P.right + c * 0.35;
@@ -191,7 +203,7 @@ KP.game({
       const rel = tasks[k];
       const [cem, cname] = chars[k];
       ctx.tray.innerHTML = "";
-      const ch = U.el("div", "spChar item", KP.E(cem));
+      const ch = U.el("div", "spChar item", ctx.spr(cem));
       ctx.tray.appendChild(ch);
       const ask = ctx.REL[rel].ask(cname, pName);
       ctx.spCur = { rel, kind, k, n: tasks.length }; // 점검용(지금 할 일)
@@ -228,7 +240,7 @@ KP.game({
           } else {
             d.home();
             if (r.rel && ++missN === 2) {
-              const gh = U.el("div", "spPut ghost r-" + (rel === "옆" ? "옆R" : rel), KP.E(cem));
+              const gh = U.el("div", "spPut ghost r-" + (rel === "옆" ? "옆R" : rel), ctx.spr(cem));
               prop.appendChild(gh);
             }
             // "거기는 상자 안이에요!" 에 자연 음성이 없으면 "거기는 상자 안!" (조각마다 자연 음성) + 다시 질문
@@ -247,7 +259,7 @@ KP.game({
       ctx.hint(() => ch, ask, {
         dest: () => {
           ctx._hinted = true;
-          const f = (flat ? prop : prop.querySelector(".front")).getBoundingClientRect();
+          const f = prop.getBoundingClientRect();
           const cx = f.left + f.width / 2,
             q = (v) => f.top + f.height * v;
           return { 위: { x: cx, y: q(-0.3) }, 안: { x: cx, y: q(0.55) }, 아래: { x: cx, y: q(0.65) }, 옆: { x: f.right + f.width * 0.25, y: q(0.5) }, 앞: { x: cx, y: q(1.15) }, 뒤: { x: cx, y: q(-0.05) } }[rel];
@@ -262,8 +274,17 @@ KP.game({
       ch.style.transition = "";
       ch.style.transform = "";
       ch.style.visibility = "hidden";
-      const p = U.el("div", "spPut r-" + where, KP.E(cem));
+      const p = U.el("div", "spPut r-" + where, ctx.spr(cem));
       prop.appendChild(p);
+      const face = p.firstChild;
+      ctx.after(rel === "안" || rel === "뒤" ? 330 : 120, () => face.classList.add("joy"));
+      ctx.after(1700, () => face.classList.remove("joy"));
+      prop.classList.remove("sag", "wob");
+      if (rel === "위") U.replay(prop, "sag");
+      if (rel === "안" || rel === "뒤") {
+        U.replay(prop, "wob");
+        ctx.after(300, () => A.sfx("pop")); // 까꿍
+      }
       prop.querySelectorAll(".spGlow,.ghost").forEach((g) => g.remove());
       prop.appendChild(U.el("div", "spGlow"));
       A.sfx(rel === "안" ? "drop" : "snap");
@@ -277,6 +298,8 @@ KP.game({
       await Promise.all([ctx.wait(1900), Promise.race([talk, ctx.wait(5000)])]); // 말이 끝난 뒤 다음 친구·축하
       if (tok !== ctx.token) return;
       if (k + 1 < tasks.length) return step(k + 1);
+      await this.cheer(ctx, prop);
+      if (tok !== ctx.token) return;
       ctx.score.add();
       ctx.round++;
       const big = ctx.round % 4 === 0;
@@ -284,5 +307,37 @@ KP.game({
       if (ok && tok === ctx.token) this.next(ctx);
     };
     step(0);
+  },  /** 다 놓은 뒤: 친구들이 차례로 폴짝(0.55초). 첫 판과 3판에 한 번은 상자·책상까지 덩달아 껑충 (누르면 건너뜀) */
+  cheer(ctx, prop) {
+    const U = KP.u,
+      A = KP.audio,
+      long = ctx.round === 0 || (ctx.round + 1) % 3 === 0,
+      ps = U.$$(".spPut", prop),
+      ts = [];
+    ps.forEach((p, k) =>
+      ts.push(
+        ctx.after(k * 90, () => {
+          p.firstChild.classList.add("joy");
+          U.replay(p, "again");
+          A.note(A.SCALE[Math.min(k * 2 + 1, A.SCALE.length - 1)], { inst: "marimba", dur: 0.25, vol: 0.2 });
+        })
+      )
+    );
+    if (!long) return ctx.wait(550);
+    ts.push(
+      ctx.after(640, () => {
+        U.replay(prop, "leap");
+        A.sfx("boing");
+      }),
+      ctx.after(1160, () => A.sfx("drop"))
+    );
+    return new Promise((res) => {
+      const end = () => {
+        ctx.wrap.removeEventListener("pointerdown", end);
+        ts.forEach(ctx.cancel);
+        res();
+      };
+      ts.push(ctx.after(350, () => ctx.wrap.addEventListener("pointerdown", end)), ctx.after(1450, end));
+    });
   },
 });

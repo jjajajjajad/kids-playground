@@ -224,8 +224,7 @@
         if (!need) return KP.earn.open();
         KP.voice.say("공부 놀이에서 별을 모으면 문이 열려요!");
         if (KP.current()) KP.home();
-        KP.settings.set({ lastCat: (KP.CATS.find((c) => !st.lockCats.includes(c.id)) || {}).id || st.lastCat });
-        KP.renderHome();
+        KP.goCat((KP.CATS.find((c) => !st.lockCats.includes(c.id)) || {}).id || st.lastCat); // 별을 모을 수 있는 집 안으로
       });
       box.appendChild(go);
     }
@@ -403,8 +402,7 @@
       KP.audio.sfx("open");
       ov.remove();
       const st = KP.settings.get();
-      KP.settings.set({ lastCat: (KP.CATS.find((c) => !st.lockCats.includes(c.id)) || {}).id || st.lastCat });
-      KP.renderHome();
+      KP.goCat((KP.CATS.find((c) => !st.lockCats.includes(c.id)) || {}).id || st.lastCat);
     });
     document.body.appendChild(ov);
     KP.audio.sfx("back");
@@ -445,203 +443,7 @@
   /* ---------------- 홈 ---------------- */
   const home = U.el("section", "screen on");
   home.id = "home";
-  KP.buildHome = function () {
-    home.innerHTML = "";
-    const top = U.el("header", "homeTop");
-    const brand = U.el("div", "brand");
-    const mascot = U.el("button", "homeMascot", KP.Ef(KP.MASCOT, "", true));
-    mascot.setAttribute("aria-label", "곰돌이");
-    brand.append(U.el("h1", "", "아이 놀이터"));
-    const acts = U.el("div", "homeActs");
-    const bKey = U.btn("", "act keyBtn");
-    bKey.addEventListener("click", () => {
-      KP.audio.unlock();
-      const E = KP.earn;
-      if (gate.unlocked()) return KP.voice.say("문이 열려 있어요! 신나게 놀아요!");
-      if (E.capDone()) return KP.voice.say("오늘은 문을 다 열었어요. 내일 또 열어요!");
-      if (E.full()) return E.open();
-      KP.audio.sfx("tap");
-      const st = KP.settings.get();
-      KP.voice.say("공부 놀이에서 별을 모으면 문이 열려요!");
-      KP.settings.set({ lastCat: (KP.CATS.find((c) => !st.lockCats.includes(c.id)) || {}).id || st.lastCat });
-      KP.renderHome();
-    });
-    const bSt = U.btn(KP.art("stickers", "📒") + "<b>0</b>", "act stickerBtn");
-    const bGal = U.btn(KP.art("gallery", "🖼️"), "act galBtn");
-    const bMusic = U.btn(KP.art("TOP-music", "🎵"), "act musicBtn");
-    const bSet = U.btn(KP.Ef("⚙️", "", true), "act setBtn");
-    acts.append(bKey, bSt, bGal, bMusic, bSet); // 전체 화면(📺)은 아이가 잘못 눌러 풀지 않게 설정 화면으로 옮김
-    top.append(brand, acts);
-
-    const tabs = U.el("nav", "tabs");
-    tabs.appendChild(mascot);
-    const grid = U.el("div", "grid");
-    home.append(tabs, top, grid);
-
-    mascot.addEventListener("click", () => {
-      U.replay(mascot, "jump");
-      KP.audio.sfx("boing");
-      KP.voice.say(U.pick(["안녕! 오늘은 뭐 하고 놀까?", "같이 놀자!", "{부름} 반가워!", "무슨 놀이를 할까?"]));
-    });
-    bSt.addEventListener("click", () => {
-      KP.audio.sfx("open");
-      KP.open("stickers");
-    });
-    bGal.addEventListener("click", () => {
-      KP.audio.sfx("open");
-      KP.open("gallery");
-    });
-    bMusic.addEventListener("click", () => {
-      KP.audio.unlock();
-      const on = !KP.settings.get().bgm;
-      KP.settings.set({ bgm: on });
-      on ? KP.audio.bgm.start() : KP.audio.bgm.stop();
-      KP.renderHome();
-    });
-    KP.hold(
-      bSet,
-      2000,
-      // 시간 제한이 켜져 있으면 아이가 끄지 못하게 날짜 확인을 한 번 더
-      () => KP.gate.adult(() => KP.openSettings()), // 늘 오늘 날짜로 한 번 더 확인 (아이가 잠금을 끄지 못하게)
-      () => KP.toast("어른용 버튼이에요")
-    );
-
-    KP.CATS.forEach((c) => {
-      // 이름(음성으로도 읽음) + 좁은 화면용 짧은 이름(폰에서 잘리지 않게)
-      const t = U.btn(KP.art("TAB-" + c.id, c.icon) + '<span class="tFull">' + c.name + '</span><span class="tShort">' + (c.short || c.name) + "</span>", "tab");
-      t.dataset.cat = c.id;
-      t.style.setProperty("--cat", c.color);
-      t.style.setProperty("--tsoft", c.soft);
-      t.addEventListener("click", () => {
-        if (gate.locked(c.id)) {
-          KP.audio.sfx("tap");
-          return gate.ask(() => {
-            KP.settings.set({ lastCat: c.id });
-            KP.renderHome();
-          });
-        }
-        KP.audio.sfx("select");
-        KP.voice.say(c.name);
-        KP.settings.set({ lastCat: c.id });
-        KP.renderHome();
-        grid.scrollTop = 0;
-      });
-      tabs.appendChild(t);
-    });
-    // 아이 이름을 바꾸면 탭 이름도 ("동훈이 도전")
-    KP.settings.on(() =>
-      U.$$(".tab", tabs).forEach((t) => {
-        const c = KP.CATS.find((x) => x.id === t.dataset.cat);
-        const sp = t.querySelector(".tFull");
-        if (c && sp && sp.textContent !== c.name) sp.textContent = c.name;
-      })
-    );
-  };
-  /** 오늘의 도전: 날짜와 카테고리로 정해지는 하루 한 놀이 */
-  KP.heroOf = function (cat) {
-    const s = KP.settings.get();
-    const ids = KP.ORDER.filter((id) => KP.GAMES[id].cat === cat && !s.hidden[id]);
-    if (ids.length < 2) return null;
-    const key = today() + cat;
-    let hsh = 0;
-    for (let k = 0; k < key.length; k++) hsh = (hsh * 31 + key.charCodeAt(k)) >>> 0;
-    return ids[hsh % ids.length];
-  };
-  KP.renderHome = function () {
-    const s = KP.settings.get();
-    let cat = KP.CATS.find((c) => c.id === s.lastCat) ? s.lastCat : KP.CATS[0].id;
-    // 잠긴 카테고리면 열린 카테고리(공부 놀이 우선)로 보여 줌
-    if (gate.locked(cat)) cat = (KP.CATS.find((c) => c.id === "study" && !gate.locked(c.id)) || KP.CATS.find((c) => !gate.locked(c.id)) || { id: cat }).id;
-    U.$$(".tab", home).forEach((t) => {
-      t.classList.toggle("sel", t.dataset.cat === cat);
-      t.classList.toggle("locked", gate.locked(t.dataset.cat));
-    });
-    const grid = U.$(".grid", home);
-    const c = KP.CATS.find((x) => x.id === cat);
-    grid.style.setProperty("--cat", c.color);
-    grid.style.setProperty("--soft", c.soft);
-    grid.innerHTML = "";
-    const ids = KP.ORDER.filter((id) => KP.GAMES[id].cat === cat && !s.hidden[id]);
-    // 오늘의 도전: 날짜와 카테고리로 정해지는 하루 한 놀이 (하루 동안은 그대로)
-    const hero = KP.heroOf(cat);
-    if (hero && ids.includes(hero)) {
-      ids.splice(ids.indexOf(hero), 1);
-      ids.unshift(hero);
-    }
-    const ROT = [1.5, -1, 2, -2, 1, -1.5, -1, 2, -0.5, 1.2, -1.8, 0.6];
-    const lastId = KP.store.get("lastGame", "");
-    const card1 = (id, i) => {
-      const g = KP.GAMES[id];
-      const isHero = id === hero;
-      const card = U.btn(
-        isHero
-          ? '<span class="hTag">오늘의 도전</span><span class="cIco">' + (KP.ICON_ART && KP.ICON_ART.includes(id) ? KP.art(id, g.icon) : KP.Ef(g.icon)) + '</span><span class="cName">' + g.name + '</span><span class="hGo">시작!</span>'
-          : '<span class="cIco">' + KP.art(id, g.icon) + '</span><span class="cName">' + g.name + "</span>",
-        "card" + (isHero ? " hero" : "")
-      );
-      card.style.setProperty("--i", i);
-      card.style.setProperty("--rot", (isHero ? -1.5 : ROT[i % ROT.length]) + "deg");
-      if (g.badge) card.appendChild(U.el("span", "cBadge", g.badge));
-      // 방금 한 놀이: 테두리가 은은하게 반짝 (자리는 그대로 — 아이가 다시 찾기 쉽게)
-      if (id === lastId && !isHero) card.classList.add("last");
-      const lv = KP.level.get(id);
-      if (g.levels > 1 && lv.lvl > 1) card.appendChild(U.el("span", "cLv", KP.Ef("🏅", "", true) + Math.min(lv.lvl, g.levels)));
-      card.addEventListener("click", () => {
-        if (card.dataset.busy) return; // 연타 시 두 번 열리지 않게
-        card.dataset.busy = "1";
-        setTimeout(() => delete card.dataset.busy, 1000); // 잠금판을 닫고 돌아와도 다시 누를 수 있게
-        KP.audio.sfx("open");
-        KP.voice.hold(isHero ? "오늘의 도전! " + g.name : g.name); // 이름을 끝까지 읽고 놀이 안내가 이어짐
-        U.replay(card, "press");
-        setTimeout(() => KP.open(id), 140);
-      });
-      grid.appendChild(card);
-    };
-    // 칸 나누기(공부 탭: 숫자·한글·영어): 오늘의 도전 띠 → 칸마다 제목 띠 + 놀이
-    const subs = KP.SUBS && KP.SUBS[cat];
-    grid.classList.toggle("secs", !!subs);
-    if (subs) {
-      let n = 0;
-      if (hero && ids[0] === hero) card1(ids.shift(), n++);
-      const rest = ids.slice();
-      subs
-        .map((sb) => [sb, sb.games.filter((g) => rest.includes(g) || g === hero)])
-        .concat([[{ id: "etc", name: "그 밖에", icon: "✏️", color: "#d9e6f5" }, rest.filter((g) => !subs.some((sb) => sb.games.includes(g)))]])
-        .forEach(([sb, list]) => {
-          if (!list.length) return;
-          const h = U.btn('<span class="sIco">' + (sb.txt ? "<b>" + sb.txt + "</b>" : KP.Ef(sb.icon, "", true)) + '</span><span class="sName">' + sb.name + "</span>", "secHead");
-          h.style.setProperty("--sec", sb.color);
-          h.dataset.sub = sb.id;
-          h.addEventListener("click", () => KP.voice.say(sb.name)); // 제목을 누르면 읽어 줌
-          grid.appendChild(h);
-          list.forEach((id) => {
-            if (id === hero) {
-              // 오늘의 도전은 맨 위에 있음 — 제자리에는 작은 카드로 한 번 더 (어디 있는지 알게)
-              const g = KP.GAMES[id];
-              const c = U.btn('<span class="cIco">' + KP.art(id, g.icon) + '</span><span class="cName">' + g.name + "</span>", "card");
-              c.style.setProperty("--i", n);
-              c.style.setProperty("--rot", ROT[n++ % ROT.length] + "deg");
-              c.dataset.sec = sb.id;
-              c.addEventListener("click", () => {
-                if (c.dataset.busy) return; // 연타 시 두 번 열리지 않게 (위 카드와 같음)
-                c.dataset.busy = "1";
-                setTimeout(() => delete c.dataset.busy, 1000);
-                KP.audio.sfx("open");
-                KP.voice.hold(g.name);
-                U.replay(c, "press");
-                setTimeout(() => KP.open(id), 140);
-              });
-              grid.appendChild(c);
-            } else card1(id, n++);
-            grid.lastChild.dataset.sec = sb.id;
-          });
-        });
-    } else ids.forEach(card1);
-    U.$(".stickerBtn b", home).textContent = KP.stickers.count();
-    KP.earn && KP.earn.render();
-    KP.storage._mark(); // 저장 공간 문제가 있으면 톱니바퀴에 점
-    U.$(".musicBtn", home).classList.toggle("off", !s.bgm);
-  };
+  // 홈의 그리기(마을·집 안)는 village.js — 여기서는 화면 틀만 만들어 둠
   KP.homeEl = home;
 
   /* ---------------- 알림 토스트 ---------------- */
@@ -677,6 +479,7 @@
     until: sessUntil,
     start(min) {
       KP.store.set("session:until", Date.now() + min * 60000);
+      KP.store.set("session:len", min * 60); // 홈의 남은 시간 막대용
       warned = { 5: 0, 1: 0 };
       tick();
     },
@@ -794,6 +597,7 @@
     if (left <= 0) {
       pill.classList.toggle("show", bedWait);
       if (bedWait) pill.innerHTML = KP.Ef("⏳") + " 마지막 판";
+      pill._h = "";
       showBedtime(why);
       return;
     }
@@ -803,9 +607,21 @@
     if (pill.parentNode !== at) at.appendChild(pill);
     const m = Math.ceil(left / 60);
     // 홈에서는 늘 보이고, 놀이 중에는 마지막 5분만 보임
+    const shown = pill.classList.contains("show");
     pill.classList.toggle("show", !bed && (!inGame || left <= 300));
+    if (!inGame && shown !== pill.classList.contains("show") && KP.relayoutHome) KP.relayoutHome(); // 알약이 생기면 폰에서 위쪽 띠가 두 줄이 됨 → 집 자리 다시
     pill.classList.toggle("soon", left <= 60);
-    pill.innerHTML = KP.Ef("⏳") + " " + (left <= 60 ? Math.ceil(left) + "초" : m + "분");
+    const txt = left <= 60 ? Math.ceil(left) + "초" : m + "분";
+    if (inGame) pill.innerHTML = KP.Ef("⏳") + " " + txt;
+    else {
+      // 홈: 해 → 달 막대(글을 못 읽어도 얼마나 남았는지 보이게) + 분
+      const lim = KP.settings.get().timer;
+      const tot = why === "session" ? +KP.store.get("session:len", 0) || left : (lim + (usage().bonus || 0)) * 60;
+      const f = Math.round(Math.max(0, Math.min(1, left / (tot || 1))) * 100);
+      const h = '<img class="tpSun" src="assets/clay/sun.webp" alt=""><span class="tpTrack"><i style="width:' + f + '%"></i></span><span class="tpTxt">' + txt + '</span><img class="tpMoon" src="assets/clay/crescent-moon.webp" alt="">';
+      if (pill._h !== h) pill.innerHTML = pill._h = h;
+    }
+    if (inGame) pill._h = "";
     if (left <= 300 && left > 240 && !warned[5]) {
       warned[5] = 1;
       KP.toast("⏳ 5분 남았어요");

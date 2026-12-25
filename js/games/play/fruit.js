@@ -3,7 +3,8 @@
    - 바구니는 앞뒤 두 겹(assets/fruit/basket, basket-front) — 받은 과일이 그 사이에 소복이 쌓임
    - 10개가 차면 과일 더미에서 동물 친구가 과일을 머리에 이고 쏙! (이 놀이만의 웃긴 순간)
    - 배경·나뭇가지·잎은 화면 크기가 바뀔 때만 한 장으로 합쳐 놀이판 배경으로 깔아 둠 — 큰 그림이 겹치면 저가 태블릿의 과일 비가 느려짐
-   - 놓쳐도 벌 없음 (풀밭에 톡 떨어져 데굴) / 10개마다 축하
+   - 놓쳐도 벌 없음 (풀밭에 톡 떨어져 옆에 앉은 친구에게 데굴데굴 → 친구가 머리에 콩 이고 있음) / 10개마다 축하
+   - 다섯 번째마다 1.6배 큰 과일(점수는 똑같이 1), 옆 친구는 받을 때마다 박수
    - 10개마다 '이번 판'이 바뀜(ctx.SETS): 보통 → 친구 주문(배고픈 친구가 먹고 싶은 과일을 골라 받기) → 과일 비(와르르)
      주문이 아닌 과일을 받아도 틀림 아님(그대로 +1), 주문 과일이면 친구에게 날아가 냠냠 (예전엔 받기만 되풀이라 지루했음)
    1단계: 천천히 1개씩 / 2단계: 2개 / 3단계: 3개·빠르게 + 가끔 🐛 애벌레가 떨어짐 → '피하기'(받으면 애벌레가 폴짝 나가고 가벼운 틀림, 피하면 👍) */
@@ -35,17 +36,19 @@ KP.game({
       .fr-basket.hintGlow{position:absolute;border-radius:30px}
       .fr-in>img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
       .fr-pile{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none}
-      .fr-pile .e{position:absolute;width:var(--ps);height:var(--ps);animation:fr-in .35s cubic-bezier(.2,1.6,.4,1)}
-      @keyframes fr-in{from{transform:translateY(-40px) scale(1.15)}}
+      .fr-pile .e{position:absolute;width:var(--ps);height:var(--ps);animation:fr-in .55s ease-in}
+      .fr-pile .e.big{width:calc(var(--ps)*1.4);height:calc(var(--ps)*1.4)}
+      @keyframes fr-in{0%{transform:translateY(-70px) scale(1.2)}30%{transform:scale(1.18,.78)}58%{transform:translateY(-34px) rotate(14deg)}82%{transform:scale(1.08,.9)}}
       .fr-pop{position:absolute;left:12%;width:76%;bottom:51%;aspect-ratio:340/300;pointer-events:none;animation:fr-pop .55s cubic-bezier(.2,1.7,.4,1) backwards}
       .fr-pop img{position:absolute;left:0;bottom:0;width:100%}
       .fr-pop .e{width:40%;left:31%;bottom:70%;animation:fr-wob .32s ease-in-out infinite alternate;transform-origin:50% 100%}
       @keyframes fr-pop{from{transform:translateY(75%) scale(1.05,.8)}}
       @keyframes fr-wob{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
-      .fr-bump{animation:fr-bump .35s}
-      .fr-bump2{animation:fr-bump2 .35s}
-      @keyframes fr-bump{30%{transform:translateY(8px) scale(1.06,.92)}60%{transform:translateY(-6px) scale(.97,1.04)}}
-      @keyframes fr-bump2{30%{transform:translateY(8px) scale(1.06,.92)}60%{transform:translateY(-6px) scale(.97,1.04)}}
+      .fr-bump{animation:fr-bump .42s}
+      .fr-bump2{animation:fr-bump2 .42s}
+      .fr-huge .fr-bump,.fr-huge .fr-bump2{animation-duration:.6s;--bx:1.24;--by:.74}
+      @keyframes fr-bump{22%{transform:scale(var(--bx,1.12),var(--by,.87))}55%{transform:translateY(-10px) scale(.94,1.08)}80%{transform:scale(1.04,.96)}}
+      @keyframes fr-bump2{22%{transform:scale(var(--bx,1.12),var(--by,.87))}55%{transform:translateY(-10px) scale(.94,1.08)}80%{transform:scale(1.04,.96)}}
       .fr-f.bug .e{animation:fr-wig .3s ease-in-out infinite alternate}
       @keyframes fr-wig{from{transform:rotate(-14deg) scaleX(.92)}to{transform:rotate(14deg) scaleX(1.06)}}
       .fr-out{position:absolute;width:var(--s);height:var(--s);font-size:var(--s);line-height:1;pointer-events:none;z-index:6;animation:fr-out .9s ease-out forwards}
@@ -54,12 +57,22 @@ KP.game({
       /* 배고픈 친구 + 먹고 싶은 과일 말풍선 */
       .fr-pal{position:absolute;left:2%;bottom:max(15%,34px);z-index:1;display:none;pointer-events:none;width:var(--fs);height:var(--fs)}
       .fr-pal.on{display:block;animation:popBig .4s cubic-bezier(.2,1.6,.4,1)}
+      .fr-pal.r{left:auto;right:2%}
+      .fr-pal.r .want{left:auto;right:84%;border-radius:50% 50% 14% 50%}
+      .fr-pal.no .want{display:none}
+      /* 놓친 과일을 머리에 콩 */
+      .fr-hat{position:absolute;left:50%;top:-14%;width:42%;height:42%;margin-left:-21%;transform-origin:50% 100%;animation:fr-hat .5s cubic-bezier(.3,1.5,.5,1),fr-wob .4s ease-in-out .5s infinite alternate}
+      .fr-hat .e{width:100%;height:100%;display:block}
+      .fr-hat.off{transition:opacity .25s;opacity:0}
+      @keyframes fr-hat{0%{transform:translate(var(--hx),130%) rotate(calc(var(--hr)*1deg))}50%{transform:translate(calc(var(--hx)*.4),-60%) rotate(0)}}
       .fr-pal .want{position:absolute;left:84%;bottom:62%;width:calc(var(--fs)*.56);height:calc(var(--fs)*.56);padding:calc(var(--fs)*.07);box-sizing:border-box;background:linear-gradient(#fffaf0,#fbeccd);border-radius:50% 50% 50% 14%;box-shadow:0 5px 0 #d9b98a}
       .fr-pal .want .e{width:100%;height:100%;display:block}
       .fr-fly{position:absolute;left:0;top:0;width:var(--s);height:var(--s);font-size:var(--s);line-height:1;pointer-events:none;z-index:6}
       .fr-fly .e{width:100%;height:100%;display:block}
-      .fr-plus{position:absolute;font-size:clamp(26px,4vw,40px);color:#fff;-webkit-text-stroke:4px #b85a12;white-space:nowrap;paint-order:stroke;pointer-events:none;z-index:6;animation:fr-plus .8s ease-out forwards}
-      @keyframes fr-plus{to{transform:translateY(-70px);opacity:0}}
+      .fr-plus{position:absolute;font-size:clamp(40px,6vw,72px);line-height:1;color:#c8401f;white-space:nowrap;pointer-events:none;z-index:6;padding:.1em .34em .16em;border-radius:.5em;background:linear-gradient(#fffaf0,#fbeccd);box-shadow:0 5px 0 #d9b98a;animation:fr-plus .85s ease-out forwards}
+      .fr-plus.t{font-size:clamp(26px,3.4vw,40px);animation-name:fr-plusT}
+      @keyframes fr-plus{0%{transform:translateX(-50%) scale(.4)}22%{transform:translate(-50%,-20px) scale(1.15)}36%,62%{transform:translate(-50%,-26px)}100%{transform:translate(-50%,-70px);opacity:0}}
+      @keyframes fr-plusT{0%{transform:scale(.4)}22%{transform:translateY(-14px) scale(1.1)}36%,62%{transform:translateY(-16px)}100%{transform:translateY(-60px);opacity:0}}
     `);
     const field = U.el("div", "fr-field");
     field.dataset.tap = "1";
@@ -211,13 +224,13 @@ KP.game({
         H = field.clientHeight;
       ctx.W = W;
       ctx.H = H;
-      ctx.bw = Math.round(U.clamp(Math.min(W * 0.36, H * 0.32), 130, 220));
+      ctx.bw = Math.round(U.clamp(Math.min(W * 0.4, H * 0.38), 136, 270));
       basket.style.setProperty("--bw", ctx.bw + "px");
       // 화면을 돌려 좁아졌을 때 바구니가 화면 밖에 남지 않게
       if (ctx.tx != null && W) ctx.tx = U.clamp(ctx.tx, ctx.bw / 2, W - ctx.bw / 2);
-      ctx.fs = Math.round(U.clamp(Math.min(W, H) * 0.12, 56, 92));
+      ctx.fs = Math.round(U.clamp(Math.min(W, H) * 0.19, 66, 124));
       ctx.pile.style.setProperty("--ps", Math.round(ctx.bw * 0.34) + "px");
-      pal.style.setProperty("--fs", Math.round(U.clamp(Math.min(W * 0.33, H * 0.36), 96, 240)) + "px");
+      pal.style.setProperty("--fs", Math.round(U.clamp(Math.min(W * 0.36, H * 0.44), 96, 300)) + "px");
       drawTree();
     };
     addEventListener("resize", () => ctx._active && ctx.size());
@@ -237,20 +250,37 @@ KP.game({
     ctx.newSet = () => {
       ctx.set = ctx.SETS[ctx.ms % ctx.SETS.length];
       ctx.want = null;
-      pal.classList.remove("on");
+      // 옆에 앉은 친구: 모든 판에 한 마리 (판마다 다른 친구·다른 쪽)
+      const who = U.pick(ctx.PALS.filter((p) => p !== ctx.lastPal));
+      ctx.lastPal = who;
+      ctx.palEl = KP.toy.friend(who[0]);
+      U.$(".who", pal).replaceChildren(ctx.palEl);
+      pal.querySelectorAll(".fr-hat").forEach((e) => e.remove());
+      ctx.palR = U.rand(2) === 1;
+      pal.className = "fr-pal"; // 다시 나타나는 움직임이 돌게
+      void pal.offsetWidth;
+      pal.className = "fr-pal on" + (ctx.palR ? " r" : "") + (ctx.set === "order" ? "" : " no");
       if (ctx.set === "order") {
         ctx.want = U.pick(ctx.FRUITS.filter((f) => f !== ctx.lastWant));
         ctx.lastWant = ctx.want;
-        const who = U.pick(ctx.PALS.filter((p) => p !== ctx.lastPal));
-        ctx.lastPal = who;
-        ctx.palEl = KP.toy.friend(who[0]);
-        U.$(".who", pal).replaceChildren(ctx.palEl);
         U.$(".want", pal).innerHTML = KP.E(ctx.want[0]);
-        pal.classList.add("on");
         ctx.say(who[1] + " 배고파요! " + ctx.want[0] + " " + ctx.want[1] + " 주세요!", who[1] + " 배고파요! " + ctx.want[1] + " 주세요!");
         ctx.pause = 2;
       } else if (ctx.set === "rain") ctx.say("과일이 와르르 떨어져요! 🍎🍌🍇", "과일이 와르르 떨어져요!"); // '쏟' 은 앱 글꼴에 없는 글자라 안 씀
       else if (ctx.ms) ctx.say("바구니를 끌어서 떨어지는 과일을 받아요! 🧺");
+    };
+    /* 놓친 과일이 친구에게 굴러옴 → 톡 튀어 머리에 콩 (한 번에 하나) */
+    ctx.hat = (f) => {
+      if (pal.querySelector(".fr-hat")) return;
+      const h = U.el("div", "fr-hat");
+      h.appendChild(pic(f.em));
+      h.style.setProperty("--hx", (ctx.palR ? -1 : 1) * 90 + "%");
+      h.style.setProperty("--hr", Math.round(f.rot % 360));
+      pal.appendChild(h);
+      ctx.palEl.cheer(ctx, 1100);
+      A.sfx("pop");
+      ctx.after(1500, () => h.classList.add("off"));
+      ctx.after(1750, () => h.remove());
     };
     /* 주문한 과일을 받음: 바구니에서 친구에게 날아가 냠냠 */
     ctx.feed = (f) => {
@@ -289,7 +319,9 @@ KP.game({
       const bug = ctx.level === 3 && !ctx.lastBug && Math.random() < 0.22;
       ctx.lastBug = bug;
       const [em, name] = bug ? ["🐛", "애벌레"] : ctx.want && Math.random() < 0.45 ? ctx.want : U.pick(ctx.FRUITS);
-      const s = ctx.fs;
+      // 다섯 번째마다 큰 과일 (애벌레는 세지 않음)
+      const big = !bug && ++ctx.spawnN % 5 === 0;
+      const s = big ? Math.round(ctx.fs * 1.6) : ctx.fs;
       const el = U.el("div", "fr-f hang" + (bug ? " bug" : ""));
       el.appendChild(pic(em));
       if (bug) {
@@ -307,7 +339,7 @@ KP.game({
       const sh = U.el("div", "fr-sh"); // 떨어질 자리의 그림자 (한 번만 놓고 밝기만 바뀜)
       sh.style.cssText = "--s:" + s + "px;transform:translateX(" + (x + s * 0.06) + "px)";
       el.style.transform = "translate(" + x + "px," + y + "px)";
-      const f = { el, sh, em, name, s, x, y, vy: 0, hang: [0.7, 0.55, 0.45][ctx.level - 1] + (bug ? 0.35 : 0), state: "hang", rot: 0, vr: 0, bug };
+      const f = { el, sh, em, name, s, x, y, vy: 0, hang: [0.7, 0.55, 0.45][ctx.level - 1] + (bug ? 0.35 : 0), state: "hang", rot: 0, vr: 0, bug, big };
       field.insertBefore(sh, basket);
       field.insertBefore(el, basket);
       ctx.fruits.push(f);
@@ -316,12 +348,13 @@ KP.game({
 
     // 바구니 안 자리 [가로 %, 바닥에서 높이 %] — 안쪽부터 앞으로, 아래부터 위로
     const SLOTS = [[33, 50], [50, 52], [17, 52], [41, 44], [58, 46], [24, 44], [49, 67], [32, 68], [40, 82], [15, 63], [60, 65], [28, 80], [52, 81], [41, 94]];
-    ctx.addToPile = (em) => {
+    ctx.addToPile = (em, big) => {
       const n = ctx.pile.children.length;
       if (n >= SLOTS.length) ctx.pile.firstElementChild.remove();
       const [x, y] = SLOTS[ctx.pileN++ % SLOTS.length];
       const img = pic(em);
-      img.style.left = x + U.randf(-2, 2) - 4 + "%";
+      if (big) img.classList.add("big");
+      img.style.left = x + U.randf(-2, 2) - (big ? 11 : 4) + "%";
       img.style.bottom = y + "%";
       img.style.rotate = U.rand(50) - 25 + "deg";
       ctx.pile.appendChild(img);
@@ -352,18 +385,26 @@ KP.game({
         ctx.after(950, () => o.remove());
         bump();
         A.sfx("boing");
+        ctx.palEl.cheer(ctx, 900); // 친구도 깜짝 폴짝
         ctx.miss(null, ctx.BUG_TXT, { soft: true });
         return;
       }
+      basket.classList.toggle("fr-huge", !!f.big);
       bump();
+      ctx.palEl.cheer(ctx, 700); // 옆 친구가 박수
+      if (f.big) {
+        A.tone(180, { to: 90, dur: 0.22, vol: 0.2 });
+        ctx.after(90, () => A.sfx("sparkle"));
+        if (KP.pfx) KP.pfx.burst(field, ctx.bx, ctx.H - ctx.bw * 0.6, "spark", 10, ctx);
+      }
       A.note(NOTES[ctx.count % 10], { inst: "marimba", dur: 0.35, vol: 0.28 });
       A.noise({ dur: 0.06, vol: 0.08, lp: 1200 });
       // 받는 순간 일이 몰리지 않게: 쌓이는 과일·점수는 바로 다음 장면들에 (눈으로는 같은 순간)
-      ctx.after(20, () => ctx.addToPile(f.em));
+      ctx.after(20, () => ctx.addToPile(f.em, f.big));
       ctx.after(45, () => ctx.score.add());
       const p = U.el("div", "fr-plus", "+1");
-      p.style.left = ctx.bx - 16 + "px";
-      p.style.top = ctx.H - ctx.bw * 0.9 + "px";
+      p.style.left = U.clamp(ctx.bx, 60, ctx.W - 60) + "px";
+      p.style.top = ctx.H - ctx.bw * 1.15 + "px";
       field.appendChild(p);
       ctx.after(820, () => p.remove());
       const wanted = ctx.want && ctx.want[1] === f.name;
@@ -438,9 +479,9 @@ KP.game({
           if (f.y > H - 30 - f.s) {
             // 풀밭에 톡 — 벌 없음 (애벌레는 잘 피했어요 → 👍 하고 기어감)
             if (f.bug) {
-              const o = U.el("div", "fr-plus", "잘 피했어요!");
-              o.style.left = U.clamp(f.x - f.s * 0.3, 8, ctx.W - 190) + "px";
-              o.style.top = H - 50 - f.s + "px";
+              const o = U.el("div", "fr-plus t", "잘 피했어요!");
+              o.style.left = U.clamp(f.x - f.s * 0.3, 8, ctx.W - 260) + "px";
+              o.style.top = H - 80 - f.s + "px";
               field.appendChild(o);
               ctx.after(820, () => o.remove());
               A.note("E6", { inst: "bell", dur: 0.25, vol: 0.12 });
@@ -455,8 +496,18 @@ KP.game({
             f.y = H - 30 - f.s;
             f.vy = -H * 0.35;
             f.sh.classList.remove("on");
-            f.vr = (Math.random() < 0.5 ? -1 : 1) * 260;
             f.t = 0;
+            // 친구 쪽으로 데굴데굴 (0.85초쯤이면 닿는 빠르기). 이미 하나 이고 있으면 살짝 구르다 사라짐
+            f.goal = null;
+            if (!ctx.hatOn) {
+              ctx.hatOn = f;
+              f.goal = ctx.palR ? pal.offsetLeft - f.s * 0.5 : pal.offsetLeft + pal.offsetWidth - f.s * 0.5;
+              f.vx = (f.goal - f.x) / 0.85;
+              f.vr = U.clamp(f.vx * 1.1, -700, 700);
+            } else {
+              f.vr = (Math.random() < 0.5 ? -1 : 1) * 260;
+              f.vx = f.vr * 0.25;
+            }
             A.note("G3", { inst: "marimba", dur: 0.2, vol: 0.2 });
             if (Math.random() < 0.35) KP.voice.say(U.pick(["괜찮아요!", "아이쿠!", "다음 건 받아 보자!"]));
           }
@@ -466,10 +517,14 @@ KP.game({
           else {
             f.vy += g * dt;
             f.y = Math.min(H - 30 - f.s, f.y + f.vy * dt);
-            f.x += f.vr * 0.25 * dt;
+            f.x += f.vx * dt;
             f.rot += f.vr * dt;
           }
-          if (f.t > 0.9) f.el.style.opacity = Math.max(0, 1 - (f.t - 0.9) * 2.5);
+          if (f.goal != null && f.t > 0.85) {
+            f.state = "done";
+            ctx.hat(f);
+            ctx.after(1750, () => ctx.hatOn === f && (ctx.hatOn = null));
+          } else if (f.t > 0.9) f.el.style.opacity = Math.max(0, 1 - (f.t - 0.9) * 2.5);
           if (f.t > 1.4) f.state = "done";
         }
         // 매달려 있는 동안은 자리가 그대로 → 쓰지 않음
@@ -492,6 +547,8 @@ KP.game({
     ctx.bugSeen = 0;
     ctx.bugTold = false;
     ctx.lastBug = false;
+    ctx.hatOn = null;
+    ctx.spawnN = 0;
     ctx.count = 0;
     ctx.ms = 0;
     ctx.pause = 0;

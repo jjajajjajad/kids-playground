@@ -1,10 +1,12 @@
-/* 악어 이빨 — 입을 쩍 벌린 악어의 이빨을 하나씩 콕! 쏙 들어가요.
+/* 악어 이빨 — 연못에서 입을 쩍 벌린 점토 악어의 이빨을 하나씩 콕! 쏙 들어가요.
    숨어 있는 아픈 이빨을 누르면 '앙!' 입이 닫히는 깜짝 놀이 (실패 아님, 웃음 + 다음 판)
-   - 누를 때마다 악어가 움찔·눈 깜빡 + 숫자 세기, 입이 조금씩 내려와 두근두근
+   - 누를 때마다 악어가 움찔·눈 깜빡 + 숫자 세기, 머리가 조금씩 내려와 두근두근
    - 몇몇 이빨에는 보물(별·사탕·보석)이 숨어 있음
    - 안 아픈 이빨을 누르면 악어가 아픈 이빨 쪽을 힐끔 봄(1단계는 그 이빨이 덜덜) → 피해서 다 누르면 '이빨 청소 성공' 축하
-   - 앙! 당한 판은 짧게 웃고 바로 다음 판, 2판마다 한 번 축하(운이라 단계·열쇠 별 없음)
-   1단계: 이빨 5개 / 2단계: 7개 / 3단계: 9개 (작은 화면은 이빨이 64px 이상 되도록 개수를 줄임) */
+   - 앙! 당한 판은 짧게 웃고 바로 다음 판(콕 누르면 건너뜀), 2판마다 한 번 축하(운이라 단계·열쇠 별 없음)
+   1단계: 이빨 5개 / 2단계: 7개 / 3단계: 9개 (작은 화면은 이빨이 64px 이상 되도록 개수를 줄임)
+   그림 assets/croc: head(눈 자리가 뚫린 머리+윗니)·jaw(턱+입 안) 두 겹 → 턱만 늘이거나(폰 세로) 닫을 수 있음, bite·tickle·laugh 얼굴.
+   좌표는 모두 원래 그림(620×611) 기준, 화면에서는 --u(1칸의 px) 배. 굽기 tools/out/newgames4/b2-crocandy/bake.py */
 "use strict";
 KP.game({
   id: "croc",
@@ -13,180 +15,201 @@ KP.game({
   cat: "play",
   levels: 3,
   score: "🦷",
+  art: "clay",
   setup(ctx) {
     const U = KP.u;
+    const D = "assets/croc/";
     KP.css("croc", `
-      .cr-stage{flex:1;min-height:0;position:relative;margin:0 12px 12px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);
-        background:linear-gradient(180deg,#c6f0ff 0%,#e3f8ff 40%,#8fd6a0 40%,#6cc48a 60%,#4fb3d9 60%,#3b9ccc 100%);display:flex;align-items:center;justify-content:center}
-      .cr-stage.cr-shake{animation:cr-shake .45s}
-      @keyframes cr-shake{20%{transform:translate(-10px,4px)}40%{transform:translate(9px,-4px)}60%{transform:translate(-6px,2px)}80%{transform:translate(4px,0)}}
-      .cr-reed{position:absolute;bottom:38%;font-size:clamp(34px,5vw,56px);pointer-events:none}
-      .cr-pad{position:absolute;width:clamp(50px,7vw,80px);height:clamp(20px,3vw,32px);border-radius:50%;background:#3fae5c;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12);pointer-events:none}
-      .cr-wave{position:absolute;left:0;right:0;bottom:0;height:40%;overflow:hidden;pointer-events:none}
-      /* 물결 줄무늬는 120px(무늬 2칸) 더 넓은 한 장(::before)에 그려 두고 옆으로 밀기만 함 (무늬를 매번 다시 칠하면 저가 태블릿이 버벅임) */
-      .cr-wave::before{content:"";position:absolute;left:-120px;right:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 30px,transparent 30px 60px);animation:cr-wave 6s linear infinite}
-      @keyframes cr-wave{to{transform:translateX(120px)}}
-      .cr-croc{position:relative;width:var(--cwx,var(--cw));height:var(--ch,calc(var(--cw)*1.02));z-index:1}
-      .cr-croc.cr-flinch{animation:cr-flinch .32s ease-out}
-      @keyframes cr-flinch{30%{transform:rotate(-2deg) scale(1.025)}65%{transform:rotate(1.4deg)}}
-      .cr-croc.blink .cr-lid{height:62%}
-      /* 아래턱: 세로로 긴 화면에서는 입이 깊어짐(--ch) → 이빨이 더 크게 들어감 */
-      .cr-lower{position:absolute;left:0;right:0;top:calc(var(--cw)*.47);bottom:0;border-radius:12% 12% 50% 50%/10% 10% 60% 60%;z-index:1;
-        background:radial-gradient(circle at 30% 80%,rgba(255,255,255,.12) 0 8%,transparent 9%),linear-gradient(#4fc46a,#2f9a4c);box-shadow:inset 0 -10px 0 rgba(0,0,0,.12),0 8px 0 rgba(0,0,0,.1)}
-      .cr-mouth{position:absolute;left:5%;right:5%;top:0;bottom:12%;border-radius:0 0 50% 50%/0 0 70% 70%;background:radial-gradient(ellipse at 50% 20%,#ff9db3,#e9567a 70%,#c93a62);box-shadow:inset 0 10px 18px rgba(120,0,40,.35)}
-      /* 앙!(bite): 내려온 위턱 머리 둥근 모서리 옆으로 분홍 입 안의 네모난 윗모서리가 삐져나와 보였음
-         (세로로 깊은 입(--ch, 태블릿 세로)에서는 위턱이 입을 다 못 덮어 입 안·이빨이 통째로 위로 드러났음)
-         → 닫힌 동안 아래턱 윗변을 위턱 머리 바로 아래까지 내리고, 입 안 윗부분은 잘라 숨기고, 아래 이빨은 입 속이라 숨김 */
-      .cr-lower{transition:top .45s ease-out}
-      .cr-croc.bite .cr-lower{top:max(calc(var(--cw)*.47),calc(var(--ch,calc(var(--cw)*1.02)) - var(--cw)*.5));transition:top .14s cubic-bezier(.7,0,1,.6)}
-      .cr-croc.bite .cr-mouth{clip-path:inset(calc(var(--cw)*.15) 0 0 0)}
-      .cr-croc.bite .cr-teeth{opacity:0;transition:opacity .1s}
-      .cr-tongue{position:absolute;left:30%;right:30%;top:30%;bottom:16%;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 30%,#ffc1cf,#ff7d9b);box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)}
-      .cr-tongue::after{content:"";position:absolute;left:49%;top:12%;bottom:30%;width:3px;background:rgba(160,30,70,.35);border-radius:2px}
-      /* --close(0~1, 누를수록 커짐)만큼 위턱이 내려옴 — 최대 0.4배로 제한(끝자리 이빨이 위턱에 가려지지 않게). 앙!(bite)은 따로 끝까지
-         위턱은 그림일 뿐이라 터치를 통과시킴(pointer-events:none) → 끝자리 이빨 윗부분이 살짝 겹쳐도 그대로 눌림 */
-      .cr-upper{position:absolute;left:2%;right:2%;top:0;height:calc(var(--cw)*.55);z-index:2;pointer-events:none;transition:transform .5s cubic-bezier(.3,1.3,.5,1);
-        transform:translateY(calc(var(--close,0)*var(--cw)*.036))}
-      .cr-croc.bite .cr-upper{transform:translateY(calc(var(--ch,calc(var(--cw)*1.02)) - var(--cw)*.58));transition:transform .14s cubic-bezier(.7,0,1,.6)}
-      .cr-head{position:absolute;left:0;right:0;top:14%;bottom:30%;border-radius:46% 46% 18% 18%/60% 60% 20% 20%;background:linear-gradient(#5bd277,#36a854);box-shadow:inset 0 -8px 0 rgba(0,0,0,.1)}
-      .cr-head::before{content:"";position:absolute;left:12%;right:12%;top:18%;height:40%;background:radial-gradient(circle,rgba(0,0,0,.12) 0 6%,transparent 7%) 0 0/34px 28px;border-radius:50%}
-      .cr-nose{position:absolute;top:30%;width:calc(var(--cw)*.067);height:9%;border-radius:50%;background:#1f6b35}
-      .cr-nose.l{left:calc(50% - var(--cw)*.1)}.cr-nose.r{right:calc(50% - var(--cw)*.1)}
-      /* 눈·코는 --cw 기준 크기 (가로로 넓힌 악어(--cwx)에서도 동그랗게) */
-      .cr-eye{position:absolute;top:0;width:calc(var(--cw)*.25);height:44%;border-radius:50% 50% 40% 40%;background:#4bc66a;box-shadow:inset 0 -6px 0 rgba(0,0,0,.1)}
-      .cr-eye.l{left:6%}.cr-eye.r{right:6%}
-      .cr-ball{position:absolute;left:16%;right:16%;top:16%;bottom:14%;border-radius:50%;background:#fff;overflow:hidden;transition:transform .15s}
-      .cr-pupil{position:absolute;left:30%;top:24%;width:44%;height:56%;border-radius:50%;background:#2a2a3a;transition:transform .3s}
-      .cr-pupil::after{content:"";position:absolute;left:18%;top:14%;width:32%;height:32%;border-radius:50%;background:#fff}
-      .cr-lid{position:absolute;left:0;right:0;top:0;height:0;background:#3fb85e;transition:height .15s;border-bottom:3px solid #2a7d40}
-      .cr-croc.bite .cr-lid,.cr-croc.laugh .cr-lid{height:62%}
-      .cr-croc.laugh{animation:cr-laugh .25s ease-in-out 6 alternate}
-      @keyframes cr-laugh{to{transform:rotate(3deg) translateY(-6px)}}
-      .cr-palate{position:absolute;left:8%;right:8%;bottom:0;height:34%;border-radius:0 0 30% 30%/0 0 50% 50%;background:linear-gradient(#e9567a,#ff8fab);overflow:visible}
-      .cr-up-teeth{position:absolute;left:6%;right:6%;bottom:-14%;height:30%;background:#fff;filter:drop-shadow(0 2px 0 rgba(0,0,0,.1))}
-      .cr-t{position:absolute;width:var(--tw);height:var(--tw);margin:calc(var(--tw)/-2) 0 0 calc(var(--tw)/-2);z-index:2;display:flex;align-items:flex-start;justify-content:center;cursor:pointer}
-      .cr-t.hintGlow{position:absolute;border-radius:50%}
-      .cr-tv{width:62%;height:78%;margin-top:6%;border-radius:50% 50% 22% 22%/72% 72% 28% 28%;background:linear-gradient(90deg,#fff,#fdfdf7 55%,#e8e6d6);box-shadow:0 3px 0 #d8d4bf,inset 0 -4px 0 rgba(0,0,0,.05);transition:transform .2s cubic-bezier(.3,1.5,.5,1),filter .2s}
-      .cr-t.down .cr-tv{transform:translateY(42%) scale(.86);filter:brightness(.82)}
-      .cr-t:active .cr-tv{transform:translateY(12%)}
-      .cr-t.sore .cr-tv{animation:cr-sore .12s linear 8 alternate}
-      .cr-t.sore.lite .cr-tv{animation-iteration-count:4}
-      @keyframes cr-sore{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
-      .cr-t.last .cr-tv{box-shadow:0 0 0 4px #ffe066,0 3px 0 #d8d4bf;animation:cr-sore .18s linear infinite alternate}
+      .cr-stage{flex:1;min-height:0;position:relative;border-radius:inherit;overflow:hidden;background:#36a6b8 url(${D}bg.webp) 50% 40%/cover no-repeat}
+      .cr-stage.cr-shake{animation:cr-shake .4s}
+      @keyframes cr-shake{20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,0)}}
+      .cr-croc{position:absolute;left:var(--ox);top:var(--oy);width:calc(var(--u)*620*var(--sx));height:calc(var(--u)*611);--k:1}
+      .cr-croc img{-webkit-user-drag:none;pointer-events:none}
+      /* 물결: 동그라미가 퍼짐 (transform·opacity 만) */
+      .cr-ring{position:absolute;left:4%;width:92%;top:var(--wy);height:calc(var(--u)*120);margin-top:calc(var(--u)*-70);border-radius:50%;border:4px solid rgba(255,255,255,.55);pointer-events:none;animation:cr-ring 4s linear infinite}
+      .cr-ring.b{animation-delay:-2s}
+      @keyframes cr-ring{0%{transform:scale(.72,.6);opacity:0}25%{opacity:.8}100%{transform:scale(1.35,1.25);opacity:0}}
+      .cr-wtr{position:absolute;left:5%;width:90%;top:var(--wy);height:calc(var(--u)*96);margin-top:calc(var(--u)*-34);z-index:5;pointer-events:none;border-radius:50%;
+        background:radial-gradient(closest-side,rgba(47,160,178,.96) 0 45%,rgba(47,160,178,.75) 68%,rgba(47,160,178,0))}
+      .cr-wtr::after{content:"";position:absolute;left:22%;right:22%;top:14%;height:34%;border-radius:50%;border-top:4px solid rgba(255,255,255,.65)}
+      /* 턱 (입 안까지) — 위쪽(머리와 만나는 곳)을 붙잡고 늘이거나 닫음 */
+      .cr-jaw{position:absolute;left:0;width:100%;top:calc(var(--u)*318);height:0;transform-origin:50% 0;transform:scaleY(var(--ky));transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+      .cr-jaw img{position:absolute;left:0;top:calc(var(--u)*-22);width:100%;height:calc(var(--u)*315)}
+      .cr-teeth{position:absolute;inset:0;z-index:2;transition:opacity .15s}
+      /* 머리: 다물수록(--close) 조금 내려오고, 보는 쪽(--lk -1~1)으로 기울어짐 */
+      .cr-head{position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*370);z-index:3;pointer-events:none;transform-origin:50% 90%;transition:transform .35s cubic-bezier(.3,1.3,.5,1);
+        transform:translate(calc(var(--lk,0)*var(--u)*9),calc(var(--close,0)*var(--u)*20)) rotate(calc(var(--lk,0)*2deg))}
+      .cr-br{position:absolute;inset:0;transform-origin:50% 100%;animation:cr-br 3.4s ease-in-out infinite}
+      @keyframes cr-br{50%{transform:scale(1.006,1.018)}}
+      .cr-br>img{position:absolute;left:0;top:0;width:100%;height:100%}
+      /* 눈: 머리 그림의 뚫린 자리 뒤 — 까만 눈동자가 움직이면 반대쪽 흰자가 보임 */
+      .cr-ey{position:absolute;top:30.5%;width:17.6%;height:27%;overflow:hidden;background:radial-gradient(circle at 45% 40%,#fffaf0 55%,#d9ccb4)}
+      .cr-ey.l{left:21%}.cr-ey.r{left:62.8%}
+      .cr-pu{position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(circle at 38% 30%,#4b423d,#2b2320 55%,#1d1715);transition:transform .22s}
+      .cr-pu::after{content:"";position:absolute;left:36%;top:16%;width:27%;height:27%;border-radius:50%;background:#fbf4e4}
+      .cr-croc.look .cr-pu{transform:translate(calc(var(--lk)*30%),14%) scale(.8)}
+      .cr-lid{position:absolute;inset:0;background:linear-gradient(#8db043,#7da038);border-bottom:calc(var(--u)*6) solid #4d6a1c;transform:translateY(-104%);transition:transform .09s;animation:cr-lid 4.6s step-end infinite}
+      .cr-croc.blink .cr-lid{transform:none;animation:none}
+      @keyframes cr-lid{0%{transform:translateY(-104%)}95%{transform:none}98%{transform:translateY(-104%)}}
+      .cr-croc.cr-flinch .cr-jaw{animation:cr-fl .3s ease-out}
+      @keyframes cr-fl{35%{transform:scale(1.025,calc(var(--ky)*.95))}70%{transform:scale(.99,calc(var(--ky)*1.02))}}
+      /* 다문 얼굴 3장 (앙·메롱·하하) */
+      .cr-face{position:absolute;left:0;top:calc(var(--u)*var(--fy));width:100%;height:100%;z-index:4;pointer-events:none;visibility:hidden;transform-origin:50% 90%}
+      .cr-face img{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+      .cr-croc.shut .cr-jaw{transform:scaleY(calc(var(--ky)*.4));transition:transform .11s cubic-bezier(.7,0,1,.6)}
+      .cr-croc.shut .cr-head{transform:translateY(calc(var(--u)*(var(--fy) + 6)));transition:transform .11s cubic-bezier(.7,0,1,.6)}
+      .cr-croc.shut .cr-teeth{opacity:0;pointer-events:none}
+      .cr-croc[data-f] .cr-face{visibility:visible}
+      .cr-croc[data-f] .cr-jaw,.cr-croc[data-f] .cr-head{visibility:hidden}
+      .cr-croc[data-f="bite"] .f-bite,.cr-croc[data-f="tickle"] .f-tickle,.cr-croc[data-f="laugh"] .f-laugh{visibility:visible}
+      .cr-croc[data-f="bite"] .cr-face{animation:cr-chomp .34s ease-out}
+      @keyframes cr-chomp{0%{transform:scale(1.09,.86)}40%{transform:scale(.97,1.05)}70%{transform:scale(1.02,.98)}}
+      .cr-croc[data-f="tickle"] .cr-face{animation:cr-tick .3s ease-in-out infinite alternate}
+      @keyframes cr-tick{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+      .cr-croc[data-f="laugh"] .cr-face{animation:cr-laugh .2s ease-in-out infinite alternate}
+      @keyframes cr-laugh{from{transform:scale(1.015,.98)}to{transform:translateY(-2.2%) scale(.99,1.015)}}
+      .cr-croc.cr-open .cr-jaw{animation:cr-open .42s cubic-bezier(.3,1.4,.5,1)}
+      .cr-croc.cr-open .cr-teeth{animation:cr-in .42s ease-in}
+      @keyframes cr-open{from{transform:scaleY(calc(var(--ky)*.35))}}
+      @keyframes cr-in{0%,45%{opacity:0}}
+      /* 이빨 — 잇몸 속으로 쏙 (겉칸이 잘라 줌). 누르는 칸(--tw)은 이빨보다 큼 */
+      .cr-t{position:absolute;width:var(--hw);height:var(--hw);margin:calc(var(--hw)/-2) 0 0 calc(var(--hw)/-2);border-radius:50%;cursor:pointer}
+      .cr-t.hintGlow{position:absolute}
+      .cr-r{position:absolute;left:50%;top:50%;width:var(--vw);height:calc(var(--vw)*1.16);margin:calc(var(--vw)*-.72) 0 0 calc(var(--vw)*-.5);transform:rotate(var(--ro));pointer-events:none}
+      .cr-r::before{content:"";position:absolute;left:-9%;right:-9%;bottom:-9%;height:36%;border-radius:50%;background:radial-gradient(closest-side,rgba(130,35,45,.75) 60%,rgba(130,35,45,0))}
+      .cr-tv{position:absolute;inset:-14% 0 0;overflow:hidden;border-radius:0 0 46% 46%/0 0 20% 20%}
+      .cr-tv img{position:absolute;left:0;bottom:-6%;width:100%;height:auto;transform-origin:50% 100%;transition:transform .16s cubic-bezier(.4,0,.4,1.25)}
+      .cr-t:active .cr-tv img{transform:scale(1.1,.86)}
+      .cr-t.down .cr-tv img{transform:translateY(66%) scale(1.05,1)}
+      .cr-t.sore .cr-r{animation:cr-sore .12s linear 8 alternate}
+      .cr-t.sore.lite .cr-r{animation-iteration-count:4}
+      @keyframes cr-sore{from{transform:rotate(calc(var(--ro) - 6deg))}to{transform:rotate(calc(var(--ro) + 6deg))}}
+      .cr-t.last::before{content:"";position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,120,.95) 45%,rgba(255,220,80,0));animation:cr-gl .5s ease-in-out infinite alternate}
+      @keyframes cr-gl{from{opacity:.5;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+      .cr-t.last .cr-r{animation:cr-sore .18s linear infinite alternate}
+      /* 악어새: 머리 위에서 구경, 앙! 하면 포르르 */
+      .cr-bird{position:absolute;left:61%;top:calc(var(--u)*-34);width:calc(var(--u)*92);height:calc(var(--u)*92);z-index:4;pointer-events:none;transition:transform .45s cubic-bezier(.3,.1,.3,1),opacity .3s}
+      .cr-bird .e,.cr-bird img{width:100%;height:100%;display:block}
+      .cr-bird>*{animation:cr-bob 1.7s ease-in-out infinite;transform-origin:50% 100%}
+      @keyframes cr-bob{50%{transform:scale(1.04,.95)}}
+      /* 머리 위에 자리가 없으면 옆 물가 풀밭에 */
+      .cr-croc.crop .cr-bird{left:102%;top:var(--by)}
+      .cr-croc.cr-flinch .cr-bird{transform:translateY(-22%)}
+      .cr-croc.shut .cr-bird{transform:translate(120%,-90%) rotate(16deg);opacity:0}
       .cr-gem{position:absolute;width:var(--gs);height:var(--gs);margin:calc(var(--gs)/-2) 0 0 calc(var(--gs)/-2);font-size:var(--gs);line-height:1;pointer-events:none;z-index:7;animation:cr-gem 1.2s cubic-bezier(.2,1.4,.4,1) forwards}
+      .cr-gem img{width:100%;height:100%;display:block}
       @keyframes cr-gem{0%{transform:translateY(20%) scale(.2);opacity:0}25%{transform:translateY(-70%) scale(1.15);opacity:1}70%{transform:translateY(-90%) scale(1);opacity:1}100%{transform:translateY(-150%) scale(.7);opacity:0}}
-      .cr-big{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(70px,13vw,140px);color:#fff;-webkit-text-stroke:6px #2f9a4c;paint-order:stroke;text-shadow:0 7px 0 #1f6b35;z-index:6;pointer-events:none;white-space:nowrap;opacity:0}
-      .cr-big.show{animation:cr-big 1.1s cubic-bezier(.2,1.6,.4,1) forwards}
-      @keyframes cr-big{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-10deg)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(4deg)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0}}
-      .cr-pop{position:absolute;font-size:clamp(18px,2.6vw,26px);color:#fff;-webkit-text-stroke:3px #e9567a;paint-order:stroke;pointer-events:none;z-index:5;animation:cr-pop .6s ease-out forwards;transform:translate(-50%,-50%)}
-      @keyframes cr-pop{to{transform:translate(-50%,-160%);opacity:0}}
-      .cr-ha{position:absolute;font-size:clamp(26px,4vw,40px);color:#ff7452;-webkit-text-stroke:2px #fff;paint-order:stroke;pointer-events:none;z-index:6;animation:cr-ha 1.4s ease-out forwards}
-      @keyframes cr-ha{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateY(-80px) rotate(var(--r))}}
+      .cr-big{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);font-size:clamp(70px,13vmin,140px);color:#fff;-webkit-text-stroke:12px #3d7a26;paint-order:stroke;z-index:6;pointer-events:none;white-space:nowrap;opacity:0}
+      .cr-big.show{animation:cr-big .95s cubic-bezier(.2,1.6,.4,1) forwards}
+      @keyframes cr-big{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-10deg)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(4deg)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%)}}
+      .cr-pop{position:absolute;font-size:clamp(22px,3.4vmin,34px);color:#fff;-webkit-text-stroke:6px #c4475c;paint-order:stroke;pointer-events:none;z-index:6;animation:cr-pop .6s ease-out forwards;transform:translate(-50%,-50%)}
+      @keyframes cr-pop{to{transform:translate(-50%,-190%);opacity:0}}
+      .cr-ha{position:absolute;font-size:clamp(30px,5.4vmin,48px);color:#fff;-webkit-text-stroke:8px #e0643c;paint-order:stroke;pointer-events:none;z-index:6;opacity:0;animation:cr-ha 1.2s ease-out forwards}
+      @keyframes cr-ha{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.1) rotate(var(--ro))}100%{opacity:0;transform:translateY(-60px) rotate(var(--ro))}}
+      @media (prefers-reduced-motion:reduce){.cr-br,.cr-ring,.cr-bird>*{animation:none}}
     `);
     const stage = U.el("div", "cr-stage");
-    stage.innerHTML =
-      '<div class="cr-wave"></div>' +
-      '<div class="cr-reed" style="left:3%">' + KP.E("🌿") + '</div><div class="cr-reed" style="right:4%">' + KP.E("🌿") + "</div>" +
-      '<div class="cr-pad" style="left:8%;bottom:14%"></div><div class="cr-pad" style="right:10%;bottom:22%"></div><div class="cr-pad" style="right:22%;bottom:6%"></div>';
-    const croc = U.el("div", "cr-croc");
-    const eye = (s) => '<div class="cr-eye ' + s + '"><div class="cr-ball"><div class="cr-pupil"></div><div class="cr-lid"></div></div></div>';
-    // 윗니 지그재그
-    let zz = "0 0,100% 0";
-    const N = 12;
-    for (let i = N; i >= 0; i--) zz += "," + (i * 100) / N + "% " + (i % 2 ? "100%" : "0");
-    croc.innerHTML =
-      '<div class="cr-lower"><div class="cr-mouth"><div class="cr-tongue"></div></div><div class="cr-teeth"></div></div>' +
-      '<div class="cr-upper"><div class="cr-palate"><div class="cr-up-teeth" style="clip-path:polygon(' + zz + ')"></div></div>' +
-      '<div class="cr-head"><div class="cr-nose l"></div><div class="cr-nose r"></div></div>' + eye("l") + eye("r") + "</div>" +
-      '<div class="cr-big"></div>';
-    stage.appendChild(croc);
+    const pic = (n, cls = "") => '<img src="' + D + n + '.webp" alt="" draggable="false" class="' + cls + '">';
+    const eye = (s) => '<div class="cr-ey ' + s + '"><div class="cr-pu"></div><div class="cr-lid"></div></div>';
+    const croc = U.el("div", "cr-croc",
+      '<div class="cr-ring"></div><div class="cr-ring b"></div>' +
+      '<div class="cr-jaw">' + pic("jaw") + '</div><div class="cr-teeth"></div>' +
+      '<div class="cr-head"><div class="cr-br">' + eye("l") + eye("r") + pic("head") + '</div></div>' +
+      '<div class="cr-face">' + pic("bite", "f-bite") + pic("tickle", "f-tickle") + pic("laugh", "f-laugh") + "</div>" +
+      '<div class="cr-bird">' + KP.E("🐦") + '</div><div class="cr-wtr"></div>');
+    stage.append(croc, U.el("div", "cr-big"));
     ctx.body.appendChild(stage);
-    Object.assign(ctx, { stage, croc, teethEl: U.$(".cr-teeth", croc), mouth: U.$(".cr-mouth", croc), bigEl: U.$(".cr-big", croc), pupils: U.$$(".cr-pupil", croc) });
-    ctx.size = () => {
+    // 그림을 미리 풀어 둠 (처음 '앙!' 할 때 멈칫하지 않게)
+    U.$$(".cr-jaw img,.cr-head img,.cr-face img", croc).forEach((i) => i.decode && i.decode().catch(() => {}));
+    Object.assign(ctx, { stage, croc, teethEl: U.$(".cr-teeth", croc), bigEl: U.$(".cr-big", stage) });
+
+    /* ---------- 크기 (g = {u 배율, sx 옆으로 늘임, k 턱을 아래로 늘임, ct 머리 위를 화면 밖으로 자른 칸}) ---------- */
+    const Y0 = 318; // 머리와 턱이 만나는 높이
+    ctx.size = (g = ctx.geo || { sx: 1, k: 1, ct: 0 }) => {
       const W = stage.clientWidth,
         H = stage.clientHeight;
-      const cw = Math.round(U.clamp(Math.min(W * 0.96, (H - 20) / 1.04, 640), 240, 640));
-      // 세로로 긴 화면(폰 세로): 아래턱을 길게 늘여 입을 깊게 (이빨이 들어갈 자리가 커짐)
-      const ch = Math.round(U.clamp(H - 24, cw * 1.02, cw * 1.45));
-      // 가로로 넓은 화면(폰 가로 등): 이빨이 다 안 들어가면 악어를 옆으로 넓힘 (ctx.wx 배, next 에서 정함)
-      const cwx = Math.round(Math.min(W * 0.94, cw * (ctx.wx || 1)));
-      croc.style.setProperty("--cw", cw + "px");
-      croc.style.setProperty("--ch", ch + "px");
-      croc.style.setProperty("--cwx", Math.max(cw, cwx) + "px");
-      ctx.cw = cw;
-      ctx.ch = ch;
-      ctx.cwx = Math.max(cw, cwx);
+      const tall = Y0 + 284 * g.k; // 턱 끝
+      // 턱 끝은 물에 조금 잠기고, 양 볼 바깥은 조금 잘려도 됨
+      const u = U.clamp(Math.min(W / (592 * g.sx), (H - 6) / (tall - 14 - g.ct)), 0.3, 1.35);
+      ctx.geo = { ...g, u, cw: 620 * u * g.sx };
+      const slack = Math.max(0, H - (tall - 14 - g.ct) * u);
+      const set = (k, v) => croc.style.setProperty(k, v);
+      set("--u", u.toFixed(4) + "px");
+      set("--sx", g.sx);
+      set("--ky", g.k);
+      set("--fy", Math.round(tall - 568)); // 다문 얼굴은 턱이 물에 닿게 내려 놓음
+      set("--ox", Math.round((W - ctx.geo.cw) / 2) + "px");
+      set("--oy", Math.round(-g.ct * u + slack * 0.55) + "px");
+      set("--wy", Math.round(tall * u) + "px");
+      set("--by", Math.round(H * 0.4 + g.ct * u - slack * 0.55 - 84 * u) + "px");
+      croc.classList.toggle("crop", g.ct > 0 || slack * 0.55 < 26 * u);
+      // 배경: 물가가 화면의 위쪽 40%쯤에 오게
+      const bs = Math.max(W / 1024, H / 688),
+        bh = 688 * bs;
+      stage.style.backgroundPosition = "50% " + Math.round(U.clamp(H * 0.4 - bh * 0.45, H - bh, 0)) + "px";
     };
-    /* 이빨 자리: 아래턱 입 모양(U자) 위에 '같은 간격'으로 (예전엔 같은 각도라 아래쪽 이빨이 촘촘·작았음)
-       반환 {tw, pts:[{x,y,rot}]} — tw 는 이빨 칸 크기(= 가장 가까운 이빨 사이 거리, 터치 영역) */
+    /* 이빨 자리: 잇몸(타원 가운데 (310,322), 반지름 203×208 의 아래 반쪽) 위에 '같은 간격'으로
+       반환 {tw, pts:[{x,y,rot}]} — tw 는 가장 가까운 이빨 사이 거리 */
     ctx.teethLayout = (n) => {
-      const cw = ctx.cw,
-        cwx = ctx.cwx || cw;
-      const mw = cwx * 0.9,
-        mh = (ctx.ch - cw * 0.47) * 0.88;
-      const cap = Math.max(cw * 0.17, 72);
-      const build = (tw) => {
-        const rx = mw / 2 - tw * 0.42,
-          ry = mh - tw * 0.68;
-        const a0 = Math.PI * 0.02,
-          a1 = Math.PI * 0.98,
-          M = 240;
-        const acc = [0];
-        let px = rx * Math.cos(a0),
-          py = ry * Math.sin(a0);
-        for (let j = 1; j <= M; j++) {
-          const th = a0 + ((a1 - a0) * j) / M,
-            x = rx * Math.cos(th),
-            y = ry * Math.sin(th);
-          acc.push(acc[j - 1] + Math.hypot(x - px, y - py));
-          px = x;
-          py = y;
-        }
-        const pts = [];
-        for (let i = 0; i < n; i++) {
-          const sL = (acc[M] * (i + 0.5)) / n;
-          let j = 1;
-          while (j < M && acc[j] < sL) j++;
-          const f = (sL - acc[j - 1]) / (acc[j] - acc[j - 1] || 1);
-          const th = a0 + ((a1 - a0) * (j - 1 + f)) / M;
-          pts.push({ x: cwx / 2 + rx * Math.cos(th), y: tw * 0.32 + ry * Math.sin(th), rot: (th * 180) / Math.PI - 90 });
-        }
-        let d = 1e9;
-        for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) d = Math.min(d, Math.hypot(pts[a].x - pts[b].x, pts[a].y - pts[b].y));
-        return { pts, d };
-      };
-      let tw = cap,
-        r = build(tw);
-      for (let it = 0; it < 30; it++) {
-        const nt = Math.min(cap, r.d);
-        if (Math.abs(nt - tw) < 0.4) break;
-        tw = (tw + nt) / 2;
-        r = build(tw);
+      const { u, sx, k } = ctx.geo;
+      const rx = 203 * u * sx,
+        ry = 206 * u * k,
+        a0 = Math.PI * 0.035,
+        a1 = Math.PI - a0,
+        M = 240;
+      const at = (th) => [310 * u * sx + rx * Math.cos(th), 322 * u + ry * Math.sin(th)];
+      const acc = [0];
+      let p = at(a0);
+      for (let j = 1; j <= M; j++) {
+        const q = at(a0 + ((a1 - a0) * j) / M);
+        acc.push(acc[j - 1] + Math.hypot(q[0] - p[0], q[1] - p[1]));
+        p = q;
       }
-      return { tw: Math.floor(Math.min(tw, r.d)), pts: r.pts };
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const s = (acc[M] * (i + 0.5)) / n;
+        let j = 1;
+        while (j < M && acc[j] < s) j++;
+        const th = a0 + ((a1 - a0) * (j - 1 + (s - acc[j - 1]) / (acc[j] - acc[j - 1] || 1))) / M,
+          [x, y] = at(th);
+        pts.push({ x, y, rot: ((th * 180) / Math.PI - 90) * 0.42 });
+      }
+      let tw = 1e9;
+      for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) tw = Math.min(tw, Math.hypot(pts[a].x - pts[b].x, pts[a].y - pts[b].y));
+      return { tw: Math.floor(tw), pts };
     };
-    /* 이빨 n개가 64px 이상 되도록 악어 가로 넓힘(ctx.wx)을 정함 — next 와 화면 회전(resize) 공용 */
+    /* 이빨 n개가 72px(세로 화면 92px) 이상 되는 모양 중 가장 덜 늘인 것 (안 되면 이빨이 가장 커지는 모양) — next 와 화면 회전(resize) 공용 */
+    const SHAPES = [];
+    for (const k of [1, 1.12, 1.25, 1.38, 1.5, 1.62, 1.75]) for (const sx of [1, 1.08, 1.16, 1.24, 1.32]) for (const ct of [0, 50, 100]) SHAPES.push({ k, sx, ct, c: (k - 1) * 0.6 + (sx - 1) * 1.6 + ct / 400 });
+    SHAPES.sort((a, b) => a.c - b.c);
     ctx.fitWide = (n) => {
-      ctx.wx = 1;
-      ctx.size();
-      // 폰(짧은 변 430 이하)은 가능하면 72px 까지 넓힘 (개수를 줄이는 기준은 그대로 64px)
-      const want = Math.min(innerWidth, innerHeight) <= 430 ? 72 : 64;
-      for (let wx = 1.15; wx <= 1.81 && ctx.teethLayout(n).tw < want; wx += 0.15) {
-        ctx.wx = wx;
-        ctx.size();
+      const want = stage.clientHeight > stage.clientWidth ? 92 : 72; // 세로 화면은 자리가 남으니 입을 더 크게
+      let best = null,
+        bt = 0;
+      for (const s of SHAPES) {
+        ctx.size(s);
+        const t = ctx.teethLayout(n).tw;
+        if (t > bt + 0.5) {
+          bt = t;
+          best = s;
+        }
+        if (t >= want) break;
       }
+      ctx.size(best || SHAPES[0]);
     };
     addEventListener("resize", () => {
       if (ctx._active) {
-        // 판 도중 화면을 돌려도 이빨 칸이 64px 아래로 줄지 않게 넓힘을 다시 계산
+        // 판 도중 화면을 돌려도 이빨 칸이 64px 아래로 줄지 않게 모양을 다시 계산
         if (ctx.teethN) {
           ctx.fitWide(ctx.teethN);
-          // 넓혀도 64px 가 안 되면(예: 폰 세로 8개 → 가로) 이번 판을 새 화면에 맞는 개수로 다시 차림
+          // 그래도 64px 가 안 되면(예: 폰 세로 8개 → 가로) 이번 판을 새 화면에 맞는 개수로 다시 차림
           if (ctx.teethLayout(ctx.teethN).tw < 64 && ctx.reround && ctx.reround()) return;
         } else ctx.size();
         ctx.placeTeeth && ctx.placeTeeth();
       }
     });
+    // 웃긴 장면 건너뛰기: 장면이 나온 뒤 '새로' 콕 누르면 남은 기다림을 끝냄
+    stage.addEventListener("pointerdown", () => ctx.crSkip && ctx.crSkip());
   },
   start(ctx) {
     ctx.round = 0; // 끝난 판 수
@@ -199,8 +222,12 @@ KP.game({
       A = KP.audio;
     const lv = ctx.level;
     const croc = ctx.croc;
-    croc.classList.remove("bite", "laugh", "blink");
+    croc.classList.remove("shut", "blink", "look", "cr-flinch");
+    delete croc.dataset.f;
+    ctx.crSkip = null;
     croc.style.setProperty("--close", 0);
+    croc.style.setProperty("--lk", 0);
+    U.replay(croc, "cr-open"); // 입을 쩍
     // 앙! 당한 판은 win 없이 다음 판으로 넘어가므로, 열쇠 별 표시(힌트 봄·별 없음)를 판마다 새로
     ctx._hinted = false;
     ctx._resetFew();
@@ -214,7 +241,7 @@ KP.game({
     const sore = U.rand(n);
     // 보물 이빨 (아픈 이빨 말고): 1·2단계 2개, 3단계 1개
     const gems = new Map();
-    const GEMS = [["⭐", "별 찾았다!"], ["🍬", "사탕 찾았다!"], ["💎", "보석 찾았다!"]];
+    const GEMS = [["⭐", "별 찾았다!"], ["🍬", "사탕 찾았다!"], ["gem", "보석 찾았다!"]];
     U.sample(U.shuffle([...Array(n).keys()].filter((k) => k !== sore)), lv === 3 ? 1 : 2).forEach((k) => gems.set(k, U.pick(GEMS)));
     // 힐끔 보기(추리 힌트): 단계가 오를수록 짧게·가끔
     // 1단계: 늘 힐끔 + 아픈 이빨 덜덜 / 2단계: 절반쯤 눈만 힐끔(덜덜 없음) / 3단계: 가끔·짧게 눈만
@@ -226,7 +253,7 @@ KP.game({
     else ctx.say("이빨을 하나씩 콕 눌러 봐요! 🐊");
     const teeth = [];
     for (let i = 0; i < n; i++) {
-      const t = U.el("div", "cr-t", '<div class="cr-tv"></div>');
+      const t = U.el("div", "cr-t", '<div class="cr-r"><div class="cr-tv"><img src="assets/croc/tooth.webp" alt="" draggable="false"></div></div>');
       t.dataset.tap = "1";
       ctx.teethEl.appendChild(t);
       teeth.push(t);
@@ -247,12 +274,14 @@ KP.game({
     }
     ctx.placeTeeth = () => {
       const L = ctx.teethLayout(n);
-      ctx.teethEl.style.setProperty("--tw", L.tw + "px");
+      // 보이는 이빨은 그림 기준 86칸까지, 누르는 칸은 옆 이빨과 조금 겹치게 넉넉히(겹친 곳은 가까운 이빨로)
+      ctx.teethEl.style.setProperty("--vw", Math.round(Math.min(L.tw * 0.86, 86 * ctx.geo.u * Math.min(ctx.geo.sx, 1.15))) + "px");
+      ctx.teethEl.style.setProperty("--hw", Math.round(Math.max(64, L.tw * 1.08)) + "px");
       teeth.forEach((t, i) => {
         const p = L.pts[i];
         t.style.left = p.x + "px";
         t.style.top = p.y + "px";
-        t.style.rotate = p.rot.toFixed(1) + "deg";
+        t.style.setProperty("--ro", p.rot.toFixed(1) + "deg");
       });
     };
     ctx.placeTeeth();
@@ -263,14 +292,17 @@ KP.game({
       this.next(ctx);
       return true;
     };
-    // 눈동자가 이빨 쪽을 봄
+    // 눈동자와 머리가 이빨 쪽을 봄
     const look = (t) => {
-      const cr = croc.getBoundingClientRect(),
-        r = t.getBoundingClientRect();
-      const dx = (r.left + r.width / 2 - cr.left) / cr.width - 0.5;
-      ctx.pupils.forEach((p) => (p.style.transform = "translate(" + dx * 40 + "%," + 30 + "%)"));
+      const i = teeth.indexOf(t),
+        x = parseFloat(teeth[i].style.left) / ctx.geo.cw;
+      croc.style.setProperty("--lk", U.clamp((x - 0.5) * 3, -1, 1).toFixed(2));
+      croc.classList.add("look");
     };
-    const lookFront = () => ctx.pupils.forEach((p) => (p.style.transform = ""));
+    const lookFront = () => {
+      croc.classList.remove("look");
+      croc.style.setProperty("--lk", 0);
+    };
     let glanceT = null;
     const glance = () => {
       if (Math.random() > GLANCE.p) return;
@@ -304,17 +336,17 @@ KP.game({
         A.tone(170, { to: 240, dur: 0.14, vol: 0.07, type: "triangle", when: 0.06 }); // 음~ (악어 콧소리)
         const p = U.el("div", "cr-pop", U.pick(["뽁!", "쏙!", "콕!"]));
         p.style.left = t.style.left;
-        p.style.top = parseFloat(t.style.top) + ctx.cw * 0.47 + "px";
+        p.style.top = parseFloat(t.style.top) - 40 * ctx.geo.u + "px";
         croc.appendChild(p);
         ctx.after(620, () => p.remove());
         ctx.score.add();
         const gem = gems.get(i);
         if (gem) {
           // 보물 뿅!
-          const g = U.el("div", "cr-gem", KP.E(gem[0]));
-          g.style.setProperty("--gs", Math.round(ctx.cw * 0.13) + "px");
+          const g = U.el("div", "cr-gem", gem[0] === "gem" ? '<img src="assets/croc/gem.webp" alt="">' : KP.E(gem[0]));
+          g.style.setProperty("--gs", Math.round(ctx.geo.u * 104) + "px");
           g.style.left = t.style.left;
-          g.style.top = parseFloat(t.style.top) + ctx.cw * 0.47 + "px";
+          g.style.top = parseFloat(t.style.top) - 20 * ctx.geo.u + "px";
           croc.appendChild(g);
           ctx.after(1250, () => g.remove());
           A.sfx("sparkle");
@@ -337,35 +369,45 @@ KP.game({
       ctx.cancel(glanceT);
       t.classList.remove("last", "sore");
       t.classList.add("down");
-      croc.classList.add("bite");
-      A.kick({ vol: 0.7 });
-      A.noise({ dur: 0.25, vol: 0.25, lp: 1200 });
-      A.tone(300, { to: 90, dur: 0.3, vol: 0.2, type: "triangle" });
+      lookFront();
+      // 긴 장면(메롱까지)은 첫 판·3판마다·다 피한 판만, 나머지는 짧게
+      const long = cleanRound || ctx.round % 3 === 0;
+      let skip = null;
+      const skipped = new Promise((r) => (skip = r));
+      ctx.after(450, () => (ctx.crSkip = skip));
+      const hold = (ms, said) => Promise.race([skipped, Promise.all([ctx.wait(ms), Promise.race([said, ctx.wait(4000)])])]);
+      croc.classList.add("shut");
+      ctx.after(110, () => (croc.dataset.f = "bite"));
+      A.kick({ vol: 0.55 });
+      A.noise({ dur: 0.2, vol: 0.16, lp: 1200 });
+      A.tone(300, { to: 90, dur: 0.3, vol: 0.18, type: "triangle" });
       U.replay(ctx.stage, "cr-shake");
       ctx.bigEl.textContent = "앙!";
       U.replay(ctx.bigEl, "show");
-      // 연출 시간: 단계가 오를수록 짧게 (예전 1.3초 + 1.5초 + 0.5초 + 축하)
-      const T = { bite: [1000, 850, 750][lv - 1], laugh: [1100, 950, 800][lv - 1] };
-      KP.voice.say(cleanRound || ctx.round === 0 ? "앙! 아야야, 거기가 아픈 이빨이야!" : "앙!");
-      await ctx.wait(cleanRound || ctx.round === 0 ? T.bite + 500 : T.bite);
+      const said = KP.voice.say(cleanRound || ctx.round === 0 ? "앙! 아야야, 거기가 아픈 이빨이야!" : "앙!");
+      // 놀람은 짧게(0.7초), 바로 웃는 얼굴로
+      await Promise.race([skipped, ctx.wait(long ? 750 : 600)]);
       if (!ctx._active) return;
+      if (long) {
+        croc.dataset.f = "tickle";
+        A.sfx("boing");
+        await hold(700, said);
+        if (!ctx._active) return;
+      }
       // 웃음
-      croc.classList.add("laugh");
+      croc.dataset.f = "laugh";
       for (let k = 0; k < 4; k++) {
         const h = U.el("div", "cr-ha", "하하");
-        h.style.cssText = "left:" + (15 + k * 20) + "%;top:" + (8 + (k % 2) * 10) + "%;--r:" + (k % 2 ? 15 : -15) + "deg;animation-delay:" + k * 0.18 + "s";
-        croc.appendChild(h);
-        ctx.after(1800, () => h.remove());
-        A.note(["E5", "C5", "E5", "C5"][k], { inst: "pluck", dur: 0.18, vol: 0.2, when: k * 0.18 });
+        h.style.cssText = "left:" + [20, 70, 12, 78][k] + "%;top:" + [14, 10, 46, 42][k] + "%;--ro:" + (k % 2 ? 14 : -14) + "deg;animation-delay:" + k * 0.14 + "s";
+        ctx.stage.appendChild(h);
+        ctx.after(1700, () => h.remove());
+        A.note(["E5", "C5", "E5", "C5"][k], { inst: "pluck", dur: 0.18, vol: 0.2, when: k * 0.14 });
       }
-      KP.voice.say(cleanRound ? "고마워요!" : "하하하! 깜짝 놀랐지?");
-      await ctx.wait(T.laugh);
-      if (!ctx._active) return;
-      croc.classList.remove("bite", "laugh");
-      croc.style.setProperty("--close", 0);
-      lookFront();
-      A.sfx("open");
-      await ctx.wait(300);
+      if (cleanRound) for (let k = 0; k < 3; k++) ctx.after(k * 200, () => KP.pfx.burst(croc, ctx.geo.cw * (0.36 + k * 0.14), ctx.geo.u * 330, "spark", 6, ctx));
+      // 바로 뒤 축하가 "깜짝 놀랐지?" 를 말하는 판은 웃음만
+      const cheer = !cleanRound && ctx.luck >= 1;
+      await hold(cheer ? 650 : 800, KP.voice.say(cleanRound ? "고마워요!" : cheer || !long ? "하하하!" : "하하하! 깜짝 놀랐지?"));
+      ctx.crSkip = null;
       if (!ctx._active) return;
       ctx.round++;
       if (cleanRound) {

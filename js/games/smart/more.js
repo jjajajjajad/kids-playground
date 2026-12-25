@@ -4,6 +4,8 @@
           (예전엔 두 접시가 같아 '혼자 다른 접시'만 찍으면 맞았음 → 세어 비교해야 맞히게)
    3단계: 위 접시와 "같은 개수" 찾기(접시 3개) 또는 1개 차이 두 접시(최대 9개, 이 판은 열쇠 별 제외)
    화면(2026-12-25): 점토 탁자(_shared/clay-table.js) 위 점토 접시. 맞히면 사자가 그 접시 과일을 다 먹고 배가 빵빵(첫 판과 3판에 한 번, 누르면 건너뜀)
+   접시를 누르면 꾹 눌리고 과일이 달그락. 틀리면 그 접시 과일이 하나씩 뛰며 세어 주고 숫자표가 남음(정답은 안 알려 줌)
+   맞히면 다 센 뒤 모든 접시의 과일을 줄 세워 대 봄 → 정답 줄이 반짝 (compare)
    (보기 3개 이상이 열쇠 별 규칙 — 2개뿐인 3단계 '1개 차이' 판은 ctx.choices 가 _fewChoice 로 표시) */
 "use strict";
 KP.game({
@@ -30,7 +32,33 @@ KP.game({
       .tbOn .mrRow .mrPlate:nth-child(3){background-image:url(assets/play-clay/table/plate-sky.webp)}
       .tbOn .mrRef .mrPlate{background-image:url(assets/play-clay/table/plate-gold.webp)}
       .tbOn .mrPlate.right{box-shadow:0 0 0 7px #7fd99b,7px 12px 14px rgba(60,35,15,.32)}
-      .tbOn .mrPlate:active{transform:scale(.95)}
+      .tbOn .mrRow .mrPlate:active{transform:scale(.92)}
+      /* 누름: 과일이 달그락 */
+      .mrRat .mrIt .e{animation:mrRat .34s}
+      .mrRat .mrIt:nth-child(2n) .e{animation-name:mrRat2}
+      @keyframes mrRat{20%{transform:translate(-9%,5%) rotate(-13deg)}45%{transform:translate(8%,-14%) rotate(11deg)}72%{transform:translate(-4%,3%) rotate(-6deg)}}
+      @keyframes mrRat2{20%{transform:translate(8%,-12%) rotate(12deg)}45%{transform:translate(-9%,5%) rotate(-12deg)}72%{transform:translate(4%,-3%) rotate(6deg)}}
+      /* 틀린 접시: 세는 동안은 또렷하게, 그 뒤엔 숫자표를 단 채 조금 흐리게 */
+      .tbOn .mrPlate.tried{opacity:.72}
+      .tbOn .mrPlate.cnt{opacity:1}
+      .mrPlate.tried .mrCnt{background:#7d7466}
+      .stage.tbOn.mrBig{--hz:25vh}
+      @media (max-aspect-ratio:1/1){.stage.tbOn.mrBig{--hz:17vh}}
+      @media (max-height:500px){.stage.tbOn.mrBig{--hz:21vh}}
+      .tbOn .tbFr{transition:left .35s,rotate .2s}
+      /* 정답 뒤: 줄 세워 대 보기 */
+      .tbOn>.mrCmp{position:absolute;z-index:5;left:50%;top:calc(var(--hz) + (100% - var(--hz)) * .5);transform:translate(-50%,-50%);pointer-events:none;display:flex;flex-direction:column;gap:calc(var(--ci) * .16);
+        padding:calc(var(--ci) * .34) calc(var(--ci) * .42);border:1px solid transparent;border-image:url(assets/play-clay/table/mat.webp) 56 fill/36px stretch;border-radius:26px;box-shadow:7px 12px 18px rgba(60,35,15,.4);animation:mrCin .24s cubic-bezier(.2,1.5,.4,1)}
+      @keyframes mrCin{from{transform:translate(-50%,-50%) scale(.7);opacity:0}}
+      .mrCr{display:flex;align-items:center;gap:calc(var(--ci) * .1);border-radius:calc(var(--ci) * .5);padding:calc(var(--ci) * .06) calc(var(--ci) * .14)}
+      .mrCr>img{width:var(--ci);height:calc(var(--ci) * .9);margin-right:calc(var(--ci) * .14)}
+      .mrCmp.up{flex-direction:row;padding:calc(var(--ci) * .42) calc(var(--ci) * .34)}
+      .up .mrCr{flex-direction:column-reverse;padding:calc(var(--ci) * .14) calc(var(--ci) * .06)}
+      .up .mrCr>img{margin:calc(var(--ci) * .14) 0 0}
+      .mrCr .e{width:var(--ci);height:var(--ci);display:block;animation:mrCi .3s cubic-bezier(.2,1.6,.4,1) backwards;animation-delay:calc(var(--k) * var(--kt) + .14s)}
+      @keyframes mrCi{from{transform:translateY(-60%) scale(.3);opacity:0}}
+      .mrCr.win{background:#ffe27a;box-shadow:0 0 0 4px #f7bd2e;animation:mrCw .5s .1s}
+      @keyframes mrCw{35%{transform:scale(1.06)}65%{transform:scale(.98)}}
       .mrIt{position:absolute;isolation:isolate;width:var(--is);height:var(--is);margin:calc(var(--is) / -2) 0 0 calc(var(--is) / -2);font-size:var(--is);line-height:1}
       .mrIt .e{display:block;width:100%;height:100%}
       .mrIt.ate::after{opacity:0}
@@ -40,11 +68,23 @@ KP.game({
       .mrCnt{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);min-width:48px;height:48px;border-radius:24px;padding:0 10px;background:#d8432a;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.15);animation:popBig .35s}
     `);
     ctx.tb = KP.clayTable(ctx, { skin: "more", who: "lion" });
+    ctx.stage.addEventListener("pointerdown", (e) => {
+      // 닿는 순간: 접시가 꾹(:active) + 과일 달그락 + 접시 소리
+      const b = e.target.closest && e.target.closest(".mrRow .mrPlate");
+      if (!b || ctx.solved || KP.celebrating) return;
+      KP.audio.unlock();
+      U.replay(b, "mrRat");
+      KP.audio.note("A5", { inst: "marimba", dur: 0.12, vol: 0.14 });
+      KP.audio.note("E6", { inst: "marimba", dur: 0.1, vol: 0.09, when: 0.06 });
+    });
     ctx.wrap = U.el("div", "mrWrap");
     ctx.ref = U.el("div", "mrRef");
     ctx.row = U.el("div", "mrRow");
     ctx.wrap.append(ctx.ref, ctx.row);
     ctx.body.appendChild(ctx.wrap);
+    // 앞 판부터 누르고 있던 손가락을 떼는 순간 새로 나온 보기가 눌리지 않게: 보기가 나타난 뒤 새로 누른 것만 받음
+    ctx.stage.addEventListener("pointerdown", () => (ctx.downAt = performance.now()), true);
+    ctx.stage.addEventListener("click", (e) => e.isTrusted && ctx.downAt < ctx.madeAt && (e.stopPropagation(), e.preventDefault()), true);
     ctx.THINGS = [["🍎", "사과"], ["🍓", "딸기"], ["🍪", "쿠키"], ["🍊", "귤"], ["🍩", "도넛"], ["🍇", "포도"], ["🍒", "체리"], ["🧁", "컵케이크"], ["🍌", "바나나"], ["🍑", "복숭아"]];
     ctx.CNT = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
     ctx.round = 0;
@@ -102,6 +142,65 @@ KP.game({
       A.sfx("boing");
     });
   },
+  /** 틀린 접시: 과일이 하나씩 뛰며 세어 주고 숫자표를 붙임 (1초 안, 두 번째 틀림부터는 더 짧게) */
+  tell(ctx, b, n, quick) {
+    const U = KP.u,
+      A = KP.audio;
+    if (ctx.untell) ctx.untell();
+    const old = b.querySelector(".mrCnt");
+    if (old) old.remove();
+    const ts = [],
+      step = Math.min(quick ? 80 : 150, (quick ? 380 : 750) / n);
+    b.classList.add("cnt");
+    ctx.tb.pose("wait");
+    ctx.tb.el.style.rotate = "-10deg"; // 사자가 갸웃
+    [...b.querySelectorAll(".mrIt")].forEach((it, i) =>
+      ts.push(
+        ctx.after(150 + i * step, () => {
+          U.replay(it, "jump");
+          A.note(A.SCALE[Math.min(i, 11)], { inst: "marimba", dur: 0.2, vol: 0.18 });
+        })
+      )
+    );
+    const tag = () => b.querySelector(".mrCnt") || b.appendChild(U.el("span", "mrCnt", n));
+    ts.push(ctx.after(150 + n * step + 40, () => (tag(), (ctx.tb.el.style.rotate = "10deg"))));
+    ctx.untell = () => {
+      ctx.untell = null;
+      ts.forEach(ctx.cancel);
+      tag();
+      b.classList.remove("cnt");
+      ctx.tb.el.style.rotate = "";
+    };
+    ts.push(ctx.after(150 + n * step + 650, () => ctx.untell && ctx.untell()));
+  },
+  /** 정답 뒤: 접시마다 과일을 한 줄로 세워 길이를 대 봄 → 정답 줄(같은 개수 판은 위 접시까지 두 줄)이 반짝 */
+  compare(ctx, rows, em, cls) {
+    const U = KP.u,
+      st = ctx.stage,
+      m = Math.max(...rows.map((r) => r.n));
+    const old = U.$(".mrCmp", st);
+    if (old) old.remove();
+    const hz = ctx.tb.el.parentNode.firstChild.offsetHeight;
+    // 가로로 누인 줄 / 폰 세로는 위로 쌓은 기둥 — 과일이 더 크게 나오는 쪽
+    const W = st.clientWidth * 0.94 - 6,
+      H = st.clientHeight - hz - 16,
+      sz = (len, wid) => Math.min(len / ((m + 1) * 1.1 + 1.35), wid / (rows.length * 1.28 + 0.7), 92);
+    const up = sz(H, W) > sz(W, H),
+      ci = up ? sz(H, W) : sz(W, H);
+    const c = U.el("div", "mrCmp" + (up ? " up" : ""));
+    c.style.setProperty("--ci", Math.floor(ci) + "px");
+    const kt = Math.min(60, 380 / m);
+    c.style.setProperty("--kt", kt + "ms");
+    rows.forEach((r) => {
+      const e = U.el("div", "mrCr", '<img alt="" src="assets/play-clay/table/plate-' + r.pl + '.webp">' + KP.E(em, cls).repeat(r.n));
+      [...e.querySelectorAll(".e")].forEach((x, k) => x.style.setProperty("--k", k));
+      if (r.win) ctx.after(m * kt + 300, () => e.classList.add("win"));
+      c.appendChild(e);
+    });
+    st.appendChild(c);
+    ctx.after(m * kt + 300, () => KP.audio.sfx("sparkle"));
+    return c;
+  },
   /** 접시 위 그림을 하나씩 세기 */
   countUp(ctx, b, n) {
     const U = KP.u;
@@ -120,11 +219,16 @@ KP.game({
     let [em, name] = U.pick(ctx.THINGS);
     const cls = KP.clayCls([em]); // 점토 그림이 없으면 이 문제는 모두 SVG
     ctx.tb.pose("wait");
+    ctx.tb.el.style.rotate = "";
+    ctx.untell = null;
+    ctx.solved = false;
+    U.$$(".mrCmp", ctx.stage).forEach((e) => e.remove());
     const C = ctx.CNT;
     const same = lv === 3 && U.rand(2) === 0;
     ctx.ref.classList.toggle("on", same);
     ctx.tb.el.classList.toggle("mrF", same);
     const three = !same && lv < 3; // 1·2단계: 접시 3개 (위 접시 없음 → 조금 더 크게, 폰 세로는 2+1 줄)
+    ctx.stage.classList.toggle("mrBig", three); // 접시 한 줄 판은 사자도 크게
     ctx.row.classList.toggle("three", three || same); // 접시 3개: 폰 세로는 2+1 줄
     ctx.row.classList.toggle("two", !same && !three);
     ctx.wrap.style.setProperty("--psl", same ? "clamp(104px,min(22vw,30vh),220px)" : three ? "clamp(130px,min(27vw,50vh),340px)" : "clamp(150px,min(34vw,54vh),400px)");
@@ -181,10 +285,19 @@ KP.game({
       right: (n) => n === target,
       wrongMsg,
       onRight: async (n, b) => {
+        ctx.solved = true;
+        if (ctx.untell) ctx.untell();
         self.countUp(ctx, b, n);
         const T = ctx.tb,
           Sc = T.scene(),
-          t0 = n * 260 + 900;
+          done = n * 260 + 200, // 다 센 때
+          t0 = done + 1300; // 긴 판: 대 보기를 본 뒤 사자가 냠냠
+        // 다 센 뒤 줄 세워 대 보기 (기다리던 시간 안에서 — 보통 판은 길어지지 않음)
+        const PL = ["mint", "pink", "sky"];
+        const rows = list.map((v, i) => ({ n: v, pl: PL[i], win: v === n }));
+        if (same) rows.unshift({ n: target, pl: "gold", win: true });
+        let cmp;
+        Sc.at(done, () => (cmp = self.compare(ctx, rows, em, cls)));
         let said;
         ctx.after(n * 260 + 200, () => {
           said = KP.voice.say(rightMsg(n));
@@ -195,9 +308,12 @@ KP.game({
         ctx.round++;
         const big = ctx.round % 5 === 0;
         if (T.long(ctx.round)) {
-          Sc.at(t0, () => self.eat(ctx, b, n, Sc));
-          await Sc.wait(t0 + Math.min(130 * n, 700) + 1450, t0);
-        } else await ctx.wait(n * 260 + 1600);
+          Sc.at(t0, () => {
+            if (cmp) cmp.remove();
+            self.eat(ctx, b, n, Sc);
+          });
+          await Sc.wait(t0 + Math.min(130 * n, 700) + 1450, done);
+        } else await Sc.wait(done + 1400, done);
         const sess = ctx._session;
         // 앞 말이 끝나길 기다림(최대 ms) — 그사이 나갔으면 false
         const talked = (ms) => Promise.race([said, ctx.wait(ms)]).then(() => ctx._active && ctx._session === sess);
@@ -206,6 +322,9 @@ KP.game({
         if (ok && (await talked(2000))) self.next(ctx);
       },
     });
+    ctx.madeAt = performance.now();
+    let bad = 0;
+    btns.forEach((b, i) => !b.dataset.right && b.addEventListener("click", () => ctx.solved || self.tell(ctx, b, list[i], bad++ > 0)));
     ctx.hint(() => btns.find((b) => b.dataset.right), spoken || ask);
   },
 });

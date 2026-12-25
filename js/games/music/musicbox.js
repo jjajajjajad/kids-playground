@@ -5,7 +5,10 @@
      (아무 데나 누르면 되는 놀이라 열쇠 별은 없음)
      리듬 칭찬: 누른 간격이 음 길이(긴 음은 길게)에 맞으면 🌟 음표, 한 소절 대부분이 맞으면 "박자에 딱딱 맞아요!"
        빠르기는 아이 속도에 맞춤(최근 간격의 가운데 값). 너무 빠른 연타(한 박 반보다 빠름)는 리듬으로 안 셈
-   - 가사는 넣지 않음(저작권) — 멜로디만 */
+   - 가사는 넣지 않음(저작권) — 멜로디만
+   - (2026-12-25) 점토 장면: 장난감 가게 탁자(assets/candy/bg.webp) 위의 오르골. 연주가 시작되면 뚜껑이 벌컥 열리고 토끼 인형이 쏙 올라와 음마다 자세를 바꾸며 춤춤,
+     곡이 끝나면 쏙 들어가고 뚜껑이 탁. 탁자 위 인형 넷(곰·고양이·강아지·돼지, assets/clay/pose)이 밴드.
+     몸통·뚜껑·태엽·받침·음표(assets/musicbox/*.webp)는 코드로 빚은 임시 그림 — 코덱스 그림(m01)이 오면 같은 이름으로 바꿔 끼움(자리는 CSS 의 --ft 와 .mb-lid/.mb-crank 주석) */
 "use strict";
 KP.game({
   id: "musicbox",
@@ -17,61 +20,117 @@ KP.game({
     const U = KP.u,
       A = KP.audio;
     KP.css("musicbox", `
-      .mb{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}
+      .mb{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}
       .mb-songs{flex:0 0 auto;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
-      .mb-card{background:#fff;border-radius:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:clamp(14px,1.8vw,18px);line-height:1.15;text-align:center;word-break:keep-all}
+      .mb-card{background:#fff7e3;border-radius:20px;box-shadow:0 5px 0 #d7b783,0 8px 6px rgba(70,35,10,.16);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:clamp(14px,1.8vw,18px);line-height:1.15;text-align:center;word-break:keep-all}
       .mb-card .e{font-size:clamp(34px,5.4vh,48px)}
       .mb-card.sel{background:#fff3bf;box-shadow:0 0 0 4px var(--sun),0 6px 0 #d9a000}
       .mb-card:active{transform:scale(.96)}
+      .mb-more{display:none}
       .mb-modes{flex:0 0 auto;display:flex;gap:12px;justify-content:center}
       .mb-mode{font-size:clamp(18px,2.4vw,24px);min-height:60px;padding:10px 22px}
       .mb-mode .e{font-size:1.5em}
       .mb-mode.sel{background:var(--cat);color:#fff;box-shadow:0 7px 0 color-mix(in srgb,var(--cat) 60%,#000)}
-      .mb-stage{flex:1;min-height:0;position:relative;border-radius:30px;overflow:hidden;box-shadow:var(--shadow);
-        background:radial-gradient(circle at 50% 110%,#ffe0f0,#f3e9ff 55%,#e3f1ff);touch-action:none}
-      .mb-box{position:absolute;left:50%;top:50%;height:68%;aspect-ratio:1;transform:translate(-50%,-46%)}
-      .mb-box svg{width:100%;height:100%;overflow:visible}
-      .mb-crank{transform-box:fill-box;transform-origin:0% 50%}
+      .mb-stage{flex:1;min-height:0;position:relative;border-radius:30px;overflow:hidden;box-shadow:var(--shadow);container-type:size;
+        background:#f3d9c4 url(assets/candy/bg.webp) 50% 58%/cover no-repeat;touch-action:none}
+      .mb-stage::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,248,235,.2),rgba(255,248,235,.05) 60%,rgba(255,248,235,0));pointer-events:none}
+      /* 오르골: 폭 --bw, 높이 1.28배 칸. 아래부터 몸통(뒤) → 뚜껑 → 태엽 → 인형 구멍 → 몸통 앞면 */
+      .mb-box{--bw:min(60cqh,44cqw);--ft:21%;position:absolute;left:50%;bottom:13cqh;width:var(--bw);height:calc(var(--bw)*1.28);margin-left:calc(var(--bw)/-2);pointer-events:none;transform-origin:50% 100%}
+      .mb-box::before{content:"";position:absolute;left:-4%;right:-10%;bottom:-3%;height:9%;border-radius:50%;background:rgba(60,35,15,.3)}
+      .mb-box img{position:absolute;display:block}
+      .mb-body{left:0;bottom:0;width:100%}
+      .mb-front{z-index:3;clip-path:inset(var(--ft) 0 0 0)} /* --ft: 몸통 그림에서 앞면이 시작하는 높이(위에서) — 그 위(벨벳 구멍)는 인형 뒤에 놓임 */
+      .mb-lid{left:1%;bottom:49%;width:98%;transform-origin:50% 100%;transform:scaleY(.07);transition:transform .32s cubic-bezier(.5,0,.8,.4)} /* 뚜껑: 아래변이 몸통 뒤쪽 윗변에 닿음 */
+      .mb-stage.open .mb-lid{transform:none;transition:transform .34s cubic-bezier(.3,1.7,.5,1)}
+      .mb-crank{left:93%;bottom:22%;width:33.6%;transform-origin:14.8% 83.2%} /* 태엽: 축이 그림의 왼쪽 아래(14.8%, 83.2%) */
       .mb-stage.play .mb-crank{animation:mbCrank 1.2s linear infinite}
       @keyframes mbCrank{to{transform:rotate(360deg)}}
-      .mb-dancer{position:absolute;left:50%;top:6%;font-size:clamp(40px,8vh,74px);transform:translateX(-50%);line-height:1}
-      .mb-stage.play .mb-dancer .e{animation:mbSpin 1.6s linear infinite}
-      @keyframes mbSpin{to{transform:rotateY(360deg)}}
-      .mb-band{position:absolute;inset:auto 0 3% 0;display:flex;justify-content:space-between;padding:0 4%;pointer-events:none}
-      .mb-band span{font-size:clamp(48px,9vh,86px);line-height:1;transform-origin:bottom center;display:inline-block}
-      .mb-band .dance{animation:mbDance .4s cubic-bezier(.3,1.6,.5,1)}
-      @keyframes mbDance{40%{transform:translateY(-18%) rotate(-8deg) scale(1.08,.94)}75%{transform:rotate(7deg)}}
-      .mb-note{position:absolute;pointer-events:none;font-size:clamp(30px,5vh,48px);z-index:3;animation:mbNote 1.4s ease-out forwards}
-      .mb-note.rh{font-size:clamp(38px,6.5vh,62px)}
-      @keyframes mbNote{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(var(--r));opacity:0}}
-      .mb-dots{position:absolute;left:3%;right:3%;top:3%;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;pointer-events:none}
-      .mb-dot{height:12px;border-radius:6px;background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 2px #d9cdf2}
+      .mb-pit{position:absolute;left:10%;width:80%;bottom:37%;height:60%;overflow:hidden;z-index:2}
+      .mb-dancer{position:absolute;left:0;right:0;bottom:0;height:100%;transform:translateY(108%);transition:transform .3s cubic-bezier(.5,0,.8,.4)}
+      .mb-stage.open .mb-dancer{transform:none;transition:transform .4s cubic-bezier(.3,1.8,.5,1) .04s}
+      .mb-stand{left:22%;bottom:0;width:56%}
+      .mb-twirl{position:absolute;left:3%;width:94%;bottom:5%;aspect-ratio:1;transform-origin:50% 92%;transition:transform .18s}
+      .mb-twirl.flip{transform:scaleX(-1)}
+      .mb-twirl img{left:0;top:0;width:100%;height:100%;opacity:0}
+      .mb-twirl img.on{opacity:1}
+      .mb-sway{position:absolute;inset:0;transform-origin:50% 92%}
+      .mb-stage.play .mb-sway{animation:mbSway .84s ease-in-out infinite}
+      @keyframes mbSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-3%)}}
+      .mb-hopw{position:absolute;inset:0;transform-origin:50% 92%}
+      .mb-hop{animation:mbHop .26s ease-out}
+      @keyframes mbHop{40%{transform:translateY(-9%) scale(.96,1.05)}}
+      /* 밴드: 탁자 앞줄의 인형 넷 */
+      .mb-band{position:absolute;inset:0;pointer-events:none;z-index:4}
+      .mb-band span{--ds:min(44cqh,19cqw);position:absolute;bottom:calc(1cqh - var(--ds)*.07);width:var(--ds);height:var(--ds);margin-left:calc(var(--ds)/-2);transform-origin:50% 92%;display:block}
+      .mb-band span::before{content:"";position:absolute;left:26%;right:26%;bottom:4%;height:8%;border-radius:50%;background:rgba(60,35,15,.28)}
+      .mb-band img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+      .mb-band .hp{opacity:0}
+      .mb-band .dance{animation:mbDance .45s cubic-bezier(.3,1.6,.5,1)}
+      .mb-band .dance .hp{animation:mbShow .45s}
+      .mb-band .dance .st{animation:mbHide .45s}
+      @keyframes mbDance{40%{transform:translateY(-14%) rotate(-7deg) scale(1.06,.95)}75%{transform:rotate(6deg)}}
+      @keyframes mbShow{0%,99%{opacity:1}100%{opacity:0}} /* 두 그림이 함께 비치지 않게 한 번에 바꿈 */
+      @keyframes mbHide{0%,99%{opacity:0}100%{opacity:1}}
+      .mb-note{position:absolute;pointer-events:none;width:clamp(30px,9cqh,50px);z-index:5;animation:mbNote 1.4s ease-out forwards}
+      .mb-note.rh{width:clamp(40px,13cqh,68px)}
+      @keyframes mbNote{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(var(--rt));opacity:0}}
+      .mb-dots{position:absolute;left:50%;transform:translateX(-50%);max-width:94%;width:max-content;top:2.5%;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;pointer-events:none;z-index:6;background:rgba(255,247,227,.92);border-radius:14px;padding:5px 10px;box-shadow:0 3px 0 rgba(150,110,60,.28)}
+      .mb-dots:empty{display:none}
+      .mb-dots.sm{gap:3px}
+      .mb-dots.sm .mb-dot{height:8px}
+      .mb-dot{height:12px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 2px #d9c3a0}
       .mb-dot.done{background:var(--cat);box-shadow:none}
       .mb-dot.now{background:var(--sun);box-shadow:0 0 8px 2px rgba(255,197,49,.8)}
       .mb-dot.ph{margin-left:10px}
-      .mb-cheer{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:clamp(26px,4.4vh,40px);background:#fff;border-radius:999px;padding:6px 18px;box-shadow:var(--shadow);pointer-events:none;z-index:4;white-space:nowrap;animation:mbCheer 1.1s ease-out forwards}
+      .mb-cheer{position:absolute;left:50%;top:15%;transform:translate(-50%,-50%);font-size:clamp(26px,4.4vh,40px);background:#fff7e3;border-radius:999px;padding:6px 18px;box-shadow:var(--shadow);pointer-events:none;z-index:4;white-space:nowrap;animation:mbCheer 1.1s ease-out forwards}
       @keyframes mbCheer{0%{transform:translate(-50%,-50%) scale(.5);opacity:0}25%{transform:translate(-50%,-50%) scale(1.1);opacity:1}100%{transform:translate(-50%,-110%) scale(1);opacity:0}}
-      .mb-tap{position:absolute;left:0;right:0;text-align:center;bottom:24%;font-size:clamp(50px,9vh,80px);pointer-events:none;animation:bob 1.2s ease-in-out infinite;display:none}
+      .mb-tap{position:absolute;left:0;right:0;text-align:center;bottom:2%;z-index:6;font-size:clamp(50px,9vh,80px);pointer-events:none;animation:bob 1.2s ease-in-out infinite;display:none}
       .mb-stage.mine .mb-tap{display:block}
       @media (max-aspect-ratio:1/1){
-        .mb-songs{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-        .mb-card{min-height:66px;justify-content:center;gap:0;padding:6px 4px;font-size:clamp(13px,2.2vw,19px)}
-        .mb-card .e{font-size:clamp(30px,4.6vw,44px);flex:0 0 auto}
+        /* 세로 화면: 노래 카드는 옆으로 넘기는 한 줄(예전 3줄은 화면 3분의 1을 차지해 오르골이 작았음). 오른쪽 세모를 누르면 다음 카드로 */
+        .mb-songs{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;margin:-4px 0;padding:5px 62px 9px 5px}
+        .mb-songs::-webkit-scrollbar{display:none}
+        .mb-card{flex:0 0 clamp(84px,12vw,120px);min-height:clamp(84px,9vh,112px);justify-content:center;gap:0;padding:6px 4px;font-size:clamp(13px,2vw,18px)}
+        .mb-card .e{font-size:clamp(36px,5.4vw,52px);flex:0 0 auto}
+        .mb-more{display:flex;align-items:center;justify-content:center;position:absolute;right:12px;top:1px;width:52px;height:clamp(84px,9vh,112px);border:0;padding:0;z-index:2;border-radius:18px;background:var(--cat);box-shadow:0 5px 0 color-mix(in srgb,var(--cat) 60%,#000)}
+        .mb-more::before{content:"";width:20px;height:26px;margin-left:4px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
+        .mb-more.back::before{transform:scaleX(-1);margin:0 4px 0 0}
+        .mb-more:active{transform:scale(.94)}
         .mb-mode{min-height:64px;padding:8px 14px;font-size:17px}
-        .mb-box{height:auto;width:72%}
+        .mb-box{--bw:min(60cqh,69cqw);bottom:15cqh;margin-left:calc(var(--bw)/-2 - 4cqw)}
+        .mb-band span{--ds:min(36cqh,29cqw)}
       }
-      @media (orientation:landscape) and (max-height:500px){
-        .mb-mode{min-height:64px;padding:6px 20px}
+      /* 폰 가로: 노래 카드·단추를 왼쪽에 모으고 오르골 무대를 오른쪽에 크게 (예전엔 무대가 띠처럼 납작했음) */
+      /* 가로 화면: 노래 카드·단추를 왼쪽에 모으고 오르골 무대를 오른쪽에 화면 높이만큼 크게 (예전엔 무대가 띠처럼 납작했음) */
+      @media (orientation:landscape){
+        .mb{display:grid;grid-template-columns:minmax(270px,36%) 1fr;grid-template-rows:1fr auto;gap:10px;padding:0 12px 10px}
+        .mb-songs{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:clamp(6px,1.2vh,12px)}
+        .mb-card{min-height:0;justify-content:center;gap:2px;padding:4px 2px;font-size:clamp(12px,2.6vh,20px)}
+        .mb-card .e{font-size:clamp(26px,8vh,64px)}
+        .mb-modes{gap:8px}
+        .mb-mode{min-height:64px;padding:6px 12px;font-size:clamp(16px,2.6vh,22px);flex:1}
+        .mb-stage{grid-column:2;grid-row:1/3}
       }
+      .mb-sq{animation:mbSq .2s ease-out}
+      @keyframes mbSq{35%{transform:scale(1.05,.93)}}
+      @media (prefers-reduced-motion:reduce){.mb-stage.play .mb-sway{animation:none}}
       @media (orientation: portrait) and (max-width: 480px){
-        .mb-songs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-        .mb-card{min-height:66px;flex-direction:column;gap:0;font-size:13px;padding:4px 4px}
-        .mb-card .e{font-size:30px}
-        .mb-band span{font-size:54px}
+        .mb{gap:8px;padding:0 8px 8px}
+        .mb-more{right:8px}
       }
     `);
     const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"], ["birthday", "🎂"], ["jingle", "🛷"], ["joy", "🌻"], ["london", "🌉"]]; // 뒤 3곡은 piano.js 에 있음
-    const BAND = ["🐰", "🐻", "🐱", "🐸"];
+    const BAND = ["bear", "cat", "dog", "pig"]; // 탁자 위 밴드(토끼는 오르골 속 춤꾼)
+    const MA = "assets/musicbox/",
+      PO = "assets/clay/pose/";
+    const pic = (src, cls) => {
+      const im = U.el("img", cls || "");
+      im.alt = "";
+      im.draggable = false;
+      im.src = src;
+      if (im.decode) im.decode().catch(() => {});
+      return im;
+    };
 
     const wrap = U.el("div", "mb");
     const songsEl = U.el("div", "mb-songs");
@@ -81,28 +140,67 @@ KP.game({
     modes.append(bListen, bMine);
     const stage = U.el("div", "mb-stage");
     const box = U.el("div", "mb-box");
-    box.innerHTML =
-      '<svg viewBox="0 0 200 200">' +
-      '<path d="M30 74 L46 18 H154 L170 74Z" fill="#ffb3cf" stroke="#7a3a55" stroke-width="5" stroke-linejoin="round"/>' +
-      '<path d="M52 30 H148 L158 66 H42Z" fill="#c9ecff" stroke="#7a3a55" stroke-width="3" stroke-linejoin="round"/>' +
-      '<path d="M100 34 L104 44 L115 44 L106 51 L109 62 L100 55 L91 62 L94 51 L85 44 L96 44Z" fill="#ffd23f" stroke="#7a3a55" stroke-width="2"/>' +
-      '<rect x="24" y="74" width="152" height="96" rx="12" fill="#ff8fb8" stroke="#7a3a55" stroke-width="5"/>' +
-      '<rect x="36" y="84" width="128" height="34" rx="8" fill="#ffe7a0" stroke="#7a3a55" stroke-width="3"/>' +
-      '<g class="mb-pins">' + Array.from({ length: 12 }, (_, i) => '<circle cx="' + (44 + i * 10.4) + '" cy="' + (93 + (i * 7) % 18) + '" r="2.6" fill="#c98a1a"/>').join("") + "</g>" +
-      '<path d="M40 136 H160" stroke="#ffd0e2" stroke-width="6" stroke-linecap="round"/><path d="M40 152 H160" stroke="#ffd0e2" stroke-width="6" stroke-linecap="round"/>' +
-      '<circle cx="100" cy="144" r="10" fill="#ffd23f" stroke="#7a3a55" stroke-width="3"/>' +
-      '<g class="mb-crank"><rect x="176" y="116" width="22" height="8" rx="4" fill="#c98a4a" stroke="#7a3a55" stroke-width="3"/><rect x="192" y="104" width="8" height="22" rx="4" fill="#ffd23f" stroke="#7a3a55" stroke-width="3"/></g>' +
-      "</svg>";
-    const dancer = U.el("div", "mb-dancer", KP.E("🦄"));
+    // 춤꾼: 받침 위 토끼(자세 3장을 겹쳐 두고 음마다 바꿈)
+    const pit = U.el("div", "mb-pit"),
+      dancer = U.el("div", "mb-dancer"),
+      sway = U.el("div", "mb-sway"),
+      hopEl = U.el("div", "mb-hopw"),
+      twirl = U.el("div", "mb-twirl");
+    const DANCERS = ["rabbit", "elephant", "lion", "dino"]; // 곡마다 다른 친구가 올라옴(밴드 넷과 겹치지 않게)
+    const POSE3 = ["stand", "wave", "happy"];
+    const poses = POSE3.map((k) => pic(PO + "rabbit-" + k + ".webp"));
+    let who = "rabbit";
+    /** 뚜껑이 닫혀 있을 때만 춤꾼을 바꿈 */
+    function setDancer(key) {
+      const w = DANCERS[Math.max(0, SONGS.findIndex((x) => x[0] === key)) % DANCERS.length];
+      if (w === who) return;
+      who = w;
+      poses.forEach((im, i) => {
+        im.src = PO + w + "-" + POSE3[i] + ".webp";
+        if (im.decode) im.decode().catch(() => {});
+      });
+    }
+    poses[0].classList.add("on");
+    poses.forEach((im) => twirl.appendChild(im));
+    hopEl.appendChild(twirl);
+    sway.appendChild(hopEl);
+    dancer.append(pic(MA + "stand.webp", "mb-stand"), sway);
+    pit.appendChild(dancer);
+    box.append(pic(MA + "lid.webp", "mb-lid"), pic(MA + "crank.webp", "mb-crank"), pic(MA + "body.webp", "mb-body"), pit, pic(MA + "body.webp", "mb-body mb-front"));
+    let step = 0;
+    /** 음 하나에 춤 한 동작: 자세를 바꾸고 폴짝, 네 음마다 돌아섬 */
+    function danceStep() {
+      step++;
+      poses.forEach((im, i) => im.classList.toggle("on", i === step % 3));
+      twirl.classList.toggle("flip", (step >> 2) % 2 === 1);
+      U.replay(hopEl, "mb-hop");
+    }
+    function openBox(on, quiet) {
+      if (stage.classList.contains("open") === on) return;
+      stage.classList.toggle("open", on);
+      if (!quiet) A.sfx(on ? "boing" : "snap"); // 내가 연주는 조용히: 첫 음에 '뿅' 소리가 섞이지 않게
+      if (!on) {
+        step = 0;
+        poses.forEach((im, i) => im.classList.toggle("on", i === 0));
+        twirl.classList.remove("flip");
+      }
+    }
     const band = U.el("div", "mb-band");
-    const bandEls = BAND.map((e) => {
-      const s = U.el("span", "", KP.E(e));
-      band.appendChild(s);
-      return s;
+    const bandEls = BAND.map((k, i) => {
+      const sp = U.el("span");
+      sp.append(pic(PO + k + "-stand.webp", "st"), pic(PO + k + "-happy.webp", "hp"));
+      sp.dataset.i = i;
+      band.appendChild(sp);
+      return sp;
     });
+    const placeBand = () => {
+      const tall = stage.clientHeight > stage.clientWidth * 0.8; // 좁은 무대(폰 세로)는 인형을 가장자리로
+      (tall ? [11, 31, 69, 89] : [8, 23, 77, 92]).forEach((x, i) => (bandEls[i].style.left = x + "%"));
+    };
+    addEventListener("resize", () => ctx._active && (placeBand(), showCard()));
     const dots = U.el("div", "mb-dots");
     const tapHint = U.el("div", "mb-tap", KP.E("👆"));
-    stage.append(dots, box, dancer, band, tapHint);
+    stage.append(dots, box, band, tapHint);
     wrap.append(songsEl, modes, stage);
     ctx.body.appendChild(wrap);
 
@@ -125,12 +223,31 @@ KP.game({
       return [key, c];
     });
 
+    // 세로 화면의 옆으로 넘기는 노래 줄: 세모 단추로 한 쪽씩, 끝이면 처음으로
+    const more = U.el("button", "mb-more");
+    more.setAttribute("aria-label", "다른 노래 보기");
+    const atEnd = () => songsEl.scrollLeft + songsEl.clientWidth >= songsEl.scrollWidth - 8;
+    const goto = (x) => (songsEl.scrollTo ? songsEl.scrollTo({ left: x, behavior: "smooth" }) : (songsEl.scrollLeft = x));
+    ctx.tap(more, () => {
+      A.sfx("tap2");
+      goto(atEnd() ? 0 : songsEl.scrollLeft + Math.max(92, songsEl.clientWidth - 150));
+    });
+    songsEl.addEventListener("scroll", () => more.classList.toggle("back", atEnd()), { passive: true });
+    wrap.appendChild(more);
+    /** 고른 카드가 보이게 */
+    const showCard = () => {
+      const c = cards.find(([k]) => k === song)[1];
+      if (songsEl.scrollWidth > songsEl.clientWidth + 2) goto(c.offsetLeft - (songsEl.clientWidth - 60 - c.offsetWidth) / 2);
+    };
+
     function pick(key, auto) {
       song = key;
       KP.store.set("musicbox:song", key);
       cards.forEach(([k, c]) => c.classList.toggle("sel", k === key));
+      showCard();
       notes = A.SONGS[key].notes;
       stopPlay();
+      setDancer(key);
       idx = 0;
       renderDots();
       if (!auto) return;
@@ -200,6 +317,7 @@ KP.game({
     }
     function renderDots() {
       dots.innerHTML = "";
+      dots.classList.toggle("sm", mode !== "mine"); // 듣기는 곡 전체라 점이 많음 → 작게
       if (mode === "mine") {
         buildMine();
         mine.forEach(([n, b], i) => {
@@ -212,7 +330,7 @@ KP.game({
       }
       notes.forEach(([n, b]) => {
         const d = U.el("i", "mb-dot");
-        d.style.width = 8 + b * 9 + "px";
+        d.style.width = 5 + b * 5 + "px";
         if (n === "R") d.style.opacity = ".35";
         dots.appendChild(d);
       });
@@ -227,15 +345,17 @@ KP.game({
     function burst(k, good) {
       const r = stage.getBoundingClientRect(),
         br = box.getBoundingClientRect();
-      const nt = U.el("div", "mb-note" + (good ? " rh" : ""), KP.E(good ? "🌟" : U.pick(["🎵", "🎶", "⭐", "💖"])));
-      nt.style.left = br.left - r.left + br.width * (0.3 + Math.random() * 0.4) + "px";
-      nt.style.top = br.top - r.top + br.height * 0.35 + "px";
-      nt.style.setProperty("--dx", (Math.random() - 0.5) * r.width * 0.6 + "px");
+      const nt = pic(good ? "assets/clay/star.webp" : U.pick([MA + "note1.webp", MA + "note2.webp", MA + "note1.webp", "assets/clay/star.webp"]), "mb-note" + (good ? " rh" : ""));
+      const side = Math.random() < 0.5 ? -1 : 1; // 음표는 뚜껑 양옆에서 바깥으로(춤추는 인형 얼굴을 가리지 않게)
+      nt.style.left = br.left - r.left + br.width * (0.5 + side * (0.4 + Math.random() * 0.1)) + "px";
+      nt.style.top = br.top - r.top + br.height * 0.4 + "px";
+      nt.style.setProperty("--dx", side * Math.random() * r.width * 0.2 + "px");
       nt.style.setProperty("--dy", -(r.height * (0.25 + Math.random() * 0.25)) + "px");
-      nt.style.setProperty("--r", (Math.random() - 0.5) * 80 + "deg");
+      nt.style.setProperty("--rt", (Math.random() - 0.5) * 80 + "deg");
       stage.appendChild(nt);
       setTimeout(() => nt.remove(), 1400);
       U.replay(bandEls[k % bandEls.length], "dance");
+      danceStep();
     }
     const BEAT = 0.42;
     function sound(n, b) {
@@ -247,7 +367,8 @@ KP.game({
       stopPlay();
       const g = ++gen;
       stage.classList.add("play");
-      let t = 300;
+      openBox(true);
+      let t = 300; // 누르고 첫 음까지 — 원래 빠르기 그대로(뚜껑·인형이 올라오는 동안 이미 노래가 시작됨)
       notes.forEach(([n, b], i) => {
         ctx.after(t, () => {
           if (g !== gen) return;
@@ -262,6 +383,8 @@ KP.game({
         if (g !== gen) return;
         stage.classList.remove("play");
         markDots(notes.length);
+        bandEls.forEach((e, k) => ctx.after(k * 90, () => U.replay(e, "dance")));
+        ctx.after(900, () => g === gen && openBox(false)); // 토끼가 쏙 들어가고 뚜껑이 탁
         ctx.say("또 듣고 싶으면 듣기, 직접 치고 싶으면 내가 연주를 눌러요!");
         ctx.hint(() => bMine, "내가 연주를 눌러 봐요!");
       });
@@ -269,6 +392,12 @@ KP.game({
     function stopPlay() {
       gen++;
       stage.classList.remove("play");
+      if (stage.classList.contains("open")) {
+        stage.classList.remove("open"); // 조용히 닫음(곡을 바꾸거나 나갈 때)
+        step = 0;
+        poses.forEach((im, i) => im.classList.toggle("on", i === 0));
+        twirl.classList.remove("flip");
+      }
     }
 
     /* ---------- 내가 연주 ---------- */
@@ -305,15 +434,28 @@ KP.game({
       return good;
     }
     ctx._rh = RH; // 점검용
-    ctx.fast(stage, async () => {
+    ctx.fast(stage, async (e) => {
       if (mode !== "mine") {
-        // 듣는 중에 누르면 춤만
-        U.replay(bandEls[U.rand(4)], "dance");
+        // 듣는 중에 누르면 춤만: 누른 곳에서 가까운 인형이 폴짝, 오르골을 누르면 오르골이 말랑
+        const sr = stage.getBoundingClientRect(),
+          x = e ? (e.clientX - sr.left) / sr.width : Math.random(),
+          br = box.getBoundingClientRect();
+        if (e && e.clientX > br.left && e.clientX < br.right && e.clientY > br.top + br.height * 0.3) {
+          U.replay(box, "mb-sq");
+          A.sfx("tap2");
+          return;
+        }
+        let best = 0;
+        bandEls.forEach((b, i) => Math.abs(parseFloat(b.style.left) / 100 - x) < Math.abs(parseFloat(bandEls[best].style.left) / 100 - x) && (best = i));
+        U.replay(bandEls[best], "dance");
+        A.sfx("boing");
         return;
       }
       if (KP.celebrating || idx >= mine.length) return;
       const [n, b] = mine[idx];
       if (idx === 0) rhReset();
+      openBox(true, true);
+      U.replay(box, "mb-sq");
       sound(n, b);
       burst(idx, rhTap(b));
       stage.classList.add("play");
@@ -332,6 +474,7 @@ KP.game({
         const ok = await ctx.win(Object.assign(mine.full ? { big: true, msg: name + " 완성!" } : { msg: "멋진 연주예요!" }, rhy ? { msg: (mine.full ? name + " 완성! " : "") + "리듬도 딱딱 " + KP.E("🌟"), say: "박자에 딱딱 맞아요!" } : {}));
         if (!ok) return;
         idx = 0;
+        openBox(false);
         renderDots(); // 단계가 올랐으면 더 길어짐
         ctx.say("한 번 더 연주해 볼까요? 다른 노래 카드도 골라 봐요!");
       } else {
@@ -381,6 +524,8 @@ KP.game({
     });
 
     ctx.init = () => {
+      placeBand();
+      requestAnimationFrame(() => (placeBand(), showCard()));
       setMode("listen");
       pick(song, false);
     };

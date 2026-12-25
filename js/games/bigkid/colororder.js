@@ -11,6 +11,8 @@
      → 한 판이 1분 안쪽
    - 2026-12-24: 2단계도 한 번 누르면 한 방울(꾹 누르면 4~5방울이 쏟아져 2:1 을 맞출 수 없었음), 덜 저은 채 드리면 어느 단계나 바로 저어 줌,
      틀리면 손님 말풍선에 물감 방울을 더 보여 줌(2단계: 몇 방울인지, 3단계: 무슨 물감 → 몇 방울인지), 1단계에 회색(하양+검정)
+   - 점토 화면(2026-12-25): 물감 작업실 탁자(P.stageBg)·나무 쟁반(assets/colororder)·앞발을 올린 점토 손님. 견본 색·방울·섞은 색은 코드 색 그대로
+     맞으면 만든 물감이 손님 머리에 철퍽 → 첫 판과 3판에 한 번은 푸르르 털어 냄
    - 손님 말풍선 안에 '넣기 → 젓기 → 드리기' 그림 진행표(✔) — 글 없이 다음 할 일이 보이게.
      말풍선을 누르면 주문을 다시 들려줌
 ===================================================================== */
@@ -28,40 +30,58 @@ KP.game({
     const U = KP.u,
       P = KP.paint;
     KP.css("colororder", `
-      .coW{flex:1;min-height:0;display:grid;gap:8px;padding:4px 12px 10px;
+      .coW{flex:1;min-height:0;display:grid;gap:8px;padding:8px 10px 10px;margin:0 12px 12px;border-radius:24px;overflow:hidden;position:relative;box-shadow:var(--shadow);background:#c98b4e;
+        --ah:clamp(74px,11.5vh,128px);--cream:linear-gradient(#fffaf0,#fbeccd);
         grid-template-areas:"cust" "bowl" "jars" "acts";grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center}
       .coSide{display:contents}
       .coBowlCell{grid-area:bowl;min-height:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
       .coBowlCell .psMeter{display:none}
-      .coJarsCell{grid-area:jars}
-      .coCust{grid-area:cust;width:100%;max-width:560px;background:#fff;border-radius:26px;box-shadow:0 6px 0 rgba(47,58,102,.12);
-        display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ani card" "meter meter";gap:4px 12px;padding:8px 14px 10px;align-items:center;position:relative}
-      .coAni{grid-area:ani;font-size:clamp(58px,8.4vh,100px);line-height:1;position:relative;cursor:pointer}
+      /* 물감 통은 나무 점토 쟁반 위 */
+      .coJarsCell{grid-area:jars;position:relative;z-index:2;border:16px solid transparent;border-image:url(assets/colororder/tray.webp) 46 fill/22px;border-radius:22px;box-shadow:5px 8px 9px rgba(70,35,10,.34);padding:2px 4px 4px}
+      .coCust{grid-area:cust;width:100%;max-width:560px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ani card" "meter meter";gap:0 10px;padding:8px 14px 12px;align-items:center;position:relative;z-index:3}
+      .coCust::before{content:"";position:absolute;inset:0;border-radius:26px;background:var(--cream);box-shadow:0 7px 0 #d9b98a,4px 13px 14px rgba(70,35,10,.32)}
+      .coCust>*{position:relative}
+      /* 손님: 점토 친구가 앞발을 주문판에 올리고 기다림 (표정 두 장) */
+      .coAni{grid-area:ani;width:calc(var(--ah)*1.02);height:var(--ah);align-self:end;cursor:pointer;z-index:1}
+      .coAni .in{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform;animation:coBr 3.4s ease-in-out infinite}
+      @keyframes coBr{50%{transform:scale(1.012,1.028)}}
+      .coAni img{position:absolute;left:50%;bottom:0;height:calc(var(--ah)*var(--k));width:auto;max-width:none;transform:translateX(-50%);pointer-events:none;-webkit-user-drag:none}
+      .coAni .w,.coAni.yay .s{opacity:0}
+      .coAni.yay .w{opacity:1}
       .coAni.in{animation:coIn .55s cubic-bezier(.3,1.4,.6,1)}
       @keyframes coIn{from{transform:translateX(120%) rotate(18deg);opacity:0}}
       .coAni.out{transition:transform .45s,opacity .45s;transform:translateX(-140%) rotate(-14deg);opacity:0}
-      .coSay{grid-area:card;position:relative;justify-self:start;display:flex;align-items:center;gap:10px;background:#f4f7ff;border-radius:20px;padding:8px 12px}
-      .coSay::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:12px solid #f4f7ff;border-left:0}
-      .coCard{width:clamp(76px,11vh,118px);aspect-ratio:5/4;border-radius:14px;border:5px solid #fff;box-shadow:0 5px 0 rgba(47,58,102,.15);background:var(--t);position:relative;overflow:hidden;flex:0 0 auto}
-      .coCard::after{content:"";position:absolute;left:12%;top:12%;width:34%;height:22%;border-radius:50%;background:rgba(255,255,255,.45);transform:rotate(-20deg)}
+      /* 받은 물감이 머리에 철퍽 — 색은 아이가 만든 색 그대로 */
+      .coHat{position:absolute;left:50%;top:var(--ht,2%);width:74%;margin-left:-37%;z-index:2;transform-origin:50% 60%;animation:coHat .5s cubic-bezier(.3,.6,.4,1);pointer-events:none}
+      .coHat svg{display:block;width:100%;overflow:visible;filter:drop-shadow(1px 3px 1px rgba(50,25,10,.35))}
+      .coHat .dr{animation:coDr 1.2s ease-out both;transform-box:fill-box;transform-origin:50% 0}
+      @keyframes coDr{0%,15%{transform:scaleY(.25)}100%{transform:none}}
+      @keyframes coHat{0%{transform:translateY(-60%) scale(.6)}35%{transform:scale(1.35,.55)}65%{transform:scale(.92,1.14)}100%{transform:none}}
+      .coHat.off{transition:transform .35s,opacity .35s;transform:translateY(-40%) scale(1.3);opacity:0}
+      .coAni.shake .in{animation:coShake .14s linear 5}
+      @keyframes coShake{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+      .coSpat{position:absolute;left:50%;top:22%;width:var(--s);height:var(--s);border-radius:52% 48% 55% 45%;z-index:4;pointer-events:none;box-shadow:inset -2px -3px 0 rgba(0,0,0,.13);animation:coSpat .75s cubic-bezier(.2,.6,.6,1) forwards}
+      @keyframes coSpat{70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.5);opacity:0}}
+      .coSay{grid-area:card;position:relative;justify-self:start;display:flex;align-items:center;gap:10px;padding:4px 2px}
+      .coCard{width:clamp(76px,11vh,118px);aspect-ratio:5/4;border-radius:18px;border:5px solid #fff;box-shadow:0 5px 0 #e0c69a,2px 9px 8px rgba(70,35,10,.2);background:var(--t);position:relative;overflow:hidden;flex:0 0 auto}
       .coCard.pop{animation:popBig .5s}
       .coRec{display:flex;align-items:center;gap:4px;font-size:22px;color:var(--ink2)}
-      .coDrop{width:24px;height:30px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);box-shadow:inset -3px -4px 0 rgba(0,0,0,.12),0 0 0 2px rgba(47,58,102,.3)}
+      .coDrop{width:24px;height:30px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);box-shadow:inset -3px -4px 0 rgba(0,0,0,.12),0 0 0 2px rgba(110,75,40,.4)}
       .coRec.many{gap:2px;font-size:16px}
       .coRec.many .coDrop{width:17px;height:22px}
-      .coRec .q{font-size:30px;color:#b5bdd3;padding:0 4px}
+      .coRec .q{font-size:30px;color:#a8916a;padding:0 4px}
       .coSay{cursor:pointer;flex-wrap:wrap}
       .coSteps{display:flex;align-items:center;gap:4px;flex-basis:100%;justify-content:center}
-      .coStep{position:relative;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(47,58,102,.12);display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;opacity:.45;transition:opacity .25s,transform .25s}
-      .coStep.now{opacity:1;transform:scale(1.15);box-shadow:0 0 0 3px var(--sun),0 2px 0 rgba(47,58,102,.12)}
+      .coStep{position:relative;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 0 #e0c69a;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;opacity:.45;transition:opacity .25s,transform .25s}
+      .coStep.now{opacity:1;transform:scale(1.15);box-shadow:0 0 0 3px var(--sun),0 2px 0 #e0c69a}
       .coStep.ok{opacity:1}
       .coStep.ok:after{content:"✔";position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:#2fb466;color:#fff;font-size:11px;line-height:17px;text-align:center}
-      .coStepA{color:#b5bdd3;font-size:13px}
+      .coStepA{color:#b89f76;font-size:13px}
       @media (orientation:portrait),(max-height:499px){.coSteps{flex-basis:auto}.coStep{width:30px;height:30px;font-size:18px}}
-      .coMeter{grid-area:meter;display:flex;align-items:center;gap:8px;width:100%}
-      .coDot{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 rgba(47,58,102,.14);background:#eef1f7;position:relative}
+      .coMeter{grid-area:meter;display:flex;align-items:center;gap:8px;width:100%;margin-top:4px}
+      .coDot{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 #e0c69a;background:#eef1f7;position:relative}
       .coDot.goal .e{position:absolute;right:-10px;top:-12px;font-size:20px}
-      .coBar{flex:1;height:20px;border-radius:999px;background:#eef1f7;box-shadow:inset 0 2px 4px rgba(0,0,0,.1);overflow:hidden;position:relative}
+      .coBar{flex:1;height:20px;border-radius:999px;background:#ead6b0;box-shadow:inset 0 3px 4px rgba(100,60,20,.28);overflow:hidden;position:relative}
       .coBar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ffb3c7,#ffd166,#06d6a0);transition:width .35s}
       .coBar.near{box-shadow:0 0 0 3px var(--sun),inset 0 2px 4px rgba(0,0,0,.1);animation:none}
       /* 굵은 빛 테두리는 막대 옆 한 장(coRing)에 그려 두고 밝기만 바꿈 (매번 다시 칠하면 저가 태블릿이 버벅임).
@@ -70,14 +90,15 @@ KP.game({
       .coRing{position:absolute;inset:0;border-radius:999px;pointer-events:none;box-shadow:0 0 0 5px #ffe28a;opacity:0}
       .coBar.near+.coRing{animation:coGlow 1s ease-in-out infinite alternate}
       @keyframes coGlow{to{opacity:1}}
-      .coActs{grid-area:acts;display:flex;gap:10px;justify-content:center;width:100%;max-width:560px}
-      .coB{background:#fff;border-radius:20px;box-shadow:0 6px 0 rgba(47,58,102,.13);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 10px;min-height:72px;font-size:15px;line-height:1.1;flex:1}
-      .coB .e{font-size:32px}
-      .coB:active{transform:translateY(4px)}
-      .coB.main{background:var(--cat);color:#fff;box-shadow:0 6px 0 color-mix(in srgb,var(--cat) 60%,#000);flex:1.6;font-size:17px}
-      .coFly{position:fixed;z-index:80;width:70px;height:70px;border-radius:50%;border:5px solid #fff;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.2);
-        transition:transform .75s cubic-bezier(.5,-0.2,.5,1),opacity .75s}
-      .coHeart{position:absolute;pointer-events:none;font-size:34px;animation:coHeart 1.1s ease-out forwards;z-index:3}
+      .coActs{grid-area:acts;display:flex;gap:14px;justify-content:center;width:100%;max-width:560px;position:relative;z-index:2}
+      /* 비우기 = 행주, 드리기 = 점토 종 */
+      .coB{background:var(--cream);border-radius:22px;box-shadow:0 6px 0 #d9b98a,3px 11px 10px rgba(70,35,10,.28);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:4px 12px;min-height:72px;font-size:19px;line-height:1.1;flex:1;color:var(--ink);white-space:nowrap}
+      .coB img{height:52px;width:auto;max-width:64px;object-fit:contain;pointer-events:none}
+      .coB:active{transform:translateY(5px) scale(.97)}
+      .coB.main{background:linear-gradient(#36ab61,#248a49);color:#fff;box-shadow:0 6px 0 #17672f,3px 11px 10px rgba(70,35,10,.28);flex:1.5;font-size:23px}
+      .coB.main img{height:60px;max-width:70px}
+      .coFly{position:fixed;z-index:80;width:70px;height:62px;border-radius:52% 48% 55% 45%/56% 60% 40% 44%;pointer-events:none;box-shadow:inset -5px -7px 0 rgba(0,0,0,.12),inset 6px 6px 0 rgba(255,255,255,.25),0 6px 10px rgba(60,30,10,.3)}
+      .coHeart{position:absolute;pointer-events:none;width:38px;animation:coHeart 1.1s ease-out forwards;z-index:3}
       @keyframes coHeart{from{transform:translate(-50%,0) scale(.4);opacity:1}to{transform:translate(-50%,-90px) scale(1.2);opacity:0}}
       @media (max-width:420px){
         .psJars{gap:6px}
@@ -86,44 +107,72 @@ KP.game({
       /* 폰 세로(360~420px 폭): 3단계 물감 통 5개가 두 줄로 넘어가 그릇(최소 140px)이 통 줄과 겹쳤음 →
          옆 여백·통 사이를 줄여 한 줄로, 손님 칸·단추를 조금 낮게 */
       @media (orientation:portrait) and (max-width:420px){
-        .coW{padding:2px 4px 6px;gap:6px}
-        .coJarsCell .psJars{gap:4px;flex-wrap:nowrap}
+        .coW{padding:6px 2px 8px;gap:6px;margin:0 4px 6px}
+        .coCust,.coActs{width:calc(100% - 10px)}
+        .coJarsCell{border-width:8px 4px;border-image-width:16px;padding:0}
+        .coJarsCell .psJars{gap:2px;flex-wrap:nowrap}
         .coJarsCell .psJar{height:76px}
+        .coB{min-height:66px}
       }
       @media (orientation:portrait) and (max-height:700px){
-        .coAni{font-size:clamp(46px,7.4vh,64px)}
+        .coW{--ah:clamp(56px,10vh,72px)}
         .coCard{width:clamp(64px,10vh,90px)}
-        .coCust{padding:6px 10px 8px}
+        .coCust{padding:4px 10px 8px}
         .coB{min-height:64px}
-        .coB .e{font-size:28px}
+      }
+      @media (orientation:portrait) and (max-width:374px){.coJarsCell{border-width:8px 1px}.coJarsCell .psJars{gap:0}}
+      @media (orientation:portrait) and (min-width:700px){.coJarsCell .psJars{gap:16px}.coJarsCell .psJar{width:96px;height:124px}}
+      /* 세로 태블릿: 주문판·방울·진행표·단추를 크게 (폰 크기 그대로라 800×1334 에서 작았음) */
+      @media (orientation:portrait) and (min-width:700px) and (min-height:900px){
+        .coW{--ah:clamp(150px,14vh,200px)}
+        .coCust,.coActs{max-width:680px}
+        .coCust{padding:10px 20px 16px}
+        .coCard{width:clamp(130px,12.5vh,170px)}
+        .coRec{font-size:30px;gap:6px}
+        .coDrop{width:36px;height:45px}
+        .coRec.many{font-size:22px;gap:3px}
+        .coRec.many .coDrop{width:26px;height:33px}
+        .coRec .q{font-size:46px}
+        .coStep{width:48px;height:48px;font-size:29px}
+        .coStepA{font-size:18px}
+        .coDot{width:46px;height:46px}
+        .coBar{height:28px}
+        .coB{min-height:96px;font-size:26px}
+        .coB.main{font-size:30px}
+        .coB img{height:68px;max-width:84px}
+        .coB.main img{height:78px;max-width:92px}
       }
       @media (orientation:landscape) and (min-height:500px){
-        .coW{grid-template-areas:"jars bowl side";grid-template-columns:auto minmax(0,1fr) minmax(280px,30vw);grid-template-rows:minmax(0,1fr);padding:4px 16px 12px;gap:16px}
+        .coW{--ah:clamp(120px,25vh,216px);grid-template-areas:"jars bowl side";grid-template-columns:auto minmax(0,1fr) minmax(270px,26vw);grid-template-rows:minmax(0,1fr);padding:10px 18px 16px;gap:16px}
         .coSide{grid-area:side;display:flex;flex-direction:column;gap:16px;align-self:stretch;justify-content:center;width:100%}
-        .coCust{grid-template-columns:minmax(0,1fr);grid-template-areas:"ani" "card" "meter";justify-items:center;padding:16px 16px 18px;gap:12px}
-        .coAni{font-size:clamp(90px,14vh,130px)}
-        .coSay{justify-self:center;flex-direction:column;padding:12px 16px}
-        .coSay::before{left:50%;top:-12px;margin:0 0 0 -10px;border:10px solid transparent;border-bottom:12px solid #f4f7ff;border-top:0}
-        .coCard{width:clamp(110px,15vh,150px)}
-        .coJarsCell .psJars{flex-direction:column;flex-wrap:nowrap}
-        .coJarsCell .psJar{width:clamp(64px,7.4vh,82px);height:clamp(80px,11vh,118px)}
-        .coB{min-height:84px;font-size:16px}
-        .coB .e{font-size:36px}
+        .coCust{grid-template-columns:minmax(0,1fr);grid-template-areas:"ani" "card" "meter";justify-items:center;padding:0 16px 16px;gap:8px}
+        .coCust::before{top:calc(var(--ah)*.93)}
+        .coSay{justify-self:center;flex-direction:column;padding:8px 10px 2px}
+        .coCard{width:clamp(110px,17vh,150px)}
+        .coJarsCell .psJars{display:grid;gap:8px}
+        .coJarsCell .psJar{width:calc(var(--jh,100px)*.8);height:var(--jh,100px)}
+        .coB{min-height:84px}
+        /* 가로 태블릿: 넣을 물감 방울·진행표가 글 못 읽는 아이의 길잡이라 조금 크게 */
+        .coRec{font-size:26px}
+        .coDrop{width:32px;height:40px}
+        .coRec.many{font-size:18px}
+        .coRec.many .coDrop{width:22px;height:28px}
+        .coStep{width:40px;height:40px;font-size:25px}
       }
       /* 폰 가로(높이 500 미만): 물감 통 | 그릇 | 손님·단추 — 위아래로 쌓으면 그릇이 통·막대에 가려짐 */
       @media (orientation:landscape) and (max-height:499px){
-        .coW{grid-template-areas:"jars bowl side";grid-template-columns:auto minmax(0,1fr) minmax(250px,36vw);grid-template-rows:minmax(0,1fr);padding:4px 10px 8px;gap:10px}
-        .coSide{grid-area:side;display:flex;flex-direction:column;gap:8px;align-self:stretch;justify-content:center;width:100%;min-height:0}
-        .coCust{padding:6px 10px 8px;gap:4px 8px}
-        .coAni{font-size:clamp(46px,13vh,64px)}
-        .coSay{padding:6px 8px;gap:6px}
+        .coW{--ah:clamp(66px,21vh,92px);grid-template-areas:"jars bowl side";grid-template-columns:auto minmax(0,1fr) minmax(250px,36vw);grid-template-rows:minmax(0,1fr);padding:6px 10px 10px;gap:10px}
+        .coSide{grid-area:side;display:flex;flex-direction:column;gap:12px;align-self:stretch;justify-content:center;width:100%;min-height:0}
+        .coCust{padding:4px 10px 8px;gap:2px 8px}
+        .coSay{padding:4px 0;gap:6px}
         .coCard{width:clamp(60px,17vh,84px);border-width:4px}
         .coDot{width:30px;height:30px}
-        .coJarsCell .psJars{display:grid;grid-template-columns:repeat(2,auto);gap:6px 6px;align-items:end}
-        .coJarsCell .psJar{width:64px;height:clamp(76px,22vh,90px)}
-        .coB{min-height:68px}
-        .coB .e{font-size:28px}
+        .coJarsCell{border-width:10px;border-image-width:16px;padding:0}
+        .coJarsCell .psJars{display:grid;grid-template-columns:repeat(2,auto);gap:4px 6px;align-items:end}
+        .coJarsCell .psJar{width:64px;height:clamp(74px,21vh,88px)}
+        .coB{min-height:66px}
       }
+      @media (prefers-reduced-motion:reduce){.coAni .in{animation:none}}
     `);
     const W = U.el("div", "coW");
     const bowlCell = U.el("div", "coBowlCell");
@@ -152,9 +201,9 @@ KP.game({
     meter.append(nowDot, barW, goalDot);
     cust.append(ani, say, meter);
     const acts = U.el("div", "coActs");
-    const mk = (em, label, cls = "") => U.btn(KP.E(em) + "<span>" + label + "</span>", "coB " + cls);
-    const bGive = mk("🤲", "드리기", "main");
-    const bDrain = mk("🫗", "비우기");
+    const mk = (src, label, cls = "") => U.btn('<img alt="" draggable="false" src="' + src + '"><span>' + label + "</span>", "coB " + cls);
+    const bGive = mk("assets/icecream/bell.webp", "드리기", "main");
+    const bDrain = mk(P.ART + "cloth.png", "비우기");
     acts.append(bDrain, bGive);
     side.append(cust, acts);
     W.append(bowlCell, jarsCell, side);
@@ -163,6 +212,7 @@ KP.game({
     const studio = P.studio({
       ctx,
       capacity: 40,
+      tilt: 0.78, // 탁자 위에 놓인 그릇처럼 살짝 납작하게
       // 1·2단계: 통을 한 번 누르면 한 방울만 (꾹 눌러도 계속 붓지 않음) — 누를 때마다 지금 단계를 물음
       hold: () => ctx.order ? ctx.order.lv > 2 : ctx.level > 2,
       onPour: () => {
@@ -177,10 +227,18 @@ KP.game({
     bowlCell.appendChild(studio.bowlEl);
     Object.assign(ctx, { studio, ani, card, rec, bar, nowDot, goalDot, bGive, bDrain, cust, stepEls });
 
+    const bg = P.stageBg(W); // 점토 물감 작업실 — 그림 속 팔레트가 그릇 밑에 오게
     ctx.fitBowl = () => {
+      // 가로 태블릿: 물감 통을 쟁반 한 줄에 다 들어가는 만큼 크게(3개면 크게, 5개면 작게)
+      const n = [...studio.jarsEl.children].filter((j) => j.style.display !== "none").length;
+      jarsCell.style.setProperty("--jh", Math.floor(U.clamp((W.clientHeight - 66) / n - 8, 84, 148)) + "px");
       const r = bowlCell.getBoundingClientRect();
-      studio.fit(Math.min(r.width * 0.96, r.height - 6, 560));
+      studio.fit(Math.min(r.width * 0.96, (r.height - 14) / 0.78, 560));
+      requestAnimationFrame(align);
     };
+    // 배경 맞추기: 놀이가 열리는 움직임(살짝 커짐) 중에는 크기가 다르게 재어지므로 잠깐 뒤 한 번 더
+    const align = () => bg.align(studio.bowl.cv.getBoundingClientRect(), W.getBoundingClientRect());
+    ctx.alignSoon = () => ctx.after(650, align);
     addEventListener("resize", () => ctx._active && requestAnimationFrame(ctx.fitBowl));
 
     ctx.tap(bGive, () => this.give(ctx));
@@ -240,7 +298,9 @@ KP.game({
     });
     return KP.u.clamp(sum / n, lo, hi);
   },
-  ANIMALS: [["🐻", "곰"], ["🐰", "토끼"], ["🐱", "고양이"], ["🐶", "강아지"], ["🐼", "판다"], ["🦊", "여우"], ["🐸", "개구리"], ["🐧", "펭귄"], ["🐨", "코알라"], ["🐷", "돼지"]],
+  // [그림 앞부분, 이름, 기다림, 놀람, 높이 배율(그림 위 빈칸 보정), 머리 꼭대기 자리]
+  ANIMALS: [["icecream/bear", "곰", "wait", "wow", 1, "6%"], ["pizza/rabbit", "토끼", "wait", "wow", 1.12, "16%"], ["blocks/f-cat", "고양이", "peek", "peek-wow", 1.42, "2%"], ["icecream/dog", "강아지", "wait", "wow", 1, "-4%"],
+    ["pizza/lion", "사자", "wait", "wow", 1.06, "4%"], ["pizza/elephant", "코끼리", "wait", "wow", 0.98, "-2%"], ["blocks/f-pig", "돼지", "peek", "peek-wow", 1.42, "0%"]],
   MORE: ["빨갛게", "노랗게", "파랗게", "밝게", "어둡게"],
 
   start(ctx) {
@@ -249,6 +309,7 @@ KP.game({
     ctx.round = 0;
     ctx.studio.setEnabled(true);
     ctx.studio.bowl.clear();
+    ctx.alignSoon();
     requestAnimationFrame(() => {
       ctx.fitBowl();
       let acc = 0,
@@ -297,9 +358,13 @@ KP.game({
     ctx.studio.bowl.clear();
     // 하양·검정은 3단계에서만 (1단계 분홍·하늘색 판은 하양만)
     [3, 4].forEach((id) => (ctx.studio.jar(id).style.display = lv >= 3 || v[id] > 0 ? "" : "none"));
+    ctx.fitBowl();
     // 손님 등장
     ctx.ani.classList.remove("out");
-    ctx.ani.innerHTML = KP.E(an[0]);
+    ctx.ani.classList.remove("yay", "shake");
+    ctx.ani.style.setProperty("--k", an[4]);
+    ctx.ani.style.setProperty("--ht", an[5]);
+    ctx.ani.innerHTML = '<div class="in">' + [2, 3].map((k) => '<img class="' + (k === 2 ? "s" : "w") + '" alt="" draggable="false" src="assets/' + an[0] + "-" + an[k] + '.webp">').join("") + "</div>";
     U.replay(ctx.ani, "in");
     ctx.card.style.setProperty("--t", ctx.order.hex);
     ctx.goalDot.style.background = ctx.order.hex;
@@ -315,7 +380,7 @@ KP.game({
     const helloSay = !first ? "" : nat(helloFull.trim()) ? helloFull : "안녕! 나는 " + an[1] + "! ";
     const nameSay = nat(U.josa(name, "이에요/예요") + ".") ? U.josa(name, "이에요/예요") + "." : name + "!";
     ctx.order.ask = "이런 색 물감 주세요! " + nameSay;
-    ctx.say(an[0] + " " + hello + "이런 색 물감 주세요! " + U.josa(name, "이에요/예요") + ".", helloSay + ctx.order.ask);
+    ctx.say(hello + "이런 색 물감 주세요! " + U.josa(name, "이에요/예요") + ".", helloSay + ctx.order.ask);
     this.hintFirst(ctx);
   },
   /** 말풍선 속 물감 방울: show 0 = ?, 1 = 무슨 물감인지, 2 = 몇 방울인지까지(분홍 = 빨강 방울 1 + 하양 방울 2) */
@@ -341,6 +406,7 @@ KP.game({
     if (ctx.order.show >= 2) return;
     ctx.order.show++;
     this.drawRec(ctx);
+    requestAnimationFrame(ctx.fitBowl); // 방울이 늘어 주문판이 커지면 그릇 자리도 다시
     KP.u.replay(ctx.rec, "pop");
   },
   hintFirst(ctx) {
@@ -495,24 +561,54 @@ KP.game({
     const a = ctx.studio.bowl.cv.getBoundingClientRect(),
       b = ctx.ani.getBoundingClientRect();
     const fly = U.el("div", "coFly");
-    fly.style.background = P.hex(ctx.studio.bowl.color());
+    const made = P.hex(ctx.studio.bowl.color());
+    fly.style.background = made;
     fly.style.left = a.left + a.width / 2 - 35 + "px";
-    fly.style.top = a.top + a.height / 2 - 35 + "px";
+    fly.style.top = a.top + a.height / 2 - 31 + "px";
     document.body.appendChild(fly);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        fly.style.transform = "translate(" + (b.left + b.width / 2 - a.left - a.width / 2) + "px," + (b.top + b.height / 2 - a.top - a.height / 2) + "px) scale(.5)";
-        fly.style.opacity = ".3";
-      })
-    );
-    setTimeout(() => fly.remove(), 800);
+    const dx = b.left + b.width / 2 - a.left - a.width / 2,
+      dy = b.top + b.height * 0.18 - a.top - a.height / 2;
+    if (fly.animate) {
+      const f = [0, 0.25, 0.5, 0.75, 1].map((k) => ({ transform: "translate(" + dx * k + "px," + (dy * k - 150 * 4 * k * (1 - k)) + "px) rotate(" + 300 * k + "deg)" }));
+      fly.animate([{ transform: "scale(1.25,.7)" }].concat(f.slice(1)), { duration: 560, fill: "forwards" });
+    }
+    setTimeout(() => fly.remove(), 560);
     KP.audio.sfx("whoosh");
-    await ctx.wait(750);
+    await ctx.wait(560);
     if (ctx._session !== sess) return;
-    U.replay(ctx.ani, "jump");
+    // 머리에 철퍽! (웃긴 장면: 첫 판과 3판에 한 번은 푸르르 털어 냄)
+    const long = ctx.round % 3 === 0;
+    ctx.ani.classList.add("yay");
+    const hat = U.el("div", "coHat", '<svg viewBox="0 0 200 110" fill="' + made + '"><path class="dr" d="M34 48h20v40a10 10 0 0 1-20 0z"/><path class="dr" d="M84 48h18v52a9 9 0 0 1-18 0z"/><path class="dr" d="M144 48h22v32a11 11 0 0 1-22 0z"/><path d="M8 62C0 34 40 30 48 18 62-6 100 0 112 8c22-10 44 4 48 20 26 2 40 22 30 38-8 12-24 6-34 4-14 10-30 8-40 2-16 10-34 8-46-2-14 10-50 12-62-8z"/><path d="M52 28c10-12 26-14 36-10" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="8" stroke-linecap="round"/></svg>');
+    U.$(".in", ctx.ani).appendChild(hat);
+    const spat = (n, r) => {
+      for (let i = 0; i < n; i++) {
+        const t = Math.PI * (1 + i / (n - 1)),
+          d = U.el("i", "coSpat");
+        d.style.cssText = "background:" + made + ";--dx:" + Math.round(Math.cos(t) * r * U.randf(0.7, 1.2)) + "px;--dy:" + Math.round(Math.sin(t) * r * U.randf(0.4, 0.9) + 20) + "px";
+        d.style.setProperty("--s", 10 + U.rand(12) + "px");
+        ctx.ani.appendChild(d);
+        ctx.after(760, () => d.remove());
+      }
+    };
+    KP.audio.noise({ dur: 0.16, vol: 0.2, bp: 420, bpTo: 180, q: 1.4 });
     KP.audio.sfx("good");
+    spat(7, b.width * 0.7);
+    if (long) {
+      await ctx.wait(850);
+      if (ctx._session !== sess) return;
+      U.replay(ctx.ani, "shake");
+      for (let i = 0; i < 5; i++) KP.audio.tone(300 + (i % 2) * 90, { to: 220, dur: 0.12, vol: 0.12, when: i * 0.13 });
+      spat(11, b.width);
+      hat.classList.add("off");
+      await ctx.wait(600);
+      if (ctx._session !== sess) return;
+    }
+    U.replay(ctx.ani, "jump");
     for (let i = 0; i < 3; i++) {
-      const h = U.el("span", "coHeart", KP.E(U.pick(["💖", "✨", "💛"])));
+      const h = U.el("img", "coHeart");
+      h.alt = "";
+      h.src = "assets/bubble/heart.webp";
       h.style.left = 30 + i * 22 + "%";
       h.style.top = "10%";
       h.style.animationDelay = i * 0.15 + "s";
@@ -525,10 +621,16 @@ KP.game({
       const full = " 도감에 " + U.josa(o.name, "이/가") + " 생겼어요!";
       return KP.voice._natUrls && !KP.voice._natUrls(full) ? " " + o.name + "! 도감에 생겼어요!" : full;
     };
-    KP.voice.say(U.pick(["와, 똑같아요! 고마워요!", "딱 이 색이에요! 고마워요!", "우와, 정말 예뻐요! 고마워요!"]) + (isNew ? newTxt() : ""));
+    const said = KP.voice.say(U.pick(["와, 똑같아요! 고마워요!", "딱 이 색이에요! 고마워요!", "우와, 정말 예뻐요! 고마워요!"]) + (isNew ? newTxt() : ""));
     ctx.score.add(1);
     ctx.round++;
-    await ctx.wait(1400);
+    // 고맙다는 말이 "완성!" 에 잘리지 않게 끝까지 기다림(최대 6초). 0.9초 뒤부터 화면을 새로 콕 누르면 건너뜀
+    const W = ctx.cust.closest(".coW");
+    let skip;
+    const tapped = new Promise((r) => (skip = r));
+    ctx.after(900, () => W.addEventListener("pointerdown", skip, { once: true }));
+    await Promise.race([Promise.all([ctx.wait(1400), said]), ctx.wait(6000), tapped]);
+    W.removeEventListener("pointerdown", skip);
     if (ctx._session !== sess) return;
     const ok = await ctx.win({ msg: o.name + " 완성!", big: ctx.round % 4 === 0 });
     if (!ok) return;

@@ -1,6 +1,7 @@
 /* 피아노 — 도~도 무지개 건반 8개 (+ 작은 검은 건반, 켜고 끄기)
    - 악기: 피아노(진짜 피아노 녹음, 아직 안 불러왔으면 합성음) / 오르골 / 마림바
-   - 누르면 건반 위로 음표가 날아오르고 동물 합창단이 들썩
+   - 점토 방(assets/play-clay/paint 벽) 안 보라색 장난감 피아노(assets/piano/case). 건반은 색·글자를 코드로 칠하고 명암판(assets/xylo/slab)만 얹음
+   - 누르면 건반 위로 음표가 날아오르고 피아노 위 인형 합창단(KP.clayCrowd, js/games/_shared/clay-crowd.js)이 들썩, 신나게 칠수록 크게. 소리를 먼저 내고 그림은 그다음
    - 손가락을 건반 위로 쓸면 주르륵(글리산도), 여러 손가락 동시에 OK
    - 🌟 따라 치기: 동요를 고르면 다음에 칠 건반이 반짝 → 누르면 다음 음 → 한 곡 완성 시 축하
      (단계: 음 개수 기준 1단계 약 6~10음 → 2단계 약 절반 → 3단계 끝까지 — partLen, xylo·musicbox 와 같은 코드)
@@ -41,49 +42,61 @@ KP.game({
       A = KP.audio,
       SM = KP.sampler;
     KP.css("piano", `
-      .pn{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 12px 12px}
-      .pn-top{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;flex:0 0 auto}
+      .pn{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:6px 5px 5px;position:relative;overflow:hidden;background:linear-gradient(rgba(255,244,222,.12),rgba(120,70,40,.18)),url(assets/play-clay/paint/bg.jpg) 50% 6%/100% auto;--cw:min(13vw,23vh);--pd:15px}
+      .pn-top{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;flex:0 0 auto;position:relative;z-index:2}
+      .pn .btn{background-color:#fff6e2;box-shadow:0 5px 0 #c79a63,3px 9px 8px rgba(60,30,15,.3);border-radius:24px}
       .pn-ib{font-size:clamp(16px,2.2vw,21px);padding:8px 14px;min-height:62px}
+      .pn-top,.pn-prog{pointer-events:none}.pn-top>.btn,.pn-prog>.btn{pointer-events:auto}
       .pn-ib .e{font-size:1.5em}
-      .pn-ib.sel{background:var(--sun);box-shadow:0 6px 0 #d9a000}
-      .pn-song{background:var(--cat);color:#fff;box-shadow:0 6px 0 color-mix(in srgb,var(--cat) 60%,#000)}
-      .pn-choir{flex:0 0 auto;display:flex;justify-content:center;gap:clamp(6px,2vw,26px);font-size:clamp(46px,8.5vh,82px);line-height:1;height:clamp(60px,11vh,100px);align-items:flex-end}
-      .pn-choir span{display:inline-block;transform-origin:bottom center}
-      .pn-choir .sing{animation:pnSing .45s cubic-bezier(.3,1.6,.5,1)}
-      @keyframes pnSing{40%{transform:translateY(-22%) scale(1.12,.92) rotate(-6deg)}}
-      .pn-prog{flex:0 0 auto;display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+      .pn .pn-ib.sel{background:var(--sun);box-shadow:0 5px 0 #c98f00,0 0 0 4px #fff6e2}
+      .pn .pn-song{background:var(--cat);color:#fff;box-shadow:0 5px 0 color-mix(in srgb,var(--cat) 60%,#000),3px 9px 8px rgba(60,30,15,.3)}
+      .pn-choir{flex:0 0 auto;height:clamp(48px,8.5vh,80px);position:relative;pointer-events:none}
+      .pn-choir .cwd{bottom:calc(var(--cw) * -.05 - 12px)}
+      .pn-prog{flex:0 0 auto;display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;position:relative;z-index:2}
       .pn-prog.on{display:flex}
-      .pn-dots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:min(760px,80vw)}
-      .pn-dot{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #d6dcef}
+      .pn-dots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:min(760px,80vw);background:#fff6e2;border-radius:16px;padding:7px 12px;box-shadow:0 4px 0 #c79a63}
+      .pn-dot{width:14px;height:14px;border-radius:50%;background:#ecd9b8;box-shadow:inset 0 2px 2px rgba(90,50,20,.3)}
       .pn-dot.done{background:var(--grass);box-shadow:none}
-      .pn-dot.now{background:var(--sun);transform:scale(1.4);box-shadow:none}
-      .pn-keys{flex:1;min-height:0;position:relative;display:flex;gap:6px;padding:10px;border-radius:26px;background:linear-gradient(#5b4a8a,#3d3166);box-shadow:0 8px 0 #2a2048}
-      .pn-key{flex:1;position:relative;border-radius:0 0 18px 18px;background:#fff;box-shadow:inset 0 -14px 0 var(--k),0 5px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:20px;
-        font-size:clamp(17px,2.6vw,28px);color:var(--k);transition:transform .06s;touch-action:none}
-      .pn-key::before{content:"";position:absolute;left:14%;right:14%;top:12px;height:30%;border-radius:12px;background:var(--k);opacity:.22}
-      .pn-key b{font-weight:400;position:relative;color:#3a3a55}
-      .pn-key.down{transform:translateY(5px);box-shadow:inset 0 -8px 0 var(--k),0 1px 0 rgba(0,0,0,.25);background:color-mix(in srgb,var(--k) 28%,#fff)}
-      .pn-key.next{animation:pnNext 1s ease-in-out infinite}
-      .pn-key.next::after{content:"";position:absolute;inset:-5px;border-radius:0 0 20px 20px;box-shadow:0 0 0 6px #ffe14d,0 0 26px 10px rgba(255,225,77,.85);pointer-events:none}
+      .pn-dot.now{background:#ffb81f;transform:scale(1.4);box-shadow:none}
+      /* 몸통: 9조각 그림이라 화면 크기가 달라도 테두리 두께가 그대로 */
+      .pn-keys{flex:1;min-height:0;position:relative;display:flex;gap:5px;padding:var(--pd);border-radius:22px;box-shadow:0 5px 0 #6b4796,6px 14px 16px rgba(50,25,20,.4)}
+      .pn-keys::before{content:"";position:absolute;inset:0;border:calc(var(--pd) + 4px) solid transparent;border-image:url(assets/piano/case.webp) 62 fill / calc(var(--pd) + 4px) stretch}
+      .pn-key{--b:26px;flex:1;position:relative;border-radius:16px;background:#fff8e8;box-shadow:0 6px 0 #c9ab84,3px 9px 6px rgba(30,10,30,.45);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5%;
+        font-size:clamp(17px,2.6vw,30px);transition:transform .06s;touch-action:none;will-change:transform} /* 층을 늘 따로 둠 — 누를 때마다 층을 만들었다 없애면 다시 그리느라 다음 누름이 늦어짐 */
+      .pn-key::before,.pn-cap::before,.pn-bk::before{content:"";position:absolute;inset:0;border:var(--b) solid transparent;border-image:url(assets/xylo/slab.webp) 44 fill / var(--b) stretch}
+      .pn-cap{position:absolute;left:7%;right:7%;bottom:3%;height:36%;border-radius:15px;background:var(--k);--b:24px;box-shadow:0 3px 3px rgba(90,60,40,.3)}
+      .pn-tint{position:absolute;inset:0;border-radius:inherit;background:var(--k);opacity:0;transition:opacity .12s;will-change:opacity}
+      .pn-key.down .pn-tint{opacity:.42;transition:none}
+      .pn-key b{font-weight:400;position:relative;color:#3a2a3a;background:#fffaf0;border-radius:50%;width:2em;height:2em;max-width:88%;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 2px rgba(120,80,40,.25),0 2px 3px rgba(60,20,30,.3)}
+      .pn-key.down{transform:translateY(6px) scaleY(.985)}
+      .pn-key.next{animation:pnNext 1s ease-in-out infinite;z-index:1}
+      .pn-key.next::after{content:"";position:absolute;inset:-4px;border-radius:19px;box-shadow:0 0 0 6px #ffe14d,0 0 26px 10px rgba(255,225,77,.85);pointer-events:none}
       @keyframes pnNext{50%{transform:translateY(-6px)}}
-      .pn-star{position:absolute;left:0;right:0;text-align:center;top:6%;font-size:clamp(30px,4.6vw,48px);animation:bob 1s ease-in-out infinite;pointer-events:none}
-      .pn-bk{position:absolute;top:10px;height:52%;width:calc((100% - 20px) / var(--kn,8) * .58);margin-left:calc((100% - 20px) / var(--kn,8) * -.29);border-radius:0 0 12px 12px;background:linear-gradient(#3a3550,#1f1b30);box-shadow:0 5px 0 #0c0a14;z-index:2;touch-action:none;display:none}
+      .pn-star{position:absolute;left:0;right:0;text-align:center;top:6%;animation:bob 1s ease-in-out infinite;pointer-events:none}
+      .pn-star img{width:min(74%,76px)}
+      .pn-bk{--b:16px;position:absolute;top:var(--pd);height:52%;width:calc((100% - var(--pd) * 2) / var(--kn,8) * .58);margin-left:calc((100% - var(--pd) * 2) / var(--kn,8) * -.29);border-radius:10px;background:#544a63;box-shadow:0 6px 0 #2a2233,4px 10px 7px rgba(30,10,30,.45);z-index:2;touch-action:none;display:none;transition:transform .06s;will-change:transform}
       .pn-keys.black .pn-bk{display:block}
       .pn-keys .pn-key.off,.pn-keys.black .pn-bk.off{display:none}
-      .pn-bk.down{transform:translateY(4px);background:#6a5a9a}
-      .pn-note{position:absolute;pointer-events:none;font-size:clamp(28px,4vw,44px);z-index:5;animation:pnFly 1.1s ease-out forwards}
-      @keyframes pnFly{from{transform:translate(-50%,0) scale(.5);opacity:1}to{transform:translate(calc(-50% + var(--dx)),-170px) scale(1.2) rotate(var(--r));opacity:0}}
-      .pn-pick{position:absolute;inset:0;z-index:20;background:rgba(244,238,255,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
+      .pn-bk.down{transform:translateY(4px) scaleY(.98);background:#7b68a4}
+      /* 음표 6개를 미리 만들어 두고 돌려 씀 — 누를 때마다 새로 만들지 않음. 자리는 transform 으로만 */
+      .pn-note{position:absolute;left:0;top:0;pointer-events:none;width:clamp(38px,5vw,60px);z-index:5;opacity:0}
+      .pn-pick{position:absolute;inset:0;z-index:20;background:linear-gradient(rgba(255,243,220,.72),rgba(255,243,220,.72)),url(assets/play-clay/paint/bg.jpg) 50% 20%/cover;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
       .pn-pick.show{display:flex;animation:enter .3s}
       .pn-pick h3{font-weight:400;font-size:clamp(22px,3.4vw,32px)}
       .pn-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(960px,100%)}
-      .pn-card{background:#fff;border-radius:24px;padding:14px 8px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(17px,2.4vw,24px);animation:cardIn .4s backwards;animation-delay:calc(var(--i) * 50ms)}
-      .pn-card .e{font-size:clamp(48px,8vw,80px)}
+      .pn-card{--b:26px;position:relative;background:#fff1d6;border-radius:16px;padding:14px 8px;box-shadow:0 6px 0 #cfa36c,4px 12px 10px rgba(60,30,15,.3);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(17px,2.4vw,24px);animation:cardIn .4s backwards;animation-delay:calc(var(--i) * 50ms)}
+      .pn-card::before{content:"";position:absolute;inset:0;border:var(--b) solid transparent;border-image:url(assets/xylo/slab.webp) 44 fill / var(--b) stretch}
+      .pn-card img{width:clamp(56px,9.4vw,104px);position:relative}
+      .pn-card span{position:relative}
       .pn-card:active{transform:scale(.96)}
       @media (max-aspect-ratio:1/1){
-        .pn{padding:0 8px 10px;gap:6px}
-        .pn-keys{gap:3px;padding:8px}
-        .pn-key{border-radius:0 0 12px 12px;font-size:16px;padding-bottom:12px}
+        .pn{padding:6px 2px 4px;gap:6px;--cw:min(27vw,17vh);--pd:10px;background-size:auto 105%;background-position:18% 0}
+        .pn-choir{height:clamp(60px,10vh,100px)}
+        .pn-choir .cwd{left:var(--p)!important}
+        .pn-keys{gap:3px;border-radius:18px}
+        .pn-key{--b:14px;border-radius:9px;font-size:16px;padding-bottom:9%}
+        .pn-cap{--b:12px;border-radius:8px;height:26%;left:5%;right:5%;bottom:1.6%}
+        .pn-key.next::after{border-radius:12px}
         .pn-ib{padding:6px 10px;min-height:58px;font-size:15px}
         .pn-ib span{display:none}
         .pn-song span{display:inline}
@@ -91,7 +104,7 @@ KP.game({
         .pn-ib{flex:0 0 auto;min-width:48px}
         .pn-song{padding:6px 12px}
         .pn-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-        .pn-choir{font-size:min(8.5vh,14vw);gap:clamp(4px,1.6vw,14px)}
+        .pn-star img{width:92%}
       }
       @media (max-width:560px) and (max-aspect-ratio:1/1){
         .pn-cards{gap:10px}
@@ -99,22 +112,26 @@ KP.game({
       }
       /* 폰 가로: 제목과 '돌아가기'가 잘리던 것 → 카드를 낮게 */
       @media (orientation:landscape) and (max-height:500px){
+        .pn{--cw:88px;--pd:11px;gap:5px}
+        .pn-choir{height:50px}
+        .pn-choir .cwd{left:var(--p)!important}
+        .pn-key{--b:18px;border-radius:12px;padding-bottom:3%;font-size:20px}
+        .pn-cap{--b:16px;border-radius:10px;height:44%}
         .pn-pick{gap:8px;padding:6px 10px}
         .pn-pick h3{font-size:20px}
         .pn-cards{gap:8px}
         .pn-card{padding:6px 4px;font-size:15px;gap:2px}
-        .pn-card .e{font-size:40px}
+        .pn-card img{width:46px}
       }
     `);
-
     const KEYS = [
       ["C4", "도", "#ff4f5e"], ["D4", "레", "#ff9a2e"], ["E4", "미", "#f2c200"], ["F4", "파", "#3cc45a"],
       ["G4", "솔", "#2fb6e8"], ["A4", "라", "#3f6cf0"], ["B4", "시", "#8a5cf0"], ["C5", "도", "#ff5fae"],
     ];
     const BLACKS = [["C#4", 1], ["D#4", 2], ["F#4", 4], ["G#4", 5], ["A#4", 6]];
-    const CHOIR = ["🐻", "🐰", "🐱", "🐶", "🐸"];
+    const CHOIR = [["bear", 5, 9], ["rabbit", 13, 26], ["cat", 20.5, 42], ["dog", 79.5, 58], ["pig", 87, 74], ["dino", 95, 91]]; // [인형, 태블릿 자리%, 폰 자리%]
     const INSTS = [["piano", "🎹", "피아노"], ["bell", "🔔", "오르골"], ["marimba", "🪵", "마림바"]];
-    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"], ["jingle", "🛷"], ["joy", "🌻"], ["london", "🌉"]];
+    const SONGS = [["twinkle", "star"], ["airplane", "airplane"], ["butterfly", "butterfly"], ["schoolbell", "bell"], ["bears", "bear"], ["jingle", "snowman-without-snow"], ["joy", "sunflower"], ["london", "bus"]]; // 그림은 assets/clay
     const pref = Object.assign({ inst: "piano", black: false }, KP.store.get("piano:prefs", {}));
     const savePref = () => KP.store.set("piano:prefs", pref);
 
@@ -140,7 +157,7 @@ KP.game({
     const wrap = U.el("div", "pn");
     const top = U.el("div", "pn-top");
     const instBtns = INSTS.map(([id, em, name]) => {
-      const b = U.btn(KP.E(em) + "<span>" + name + "</span>", "btn pn-ib");
+      const b = U.btn(KP.E(em, "flat") + "<span>" + name + "</span>", "btn pn-ib");
       ctx.tap(b, () => {
         pref.inst = id;
         savePref();
@@ -156,18 +173,15 @@ KP.game({
     const bSong = U.btn(KP.ui("follow", "🌟") + "<span>따라 치기</span>", "btn pn-ib pn-song");
     top.append(bBlack, bSong);
     const choir = U.el("div", "pn-choir");
-    const singers = CHOIR.map((e) => {
-      const s = U.el("span", "", KP.E(e));
-      choir.appendChild(s);
-      return s;
-    });
+    const crowd = KP.clayCrowd(ctx, choir, CHOIR.map(([sp, t, p]) => [sp, "left:" + t + "%;--p:" + p + "%"]));
+    ctx.crowd = crowd;
     const prog = U.el("div", "pn-prog");
     const dots = U.el("div", "pn-dots");
     const bStop = U.btn(KP.ui("close", "✖️") + " 그만", "btn");
     prog.append(dots, bStop);
     const keysEl = U.el("div", "pn-keys");
     const keyEls = KEYS.map(([n, sol, col], i) => {
-      const k = U.el("div", "pn-key", "<b>" + sol + "</b>");
+      const k = U.el("div", "pn-key", '<i class="pn-cap"></i><i class="pn-tint"></i><b>' + sol + "</b>");
       k.style.setProperty("--k", col);
       k.dataset.n = n;
       k.dataset.i = i;
@@ -176,7 +190,7 @@ KP.game({
     });
     const blackEls = BLACKS.map(([n, pos]) => {
       const k = U.el("div", "pn-bk");
-      k.style.left = "calc(10px + (100% - 20px) / var(--kn,8) * " + pos + ")";
+      k.style.left = "calc(var(--pd) + (100% - var(--pd) * 2) / var(--kn,8) * " + pos + ")";
       k.dataset.pos = pos;
       k.dataset.n = n;
       keysEl.appendChild(k);
@@ -190,6 +204,7 @@ KP.game({
       const narrow = matchMedia("(max-aspect-ratio:1/1) and (max-width:560px)").matches;
       let n = 8;
       if (narrow && follow) n = Math.max(5, ...follow.notes.map(([x]) => KEYS.findIndex((k) => k[0] === x) + 1));
+      geo = null;
       keysEl.style.setProperty("--kn", n);
       keyEls.forEach((k, i) => k.classList.toggle("off", i >= n));
       blackEls.forEach((k) => k.classList.toggle("off", +k.dataset.pos >= n));
@@ -199,6 +214,7 @@ KP.game({
       instBtns.forEach(([id, b]) => b.classList.toggle("sel", id === pref.inst));
       bBlack.classList.toggle("sel", pref.black);
       keysEl.classList.toggle("black", pref.black);
+      geo = null;
     }
     ctx.tap(bBlack, () => {
       pref.black = !pref.black;
@@ -215,20 +231,42 @@ KP.game({
       play(n);
       k.classList.add("down");
       const i = k.dataset.i != null ? +k.dataset.i : -1;
-      // 음표 날리기
-      const kr = k.getBoundingClientRect(),
-        wr = keysEl.getBoundingClientRect();
-      const nt = U.el("div", "pn-note", KP.E(U.pick(["🎵", "🎶"])));
-      nt.style.left = kr.left - wr.left + kr.width / 2 + "px";
-      nt.style.top = kr.top - wr.top + 10 + "px";
-      nt.style.setProperty("--dx", (Math.random() - 0.5) * 80 + "px");
-      nt.style.setProperty("--r", (Math.random() - 0.5) * 60 + "deg");
-      keysEl.appendChild(nt);
-      setTimeout(() => nt.remove(), 1150);
-      const s = singers[i >= 0 ? i % singers.length : U.rand(singers.length)];
-      U.replay(s, "sing");
+      // 음표·합창단은 다음 장면에 한꺼번에 (소리는 이미 나감 — 여러 손가락·쓸기 때 뒤 소리가 앞 그림을 기다리지 않게)
+      fxQ.push(k);
+      if (!fxRaf) fxRaf = requestAnimationFrame(draw);
       ctx.hint(null);
       if (follow) followPress(i, n, slid);
+    }
+    const noteEls = [0, 1, 2, 3, 4, 5].map((j) => {
+      const nt = U.el("img", "pn-note");
+      nt.alt = "";
+      nt.src = "assets/drum/note" + (1 + (j % 4)) + ".webp";
+      return keysEl.appendChild(nt);
+    });
+    let fxQ = [],
+      fxRaf = 0,
+      fxN = 0,
+      geo = null; // 건반 자리 — 배치가 바뀔 때만 다시 잼(누를 때마다 재지 않음)
+    function draw() {
+      fxRaf = 0;
+      const q = fxQ;
+      fxQ = [];
+      if (!geo) geo = new Map([...keyEls, ...blackEls].map((k) => [k, [Math.round(k.offsetLeft + k.offsetWidth / 2), k.offsetTop + 10]]));
+      let i = -1;
+      q.slice(-4).forEach((k) => {
+        const nt = noteEls[fxN++ % noteEls.length],
+          [x, y] = geo.get(k);
+        i = k.dataset.i != null ? +k.dataset.i : -1;
+        if (!nt.animate) return;
+        const at = "translate(" + x + "px," + y + "px) ";
+        nt.animate([{ transform: at + "translate(-50%,0) scale(.5)", opacity: 1 }, { transform: at + "translate(calc(-50% + " + Math.round((Math.random() - 0.5) * 80) + "px),-170px) scale(1.2) rotate(" + Math.round((Math.random() - 0.5) * 60) + "deg)", opacity: 0 }], { duration: 1100, easing: "ease-out" });
+      });
+      crowd.hit(i >= 0 ? i : U.rand(CHOIR.length));
+    }
+    /** 저절로 눌리는 건반 (그림만) */
+    function ghost(k, delay) {
+      if (!k || !k.animate) return;
+      k.animate([{ transform: "none" }, { transform: "translateY(9px) scaleY(.97)", offset: 0.35 }, { transform: "translateY(-5px)", offset: 0.7 }, { transform: "none" }], { duration: 300, delay, easing: "ease-out" });
     }
     function release(k) {
       if (k) k.classList.remove("down");
@@ -342,7 +380,7 @@ KP.game({
       const k = keyEls.find((x) => x.dataset.n === n[0]);
       if (k) {
         k.classList.add("next");
-        k.appendChild(U.el("span", "pn-star", KP.E("⭐")));
+        k.appendChild(U.el("span", "pn-star", '<img alt="" src="assets/clay/star.webp">'));
         ctx.hint(() => k, "반짝이는 건반을 눌러요!");
       }
     }
@@ -354,6 +392,7 @@ KP.game({
         follow.wrong++;
         ctx._softMiss = (ctx._softMiss || 0) + 1; // 마구 눌러 끝내면 열쇠 별 없음 (1번은 봐줌)
         const k = keyEls.find((x) => x.dataset.n === want[0]);
+        crowd.no();
         A.sfx("tap2"); // "아니야, 이쪽" — 부드러운 신호만
         if (k) U.replay(k, "bump");
         if (follow.wrong % 3 === 0) KP.voice.say("반짝이는 건반을 눌러요!");
@@ -381,13 +420,28 @@ KP.game({
       }
       const gen = ++playGen;
       const len = A.melody(back, { beat: 0.3, inst: "bell", octave: 1, vol: 0.2, when: 0.9 });
-      back.forEach(([, b], k) => ctx.after(900 + k * 300, () => gen === playGen && U.replay(singers[k % singers.length], "sing")));
+      // 피아노가 저절로 눌리며(소리와 같은 박자) 합창단이 한 명씩 폴짝 → 끝에 건반이 주르륵 물결
+      let bt = 900;
+      back.forEach(([n, b], k) => {
+        ctx.after(bt, () => {
+          if (gen !== playGen) return;
+          ghost(keyEls.find((x) => x.dataset.n === n), 0);
+          crowd.sing(k, true);
+        });
+        bt += b * 300;
+      });
+      ctx.after(bt - 150, () => {
+        if (gen !== playGen) return;
+        keyEls.forEach((k, i) => ghost(k, i * 45));
+        crowd.cheer();
+      });
       await ctx.wait(900 + len * 1000);
       if (gen !== playGen) return; // 그사이 새 노래를 골랐으면 옛 축하는 건너뜀
       prog.classList.remove("on");
       fitKeys(); // 다 쳤으면 건반 8개로 (마음대로 치기)
       const ok = await ctx.win({ big: true, msg: song.name + " 완성!" });
       if (!ok) return;
+      crowd.swap();
       ctx.say("또 다른 노래를 쳐 볼까요? 별 단추를 눌러요!");
       ctx.hint(() => bSong, "별 단추를 누르면 노래를 고를 수 있어요!");
     }
@@ -410,7 +464,7 @@ KP.game({
       picker.innerHTML = "<h3>" + KP.E("🌟") + " 어떤 노래를 칠까요?</h3>";
       const cards = U.el("div", "pn-cards");
       SONGS.forEach(([key, em], i) => {
-        const c = U.btn(KP.E(em) + "<span>" + A.SONGS[key].name + "</span>", "pn-card");
+        const c = U.btn('<img alt="" draggable="false" src="assets/clay/' + em + '.webp"><span>' + A.SONGS[key].name + "</span>", "pn-card");
         c.style.setProperty("--i", i);
         ctx.tap(c, () => {
           A.sfx("select");
@@ -426,6 +480,7 @@ KP.game({
     });
 
     ctx.init = () => {
+      crowd.reset();
       stopFollow();
       picker.classList.remove("show");
       markInst();

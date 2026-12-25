@@ -3,8 +3,8 @@
    1단계: 1개 입히기 (보기 3개 — 틀린 2개는 '확실히 안 맞는 것'만)   2단계: 2개 (보기 4개)   3단계: 3개 (보기 5개)
    말은 자연 음성 조각으로: "모자! 썼어요!", "곰돌이한테 맞는 옷을 끌어다 입혀요!" (화면 문장과 소리 문장을 따로)
    집으면(콕 눌러도) 옷 이름을 말해 줌. 곰돌이가 아니라 장면 어디에 놓아도 입혀 줌(예전엔 몸을 벗어나면 말없이 돌아왔음)
-   우비·패딩·점퍼·장화·털부츠는 직접 그린 그림(ART) — 예전엔 같은 외투 그림에 색만 입혀 우비와 패딩이 구별이 안 됐음
-   안 맞는 옷은 "비 오는 날엔 젖어요!" 하고 돌아오고, 다 입으면 밖에 나가 신나게 논다. */
+   안 맞는 옷은 "비 오는 날엔 젖어요!" 하고 돌아오고(곰이 땀 뻘뻘·흠뻑·덜덜), 다 입으면 밖에 나가 신나게 논다.
+   (2026-12-25) 점토 장면: 사계절 밭 배경 + 점토 곰(자세 6장) + 곰 몸에 맞춘 옷 그림. 옷 그림은 아직 임시(코덱스 d01~d03 를 기다림) — setup 주석 참고 */
 "use strict";
 KP.game({
   id: "dress",
@@ -15,114 +15,170 @@ KP.game({
   score: "⭐",
   setup(ctx) {
     const U = KP.u;
+    /* ---- 점토 장면 (2026-12-25) ----
+       배경: 사계절 밭 4장(assets/play-clay/seasons) — 더움=여름, 비=봄+비 구름, 눈=겨울, 쌀쌀=가을
+       곰: assets/dress/bear-<자세>.webp 6장(494×644, 발이 밑변·가로 가운데) — wait hot wet puzzled 는 몸이 같아 옷이 그대로 맞고,
+           cold(손 모음)·happy(만세)는 팔이 달라 소매 옷·장갑·목도리를 안 입었을 때만 씀
+       옷: assets/dress/<이름>.webp — 지금은 코드로 빚은 임시 그림(tools/out/newgames4/b2-fable-make/bake.js).
+           코덱스 그림(d01~d03)이 오면 같은 이름으로 바꿔 넣고, 아래 ITEMS 의 자리(곰 그림 494×644 안의 x,y,w,h)만 맞추면 됨.
+           plate-<이름>.webp 는 접시 위에서만 쓰는 그림(자리 맞춤 없음, PLATE 목록) */
     KP.css("dress", `
-      .drWrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 12px 10px;gap:8px}
-      .drScene{flex:1;min-height:0;position:relative;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);container-type:size;transition:background .6s}
-      .drScene.hot{background:linear-gradient(#8fd6ff,#d9f3ff 66%,#f7e08a 66.3%,#f1cf62)}
-      .drScene.rain{background:linear-gradient(#8a9bb5,#c3cedd 66%,#8fb878 66.3%,#79a764)}
-      .drScene.snow{background:linear-gradient(#c7d7ec,#eef4fb 66%,#fff 66.3%,#e9f1fb)}
-      .drScene.cool{background:linear-gradient(#ffd9a8,#fff0d6 66%,#d9a65f 66.3%,#c48f48)}
-      .drSky{position:absolute;left:3cqw;top:3cqh;display:flex;align-items:center;gap:1.4cqw;background:rgba(255,255,255,.85);border-radius:999px;padding:.6cqh 2.4cqw .6cqh .8cqw;box-shadow:0 4px 0 rgba(0,0,0,.08);z-index:3}
-      .drSky .em{font-size:min(15cqh,15cqw);line-height:1;animation:drBob 2.4s ease-in-out infinite}
+      .drWrap{flex:1;min-height:0;display:flex;padding:0 12px 10px}
+      /* 방(room) 하나에 장면이 가득, 옷 선반은 그 위에 얹음(가로: 오른쪽, 세로: 아래). 다 입으면(.out) 선반이 빠지고 장면이 화면 가득 넓어짐
+         --it 접시, --tw/--th 선반 폭/높이, --ox/--oy 곰을 선반 없는 쪽으로 비키는 양, --base 곰 발 높이 */
+      .drRoom{flex:1;min-width:0;min-height:0;position:relative;container-type:size}
+      .drRoom>*{--tw:28cqw;--th:0px;--rows:3;--it:min(calc((100cqh - 44px)/var(--rows)),calc((var(--tw) - 34px)/2));--ox:calc(var(--tw)/-2);--oy:0px;--base:5cqh;--bmax:min(76cqh,100cqw)}
+      .drRoom.n3>*,.drRoom.n4>*{--rows:2}
+      .drRoom.umb>*{--bmax:min(67cqh,100cqw)}
+      .drScene{position:absolute;inset:0;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);background:#b9d9a0}
+      .drBg{position:absolute;left:0;top:0;width:calc(100cqw - var(--tw));height:100cqh;background:50% 100%/cover no-repeat;transform-origin:50% 90%;transition:transform .6s ease-in-out}
+      .drScene.hot .drBg{background-image:url(assets/play-clay/seasons/summer.jpg)}
+      .drScene.rain .drBg{background-image:url(assets/play-clay/seasons/spring.jpg)}
+      .drScene.snow .drBg{background-image:url(assets/play-clay/seasons/winter.jpg)}
+      .drScene.cool .drBg{background-image:url(assets/play-clay/seasons/autumn.jpg)}
+      .drRoom.out .drBg{transform:translateX(calc(var(--tw)/2)) scale(1.4)}
+      .drZone{position:absolute;left:0;top:0;width:calc(100cqw - var(--tw));height:100cqh;border-radius:28px;pointer-events:none;z-index:1}
+      .drZone.dropHover{outline-offset:-10px}
+      .drTint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.06) 60%,rgba(255,255,255,0))}
+      .drScene.rain .drTint{background:linear-gradient(rgba(70,92,130,.62),rgba(86,108,140,.34) 70%,rgba(86,108,140,.2))}
+      .drSky{position:absolute;left:3cqw;top:3cqh;display:flex;align-items:center;gap:1.2cqw;background:#fff7e3;border-radius:999px;padding:.8cqh 2.6cqw .8cqh 1cqw;box-shadow:0 5px 0 rgba(120,80,40,.22);z-index:6}
+      .drSky .e{width:min(11cqh,11cqw);height:min(11cqh,11cqw);display:block}
       .drSky .tx{font-size:min(6cqh,6cqw);color:var(--ink)}
-      @keyframes drBob{50%{transform:translateY(-6%) rotate(-4deg)}}
+      .drProp{position:absolute;pointer-events:none;display:block}
+      .drCloud{top:1cqh;left:24cqw;width:min(30cqh,26cqw,180px);z-index:1;animation:drBob 4s ease-in-out infinite}
+      .drCloud+.drCloud{left:49cqw}
+      @keyframes drBob{50%{transform:translateY(-5%) rotate(-3deg)}}
       .drFx{position:absolute;inset:0;pointer-events:none;z-index:1}
-      .drFx i{position:absolute;top:-10%;display:block}
+      .drFx i{position:absolute;top:-12%;display:block}
       .drScene.rain .drFx i{width:3px;height:6cqh;background:linear-gradient(transparent,rgba(255,255,255,.9));border-radius:2px;animation:drFall linear infinite}
-      .drScene.snow .drFx i{width:1.6cqh;height:1.6cqh;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(120,150,200,.6);animation:drSnow linear infinite}
-      .drScene.cool .drFx i{font-style:normal;font-size:5cqh;animation:drSnow linear infinite}
-      .drScene.hot .drFx i{display:none}
-      @keyframes drFall{to{transform:translateY(120cqh)}}
-      @keyframes drSnow{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(3cqw,60cqh) rotate(180deg)}100%{transform:translate(-2cqw,120cqh) rotate(360deg)}}
-      .drScene.hot:after{content:"";position:absolute;right:-12cqh;top:-12cqh;width:44cqh;height:44cqh;border-radius:50%;background:repeating-conic-gradient(rgba(255,230,120,.5) 0 10deg,transparent 10deg 22deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 70%);mask:radial-gradient(circle,#000 25%,transparent 70%);animation:spin 14s linear infinite;pointer-events:none}
-      /* 곰돌이 */
-      .drBear{--u:min(10.2cqh,15cqw);position:absolute;left:50%;bottom:4cqh;width:calc(var(--u)*5);height:calc(var(--u)*7.2);margin-left:calc(var(--u)*-2.5);z-index:2;transition:left 1s ease-in-out}
-      .drBear>*{position:absolute;line-height:1}
-      .drHead{left:50%;top:0;font-size:calc(var(--u)*3);transform:translateX(-50%);z-index:5}
-      .drBody{left:50%;top:calc(var(--u)*2.45);width:calc(var(--u)*2.8);height:calc(var(--u)*2.7);transform:translateX(-50%);border-radius:45%;background:radial-gradient(ellipse at 50% 60%,#f2d2a6 0 32%,#c58a52 34%);z-index:2}
-      .drArm{top:calc(var(--u)*2.8);width:calc(var(--u)*.95);height:calc(var(--u)*2.1);border-radius:calc(var(--u)*.5);background:#b97c45;z-index:1}
-      .drArm.l{left:calc(var(--u)*.55);transform:rotate(28deg)}.drArm.r{right:calc(var(--u)*.55);transform:rotate(-28deg)}
-      .drLeg{top:calc(var(--u)*4.7);width:calc(var(--u)*1.05);height:calc(var(--u)*1.7);border-radius:calc(var(--u)*.5);background:#b97c45;z-index:1}
-      .drLeg.l{left:calc(var(--u)*1.35)}.drLeg.r{right:calc(var(--u)*1.35)}
-      .drWear{animation:popBig .4s cubic-bezier(.2,1.6,.4,1);transform-origin:50% 50%;pointer-events:none}
-      .drWear .e{display:block}
-      .s-hat{left:50%;top:calc(var(--u)*-.55);font-size:calc(var(--u)*2.1);margin-left:calc(var(--u)*-1.05);z-index:7}
-      .s-eyes{left:50%;top:calc(var(--u)*1.05);font-size:calc(var(--u)*1.7);margin-left:calc(var(--u)*-.85);z-index:7}
-      .s-neck{left:50%;top:calc(var(--u)*2.15);font-size:calc(var(--u)*1.9);margin-left:calc(var(--u)*-.95);z-index:6}
-      .s-body{left:50%;top:calc(var(--u)*2.35);font-size:calc(var(--u)*3.1);margin-left:calc(var(--u)*-1.55);z-index:4}
-      .s-legs{left:50%;top:calc(var(--u)*4.35);font-size:calc(var(--u)*2.3);margin-left:calc(var(--u)*-1.15);z-index:3}
-      .s-feet{top:calc(var(--u)*5.95);font-size:calc(var(--u)*1.35);z-index:4}
-      .s-feet.l{left:calc(var(--u)*1.05)}.s-feet.r{right:calc(var(--u)*1.05);transform:scaleX(-1)}
-      .s-hands{top:calc(var(--u)*4.35);font-size:calc(var(--u)*1.15);z-index:4}
-      .s-hands.l{left:calc(var(--u)*.05)}.s-hands.r{right:calc(var(--u)*.05);transform:scaleX(-1)}
-      .s-umb{right:calc(var(--u)*-1.3);top:calc(var(--u)*-1.7);font-size:calc(var(--u)*3.2);z-index:8;transform:rotate(14deg)}
-      .yellow .e{filter:hue-rotate(18deg) saturate(3.2) brightness(1.08)}
-      .red .e{filter:hue-rotate(-40deg) saturate(2.2)}
-      .green .e{filter:hue-rotate(95deg) saturate(1.6)}
-      .drBear.play{animation:drPlay .7s ease-in-out infinite}
-      @keyframes drPlay{0%,100%{transform:none}25%{transform:translateY(-12%) rotate(-6deg)}75%{transform:translateY(-12%) rotate(6deg)}}
-      .drFun{position:absolute;bottom:4cqh;font-size:min(20cqh,26cqw);line-height:1;z-index:2;animation:popBig .6s cubic-bezier(.2,1.6,.4,1)}
-      .drTray{flex:0 0 auto;display:flex;gap:clamp(10px,2.4vw,24px);justify-content:center;flex-wrap:wrap;align-items:center;min-height:clamp(92px,12vw,124px);background:rgba(255,255,255,.7);border-radius:24px;padding:6px 10px}
-      .drItem{width:clamp(80px,10.5vw,112px);height:clamp(80px,10.5vw,112px);border-radius:22px;background:#fff;box-shadow:0 6px 0 rgba(47,58,102,.13);display:flex;align-items:center;justify-content:center;font-size:clamp(54px,7.4vw,80px);line-height:1}
-      .drItem.used{display:none}
-      .drItem.off{opacity:.35;pointer-events:none;filter:grayscale(.6)}
-      .drArt{width:1em;height:1em;display:block}
-      @media (orientation:portrait){.drItem{width:clamp(72px,19vw,96px);height:clamp(72px,19vw,96px);font-size:clamp(48px,13vw,66px)}.drTray{gap:8px}}
+      .drScene.snow .drFx i{width:1.8cqh;height:1.8cqh;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dbe8f6);animation:drSnow linear infinite}
+      .drScene.cool .drFx i{width:5.5cqh;height:5.5cqh;background:50% 50%/contain no-repeat;animation:drSnow linear infinite}
+      @keyframes drFall{to{transform:translateY(125cqh)}}
+      @keyframes drSnow{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(3cqw,62cqh) rotate(180deg)}100%{transform:translate(-2cqw,125cqh) rotate(360deg)}}
+      /* 곰돌이: 그림 한 장 + 그 위(아래)에 옷 그림을 곰 그림 좌표대로 */
+      .drBear{--bh:var(--bmax);position:absolute;left:50%;bottom:var(--base);height:var(--bh);width:calc(var(--bh)*.767);z-index:3;transform:translate(calc(-50% + var(--ox) + var(--bx,0px)),var(--oy));transition:transform .7s ease-in-out;pointer-events:none}
+      .drRoom.out .drBear{--ox:0px;--oy:0px}
+      .drShadow{position:absolute;left:14%;right:14%;bottom:-2.2%;height:7%;border-radius:50%;background:rgba(60,35,15,.3)}
+      .drBob{position:absolute;inset:0;transform-origin:50% 100%;animation:drBreath 3.6s ease-in-out infinite}
+      @keyframes drBreath{50%{transform:scale(1.008,.985)}}
+      .drBob.hop{animation:drHop .52s ease-in-out infinite}
+      @keyframes drHop{0%,100%{transform:scale(1.05,.94)}45%{transform:translateY(-13%) scale(.97,1.04)}}
+      .drBob.shiver{animation:drShiver .09s linear infinite}
+      @keyframes drShiver{0%,100%{transform:translateX(-1.4%)}50%{transform:translateX(1.4%)}}
+      .drBob.oops{animation:drOops .5s ease-in-out 3}
+      @keyframes drOops{50%{transform:rotate(-3deg) scale(1.02,.97)}}
+      .drBob.got{animation:drGot .45s cubic-bezier(.3,1.5,.5,1)}
+      @keyframes drGot{0%{transform:scale(1.07,.9)}45%{transform:translateY(-7%) scale(.96,1.05)}}
+      .drPose{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;display:block}
+      .drPose.on{opacity:1}
+      .drUnder,.drOver{position:absolute;inset:0}
+      .drWear{position:absolute}
+      .drWear.mir{transform:scaleX(-1)}
+      .drWear img{display:block;width:100%;height:100%;animation:drPut .38s cubic-bezier(.2,1.6,.4,1)}
+      @keyframes drPut{from{transform:scale(1.35);opacity:0}}
+      .drFly{position:absolute;pointer-events:none;z-index:5;width:3.4cqh;animation:drFly .8s ease-out forwards}
+      @keyframes drFly{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(var(--dr,0deg));opacity:0}}
+      .drFun{bottom:var(--base);z-index:2;animation:popBig .6s cubic-bezier(.2,1.6,.4,1)}
+      .drFun.kick{animation:drKick 1s cubic-bezier(.2,.7,.4,1) forwards}
+      @keyframes drKick{to{transform:translate(95cqw,-55cqh) rotate(900deg)}}
+      .drFun.wig{animation:drWig .5s ease-in-out infinite}
+      @keyframes drWig{50%{transform:rotate(7deg) translateY(-4%)}}
+      /* 옷 선반: 나무 쟁반 위 크림색 접시 */
+      .drTray{position:absolute;right:0;top:0;bottom:0;width:var(--tw);z-index:2;display:flex;gap:8px;justify-content:center;align-content:center;align-items:center;flex-wrap:wrap;border-radius:24px;padding:10px 6px 16px;transition:transform .45s ease-in;
+        background:linear-gradient(#d99a5e,#c77f4a 60%,#b86f3d);box-shadow:inset 0 3px 0 rgba(255,225,180,.55),inset 0 -6px 0 #8a5229,-6px 0 10px rgba(60,30,10,.28)}
+      .drRoom.out .drTray{transform:translateX(112%);pointer-events:none}
+      .drItem{position:relative;width:var(--it);height:var(--it);border-radius:50%;background:radial-gradient(circle at 38% 30%,#fffdf4,#fff1d2 62%,#f0d9ae);box-shadow:0 5px 0 #d7b783,0 8px 6px rgba(70,35,10,.28);display:flex;align-items:center;justify-content:center}
+      .drItem img{width:80%;height:80%;object-fit:contain;display:block;pointer-events:none}
+      .drItem:active{transform:scale(.93)}
+      .drItem.used{visibility:hidden} /* 자리는 남김: 남은 옷이 손 밑에서 옮겨 다니지 않게 */
+      .drItem.off{opacity:.4;pointer-events:none;filter:grayscale(.6)}
+      /* 세로 화면: 선반이 아래. 3·4벌은 두 줄로 크게, 5벌은 3+2 */
+      @media (orientation:portrait){
+        .drWrap{padding:0 6px 8px}
+        .drRoom>*,.drRoom.n3>*,.drRoom.n4>*{--tw:0px;--cols:3;--it:min(calc((100cqw - 32px)/var(--cols)),17cqh);--th:calc(var(--it)*2 + 34px);--ox:0px;--base:10cqh;--oy:calc(var(--base) - var(--th) - 2cqh);--bmax:min(112cqw,calc(90cqh - var(--th)))}
+        .drRoom.n3>*,.drRoom.n4>*{--cols:2}
+        .drRoom.umb>*{--bmax:min(100cqw,calc((95cqh - var(--th))*.775))}
+        .drTray{left:0;top:auto;width:auto;height:var(--th);padding:8px 6px 16px;gap:8px;box-shadow:inset 0 3px 0 rgba(255,225,180,.55),inset 0 -6px 0 #8a5229,0 -5px 10px rgba(60,30,10,.22)}
+        .drRoom.n3 .drTray,.drRoom.n4 .drTray{padding-left:calc(50cqw - var(--it) - 8px);padding-right:calc(50cqw - var(--it) - 8px)}
+        .drRoom.out .drTray{transform:translateY(112%)}
+        .drBg{height:calc(100cqh - var(--th) + 24px);transform-origin:50% 100%}
+        .drRoom.out .drBg{transform:translateY(calc(var(--th) - 24px)) scale(1.7)}
+        .drZone{height:calc(100cqh - var(--th))}
+        .drSky{top:1cqh;left:2cqw;padding:3px 14px 3px 5px;gap:4px}
+        .drSky .e{width:min(6cqh,10cqw);height:min(6cqh,10cqw)}
+        .drSky .tx{font-size:min(4cqh,5.4cqw)}
+        .drCloud{left:52cqw}.drCloud+.drCloud{left:74cqw}
+      }
+      @media (prefers-reduced-motion:reduce){.drBob,.drCloud{animation:none}.drBg,.drBear,.drTray{transition:none}.drFx{display:none}}
     `);
     ctx.WEATHER = {
-      hot: { em: "☀️", tx: "더워요", say: "오늘은 해님이 쨍쨍, 아주 더워요!", wrong: "더운 날엔 땀이 뻘뻘 나요! 시원한 걸 골라 볼까?", fun: ["⚽", "공놀이하자! 공을 골대에 뻥!"], fx: 0 },
-      rain: { em: "🌧️", tx: "비가 와요", say: "오늘은 주룩주룩 비가 와요!", wrong: "비 오는 날엔 다 젖어요! 다른 걸 골라 볼까?", fun: ["💦", "물웅덩이에서 첨벙첨벙!"], fx: 40 },
-      snow: { em: "❄️", tx: "눈이 와요", say: "오늘은 하얀 눈이 펑펑 와요. 추워요!", wrong: "눈 오는 날엔 추워서 덜덜 떨려요! 따뜻한 걸 골라 볼까?", fun: ["⛄", "눈사람 만들자!"], fx: 30 },
-      cool: { em: "🍂", tx: "쌀쌀해요", say: "오늘은 바람이 쌀쌀해요!", wrong: "쌀쌀한 날엔 감기 걸려요! 따뜻한 걸 골라 볼까?", fun: ["🍁", "낙엽 밟기, 바스락바스락!"], fx: 10 },
+      hot: { em: "☀️", tx: "더워요", say: "오늘은 해님이 쨍쨍, 아주 더워요!", wrong: "더운 날엔 땀이 뻘뻘 나요! 시원한 걸 골라 볼까?", fun: "공놀이하자! 공을 골대에 뻥!", fx: 0, oops: "hot" },
+      rain: { em: "🌧️", tx: "비가 와요", say: "오늘은 주룩주룩 비가 와요!", wrong: "비 오는 날엔 다 젖어요! 다른 걸 골라 볼까?", fun: "물웅덩이에서 첨벙첨벙!", fx: 22, oops: "wet" },
+      snow: { em: "❄️", tx: "눈이 와요", say: "오늘은 하얀 눈이 펑펑 와요. 추워요!", wrong: "눈 오는 날엔 추워서 덜덜 떨려요! 따뜻한 걸 골라 볼까?", fun: "눈사람 만들자!", fx: 18, oops: "cold" },
+      cool: { em: "🍂", tx: "쌀쌀해요", say: "오늘은 바람이 쌀쌀해요!", wrong: "쌀쌀한 날엔 감기 걸려요! 따뜻한 걸 골라 볼까?", fun: "낙엽 밟기, 바스락바스락!", fx: 8, oops: "cold" },
     };
-    // 직접 그린 옷 (이름 → SVG)
-    const svg = (b) => '<svg class="drArt" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">' + b + "</svg>";
-    const coat = (c, d, mid) =>
-      '<path d="M32 24 L10 40 L16 72 L27 70 L29 52 L27 90 H73 L71 52 L73 70 L84 72 L90 40 L68 24 Z" fill="' + c + '" stroke="' + d + '" stroke-width="4"/>' + mid;
-    ctx.ART = {
-      "노란 우비": svg(
-        '<path d="M30 30 Q30 4 50 4 Q70 4 70 30 Q60 40 50 40 Q40 40 30 30Z" fill="#ffd21f" stroke="#a86b00" stroke-width="4"/><path d="M38 28 Q38 14 50 14 Q62 14 62 28 Q56 34 50 34 Q44 34 38 28Z" fill="#c98f00"/>' +
-          coat("#ffd21f", "#a86b00", '<path d="M50 40 V90" stroke="#a86b00" stroke-width="3"/><circle cx="57" cy="50" r="3.4" fill="#fff" stroke="#a86b00" stroke-width="2"/><circle cx="57" cy="63" r="3.4" fill="#fff" stroke="#a86b00" stroke-width="2"/><circle cx="57" cy="76" r="3.4" fill="#fff" stroke="#a86b00" stroke-width="2"/><path d="M17 82 q-5 8 0 11 q5 -3 0 -11Z M85 80 q-5 8 0 11 q5 -3 0 -11Z" fill="#5fc4ff" stroke="#2a86c8" stroke-width="2"/>')
-      ),
-      "두꺼운 패딩": svg(
-        '<path d="M28 26 Q12 28 9 44 Q5 60 14 76 Q22 80 28 74 L27 92 Q50 98 73 92 L72 74 Q78 80 86 76 Q95 60 91 44 Q88 28 72 26 Q50 34 28 26Z" fill="#4a8df0" stroke="#1d4a9a" stroke-width="4"/><path d="M27 44 Q50 52 73 44 M27 60 Q50 68 73 60 M27 76 Q50 84 73 76 M10 52 Q18 58 27 54 M73 54 Q82 58 90 52" fill="none" stroke="#1d4a9a" stroke-width="3"/><path d="M50 34 V95" stroke="#fff" stroke-width="3"/><path d="M26 24 Q30 10 50 10 Q70 10 74 24 Q70 36 50 36 Q30 36 26 24Z" fill="#fff6e6" stroke="#b79b74" stroke-width="4"/>'
-      ),
-      점퍼: svg(coat("#4cba62", "#1f6d33", '<path d="M50 26 V90" stroke="#fff" stroke-width="4" stroke-dasharray="4 4"/><path d="M34 24 L50 36 L66 24 L60 17 H40Z" fill="#2f8f47" stroke="#1f6d33" stroke-width="3"/><path d="M33 64 h10 M57 64 h10" stroke="#1f6d33" stroke-width="4"/><path d="M28 84 H72" stroke="#1f6d33" stroke-width="4"/>')),
-      장화: svg('<path d="M30 8 H64 V56 Q86 58 90 74 Q92 84 86 88 H30 Z" fill="#f0453a" stroke="#8d1a14" stroke-width="4"/><path d="M30 8 H64 V20 H30Z" fill="#ffd0ca" stroke="#8d1a14" stroke-width="4"/><path d="M28 86 H88" stroke="#8d1a14" stroke-width="7"/><path d="M40 30 V62" stroke="#ff9a92" stroke-width="6"/>'),
-      털부츠: svg('<path d="M32 26 H66 V58 Q86 60 88 76 Q89 86 84 88 H32 Z" fill="#b5773f" stroke="#5e3511" stroke-width="4"/><path d="M28 88 H88" stroke="#5e3511" stroke-width="7"/><path d="M28 26 q-6 -8 2 -12 q2 -9 11 -6 q7 -6 13 0 q9 -3 11 6 q8 4 2 12 q-3 8 -11 5 q-6 6 -13 0 q-11 4 -15 -5Z" fill="#fffaf0" stroke="#b79b74" stroke-width="3"/><path d="M44 48 h14 M44 60 h14" stroke="#5e3511" stroke-width="4"/>'),
-    };
-    ctx.pic = (n, e) => ctx.ART[n] || KP.E(e);
-    // [그림, 이름, 자리, 맞는 날씨, 색]
+    const DIR = "assets/dress/";
+    ctx.src = (f) => DIR + f + ".webp";
+    // 접시 위에서는 따로 그린 그림을 씀: 입은 모습 그대로 놓으면 샌들은 핫도그, 긴바지는 반바지처럼 보여 만 3세가 못 고름(2026-12-25 검사)
+    const PLATE = ["sandal", "furboot", "rainboot", "pants", "shorts", "raincoat", "padding", "jumper", "cap", "umbrella"];
+    ctx.plate = (f) => ctx.src((PLATE.includes(f) ? "plate-" : "") + f);
+    // [그림 파일, 이름, 자리, 맞는 날씨, 곰 그림(494×644) 안의 자리 x,y,w,h] — 신발·장갑은 왼쪽 한 짝(오른쪽은 뒤집어 씀), 우산은 곰 뒤에
     ctx.ITEMS = [
-      ["🧢", "모자", "hat", ["hot"]],
-      ["🕶️", "선글라스", "eyes", ["hot"]],
-      ["👕", "반팔 티셔츠", "body", ["hot"]],
-      ["🩳", "반바지", "legs", ["hot"]],
-      ["🩴", "샌들", "feet", ["hot"]],
-      ["☂️", "우산", "umb", ["rain"]],
-      ["🥾", "장화", "feet", ["rain"]],
-      ["🧥", "노란 우비", "body", ["rain"]],
-      ["🧣", "목도리", "neck", ["snow", "cool"]],
-      ["🧤", "장갑", "hands", ["snow", "cool"]], // 쌀쌀한 날도 장갑 → 3단계 쌀쌀 판이 4가지 조합 (말: "장갑! 꼈어요!" 자연 음성)
-      ["🧥", "두꺼운 패딩", "body", ["snow"]],
-      ["🥾", "털부츠", "feet", ["snow"]],
-      ["🧥", "점퍼", "body", ["cool"]], // 우비·패딩·점퍼·장화·털부츠 그림은 ART
-      ["👖", "긴바지", "legs", ["cool", "snow", "rain"]], // 비 오는 날도 긴바지(3단계 비 판이 늘 같은 3개였음)
+      ["cap", "모자", "hat", ["hot"], [108, 8, 278, 159]],
+      ["sunglasses", "선글라스", "eyes", ["hot"], [113, 155, 271, 114]],
+      ["tshirt", "반팔 티셔츠", "body", ["hot"], [61, 329, 372, 186]],
+      ["shorts", "반바지", "legs", ["hot"], [113, 471, 268, 113]],
+      ["sandal", "샌들", "feet", ["hot"], [107, 583, 145, 64]],
+      ["umbrella", "우산", "umb", ["rain"], [102, -185, 442, 659]],
+      ["rainboot", "장화", "feet", ["rain"], [108, 523, 146, 127]],
+      ["raincoat", "노란 우비", "body", ["rain"], [31, 303, 432, 259]],
+      ["scarf", "목도리", "neck", ["snow", "cool"], [135, 315, 224, 156]],
+      ["mitten", "장갑", "hands", ["snow", "cool"], [7, 387, 135, 137]], // 쌀쌀한 날도 장갑 → 3단계 쌀쌀 판이 4가지 조합 (말: "장갑! 꼈어요!" 자연 음성)
+      ["padding", "두꺼운 패딩", "body", ["snow"], [25, 314, 444, 240]],
+      ["furboot", "털부츠", "feet", ["snow"], [106, 521, 162, 129]],
+      ["jumper", "점퍼", "body", ["cool"], [37, 331, 420, 206]],
+      ["pants", "긴바지", "legs", ["cool", "snow", "rain"], [113, 471, 268, 143]], // 비 오는 날도 긴바지(3단계 비 판이 늘 같은 3개였음)
     ];
+    ctx.byName = {};
+    ctx.ITEMS.forEach((it) => (ctx.byName[it[1]] = it));
+    ctx.LAYER = { umb: 0, legs: 2, feet: 3, body: 4, neck: 5, hands: 6, eyes: 7, hat: 8 }; // 겹치는 차례(작을수록 아래, 0 은 곰 뒤)
+    ctx.ARMS = ["body", "hands", "neck"]; // 이 자리에 입은 게 있으면 팔이 다른 자세(cold·happy)를 못 씀
     // 날씨별 틀린 보기 (확실히 안 맞는 것만)
     ctx.WRONG = {
-      hot: [["🧣", "목도리"], ["🧤", "장갑"], ["🧥", "두꺼운 패딩"], ["🥾", "털부츠"]],
-      rain: [["🕶️", "선글라스", "비 오는 날엔 해님이 없어요!"], ["🩴", "샌들", "샌들을 신으면 발이 다 젖어요!"], ["🧢", "모자", "모자는 비에 젖어요! 우산이 필요해요."]],
-      snow: [["🩳", "반바지"], ["🩴", "샌들"], ["👕", "반팔 티셔츠"], ["🕶️", "선글라스", "선글라스는 해님 쨍쨍한 날에 써요!"]],
-      cool: [["🩳", "반바지"], ["🩴", "샌들"], ["☂️", "우산", "오늘은 비가 안 와요!"], ["🕶️", "선글라스", "선글라스는 해님 쨍쨍한 날에 써요!"]],
+      hot: [["목도리"], ["장갑"], ["두꺼운 패딩"], ["털부츠"]],
+      rain: [["선글라스", "비 오는 날엔 해님이 없어요!"], ["샌들", "샌들을 신으면 발이 다 젖어요!"], ["모자", "모자는 비에 젖어요! 우산이 필요해요."]],
+      snow: [["반바지"], ["샌들"], ["반팔 티셔츠"], ["선글라스", "선글라스는 해님 쨍쨍한 날에 써요!"]],
+      cool: [["반바지"], ["샌들"], ["우산", "오늘은 비가 안 와요!"], ["선글라스", "선글라스는 해님 쨍쨍한 날에 써요!"]],
     };
+    // 곰 자세 6장은 한 번만 만들어 두고 판마다 다시 붙임(자세를 바꿀 때 깜빡이지 않게 미리 풀어 둠)
+    ctx.POSES = {};
+    ["wait", "hot", "wet", "cold", "puzzled", "happy"].forEach((k) => {
+      const im = U.el("img", "drPose");
+      im.alt = "";
+      im.draggable = false;
+      im.src = ctx.src("bear-" + k);
+      if (im.decode) im.decode().catch(() => {});
+      ctx.POSES[k] = im;
+    });
+    ctx.ITEMS.forEach((it) => {
+      new Set([ctx.src(it[0]), ctx.plate(it[0])]).forEach((u) => {
+        const im = new Image();
+        im.src = u;
+        if (im.decode) im.decode().catch(() => {});
+      });
+    });
     ctx.wrap = U.el("div", "drWrap");
     ctx.scene = U.el("div", "drScene");
     ctx.tray = U.el("div", "drTray");
-    ctx.wrap.append(ctx.scene, ctx.tray);
+    ctx.room = U.el("div", "drRoom");
+    ctx.zone = U.el("div", "drZone"); // 옷을 놓는 곳: 선반을 뺀 장면 전체
+    ctx.room.append(ctx.scene, ctx.zone, ctx.tray);
+    ctx.wrap.appendChild(ctx.room);
     ctx.body.appendChild(ctx.wrap);
     ctx.round = 0;
     ctx.token = 0;
+    // 곰을 콕 누르면 말랑 찌그러지며 웃음(기다리는 동안 눌러 볼 거리)
+    ctx.scene.addEventListener("pointerdown", (e) => ctx.poke && ctx.poke(e));
   },
   start(ctx) {
     ctx.round = 0;
@@ -139,51 +195,115 @@ KP.game({
     const W = ctx.WEATHER[wk];
     const need = lv;
     const nWrong = 2; // 1단계도 보기 3개(찍어서 반반 맞히기 방지) — 틀린 보기는 WRONG(확실히 안 맞는 것)에서만
+    const img = (src, cls) => {
+      const im = U.el("img", cls || "");
+      im.alt = "";
+      im.draggable = false;
+      im.src = src;
+      return im;
+    };
 
-    // 장면
+    // 장면: 배경 → 하늘 소품 → 날씨 알갱이 → 곰(뒤 옷 · 곰 · 앞 옷) → 날씨 이름표
     const sc = ctx.scene;
     sc.className = "drScene " + wk;
     sc.innerHTML = "";
-    sc.appendChild(U.el("div", "drSky", '<span class="em">' + KP.E(W.em) + '</span><span class="tx">' + W.tx + "</span>"));
+    sc.append(U.el("div", "drBg"), U.el("div", "drTint"));
+    // 더운 날의 해님은 여름 배경 그림에 이미 있음(점토 해를 또 놓으면 해가 둘)
+    if (wk === "rain")
+      [0, -1.6].forEach((d) => {
+        const c = img("assets/clay/cloud-with-rain.webp", "drProp drCloud");
+        c.style.animationDelay = d + "s";
+        sc.appendChild(c);
+      });
+    sc.appendChild(U.el("div", "drSky", KP.E(W.em, "flat") + '<span class="tx">' + W.tx + "</span>"));
     const fx = U.el("div", "drFx");
     for (let i = 0; i < W.fx; i++) {
-      const p = U.el("i", "", wk === "cool" ? KP.E(U.pick(["🍂", "🍁"])) : "");
+      const p = U.el("i");
+      if (wk === "cool") p.style.backgroundImage = "url(" + ctx.src(i % 2 ? "leaf-red" : "leaf-gold") + ")";
       p.style.left = U.randf(0, 100) + "%";
       p.style.animationDuration = (wk === "rain" ? U.randf(0.6, 1.1) : U.randf(4, 8)) + "s";
       p.style.animationDelay = -U.randf(0, 8) + "s";
       fx.appendChild(p);
     }
     sc.appendChild(fx);
-    const bear = U.el("div", "drBear", '<div class="drArm l"></div><div class="drArm r"></div><div class="drLeg l"></div><div class="drLeg r"></div><div class="drBody"></div><div class="drHead">' + KP.E("🐻") + "</div>");
+    const bear = U.el("div", "drBear"),
+      bob = U.el("div", "drBob"),
+      under = U.el("div", "drUnder"),
+      over = U.el("div", "drOver");
+    bob.appendChild(under);
+    Object.values(ctx.POSES).forEach((im) => bob.appendChild(im));
+    bob.appendChild(over);
+    bear.append(U.el("div", "drShadow"), bob);
     sc.appendChild(bear);
+    const pose = (k) => Object.keys(ctx.POSES).forEach((n) => ctx.POSES[n].classList.toggle("on", n === k));
+    pose("wait");
+    const worn = []; // 입은 자리
+    const armsFree = () => !worn.some((s) => ctx.ARMS.includes(s));
 
     // 보기
     // 맞는 옷: 같은 자리(발·몸 등)는 하나만 — 장화+운동화처럼 겹치지 않게
     const good = [];
     U.shuffle(ctx.ITEMS.filter((it) => it[3].includes(wk))).forEach((it) => good.length < need && !good.some((g) => g[2] === it[2]) && good.push(it));
-    const bad = U.sample(ctx.WRONG[wk], nWrong).map(([e, n, msg]) => ({ e, n, msg, ok: false }));
-    const list = U.shuffle([...good.map(([e, n, slot, , col]) => ({ e, n, slot, col, ok: true })), ...bad]);
+    const bad = U.sample(ctx.WRONG[wk], nWrong).map(([n, msg]) => ({ f: ctx.byName[n][0], n, msg, ok: false }));
+    const list = U.shuffle([...good.map(([f, n, slot, , box]) => ({ f, n, slot, box, ok: true })), ...bad]);
     ctx.tray.innerHTML = "";
+    ctx.room.className = "drRoom n" + list.length + (good.some((g) => g[2] === "umb") ? " umb" : "");
     let left = need,
+      done = false,
+      reactT = 0,
       talk = null; // 방금 한 말(마지막 옷 말이 다음 말에 잘리지 않게)
     // 화면: "알맞은 옷 두 가지를 입혀 줘요!" / 소리: 자연 음성이 있는 조각들로
     ctx.say(
       W.say + " 곰돌이한테 " + (need === 1 ? "알맞은 옷을 하나" : "알맞은 옷 " + U.cntWord(need) + " 가지를") + " 입혀 줘요!",
       W.say + " 곰돌이한테 맞는 옷을 끌어다 입혀요!" + (need === 2 ? " 두 개!" : need === 3 ? " 세 가지가 필요해요!" : "")
     );
+    /** 곰 몸에서 알갱이(땀·물방울)가 튐 */
+    const spray = (n, up) => {
+      for (let i = 0; i < n; i++) {
+        const d = img(ctx.src("drop"), "drFly");
+        d.style.left = 50 + U.randf(-22, 22) + "%";
+        d.style.bottom = (up ? 66 : 8) + U.randf(-5, 10) + "%";
+        d.style.setProperty("--dx", U.randf(-16, 16) + "cqw");
+        d.style.setProperty("--dy", (up ? U.randf(-18, -6) : U.randf(-26, -10)) + "cqh");
+        d.style.animationDelay = i * 60 + "ms";
+        bear.appendChild(d);
+        ctx.after(900 + i * 60, () => d.remove());
+      }
+    };
+    /** 안 맞는 옷을 가져오면 곰이 몸으로 보여 줌: 더우면 땀 뻘뻘, 비 오면 흠뻑, 추우면 덜덜 */
+    const react = () => {
+      if (done) return;
+      const k = W.oops === "cold" && !armsFree() ? "puzzled" : W.oops;
+      pose(k);
+      bob.classList.remove("got", "shiver", "oops");
+      void bob.offsetWidth;
+      bob.classList.add(W.oops === "cold" ? "shiver" : "oops");
+      if (W.oops !== "cold") spray(5, true);
+      ctx.cancel(reactT);
+      reactT = ctx.after(1700, () => {
+        if (done || tok !== ctx.token) return;
+        bob.classList.remove("shiver", "oops");
+        pose("wait");
+      });
+    };
     const els = list.map((it, i) => {
-      const b = U.el("div", "drItem item " + (it.col || ""), ctx.pic(it.n, it.e));
+      const b = U.el("div", "drItem item");
+      b.appendChild(img(ctx.plate(it.f)));
       b.style.animation = "itemIn .4s backwards cubic-bezier(.2,1.4,.4,1)";
       b.style.animationDelay = 200 + i * 80 + "ms";
       ctx.tray.appendChild(b);
       const d = KP.drag(b, {
-        targets: () => [sc],
+        targets: () => [ctx.zone],
         pad: 0,
         snap: false,
-        onPick: () => KP.voice.say(it.n + "!"),
+        onPick: () => {
+          A.sfx("pick");
+          KP.voice.say(it.n + "!");
+        },
         accept: () => it.ok,
         onReject: () => {
           ctx.miss(b, it.msg || W.wrong);
+          react();
           ctx.after(550, () => b.classList.add("off")); // 안 맞는 옷은 흐려짐(같은 것 되풀이 방지)
         },
         onDrop: (t) => {
@@ -202,11 +322,19 @@ KP.game({
     });
     const wear = (it) => {
       const pair = it.slot === "feet" || it.slot === "hands";
-      (pair ? ["l", "r"] : [""]).forEach((s) => {
-        const w = U.el("div", "drWear s-" + it.slot + " " + s + " " + (it.col || ""), ctx.pic(it.n, it.e));
-        bear.appendChild(w);
+      const [x, y, w, h] = it.box;
+      (pair ? [0, 1] : [0]).forEach((mir) => {
+        const el = U.el("div", "drWear" + (mir ? " mir" : ""));
+        Object.assign(el.style, { left: ((mir ? 492 - x - w : x) / 494) * 100 + "%", top: (y / 644) * 100 + "%", width: (w / 494) * 100 + "%", height: (h / 644) * 100 + "%", zIndex: ctx.LAYER[it.slot] });
+        el.appendChild(img(ctx.src(it.f)));
+        (ctx.LAYER[it.slot] ? over : under).appendChild(el);
       });
-      U.replay(bear, "jump");
+      worn.push(it.slot);
+      ctx.cancel(reactT);
+      pose("wait");
+      bob.classList.remove("shiver", "oops", "got");
+      void bob.offsetWidth;
+      bob.classList.add("got");
       A.sfx("snap");
       A.sfx("sparkle");
       const verb = it.slot === "umb" ? "썼어요" : it.slot === "feet" ? "신었어요" : it.slot === "hat" || it.slot === "eyes" ? "썼어요" : it.slot === "hands" ? "꼈어요" : it.slot === "neck" ? "둘렀어요" : "입었어요";
@@ -215,33 +343,117 @@ KP.game({
       const more = left > 1 ? " 하나 더!" : "";
       talk = KP.voice.say((KP.voice._natUrls && KP.voice._natUrls(full) ? full : it.n + "! " + verb + "!") + more);
     };
+    ctx.poke = (e) => {
+      if (tok !== ctx.token) return;
+      const r = bear.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      A.unlock();
+      A.sfx("boing");
+      if (bob.classList.contains("hop") || bob.classList.contains("shiver")) return;
+      bob.classList.remove("got", "oops");
+      void bob.offsetWidth;
+      bob.classList.add("got");
+    };
     const hint = () => {
       const b = els.find((x) => x._it.ok && !x.classList.contains("used"));
       ctx.hint(() => b, W.tx + "! 곰돌이한테 맞는 옷을 끌어다 입혀요!");
     };
     hint();
 
-    const finish = async () => {
-      ctx.hint(null);
-      await Promise.all([ctx.wait(1300), Promise.race([talk, ctx.wait(4000)])]);
-      if (tok !== ctx.token) return;
-      // 밖에 나가 놀기
-      const out = ctx.say("다 입었다! 밖에 나가서 놀자! " + W.fun[1]);
-      ctx.tray.innerHTML = "";
-      const fun = U.el("div", "drFun", KP.E(W.fun[0]));
-      fun.style.left = "8%";
-      sc.appendChild(fun);
-      bear.classList.add("play");
-      bear.style.left = "64%";
+    /** 밖에서 놀기(긴 장면): 날씨마다 다른 놀이. 끝나면 resolve */
+    const play = () => {
+      const prop = (src, cls, left, w) => {
+        const im = img(src, "drProp drFun " + (cls || ""));
+        im.style.left = left;
+        im.style.width = w;
+        sc.insertBefore(im, bear);
+        return im;
+      };
+      const tall = ctx.room.clientHeight > ctx.room.clientWidth; // 세로 화면은 곰이 화면 폭을 다 써서 조금만 움직임(팔이 잘리지 않게)
+      const go = (n) => bear.style.setProperty("--bx", (tall ? n * 0.4 : n) + "cqw");
+      bob.classList.remove("got");
+      bob.classList.add("hop");
+      if (wk === "hot") {
+        const ball = prop("assets/clay/soccer-ball.webp", "", "16%", "min(24cqh,17cqw,180px)");
+        go(-16);
+        ctx.after(950, () => {
+          if (tok !== ctx.token) return;
+          ball.classList.add("kick");
+          A.sfx("boing");
+          A.sfx("whoosh");
+          go(6);
+        });
+        ctx.after(2100, () => go(0));
+      } else if (wk === "rain") {
+        prop(ctx.src("puddle"), "", "calc(50% - min(26cqh,24cqw))", "min(52cqh,48cqw)").style.bottom = "calc(var(--base) - 4cqh)";
+        const sp = ctx.every(520, () => {
+          if (tok !== ctx.token) return ctx.cancel(sp);
+          A.sfx("water");
+          spray(6, false);
+        });
+        ctx.after(3300, () => ctx.cancel(sp));
+      } else if (wk === "snow") {
+        const man = prop("assets/clay/snowman-without-snow.webp", "", "20%", "min(34cqh,22cqw,190px)");
+        A.sfx("pop");
+        ctx.after(620, () => man.classList.add("wig"));
+        go(9);
+        ctx.after(1700, () => go(3));
+      } else {
+        const leaves = [0, 1, 2, 3, 4, 5, 6].map((i) => {
+          const l = prop(ctx.src(i % 2 ? "leaf-red" : "leaf-gold"), "", 22 + i * 3.4 + "%", "min(12cqh,9cqw)");
+          l.style.bottom = "calc(var(--base) + " + ((i % 3) * 2.2 - 2) + "cqh)";
+          l.style.zIndex = i % 2 ? 4 : 2;
+          return l;
+        });
+        go(-14);
+        const burst = () => {
+          if (tok !== ctx.token) return;
+          A.noise({ dur: 0.18, vol: 0.12, bp: 2400, q: 0.8 });
+          leaves.forEach((l, i) => {
+            l.style.animation = "none";
+            l.style.transition = "transform .7s cubic-bezier(.2,.8,.4,1)";
+            l.style.transform = "translate(" + U.randf(-9, 9) + "cqw," + -U.randf(8, 34) + "cqh) rotate(" + U.randf(-200, 200) + "deg)";
+            ctx.after(720, () => {
+              l.style.transition = "transform .6s ease-in";
+              l.style.transform = "translate(" + U.randf(-6, 6) + "cqw,0) rotate(" + U.randf(-60, 60) + "deg)";
+            });
+          });
+        };
+        ctx.after(900, burst);
+        ctx.after(2300, burst);
+      }
       A.melody(
         [["C5", 1], ["E5", 1], ["G5", 1], ["E5", 1], ["C5", 1], ["D5", 1], ["E5", 2]],
         { beat: 0.16, inst: "marimba", vol: 0.22 }
       );
-      ctx.after(1100, () => (bear.style.left = "40%"));
-      ctx.after(2200, () => (bear.style.left = "56%"));
-      const splash = wk === "rain" ? ctx.every(500, () => A.sfx("water")) : null;
-      await Promise.all([ctx.wait(3400), Promise.race([out, ctx.wait(9000)])]);
-      if (splash) ctx.cancel(splash);
+    };
+
+    const finish = async () => {
+      ctx.hint(null);
+      done = true;
+      ctx.cancel(reactT);
+      await Promise.all([ctx.wait(1000), Promise.race([talk, ctx.wait(4000)])]);
+      if (tok !== ctx.token) return;
+      ctx.room.classList.add("out"); // 선반이 빠지고 장면이 넓어짐
+      bob.classList.remove("shiver", "oops", "got");
+      if (armsFree()) pose("happy"); // 만세는 소매 옷·장갑·목도리가 없을 때만(팔 모양이 달라 옷이 안 맞음)
+      // 밖에 나가 노는 긴 장면은 첫 판과 세 판에 한 번만. 평소에는 폴짝 뛰고 바로 축하. 긴 장면도 콕 누르면 건너뜀
+      const long = ctx.round % 3 === 0;
+      if (long) {
+        const out = ctx.say("다 입었다! 밖에 나가서 놀자! " + W.fun);
+        play();
+        let skip;
+        const skipP = new Promise((r) => (skip = r));
+        const t0 = performance.now();
+        const onDown = () => performance.now() - t0 > 500 && skip();
+        sc.addEventListener("pointerdown", onDown);
+        await Promise.race([Promise.all([ctx.wait(3400), Promise.race([out, ctx.wait(9000)])]), skipP]);
+        sc.removeEventListener("pointerdown", onDown);
+      } else {
+        bob.classList.add("hop");
+        A.sfx("boing");
+        await Promise.all([ctx.wait(650), Promise.race([KP.voice.say("다 입었다!"), ctx.wait(2500)])]);
+      }
       if (tok !== ctx.token) return;
       ctx.score.add();
       ctx.round++;

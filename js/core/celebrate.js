@@ -189,6 +189,32 @@
   }
   let winCount = KP.store.get("winCount", 0);
 
+  /* ---------------- 점토 놀이(art:"clay")의 축하 그림 ----------------
+     납작한 이모지와 흰 막이 점토 장면을 덮지 않게: 막은 옅게, 그림은 점토 인형(assets/clay/pose)과 점토 별(assets/clay).
+     그림은 놀이를 열 때 미리 풀어 두고(ui.js 가 _celebratePrep 을 부름), 아직 못 읽었으면 그 판만 예전 모습으로. */
+  const DOLLS = ["bear", "dog", "cat", "rabbit", "pig", "lion", "elephant", "dino"];
+  const POSE = (d, p) => "assets/clay/pose/" + d + "-" + p + ".webp";
+  const CSTAR = "assets/clay/star.webp";
+  let pre = null; // { doll, imgs } — 다음 축하에 나올 친구
+  const preOk = () => !!pre && pre.imgs.every((im) => im.complete && im.naturalWidth > 0);
+  KP._celebratePrep = function () {
+    if (pre && (preOk() || !pre.imgs.some((im) => im.complete))) return; // 준비됐거나 읽는 중
+    const doll = U.pick(DOLLS);
+    pre = {
+      doll,
+      imgs: [POSE(doll, "happy"), POSE(doll, "wave"), CSTAR].map((src) => {
+        const im = new Image();
+        im.src = src;
+        if (im.decode) im.decode().catch(() => {});
+        return im;
+      }),
+    };
+  };
+  const clayOn = (ctx) => !!(ctx && ctx.def && ctx.def.art === "clay" && preOk() && String(KP.esrc("⭐") || "").startsWith("assets/clay/"));
+  const dollHTML = (pose, more) =>
+    '<i class="cSh"></i><img class="cPose" src="' + POSE(pre.doll, pose) + '" alt="" draggable="false">' + (more || "");
+  const starHTML = (cls) => '<img class="' + cls + '" src="' + CSTAR + '" alt="" draggable="false">';
+
   /**
    * @param {{msg?:string, say?:string, big?:boolean, levelUp?:boolean, ctx?:object, quiet?:boolean, sticker?:boolean}} o
    *   say: 화면 글자(msg)와 다르게 말할 문장 (예: msg "10개 팡팡!", say "십! 팡팡!") — 없으면 msg 를 그대로 읽음
@@ -201,9 +227,21 @@
     ctimers.push(t);
     return t;
   };
-  // 말이 끝날 때까지(최대 4초 — 끝 소식이 안 오는 기기 대비) 기다리기. 다음 말이 앞 말을 자르지 않게
-  const talkDone = (p) => Promise.race([p || Promise.resolve(), new Promise((r) => setTimeout(r, 4000))]);
   const wait = (ms) => new Promise((r) => later(r, ms)); // 축하가 취소되면 타이머째 사라짐
+  /* 말이 '정말' 끝날 때까지 기다리기 — 다음 말이 앞 말을 자르지 않게.
+     voice.say 의 끝 소식은 글자 수로 어림한 시간(0.9초 + 글자당 0.17초)이 지나면 소리가 남아 있어도 옴.
+     음성 파일을 푸는 데 0.3초만 걸려도 "북이 맞아요!" 같은 짧은 말은 끝이 잘렸음(2026-12-25 진짜 음성으로 잼)
+     → 끝 소식 뒤에도 소리가 나는 중이면 더 기다림(최대 1.6초). 끝 소식이 아예 없는 기기 대비로 통틀어 9초.
+     (예전 '최대 4초'는 4.3초짜리 단계 올라감 말의 끝 "최고!"를 잘랐음) */
+  const hush = () =>
+    new Promise((r) => {
+      const t0 = performance.now();
+      (function chk() {
+        if (!KP.voice.busy() || performance.now() - t0 > 1600) r();
+        else later(chk, 50);
+      })();
+    });
+  const talkDone = (p) => (p ? Promise.race([Promise.resolve(p).then(hush), wait(9000)]) : Promise.resolve());
   KP.cancelCelebrate = function () {
     ctimers.forEach(clearTimeout);
     ctimers = [];
@@ -215,17 +253,23 @@
     if (r) r();
   };
 
+  /* 걸리는 시간(진짜 음성으로 잰 값, 2026-12-25): 그냥 이김 1.4초(그대로) · 스티커 4초 안팎(전 5~6.4초)
+     · 단계 올라감+스티커 5초 안팎(전 8.8~10초). 줄인 방법: 장면 사이 쉬는 틈을 없애고, 장면의 '정해진 시간'을 말 길이에 맞추고,
+     단계 올라감 말을 "한 단계 올라갔어요!" 하나로(단계 숫자는 화면에), 그때의 스티커 이름은 화면 글자로만. */
   KP.celebrate = function (o = {}) {
     ensureLayer();
     KP.cancelCelebrate(); // 앞의 축하가 남아 있으면 정리
     KP.celebrating = true;
     KP.hideHint && KP.hideHint();
+    const clay = clayOn(o.ctx);
+    const cls = clay ? " clay" : "";
     const [em, word] = U.pick(PRAISE);
     const raw = o.msg || word;
     const msg = KP.who(raw); // "{부름}" → 아이 이름 (말할 때는 voice.say 가 따로 바꿈)
     layer.innerHTML =
-      '<div class="cBox"><div class="cEm">' + KP.Ef(em) + '</div><div class="cTxt">' + KP.Ef(msg) + "</div></div>";
-    layer.className = "celebrate show block" + (o.big ? " big" : "");
+      '<div class="cBox">' + (clay ? '<div class="cEm cDoll">' + dollHTML("happy") + "</div>" : '<div class="cEm">' + KP.Ef(em) + "</div>") +
+      '<div class="cTxt">' + KP.Ef(msg) + "</div></div>";
+    layer.className = "celebrate show block" + (o.big ? " big" : "") + cls;
     KP.confetti(o.big ? 220 : 120);
     if (o.big) later(() => KP.confetti(140, innerWidth * 0.25, innerHeight * 0.3), 350);
     if (o.big) later(() => KP.confetti(140, innerWidth * 0.75, innerHeight * 0.3), 650);
@@ -233,63 +277,85 @@
     const spoken = o.say || raw; // 말은 따로 정할 수 있음(숫자는 글자로 읽기 등)
     const before = KP.voice.last;
     const praise = o.quiet ? null : KP.voice.say(spoken.replace(/\p{Extended_Pictographic}|️/gu, ""));
-    const base = o.big ? 2100 : 1350;
 
     winCount = (+KP.store.get("winCount", 0) || 0) + 1; // 매번 저장소에서 (설정에서 초기화한 뒤 옛 값이 되살아나지 않게)
     KP.store.set("winCount", winCount);
     const giveSticker = o.sticker !== false && (o.levelUp || winCount % 3 === 0);
     // 스티커는 지금 바로 지급 (말이 끝나길 기다리는 사이 놀이를 나가도 받은 건 남게) — 보여 주기만 나중에
     const stk = giveSticker ? stickers.award() : null;
+    const more = !!(o.levelUp || stk); // 뒤에 장면이 더 있음 → 칭찬 장면은 말이 끝나는 대로 넘김
+    const base = more ? (o.big ? 1500 : 950) : o.big ? 2100 : 1350;
 
     // 각 장면(칭찬 → 단계 올라감 → 스티커)은 '정해진 시간'과 '앞 말이 끝남'을 둘 다 기다린 뒤 넘어감
-    // (전에는 시간만 기다려서, 이름이 붙어 길어진 칭찬이 다음 문제 안내에 잘렸음)
+    // (시간만 기다리면 이름이 붙어 길어진 칭찬이 다음 말에 잘림)
     return new Promise((res) => {
       pendingRes = res;
       const alive = () => pendingRes === res;
       (async () => {
         // quiet: 칭찬은 놀이가 이미 말함 → 스티커·단계 말이 이어질 때만 그 말("딩동댕!")이 끝나길 기다림
-        await Promise.all([wait(base - 150), talkDone(praise || (stk || o.levelUp ? before : null))]);
+        await Promise.all([wait(more ? base : base - 150), talkDone(praise || (more ? before : null))]);
         if (!alive()) return;
-        layer.classList.remove("show");
-        await wait(150);
+        if (!more) {
+          layer.classList.remove("show");
+          await wait(150);
+          return finish();
+        }
+        // 다음 장면은 틈 없이 바로(새 그림이 통 튀어나오며 바뀜)
         if (o.levelUp) {
           const lv = o.ctx ? o.ctx.level : 2;
           layer.innerHTML =
-            '<div class="cBox lvl"><div class="cEm">' + KP.Ef("🦸") + '</div><div class="cTxt">한 단계 올라갔어요!</div><div class="cSub">' +
-            KP.Ef("⭐") + " " + lv + "단계 도전!</div></div>";
-          layer.className = "celebrate show block big";
+            '<div class="cBox lvl">' +
+            (clay
+              ? '<div class="cEm cDoll">' + dollHTML("happy", starHTML("cStar s1") + starHTML("cStar s2") + starHTML("cStar s3")) + "</div>"
+              : '<div class="cEm">' + KP.Ef("🦸") + "</div>") +
+            '<div class="cTxt">한 단계 올라갔어요!</div><div class="cSub">' + (clay ? starHTML("e") : KP.Ef("⭐")) + " " + lv + "단계 도전!</div></div>";
+          layer.className = "celebrate show block big" + cls;
           KP.audio.sfx("levelup");
           KP.confetti(160);
-          const lvTalk = KP.voice.say("한 단계 올라갔어요! 이제 " + lv + "단계! {부름} 최고!");
-          await Promise.all([wait(2150), talkDone(lvTalk)]);
+          const lvTalk = KP.voice.say("한 단계 올라갔어요!");
+          await Promise.all([wait(1500), talkDone(lvTalk)]);
           if (!alive()) return;
+        }
+        if (stk) showSticker(o.ctx, () => finish(), stk, clay, !!o.levelUp);
+        else {
           layer.classList.remove("show");
           await wait(150);
+          finish();
         }
-        if (stk) showSticker(o.ctx, () => finish(), stk);
-        else finish();
       })();
       function finish() {
         if (pendingRes !== res) return; // 이미 취소됨
         pendingRes = null;
+        ctimers.forEach(clearTimeout); // 남은 '최대 대기' 타이머 정리
         ctimers = [];
         layer.className = "celebrate";
         KP.celebrating = false;
+        if (clay) {
+          // 다음 축하에는 다른 친구 (지금 그림은 사라지는 중이라 조금 뒤에 바꿈)
+          setTimeout(() => {
+            if (KP.celebrating) return;
+            pre = null;
+            KP._celebratePrep();
+          }, 600);
+        }
         res();
       }
     });
   };
 
-  function showSticker(ctx, done, stk) {
+  /** short: 단계 올라감 바로 뒤 — 말은 "스티커 받았어요!"만(이름은 화면 글자로) */
+  function showSticker(ctx, done, stk, clay, short) {
     const [e, name] = stk;
-    layer.innerHTML =
-      '<div class="cBox sticker"><div class="rays"></div><div class="cEm cStk">' + KP.Ef(e) +
-      '</div><div class="cTxt">스티커 받았어요!</div><div class="cSub">' + name + "</div></div>";
-    layer.className = "celebrate show block sticker";
+    layer.innerHTML = clay
+      ? '<div class="cBox sticker"><div class="cRow"><div class="cDoll cSide">' + dollHTML("wave") + '</div><div class="cEm cStk cPlate">' + KP.E(e) +
+        '</div></div><div class="cTxt">스티커 받았어요!</div><div class="cSub">' + name + "</div></div>"
+      : '<div class="cBox sticker"><div class="rays"></div><div class="cEm cStk">' + KP.Ef(e) +
+        '</div><div class="cTxt">스티커 받았어요!</div><div class="cSub">' + name + "</div></div>";
+    layer.className = "celebrate show block sticker" + (clay ? " clay" : "");
     KP.audio.sfx("sticker");
-    const talk = KP.voice.say("스티커 받았어요! " + name + "!");
+    const talk = KP.voice.say("스티커 받았어요!" + (short ? "" : " " + name + "!"));
     const me = pendingRes;
-    Promise.all([wait(1900), talkDone(talk)]).then(() => {
+    Promise.all([wait(short ? 1300 : 1700), talkDone(talk)]).then(() => {
       if (pendingRes !== me) return; // 그사이 축하가 취소됨
       // 스티커가 스티커북 아이콘으로 날아가기
       const src = layer.querySelector(".cStk img, .cStk span");
@@ -297,7 +363,7 @@
       if (src && target) {
         const a = src.getBoundingClientRect(),
           b = target.getBoundingClientRect();
-        const fly = U.el("div", "flySticker", KP.Ef(e));
+        const fly = U.el("div", "flySticker", clay ? KP.E(e) : KP.Ef(e));
         Object.assign(fly.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" });
         document.body.appendChild(fly);
         layer.classList.remove("show");
@@ -314,7 +380,7 @@
           }
           KP.audio.sfx("snap");
           done();
-        }, 750);
+        }, 540);
       } else {
         layer.classList.remove("show");
         done();

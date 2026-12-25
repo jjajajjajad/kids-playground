@@ -1,4 +1,6 @@
-/* 까꿍 놀이 — 알록달록 작은 집의 문을 열면 동물 친구가 까꿍!
+/* 까꿍 놀이 — 점토 마을의 작은 집 문을 열면 동물 친구가 까꿍!
+   - 집·문짝·방 그림 assets/peekaboo (집 색 6가지, 문 구멍은 투명). 친구는 온몸 인형 6종 + 점토 얼굴 8종
+   - 열릴 때마다 다른 놀람: 와락 / 옆에서 빼꼼 / 거꾸로 대롱 / 모자 쓰고 빙글 / 텅 빈 집인 줄 알았는데 지붕 뒤에서 쏙(1단계만)
    1단계: 문 3개를 마음대로 열기 (까꿍! + 이름 + 울음소리)
    2단계: 처음에 모두 잠깐 보여 준 뒤 닫고 "강아지는 어디 있을까?" 찾기 (2마리)
    3단계: 문 4개, 3마리 찾기 + 문을 닫은 뒤 "잘 보세요!" 두 집이 슝 자리를 바꿈(한 번) — 집을 눈으로 따라가야 함
@@ -17,38 +19,78 @@ KP.game({
   setup(ctx) {
     const U = KP.u;
     KP.css("peekaboo", `
-      .pk-stage{flex:1;min-height:0;position:relative;margin:0 12px 12px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);
-        background:linear-gradient(180deg,#c9ecff 0%,#e8f7ff 62%,#9fdc86 62%,#78c466 100%);display:flex;align-items:center;justify-content:center}
-      .pk-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:calc(var(--hs)*.18) clamp(10px,2.2vw,30px);padding:10px}
-      .pk-house{position:relative;isolation:isolate;width:var(--hs);height:calc(var(--hs)*1.45);cursor:pointer}
-      .pk-roof{position:absolute;left:-12%;right:-12%;top:0;height:30%;background:var(--roof);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
-      .pk-roof::after{content:"";position:absolute;left:44%;top:40%;width:12%;height:24%;border-radius:50%;background:#fff8d8;box-shadow:inset 0 0 0 3px rgba(0,0,0,.12)}
-      .pk-wall{position:absolute;left:0;right:0;top:28%;bottom:0;background:var(--wall);border-radius:8px 8px 6px 6px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.08),0 6px 0 rgba(0,0,0,.1);perspective:600px}
-      .pk-room{position:absolute;left:16%;right:16%;top:14%;bottom:0;border-radius:999px 999px 0 0;background:radial-gradient(circle at 50% 30%,#fff3c4,#ffd27a 70%,#e8a94a);overflow:hidden;
-        display:flex;align-items:flex-end;justify-content:center}
-      .pk-ani{font-size:calc(var(--hs)*.56);line-height:1;margin-bottom:6%;transform:translateY(30%) scale(.7);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
-      .pk-ani .e{display:block}
-      .pk-house.open .pk-ani{transform:none}
-      .pk-door{position:absolute;left:16%;right:16%;top:14%;bottom:0;border-radius:999px 999px 0 0;transform-origin:0 50%;transition:transform .45s cubic-bezier(.3,1.1,.5,1);
-        background:linear-gradient(90deg,rgba(0,0,0,.08),rgba(0,0,0,0) 30%),var(--door);box-shadow:inset 0 0 0 4px rgba(0,0,0,.12)}
-      .pk-door::before{content:"";position:absolute;left:16%;right:16%;top:12%;height:30%;border-radius:999px 999px 8px 8px;box-shadow:inset 0 0 0 4px rgba(0,0,0,.12)}
-      .pk-door::after{content:"";position:absolute;right:12%;top:55%;width:16%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7c4,#f2b400);box-shadow:0 2px 0 rgba(0,0,0,.2)}
-      .pk-low{position:absolute;left:16%;right:16%;top:56%;height:30%;border-radius:8px;box-shadow:inset 0 0 0 4px rgba(0,0,0,.12)}
-      .pk-house.open .pk-door{transform:rotateY(-100deg);filter:brightness(.85)}
-      .pk-house.knock{animation:pk-knock .3s}
-      @keyframes pk-knock{30%{transform:translateY(3px) scale(1.02,.98)}}
-      .pk-say{position:absolute;left:50%;top:-6%;transform:translateX(-50%);white-space:nowrap;z-index:5;background:#fff;color:var(--ink);font-size:clamp(18px,2.6vw,26px);
-        padding:4px 14px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.1);animation:popBig .4s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
-      .pk-no .pk-ani{animation:pk-no .5s 2}
-      @keyframes pk-no{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
-      .pk-yes .pk-ani{animation:pk-yes .5s 3}
-      @keyframes pk-yes{50%{transform:translateY(-14%) scale(1.08)}}
-      .pk-ask{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:4px 18px 4px 8px;
-        box-shadow:0 5px 0 rgba(47,58,102,.12);font-size:clamp(22px,3.4vw,32px);z-index:6;white-space:nowrap}
-      .pk-ask .e{font-size:1.6em}
+      .pk-stage{flex:1;min-height:0;position:relative;margin:0 12px 12px;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);touch-action:none;
+        background:#8fae3c url(assets/zoo-bg/bg-D-farm.jpg) 50% 30%/cover no-repeat;display:flex;align-items:center;justify-content:center}
+      .pk-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;row-gap:calc(var(--hs)*.16);padding:var(--pt,10px) 0 0}
+      .pk-house{position:relative;width:var(--hs);height:calc(var(--hs)*1.391);cursor:pointer;border-radius:24px}
+      .pk-house img{pointer-events:none;-webkit-user-drag:none;display:block}
+      /* 앞뒤 순서: 그림자 → 지붕 뒤 친구 → 방·방 안 친구 → 집 → 문 → 문밖 친구 → 이름표 */
+      .pk-sh{position:absolute;left:0;bottom:-4%;width:112%;height:13%;border-radius:50%;background:radial-gradient(closest-side,rgba(30,40,5,.55),rgba(30,40,5,.28) 62%,transparent)}
+      .pk-halo{position:absolute;left:-24%;top:-14%;width:148%;height:128%;background:radial-gradient(closest-side,rgba(255,246,190,.98),rgba(255,226,110,.7) 55%,transparent);opacity:0;transition:opacity .25s;pointer-events:none}
+      .pk-house.found .pk-halo{opacity:1}
+      .pk-body{position:absolute;inset:0;transform-origin:50% 100%}
+      .pk-wallImg{position:absolute;inset:0;width:100%;height:100%}
+      .pk-room{position:absolute;left:26%;top:52.6%;width:48%;height:42.4%;overflow:hidden;background:url(assets/peekaboo/room.webp) 0 0/100% 100%}
+      .pk-door{position:absolute;left:26.6%;top:53%;width:46.8%;height:41.9%;perspective:calc(var(--hs)*2)}
+      .pk-leaf{position:absolute;inset:0;transform-origin:0 50%;transition:transform .42s cubic-bezier(.3,1.25,.5,1)}
+      .pk-leaf img{width:100%;height:100%}
+      .pk-leaf::after{content:"";position:absolute;inset:0;border-radius:999px 999px 0 0;background:rgba(60,30,10,.4);opacity:0;transition:opacity .3s}
+      .pk-house.open .pk-leaf{transform:rotateY(-112deg)}
+      .pk-house.open .pk-leaf::after{opacity:1}
+      /* 빈 문이 가끔 삐걱 — 열어 보고 싶게 */
+      .pk-stage.free .pk-house:not(.open) .pk-leaf{animation:pkTease 5.6s ease-in-out infinite;animation-delay:calc(var(--i)*1.7s + 1.2s)}
+      @keyframes pkTease{0%,82%,100%{transform:none}86%,93%{transform:rotateY(-17deg)}89.5%{transform:rotateY(-7deg)}}
+      .pk-house.knock .pk-body{animation:pk-knock .3s}
+      @keyframes pk-knock{30%{transform:scale(1.05,.94)}65%{transform:scale(.98,1.03)}}
+      /* 친구: 온몸 인형은 340×390, 얼굴 그림은 정사각 */
+      .pk-ani{position:absolute;left:50%;bottom:0;width:calc(var(--hs)*var(--fw));margin-left:calc(var(--hs)*var(--fw)/-2);transform-origin:50% 100%}
+      .pk-ani img{width:100%;height:auto}
+      .pk-ani.face>img{margin-bottom:-6%}
+      .pk-in{--fw:.5}
+      .pk-in.face{--fw:.4}
+      .pk-house.open .pk-in{animation:pkBr 3.2s ease-in-out infinite}
+      @keyframes pkBr{50%{transform:scale(1.015,.98)}}
+      .pk-out{--fw:.86;bottom:-3%;z-index:3;opacity:0;pointer-events:none}
+      .pk-out.face{--fw:.56}
+      .pk-out .pk-tuft{position:absolute;left:-4%;bottom:-24%;width:108%}
+      .pk-out .pk-hat{position:absolute;left:28%;top:-4%;width:44%;transform:rotate(-9deg)}
+      .pk-out.face .pk-hat{left:22%;top:-24%;width:56%}
+      .pk-house.out .pk-out{opacity:1}
+      .pk-house.out .pk-in{opacity:0;animation:none}
+      .pk-house.v0 .pk-out{animation:pkLeap .62s cubic-bezier(.3,.6,.4,1)}
+      .pk-house.v1 .pk-out{animation:pkSide .95s cubic-bezier(.4,.2,.4,1)}
+      .pk-house.v2 .pk-out{animation:pkHang 1.25s cubic-bezier(.4,.2,.4,1)}
+      .pk-house.v3 .pk-out{transform-origin:50% 56%;animation:pkSpin .85s cubic-bezier(.3,.6,.4,1)}
+      @keyframes pkLeap{0%{transform:translateY(-12%) scale(.4)}42%{transform:translateY(-34%) scale(1.22,1.3)}66%{transform:scale(1.22,.8)}84%{transform:translateY(-6%) scale(.95,1.06)}100%{transform:none}}
+      @keyframes pkSide{0%{transform:translate(4%,-9%) scale(.52);opacity:0}8%{opacity:1}26%,48%{transform:translate(38%,-8%) scale(.58) rotate(24deg)}72%{transform:translateY(-24%) scale(1.12,1.18)}86%{transform:scale(1.18,.84)}100%{transform:none}}
+      @keyframes pkHang{0%{transform:translateY(-112%) rotate(180deg) scale(.6)}22%{transform:translateY(-52%) rotate(180deg) scale(.66,.72)}34%,52%{transform:translateY(-58%) rotate(180deg) scale(.66)}43%{transform:translateY(-57%) rotate(168deg) scale(.66)}78%{transform:translateY(-32%) rotate(360deg) scale(1.1)}90%{transform:rotate(360deg) scale(1.2,.82)}100%{transform:rotate(360deg)}}
+      @keyframes pkSpin{0%{transform:translateY(-10%) scale(.4)}45%{transform:translateY(-40%) scale(1.1) rotate(200deg)}72%{transform:rotate(360deg) scale(1.2,.82)}100%{transform:rotate(360deg)}}
+      /* 지붕 뒤에서 쏙: 문을 열면 텅 비어 있다가 */
+      .pk-top{--fw:.62;bottom:auto;top:-24%;left:34%;opacity:0;transform:translateY(96%);pointer-events:none}
+      .pk-top.face{--fw:.42;top:-19%}
+      .pk-house.roof .pk-in{opacity:0;animation:none}
+      .pk-house.roof .pk-top{opacity:1;transform:rotate(-9deg);transition:transform .34s cubic-bezier(.2,1.7,.4,1)}
+      .pk-house.no .pk-out,.pk-house.no .pk-in{animation:pk-no .5s 2}
+      @keyframes pk-no{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+      .pk-house.yes.out .pk-out,.pk-house.yes.roof .pk-top{animation:pk-yes .5s 3}
+      @keyframes pk-yes{50%{transform:translateY(-13%) scale(.98,1.06)}}
+      .pk-house.yes.roof .pk-top{transform:none}
+      .pk-pf{position:absolute;left:50%;top:62%;width:calc(var(--hs)*.17);z-index:4;pointer-events:none;animation:pkPf .9s cubic-bezier(.2,.7,.5,1) forwards}
+      @keyframes pkPf{0%{transform:translate(-50%,0) scale(.3)}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),var(--dy)) rotate(var(--rt)) scale(1);opacity:0}}
+      .pk-say{position:absolute;left:50%;top:21%;transform:translateX(-50%);white-space:nowrap;z-index:7;background:linear-gradient(#fffaf0,#fbeccd);color:var(--ink);font-size:clamp(20px,2.8vw,30px);
+        padding:4px 16px 6px;border-radius:18px;box-shadow:0 5px 0 #d9b98a,0 8px 10px rgba(40,30,10,.25);animation:pkSay .4s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+      @keyframes pkSay{from{transform:translateX(-50%) scale(.2)}}
+      .pk-ask{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:linear-gradient(#fffaf0,#fbeccd);border-radius:26px;padding:4px 20px 7px 10px;
+        box-shadow:0 6px 0 #d9b98a,0 11px 12px rgba(40,30,10,.28);font-size:clamp(22px,3.4vw,34px);color:var(--ink);z-index:8;white-space:nowrap}
+      .pk-ask i{display:block;width:1.9em;height:1.9em;border-radius:50%;background:#ffe29a var(--f) 50% var(--fy,26%)/var(--fz,185%) no-repeat}
       .pk-ask.hide{display:none}
+      /* 폰 가로: 팻말을 낮게 해서 집을 크게 (문 속 친구가 보여야 기억함) */
+      @media (orientation:landscape) and (max-height:499px){.pk-ask{top:4px;font-size:19px;padding:2px 14px 4px 6px;border-radius:20px;box-shadow:0 4px 0 #d9b98a,0 7px 8px rgba(40,30,10,.28)}.pk-ask i{width:1.6em;height:1.6em}}
       .pk-house.swap{transition:translate .75s cubic-bezier(.45,0,.3,1);z-index:4}
-      .pk-house.found::before{content:"";position:absolute;inset:-8%;border-radius:20px;box-shadow:0 0 0 5px #ffc531,0 0 26px 8px rgba(255,200,60,.6);z-index:-1}
+      .pk-house.item{animation:pkIn .45s backwards cubic-bezier(.2,1.4,.4,1);animation-delay:calc(var(--i)*80ms)}
+      @keyframes pkIn{from{transform:translateY(-60%) scale(.9);opacity:0}}
+      .pk-house.item.hintGlow{animation:glow 1s ease-in-out 3}
+      @media (prefers-reduced-motion:reduce){.pk-in,.pk-stage.free .pk-leaf{animation:none!important}}
     `);
     const stage = U.el("div", "pk-stage");
     const row = U.el("div", "pk-row");
@@ -56,23 +98,31 @@ KP.game({
     stage.append(ask, row);
     ctx.body.appendChild(stage);
     Object.assign(ctx, { stage, row, ask });
+    // [온몸 인형(assets/blocks/f-*-cheer) 또는 점토 얼굴(assets/clay), 이름, 울음소리]
     ctx.ANIMALS = [
-      ["🐶", "강아지", "멍멍"], ["🐱", "고양이", "야옹"], ["🐷", "돼지", "꿀꿀"], ["🐮", "소", "음메"], ["🐥", "병아리", "삐약삐약"], ["🐸", "개구리", "개굴개굴"],
-      ["🦁", "사자", "어흥"], ["🐵", "원숭이", "우끼끼"], ["🐑", "양", "매에"], ["🐴", "말", "히히힝"], ["🐰", "토끼", "깡총깡총"], ["🐻", "곰", "크앙"], ["🐔", "닭", "꼬끼오"], ["🦆", "오리", "꽥꽥"],
+      ["dog", "강아지", "멍멍"], ["cat", "고양이", "야옹"], ["pig", "돼지", "꿀꿀"], ["cow-face", "소", "음메"], ["front-facing-baby-chick", "병아리", "삐약삐약"], ["frog", "개구리", "개굴개굴"],
+      ["lion", "사자", "어흥"], ["monkey-face", "원숭이", "우끼끼"], ["ewe", "양", "매에"], ["horse-face", "말", "히히힝"], ["rabbit", "토끼", "깡총깡총"], ["bear", "곰", "크앙"], ["chicken", "닭", "꼬끼오"], ["duck", "오리", "꽥꽥"],
     ];
-    ctx.STYLES = [
-      ["#ff6b6b", "#ffe3d0", "#ff9f43"], ["#4dabf7", "#e7f5ff", "#3ec1d3"], ["#8f6bff", "#f3eeff", "#c08cff"], ["#2fb466", "#eafbe7", "#7bd389"], ["#ff8ad8", "#fff0f8", "#ff6fb5"], ["#ffb020", "#fff6dd", "#f59f00"],
-    ];
+    const BODY = ["dog", "cat", "pig", "lion", "rabbit", "bear"],
+      FEET = ["front-facing-baby-chick", "duck"]; // 발이 있는 얼굴 그림 → 풀숲을 안 놓음
+    ctx.art = (k) => {
+      const body = BODY.includes(k);
+      const src = body ? "assets/blocks/f-" + k + "-cheer.webp" : "assets/clay/" + k + ".webp";
+      return { src, cls: body ? "" : " face", img: '<img alt="" draggable="false" src="' + src + '">', tuft: body || FEET.includes(k) ? "" : '<img class="pk-tuft" alt="" src="assets/fruit/grass.webp">' };
+    };
     ctx.size = (n) => {
       const W = stage.clientWidth,
         H = stage.clientHeight;
       // 한 줄(n채)을 기본으로, 두 줄(2채씩)로 나눠 집이 15% 넘게 커지면 두 줄 (폰 세로·태블릿 세로)
-      const hsOf = (p) => U.clamp(Math.min((W - 40) / p / 1.35, (H - 90) / Math.ceil(n / p) / 1.6), 90, 220);
+      const top = ctx.level > 1 ? (innerHeight < 500 && innerWidth > innerHeight ? 46 : 74) : 26; // 묻는 말 팻말 자리 (폰 가로는 팻말이 낮음)
+      const hsOf = (p) => U.clamp(Math.min((W - 24) / p / 1.2, (H - top - 22) / Math.ceil(n / p) / 1.55), 84, 330);
       const perRow = n >= 3 && hsOf(2) > hsOf(n) * 1.15 ? 2 : n;
       const hs = Math.floor(hsOf(perRow));
+      const gap = Math.floor(Math.min(hs * 0.3, Math.max(hs * 0.16, (W - 24 - perRow * hs) / (perRow + 1))));
       row.style.setProperty("--hs", hs + "px");
-      row.style.columnGap = Math.round(U.clamp(innerWidth * 0.022, 10, 30) + hs * 0.08) + "px"; // 열린 문·지붕이 옆집에 덜 겹치게
-      row.style.maxWidth = perRow * (hs * 1.3 + 30) + "px";
+      row.style.setProperty("--pt", Math.round(top - 6 + (H - top) * 0.05) + "px");
+      row.style.columnGap = gap + "px";
+      row.style.width = Math.ceil(perRow * (hs + gap)) + "px";
     };
     addEventListener("resize", () => ctx._active && ctx.row.children.length && ctx.size(ctx.row.children.length));
     ctx.creak = () => {
@@ -95,17 +145,22 @@ KP.game({
     const lv = ctx.level;
     const n = lv === 3 ? 4 : 3;
     const animals = U.sample(ctx.ANIMALS, n);
-    const styles = U.shuffle([...ctx.STYLES]);
+    const styles = U.shuffle([0, 1, 2, 3, 4, 5]); // 집 색 (assets/peekaboo/house-*)
     ctx.row.innerHTML = "";
     ctx.ask.classList.add("hide");
+    ctx.stage.classList.toggle("free", lv === 1);
     ctx.size(n);
     let busy = true;
     const houses = animals.map((a, i) => {
-      const [roof, wall, door] = styles[i % styles.length];
       const h = U.el("div", "pk-house item");
-      h.style.cssText = "--roof:" + roof + ";--wall:" + wall + ";--door:" + door + ";--i:" + i;
+      const k = styles[i],
+        f = ctx.art(a[0]);
+      h.style.cssText = "--i:" + i;
       h.dataset.tap = "1";
-      h.innerHTML = '<div class="pk-roof"></div><div class="pk-wall"><div class="pk-room"><div class="pk-ani">' + KP.E(a[0]) + '</div></div><div class="pk-door"><div class="pk-low"></div></div></div>';
+      h.innerHTML =
+        '<div class="pk-halo"></div><div class="pk-sh"></div><div class="pk-body"><div class="pk-ani pk-top' + f.cls + '">' + f.img + '</div><div class="pk-room"><div class="pk-ani pk-in' + f.cls + '">' + f.img + "</div></div>" +
+        '<img class="pk-wallImg" alt="" draggable="false" src="assets/peekaboo/house-' + k + '.webp"><div class="pk-door"><div class="pk-leaf"><img alt="" draggable="false" src="assets/peekaboo/door-' + k + '.webp"></div></div></div>' +
+        '<div class="pk-ani pk-out' + f.cls + '">' + f.img + f.tuft + "</div>";
       h.a = a;
       ctx.row.appendChild(h);
       ctx.fast(h, () => tapHouse(h));
@@ -116,12 +171,55 @@ KP.game({
       h.appendChild(s);
       ctx.after(ms, () => s.remove());
     };
+    const OUT = ["out", "roof", "v0", "v1", "v2", "v3", "yes", "no"];
     const open = (h) => {
       h.classList.add("open");
       ctx.creak();
     };
+    /** 까꿍! 튀어나오는 방법 — 바로 앞과 다르게 (0 와락, 1 옆에서 빼꼼, 2 거꾸로 대롱, 3 모자 쓰고 빙글, 4 텅 빈 집…지붕 뒤에서 쏙) → 까꿍 순간까지 걸리는 ms */
+    const boo = (h, kinds) => {
+      const v = U.pick(kinds.filter((x) => x !== ctx.lastBoo));
+      ctx.lastBoo = v;
+      const o = U.$(".pk-out", h);
+      const hat = U.$(".pk-hat", o);
+      if (hat) hat.remove();
+      const puff = () => {
+        const src = U.pick(["assets/bubble/heart.webp", "assets/clay/star.webp", "assets/clay/butterfly.webp", "assets/clay/blossom.webp"]);
+        for (let i = 0; i < 6; i++) {
+          const p = U.el("img", "pk-pf"),
+            t = (i / 6) * 6.28 + 0.4;
+          p.alt = "";
+          p.src = src;
+          p.style.cssText = "--dx:" + Math.round(Math.cos(t) * h.offsetWidth * 0.62) + "px;--dy:" + Math.round(Math.sin(t) * h.offsetWidth * 0.5 - h.offsetWidth * 0.25) + "px;--rt:" + U.rand(300) + "deg";
+          h.appendChild(p);
+          ctx.after(920, () => p.remove());
+        }
+      };
+      if (v === 4) {
+        U.$(".pk-in", h).style.opacity = 0; // 텅 빈 집
+        ctx.after(750, () => {
+          if (!h.classList.contains("open")) return;
+          h.classList.add("roof");
+          A.sfx("boing");
+          puff();
+        });
+        return 750;
+      }
+      if (v === 3) o.insertAdjacentHTML("beforeend", '<img class="pk-hat" alt="" src="assets/mole/' + U.pick(["crown", "hat"]) + '.webp">');
+      const ms = [120, 560, 800, 120][v];
+      ctx.after(130, () => {
+        if (!h.classList.contains("open")) return;
+        h.classList.add("out", "v" + v);
+      });
+      ctx.after(130 + ms, () => {
+        A.sfx("boing");
+        if (v !== 1) puff();
+      });
+      return ms + 100;
+    };
     const close = (h) => {
-      h.classList.remove("open", "pk-no", "pk-yes");
+      h.classList.remove("open", ...OUT);
+      U.$(".pk-in", h).style.opacity = "";
       h.querySelectorAll(".pk-say").forEach((s) => s.remove()); // 문을 닫으면 이름표도 (남아 있으면 답이 보임)
       ctx.after(250, ctx.shut);
     };
@@ -137,21 +235,24 @@ KP.game({
         U.replay(h, "knock");
         if (h.classList.contains("open")) {
           // 열린 친구를 또 누르면 울음소리
-          U.replay(h, "pk-yes");
+          h.classList.remove("v0", "v1", "v2", "v3");
+          U.replay(h, "yes");
           bubble(h, h.a[2] + "!", 1200);
           KP.voice.say(h.a[2] + "!");
           A.sfx("boing");
           return;
         }
         open(h);
-        A.sfx("boing");
-        bubble(h, "까꿍!");
-        KP.voice.say("까꿍! " + h.a[1] + "! " + h.a[2] + "!");
-        U.replay(h, "pk-yes");
+        // 가끔은 집이 텅 비어 있다가 지붕 뒤에서 쏙 (첫 판 첫 문에는 안 나옴)
+        const late = boo(h, ctx.round || opened ? [0, 1, 2, 3, 4] : [0, 1, 3]);
+        ctx.after(late, () => {
+          bubble(h, "까꿍!");
+          KP.voice.say("까꿍! " + h.a[1] + "! " + h.a[2] + "!");
+        });
         opened++;
         if (opened === n) {
           busy = true;
-          ctx.after(2600, async () => {
+          ctx.after(2600 + late, async () => {
             ctx.score.add();
             ctx.round++;
             const big = ctx.round % 4 === 0;
@@ -179,8 +280,9 @@ KP.game({
       open(h);
       if (h.a === target) {
         busy = true;
-        h.classList.add("found", "pk-yes");
+        h.classList.add("found");
         A.sfx("good");
+        boo(h, [0, 1, 3]);
         bubble(h, "까꿍!");
         const said = KP.voice.say("까꿍! 찾았다! " + h.a[1] + "! " + h.a[2] + "!");
         ctx.score.add();
@@ -188,7 +290,7 @@ KP.game({
         wrongN = 0;
         ctx._stuck = 0;
         ctx.after(1800, async () => {
-          await Promise.race([said, ctx.wait(1700)]); // 울음소리가 다음 질문·축하에 잘리지 않게 (이 말은 3.2초쯤)
+          await Promise.race([said, ctx.wait(2800)]); // 울음소리가 다음 질문·축하에 잘리지 않게 (보통 3.2초, "개굴개굴"·"삐약삐약"은 4초쯤 — 말이 끝나면 바로 넘어감)
           if (!live()) return;
           if (ai < asks.length) {
             houses.forEach((x) => x.classList.contains("open") && close(x));
@@ -202,13 +304,13 @@ KP.game({
           }
         });
       } else {
-        h.classList.add("pk-no");
+        h.classList.add("no");
         bubble(h, "나 아니야~");
         ctx.miss(null, "나는 " + h.a[1] + "! 나 아니야~");
         busy = true;
         // 이 문은 열어 둔 채로 다시 고르기 (여긴 아니라는 게 보이게)
         ctx.after(1100, () => {
-          h.classList.remove("pk-no");
+          h.classList.remove("no");
           busy = false;
         });
         if (++wrongN >= 2)
@@ -226,7 +328,8 @@ KP.game({
     };
     const askNext = () => {
       const t = asks[ai];
-      ctx.ask.innerHTML = KP.E(t[0]) + "<span>" + U.josa(t[1], "은/는") + " 어디?</span>";
+      const f = ctx.art(t[0]);
+      ctx.ask.innerHTML = '<i style="--f:url(' + f.src + ")" + (f.cls ? ";--fz:92%;--fy:50%" : "") + '"></i><span>' + U.josa(t[1], "은/는") + " 어디?</span>";
       ctx.ask.classList.remove("hide");
       U.replay(ctx.ask, "pop");
       ctx.say(U.josa(t[1], "은/는") + " 어디 있을까? 문을 콕! 🚪");
@@ -271,8 +374,9 @@ KP.game({
       }
       ctx.after(1500, () => {
         houses.forEach(close);
-        KP.voice.say("문을 닫았어요!");
-        if (lv < 3) return ctx.after(1100, askNext);
+        const shutSaid = KP.voice.say("문을 닫았어요!");
+        // "문을 닫았어요!"(1.5초)가 묻는 말에 잘리지 않게 끝까지 (예전엔 1.1초 뒤 바로 물음)
+        if (lv < 3) return Promise.all([ctx.wait(1100), Promise.race([shutSaid, ctx.wait(2200)])]).then(() => live() && askNext());
         // 3단계: 잘 보세요! → 두 집이 자리를 바꿈
         ctx.after(1200, () => {
           KP.voice.say("잘 보세요!", { queue: true });

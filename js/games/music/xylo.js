@@ -1,4 +1,5 @@
 /* 실로폰 — 무지개 실로폰 8음 (도~도)
+   - 공원 풀밭(assets/zoo-bg/bg-F) 위 나무판 실로폰. 막대는 색·글자를 코드로 칠하고 명암판(assets/xylo/slab)만 얹음, 뒤에 인형 관객(KP.clayCrowd, js/games/_shared/clay-crowd.js)이 들썩
    - 누른 곳으로 채(말렛)가 날아가 '똑' 치는 애니메이션, 손가락으로 쓸면 주르륵
    - 🌟 따라 치기: 동요를 고르면 칠 막대가 반짝 → 차례로 치면 한 곡 완성 (피아노 따라 치기와 같은 방식, 한 옥타브 위)
      단계: 음 개수 기준 1단계 약 6~10음 → 2단계 약 절반 → 3단계 끝까지(partLen). 틀리면 부드러운 '톡' + 칠 막대가 들썩. 쓸기로 지나간 막대는 진행에 안 셈
@@ -17,73 +18,88 @@ KP.game({
     const U = KP.u,
       A = KP.audio;
     KP.css("xylo", `
-      .xy{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}
-      .xy-top{display:flex;gap:12px;justify-content:center;align-items:center;flex:0 0 auto;flex-wrap:wrap}
+      .xy{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:6px 8px 8px;position:relative;overflow:hidden;background:linear-gradient(rgba(255,250,225,.12),rgba(255,250,225,.12)),url(assets/zoo-bg/bg-F-park.jpg) 50% 12%/100% auto #a9bd72;--cw:min(12vw,19vh)}
+      .xy-top{display:flex;gap:12px;justify-content:center;align-items:center;flex:0 0 auto;flex-wrap:wrap;position:relative;z-index:2}
+      .xy .btn{background-color:#fff6e2;box-shadow:0 5px 0 #c79a63,3px 9px 8px rgba(40,50,10,.35);border-radius:24px}
       .xy-b{font-size:clamp(18px,2.4vw,24px);min-height:62px;padding:10px 20px}
       .xy-b .e{font-size:1.5em}
       .xy-rec{color:#e0283c}
-      .xy-rec.on{background:#e0283c;color:#fff;box-shadow:0 7px 0 #9c1426;animation:xyPulse 1s ease-in-out infinite}
+      .xy .xy-rec.on{background:#e0283c;color:#fff;box-shadow:0 5px 0 #9c1426;animation:xyPulse 1s ease-in-out infinite}
+      .xy-top,.xy-prog{pointer-events:none}.xy-top>.btn,.xy-prog>.btn{pointer-events:auto}
       @keyframes xyPulse{50%{transform:scale(1.06)}}
-      .xy-play.on{background:var(--grass);color:#fff;box-shadow:0 7px 0 #1d7f45}
-      .xy-st{font-size:clamp(17px,2.2vw,22px);color:var(--ink2);min-width:4em}
-      .xy-song{background:var(--cat);color:#fff;box-shadow:0 7px 0 color-mix(in srgb,var(--cat) 60%,#000)}
-      .xy-prog{flex:0 0 auto;display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+      .xy .xy-play.on{background:var(--grass);color:#fff;box-shadow:0 5px 0 #1d7f45}
+      .xy-st{font-size:clamp(17px,2.2vw,22px);color:#5b4030;min-width:3.4em;text-align:center;background:#fff6e2;border-radius:16px;padding:6px 10px}
+      .xy-st:empty{visibility:hidden}
+      .xy .xy-song{background:var(--cat);color:#fff;box-shadow:0 5px 0 color-mix(in srgb,var(--cat) 60%,#000),3px 9px 8px rgba(40,50,10,.35)}
+      .xy-prog{flex:0 0 auto;display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;position:relative;z-index:2}
       .xy-prog.on{display:flex}
-      .xy-dots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:min(760px,80vw)}
-      .xy-dot{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #e8cfa6}
+      .xy-dots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:min(760px,80vw);background:#fff6e2;border-radius:16px;padding:7px 12px;box-shadow:0 4px 0 #c79a63}
+      .xy-dot{width:14px;height:14px;border-radius:50%;background:#ecd9b8;box-shadow:inset 0 2px 2px rgba(90,50,20,.3)}
       .xy-dot.done{background:var(--grass);box-shadow:none}
-      .xy-dot.now{background:var(--sun);transform:scale(1.4);box-shadow:none}
-      .xy-bar.next{animation:xyNext 1s ease-in-out infinite;z-index:2;box-shadow:0 7px 0 color-mix(in srgb,var(--k) 55%,#000),0 0 0 6px #fff36b,0 0 26px 10px rgba(255,225,77,.85)}
+      .xy-dot.now{background:#ffb81f;transform:scale(1.4);box-shadow:none}
+      .xy-bar.next{animation:xyNext 1s ease-in-out infinite;z-index:2;box-shadow:0 7px 0 color-mix(in srgb,var(--k) 62%,#40202a),0 0 0 6px #fff36b,0 0 26px 10px rgba(255,235,110,.95)}
       @keyframes xyNext{50%{transform:scale(1.04)}}
-      .xy-star{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(30px,4.6vw,48px);pointer-events:none;animation:bob 1s ease-in-out infinite}
-      .xy-pick{position:absolute;inset:0;z-index:20;background:rgba(255,246,232,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
+      .xy-star{position:absolute;left:50%;top:17%;width:var(--st);height:var(--st);margin-left:calc(var(--st) / -2);--st:min(64px,6vw);pointer-events:none;animation:bob 1s ease-in-out infinite}
+      .xy-star img{width:100%;display:block}
+      .xy-pick{position:absolute;inset:0;z-index:20;background:linear-gradient(rgba(255,246,226,.7),rgba(255,246,226,.7)),url(assets/zoo-bg/bg-F-park.jpg) 50% 20%/cover;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
       .xy-pick.show{display:flex;animation:enter .3s}
       .xy-pick h3{font-weight:400;font-size:clamp(22px,3.4vw,32px)}
       .xy-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(960px,100%)}
-      .xy-card{background:#fff;border-radius:24px;padding:14px 8px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(17px,2.4vw,24px);min-height:90px;justify-content:center;animation:cardIn .4s backwards;animation-delay:calc(var(--i) * 50ms)}
-      .xy-card .e{font-size:clamp(48px,8vw,80px)}
+      .xy-card{--b:26px;position:relative;background:#fff1d6;border-radius:16px;padding:14px 8px;box-shadow:0 6px 0 #cfa36c,4px 12px 10px rgba(40,50,10,.3);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(17px,2.4vw,24px);min-height:90px;justify-content:center;animation:cardIn .4s backwards;animation-delay:calc(var(--i) * 50ms)}
+      .xy-card img{width:clamp(56px,9.4vw,104px);position:relative}
+      .xy-card span{position:relative}
       .xy-card:active{transform:scale(.96)}
       .xy-b[hidden]{display:none}
-      .xy-board{flex:1;min-height:0;position:relative;border-radius:30px;background:linear-gradient(135deg,#ffe9c7,#ffd7a8);box-shadow:var(--shadow);overflow:hidden}
-      .xy-frame{position:absolute;inset:6% 4%;display:flex;align-items:center;justify-content:space-between;gap:1.6%}
-      .xy-rail{position:absolute;left:2%;right:2%;height:5%;border-radius:10px;background:linear-gradient(#a8662e,#7c4519);box-shadow:0 4px 0 rgba(0,0,0,.2)}
-      .xy-bar{position:relative;flex:1;border-radius:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--k) 75%,#fff),var(--k) 40%,color-mix(in srgb,var(--k) 80%,#000));
-        box-shadow:0 7px 0 color-mix(in srgb,var(--k) 55%,#000),inset 0 3px 0 rgba(255,255,255,.4);display:flex;align-items:flex-end;justify-content:center;padding-bottom:12%;
-        font-size:clamp(17px,2.6vw,28px);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);touch-action:none;transition:transform .06s}
-      .xy-bar::before,.xy-bar::after{content:"";position:absolute;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#e8e2d6;box-shadow:inset 0 -2px 0 #9b9183}
-      .xy-bar::before{top:14%}.xy-bar::after{bottom:7%}
-      .xy-bar.hit{animation:xyHit .3s ease-out}
-      @keyframes xyHit{30%{transform:translateY(5px) scale(.97);filter:brightness(1.3)}}
-      .xy-ring{position:absolute;border-radius:50%;border:5px solid var(--k);pointer-events:none;animation:xyRing .6s ease-out forwards}
-      @keyframes xyRing{from{transform:translate(-50%,-50%) scale(.2);opacity:1}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
-      .xy-mallet{position:absolute;width:clamp(70px,9vw,110px);z-index:4;pointer-events:none;transition:left .09s ease-out,top .09s ease-out;transform-origin:85% 85%;transform:translate(-14%,-14%) rotate(-20deg)}
-      .xy-mallet svg{display:block;width:100%}
-      .xy-mallet.strike{animation:xyStrike .22s ease-out}
-      @keyframes xyStrike{0%{transform:translate(-14%,-14%) rotate(-48deg)}45%{transform:translate(-14%,-14%) rotate(4deg)}100%{transform:translate(-14%,-14%) rotate(-20deg)}}
-      .xy-note{position:absolute;pointer-events:none;font-size:clamp(28px,4vw,42px);z-index:5;animation:pnFly2 1s ease-out forwards}
-      @keyframes pnFly2{from{transform:translate(-50%,-50%) scale(.5);opacity:1}to{transform:translate(-50%,-180%) scale(1.2);opacity:0}}
+      .xy-crowd{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none}
+      .xy-crowd .cwd{bottom:calc(var(--cw) * -.26)}
+      .xy-hold{flex:1;min-height:0;position:relative;margin-top:16px}
+      /* 나무판: 판자 결 + 점토 명암 */
+      .xy-board{position:absolute;inset:0;border-radius:20px;background:linear-gradient(rgba(255,240,205,.3),rgba(255,240,205,.3)),url(assets/drum/planks.webp) 50% 0/100% 34% #a5692f;box-shadow:0 7px 0 #8a5526,8px 16px 16px rgba(40,50,10,.45);--b:32px}
+      .xy-board::before,.xy-bar i,.xy-rail::before,.xy-card::before{content:"";position:absolute;inset:0;pointer-events:none;border:var(--b) solid transparent;border-image:url(assets/xylo/slab.webp) 44 fill / var(--b) stretch}
+      .xy-frame{position:absolute;inset:4% 3%;display:flex;align-items:center;justify-content:space-between;gap:1.6%}
+      .xy-rail{position:absolute;left:1.5%;right:1.5%;height:7%;border-radius:14px;background:#b0703a;box-shadow:0 5px 5px rgba(60,30,10,.45);--b:20px}
+      .xy-bar{position:relative;flex:1;border-radius:16px;background:var(--k);--b:26px;box-shadow:0 7px 0 color-mix(in srgb,var(--k) 62%,#40202a),5px 14px 8px rgba(60,30,10,.4);display:flex;align-items:flex-end;justify-content:center;padding-bottom:14%;
+        font-size:clamp(17px,2.6vw,30px);touch-action:none;will-change:transform} /* 층을 늘 따로 둠 — 칠 때마다 층을 새로 만들면 다음 누름이 늦어짐 */
+      .xy-bar b{font-weight:400;position:relative;color:#3a2a3a;background:#fffaf0;border-radius:50%;width:2em;height:2em;max-width:88%;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 2px rgba(120,80,40,.25),0 2px 3px rgba(60,20,30,.3)}
+      .xy-bar::before,.xy-bar::after{content:"";position:absolute;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:url(assets/xylo/peg.webp) 0 0/100% 100%;box-shadow:2px 3px 3px rgba(40,10,20,.4)}
+      .xy-bar::before{top:9%}.xy-bar::after{bottom:4%}
+      /* 물결·음표는 미리 만들어 둔 것을 돌려 씀(누를 때마다 새로 만들지 않음). 자리는 transform 으로만 */
+      .xy-ring,.xy-note{position:absolute;left:0;top:0;pointer-events:none;opacity:0;will-change:transform,opacity}
+      .xy-ring{border-radius:50%;border:6px solid #fff8dc;width:var(--rs,90px);height:var(--rs,90px);z-index:3}
+      .xy-mallet{position:absolute;left:0;top:0;width:clamp(88px,11.5vw,150px);aspect-ratio:1;z-index:4;pointer-events:none;transform-origin:85% 85%;will-change:transform}
+      .xy-note{width:clamp(38px,5vw,60px);z-index:5}
       @media (max-aspect-ratio:1/1){
-        .xy-frame{flex-direction:column;inset:4% 5%}
-        .xy-rail{top:2%;bottom:2%;width:6%;height:auto;left:auto;right:auto}
-        .xy-bar{align-items:center;justify-content:center;padding:0;background:linear-gradient(180deg,color-mix(in srgb,var(--k) 75%,#fff),var(--k) 40%,color-mix(in srgb,var(--k) 80%,#000))}
-        .xy-bar::before,.xy-bar::after{display:none}
+        .xy{--cw:min(25vw,15vh);background-size:auto 60%;background-position:32% 0}
+        .xy-crowd .cwd{left:var(--p)!important;bottom:calc(var(--cw) * -.08 - 8px)}
+        .xy-hold{margin-top:calc(var(--cw) * .42)}
+        .xy-board{background-size:100% 100%,100% 12%}
+        .xy-frame{flex-direction:column;inset:1.8% 4% 2.4%;gap:1%}
+        .xy-rail{top:1%;bottom:1%;width:9%;height:auto;left:auto;right:auto}
+        .xy-bar{align-items:center;justify-content:center;padding:0;--b:20px}
+        .xy-bar::before,.xy-bar::after{top:50%;bottom:auto;margin:-9px 0 0;width:18px;height:18px;left:4%}
+        .xy-bar::after{left:auto;right:4%}
         .xy-b{min-height:64px;padding:8px 14px;font-size:17px}
         .xy-top{gap:8px}
-        .xy-star{top:50%}
+        .xy-star{--st:min(46px,6vh);top:50%;left:27%;margin-top:calc(var(--st) / -2)}
         .xy-prog{gap:8px;flex-wrap:nowrap}
         .xy-dots{gap:3px;max-width:62vw}
         .xy-dot{width:11px;height:11px}
         .xy-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-        .xy-card .e{font-size:44px}
+        .xy-card img{width:52px}
       }
       @media (orientation:landscape) and (max-height:500px){
+        .xy{--cw:104px;gap:8px}
+        .xy-hold{margin-top:0}
+        .xy-crowd .cwd{bottom:calc(var(--cw) * -.08 - 8px)}
         .xy-b{min-height:64px;padding:6px 14px;font-size:16px}
-        .xy-bar{align-items:center;padding-bottom:0} /* 막대가 낮아 글자가 위 못에 겹침 → 가운데로 */
+        .xy-bar{align-items:center;padding-bottom:0;font-size:20px;--b:20px} /* 막대가 낮아 글자가 위 못에 겹침 → 가운데로 */
+        .xy-bar::before,.xy-bar::after{width:14px;height:14px;margin-left:-7px}
+        .xy-star{--st:34px;top:16%}
         .xy-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
         .xy-pick{gap:8px;padding:6px 10px}
         .xy-pick h3{font-size:20px}
-        .xy-card{padding:8px 4px;font-size:15px}
-        .xy-card .e{font-size:40px}
+        .xy-card{padding:6px 4px;font-size:15px;gap:2px;min-height:0}
+        .xy-card img{width:46px}
       }
     `);
     const BARS = [
@@ -108,21 +124,43 @@ KP.game({
     const frame = U.el("div", "xy-frame");
     const rail1 = U.el("div", "xy-rail"),
       rail2 = U.el("div", "xy-rail");
-    const mallet = U.el("div", "xy-mallet");
-    mallet.innerHTML =
-      '<svg viewBox="0 0 100 100"><path d="M24 24 L90 90" stroke="#b07a45" stroke-width="9" stroke-linecap="round"/><path d="M24 24 L90 90" stroke="#d9a46b" stroke-width="4" stroke-linecap="round"/>' +
-      '<circle cx="20" cy="20" r="17" fill="#ff5d73" stroke="#9c2a3c" stroke-width="4"/><circle cx="14" cy="14" r="5" fill="#fff" opacity=".7"/></svg>';
+    const mallet = U.el("img", "xy-mallet");
+    mallet.alt = "";
+    mallet.src = "assets/xylo/mallet.webp";
     board.append(rail1, rail2, frame, mallet);
-    wrap.append(top, prog, board);
+    // 관객은 나무판 뒤에 서 있음 (판보다 먼저 넣어 발이 가려짐)
+    const hold = U.el("div", "xy-hold"),
+      crowdBox = U.el("div", "xy-crowd");
+    hold.append(crowdBox, board);
+    const crowd = KP.clayCrowd(ctx, crowdBox, [["lion", 6, 11], ["rabbit", 16, 31], ["elephant", 26, 50], ["cat", 74, 69], ["dog", 84, 89], ["pig", 94, 130]].map(([sp, t, p]) => [sp, "left:" + t + "%;--p:" + p + "%"]));
+    wrap.append(top, prog, hold);
     ctx.body.append(wrap, picker);
     const bars = BARS.map(([n, sol, col], i) => {
-      const b = U.el("div", "xy-bar", sol);
+      const b = U.el("div", "xy-bar", "<i></i><b>" + sol + '</b>');
       b.style.setProperty("--k", col);
       b.dataset.i = i;
       frame.appendChild(b);
       return b;
     });
+    // 물결 4개·음표 6개를 돌려 씀
+    const rings = [0, 1, 2, 3].map(() => board.appendChild(U.el("div", "xy-ring")));
+    const noteEls = [0, 1, 2, 3, 4, 5].map((k) => {
+      const n = U.el("img", "xy-note");
+      n.alt = "";
+      n.src = "assets/drum/note" + (1 + (k % 4)) + ".webp";
+      return board.appendChild(n);
+    });
+    let fxN = 0,
+      geo = null; // 판·막대 자리 — 배치가 바뀔 때만 다시 잼(누를 때마다 재지 않음)
+    function measure() {
+      const br = board.getBoundingClientRect();
+      geo = { l: br.left, t: br.top, w: board.clientWidth, mw: mallet.offsetWidth, bars: bars.map((b) => b.getBoundingClientRect()) };
+      const r = geo.bars[0];
+      board.style.setProperty("--rs", Math.round(Math.min(r.width, r.height) * 0.9) + "px");
+      return geo;
+    }
     function layout() {
+      geo = null;
       const port = matchMedia("(max-aspect-ratio:1/1)").matches;
       bars.forEach((b, i) => {
         const s = 96 - i * 4.6 + "%";
@@ -139,9 +177,23 @@ KP.game({
       }
       restMallet();
     }
+    // 채: 자리 옮기기와 '똑' 치기를 움직임 하나로 (층이 겹치면 저가 태블릿에서 다음 누름이 늦어짐)
+    let mx = 0,
+      my = 0;
+    const at = (x, y, rot, s) => "translate(" + x + "px," + y + "px) translate(-16%,-16%) rotate(" + rot + "deg)" + (s ? " scale(" + s + ")" : "");
+    function mv(x, y, strike) {
+      const px = mx,
+        py = my;
+      mx = Math.round(x);
+      my = Math.round(y);
+      mallet.style.transform = at(mx, my, -20);
+      if (!mallet.animate) return;
+      if (strike) mallet.animate([{ transform: at(px, py, -30) }, { transform: at(mx, my, -46), offset: 0.3 }, { transform: at(mx, my, 4), offset: 0.6 }, { transform: at(mx, my, -20) }], { duration: 240, easing: "ease-out" });
+      else mallet.animate([{ transform: at(px, py, -20) }, { transform: at(mx, my, -20) }], { duration: 220, easing: "ease-out" });
+    }
     function restMallet() {
-      mallet.style.left = "calc(100% - clamp(70px,9vw,110px) - 10px)";
-      mallet.style.top = "10px";
+      const g = geo || measure();
+      mv(g.w - g.mw * 0.96, g.mw * 0.06);
     }
     addEventListener("resize", () => ctx._active && layout());
 
@@ -153,31 +205,35 @@ KP.game({
       A.tone(f * 3, { dur: 0.16, vol: 0.04 });
       A.tone(f * 4.1, { dur: 0.08, vol: 0.035 });
     }
+    /* 소리를 가장 먼저 — 그림은 다음 장면에 한꺼번에 (연타·여러 손가락 때 뒤 소리가 앞 그림을 기다리지 않게) */
+    let fxQ = [],
+      fxRaf = 0;
     function hit(i, x, y) {
-      const b = bars[i];
       sound(i);
-      U.replay(b, "hit");
-      const br = board.getBoundingClientRect(),
-        r = b.getBoundingClientRect();
-      if (x == null) {
-        x = r.left + r.width / 2;
-        y = r.top + r.height * 0.45;
+      fxQ.push(i, x, y);
+      if (!fxRaf) fxRaf = requestAnimationFrame(draw);
+    }
+    function draw() {
+      fxRaf = 0;
+      const q = fxQ,
+        g = geo || measure();
+      fxQ = [];
+      for (let k = Math.max(0, q.length - 12); k < q.length; k += 3) {
+        const i = q[k],
+          b = bars[i],
+          r = g.bars[i],
+          last = k === q.length - 3;
+        const lx = Math.round((q[k + 1] == null ? r.left + r.width / 2 : q[k + 1]) - g.l),
+          ly = Math.round((q[k + 2] == null ? r.top + r.height * 0.45 : q[k + 2]) - g.t);
+        if (last) mv(lx, ly, true);
+        if (!b.animate) continue;
+        b.animate([{ transform: "none" }, { transform: "translateY(6px) scale(.97)", offset: 0.3 }, { transform: "translateY(-2px)", offset: 0.7 }, { transform: "none" }], { duration: 300, easing: "ease-out" });
+        const at2 = "translate(" + lx + "px," + ly + "px) translate(-50%,-50%) ";
+        rings[fxN % 4].animate([{ transform: at2 + "scale(.2)", opacity: 1 }, { transform: at2 + "scale(1.6)", opacity: 0 }], { duration: 600, easing: "ease-out" });
+        noteEls[fxN % 6].animate([{ transform: at2 + "scale(.5)", opacity: 1 }, { transform: at2 + "translateY(-130%) scale(1.2)", opacity: 0 }], { duration: 1000, easing: "ease-out" });
+        fxN++;
       }
-      const lx = x - br.left,
-        ly = y - br.top;
-      mallet.style.left = lx + "px";
-      mallet.style.top = ly + "px";
-      U.replay(mallet, "strike");
-      const ring = U.el("div", "xy-ring");
-      ring.style.setProperty("--k", BARS[i][2]);
-      const sz = Math.min(r.width, r.height) * 0.9;
-      Object.assign(ring.style, { left: lx + "px", top: ly + "px", width: sz + "px", height: sz + "px" });
-      board.appendChild(ring);
-      setTimeout(() => ring.remove(), 650);
-      const nt = U.el("div", "xy-note", KP.E(U.pick(["🎵", "🎶"])));
-      Object.assign(nt.style, { left: lx + "px", top: ly + "px" });
-      board.appendChild(nt);
-      setTimeout(() => nt.remove(), 1000);
+      crowd.hit(q[q.length - 3]);
       ctx.cancel(restT);
       restT = ctx.after(1400, restMallet);
     }
@@ -314,7 +370,7 @@ KP.game({
     }
 
     /* ---------- 따라 치기 (piano.js 의 따라 치기와 같은 방식) ---------- */
-    const SONGS = [["twinkle", "⭐"], ["airplane", "✈️"], ["butterfly", "🦋"], ["schoolbell", "🔔"], ["bears", "🐻"], ["jingle", "🛷"], ["joy", "🌻"], ["london", "🌉"]]; // 뒤 3곡은 piano.js 에 있음
+    const SONGS = [["twinkle", "star"], ["airplane", "airplane"], ["butterfly", "butterfly"], ["schoolbell", "bell"], ["bears", "bear"], ["jingle", "snowman-without-snow"], ["joy", "sunflower"], ["london", "bus"]]; // 그림은 assets/clay, 뒤 3곡은 piano.js 에 있음
     /** 실로폰은 '막대' — 새 문장(tools/out/new-voice/xylo.txt). 녹음 전에는 기기 목소리로 말함 */
     const TAP_LIT = "반짝이는 막대를 쳐요!";
     let follow = null; // {key, seq:[막대 번호], len:[박], idx, wrong}
@@ -389,7 +445,7 @@ KP.game({
       const b = bars[follow.seq[follow.idx]];
       if (!b) return;
       b.classList.add("next");
-      b.appendChild(U.el("span", "xy-star", KP.E("⭐")));
+      b.appendChild(U.el("span", "xy-star", '<img alt="" src="assets/clay/star.webp">'));
       ctx.hint(() => b, TAP_LIT);
     }
     async function followHit(i, slid) {
@@ -399,6 +455,7 @@ KP.game({
       if (i !== want) {
         follow.wrong++;
         ctx._softMiss = (ctx._softMiss || 0) + 1; // 마구 쳐서 끝내면 열쇠 별 없음 (1번은 봐줌)
+        crowd.no();
         A.sfx("tap2");
         U.replay(bars[want], "bump");
         if (follow.wrong % 3 === 0) KP.voice.say(TAP_LIT);
@@ -424,12 +481,20 @@ KP.game({
         ctx.after(t, () => gen === playGen && hit(bi));
         t += f.len[k] * 300;
       }
+      // 끝: 막대가 주르륵 물결, 채는 신나서 빙그르르 (기다림은 그대로)
+      ctx.after(t, () => {
+        if (gen !== playGen || !mallet.animate) return;
+        crowd.cheer();
+        mallet.animate([{ transform: at(mx, my, -20) }, { transform: at(mx, my - 60, 200, 1.15), offset: 0.55 }, { transform: at(mx, my, 340) }], { duration: 800, easing: "ease-in-out" });
+        bars.forEach((b, i) => b.animate([{ transform: "none" }, { transform: "translateY(-12px) rotate(" + (i % 2 ? 2 : -2) + "deg)", offset: 0.4 }, { transform: "translateY(4px)", offset: 0.75 }, { transform: "none" }], { duration: 340, delay: i * 45, easing: "ease-out" }));
+      });
       await ctx.wait(t + 500);
       if (gen !== playGen) return;
       prog.classList.remove("on");
       requestAnimationFrame(layout);
       const ok = await ctx.win({ big: true, msg: song.name + " 완성!" });
       if (!ok) return;
+      crowd.swap();
       ctx.say("또 다른 노래를 쳐 볼까요? 별 단추를 눌러요!");
       ctx.hint(() => bSong, "별 단추를 누르면 노래를 고를 수 있어요!");
     }
@@ -452,7 +517,7 @@ KP.game({
       picker.innerHTML = "<h3>" + KP.E("🌟") + " 어떤 노래를 칠까요?</h3>";
       const cards = U.el("div", "xy-cards");
       SONGS.forEach(([key, em], i) => {
-        const c = U.btn(KP.E(em) + "<span>" + A.SONGS[key].name + "</span>", "xy-card");
+        const c = U.btn('<img alt="" draggable="false" src="assets/clay/' + em + '.webp"><span>' + A.SONGS[key].name + "</span>", "xy-card");
         c.style.setProperty("--i", i);
         ctx.tap(c, () => {
           A.sfx("select");
@@ -470,6 +535,7 @@ KP.game({
     ctx.stopRec = stopRec;
     ctx.stopFollow = stopFollow;
     ctx.init = () => {
+      crowd.reset();
       if (rec) stopRec(true);
       stopPlay();
       stopFollow();

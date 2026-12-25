@@ -12,7 +12,9 @@
    - 2·3단계 '술래 도전': 출발점 옆 둥지에서 낮잠 → 아이가 출발하면 깨서 셋 세고 출발.
      손을 떼면 술래도 앉아 쉼. 가까우면 따뜻한 두근두근(웃는 얼굴). 잡히면 간지럼 놀이 후 둥지로.
      비눗방울을 밟으면 뱅글뱅글, 덤불에 숨으면 앞에서 ❓ 두리번. 도착하면 술래도 와서 같이 축하.
-     술래 속도는 단계별로 기억(잡히면 조금 느리게, 한 번도 안 잡히고 이기면 조금 빠르게) */
+     술래 속도는 단계별로 기억(잡히면 조금 느리게, 한 번도 안 잡히고 이기면 조금 빠르게)
+   - 점토 질감(2026-12-25): 땅·벽·길은 이어 붙는 구운 무늬(assets/maze/<테마>-bg·wall·floor.webp), 공용 점토에 없는 친구·목표는 assets/maze 의 구운 그림(ART).
+     판마다 layer 에 한 번만 그림(매 화면은 그림 한 장). 그림 굽기: tools/out/newgames4/b2-shapes/bake-maze.py */
 "use strict";
 KP.game({
   id: "maze",
@@ -21,11 +23,12 @@ KP.game({
   cat: "bigkid",
   levels: 3,
   score: "⭐",
+  art: "clay",
   setup(ctx) {
     const U = KP.u,
       A = KP.audio;
     KP.css("maze", `
-      .mzBoard{background:linear-gradient(180deg,#bdeaa3,#8ed173)}
+      .mzBoard{background:#9cc656;margin:0;border-radius:0}
       .board .mzSpot{position:absolute;border-radius:50%;pointer-events:none;left:0;top:0}
       .mzBoard::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;border-radius:inherit;
         box-shadow:inset 0 0 0 7px rgba(255,200,90,.8),inset 0 0 30px 10px rgba(255,170,120,.45)}
@@ -91,20 +94,68 @@ KP.game({
       강아지: ["🐱", "아기 고양이"], 토끼: ["🦊", "아기 여우"], 생쥐: ["🐱", "아기 고양이"], 꿀벌: ["🐻", "아기 곰"], 원숭이: ["🐯", "아기 호랑이"],
       펭귄: ["🦭", "아기 물개"], 곰: ["🐝", "꿀벌"], 다람쥐: ["🦉", "아기 부엉이"], 공룡: ["🐊", "아기 악어"], 고양이: ["🐶", "강아지"],
     };
-    // 테마: 바탕·벽(옆면/본색/하이라이트/홈 안쪽 벽면)·길(그늘/바닥/점무늬)·덤불·막다른 길 소품·벽 위 작은 장식 색
+    // 테마: 무늬를 못 읽었을 때의 바탕·벽 색, 벽 옆면·조약돌 색, 막다른 길 소품, 벽 꼭짓점 장식(없으면 달돌)
     const THEMES = {
-      garden: { bg: "linear-gradient(180deg,#bdeaa3,#8ed173)", dot: "rgba(255,255,255,.16)", side: "#2e7a2b", wall: "#55ad48", hi: "#9ee08a", face: "#3b8c35", floor: "#fff3cf", shade: "#e6cd98", speck: "rgba(205,160,95,.30)", bush: ["#3f9e3a", "#78d266"], props: ["🌼", "🍄", "🌷"], deco: ["#ffe066", "#ff9ec4", "#ffffff"] },
-      sea: { bg: "linear-gradient(180deg,#a6e8f7,#5fc4e8)", dot: "rgba(255,255,255,.24)", side: "#1d6aa0", wall: "#3d98d6", hi: "#91d4f6", face: "#2a7cb9", floor: "#ffeec2", shade: "#e8cd94", speck: "rgba(200,150,80,.28)", bush: ["#1f9c8f", "#5ad6c4"], props: ["🐚", "🦀", "🐠"], deco: ["#ffffff", "#ffc9d6", "#fff3a0"] },
-      snow: { bg: "linear-gradient(180deg,#f3f8ff,#cfe3f6)", dot: "rgba(255,255,255,.8)", side: "#557fae", wall: "#86b4e2", hi: "#e3f2ff", face: "#6a99cc", floor: "#ffffff", shade: "#d7e5f3", speck: "rgba(120,160,210,.22)", bush: ["#3f8f6a", "#eaf6ff"], props: ["⛄", "🌲", "❄️"], deco: ["#ffffff", "#ffffff", "#ffd6e6"] },
-      space: { bg: "linear-gradient(180deg,#3b3192,#1f1a55)", dot: "rgba(255,255,255,.6)", side: "#2b2178", wall: "#6a5cd0", hi: "#aea4f7", face: "#5042b0", floor: "#f1ecff", shade: "#d2c7f6", speck: "rgba(130,110,220,.25)", bush: ["#7a4fc9", "#c9a4ff"], props: ["🪐", "🌙", "🚀"], deco: ["#fff6a8", "#ffffff", "#ffc6f0"] },
+      garden: { bg: "linear-gradient(180deg,#bdeaa3,#8ed173)", side: "#2e7a2b", wall: "#55ad48", floor: "#fff3cf", shade: "#e6cd98", props: ["🌼", "🌷", "🦋"], deco: ["🌼"] },
+      sea: { bg: "linear-gradient(180deg,#a6e8f7,#5fc4e8)", side: "#1d6aa0", wall: "#3d98d6", floor: "#ffeec2", shade: "#e8cd94", props: ["🐚", "🦀", "🐠"], deco: ["🐚"] },
+      snow: { bg: "linear-gradient(180deg,#f3f8ff,#cfe3f6)", tint: "rgba(35,100,190,.24)", side: "#557fae", wall: "#86b4e2", floor: "#ffffff", shade: "#d7e5f3", props: ["⛄", "❄️", "🎁"], deco: ["❄️"] },
+      space: { bg: "linear-gradient(180deg,#3b3192,#1f1a55)", side: "#2b2178", wall: "#6a5cd0", floor: "#f1ecff", shade: "#d2c7f6", props: ["🌙", "🚀"], deco: [] },
     };
+    // 공용 점토에 없는 그림: 이 놀이에서 구운 것(이름만) 또는 다른 놀이의 점토 그림(경로)
+    const ART = {};
+    const art = (e, f) => {
+      const im = new Image();
+      im.src = f.includes("/") ? f : "assets/maze/" + f + ".webp";
+      ART[e] = im;
+      return im.decode ? im.decode().catch(() => {}) : new Promise((r) => (im.onload = im.onerror = r));
+    };
+    const ready = (im) => im && im.complete && im.naturalWidth;
+    const artLoad = Object.entries({
+      "🐭": "mouse", "🐿️": "squirrel", "🦭": "seal", "🦴": "bone", "🧀": "cheese", "🍯": "honey", "🌰": "acorn", "🥚": "egg", "🥛": "milk", "🫧": "bubble",
+      "🦉": "assets/egg/baby-owl.webp", "🐊": "assets/egg/baby-crocodile.webp", "🐚": "assets/wipe/shell.webp", "❄️": "assets/wipe/flake.webp", "🐾": "assets/wipe/paw.webp",
+      mat: "mat", nest: "assets/egg/nest.webp", nestF: "assets/egg/nest-front.webp",
+    }).map(([e, f]) => art(e, f));
+    // 테마 무늬(땅·벽·길·덤불)는 그 테마가 나올 때 읽음 — 열 때 네 테마 12장을 한꺼번에 풀지 않게. 1.5초 안에 못 읽으면 본색으로 구움
+    const TEX = {};
+    const texLoad = (t) => {
+      if (!TEX[t]) {
+        const p = (TEX[t] = Promise.race([Promise.all(["bg", "wall", "floor", "bush"].map((k) => art(t + k, k === "bush" ? "bush-" + t : t + "-" + k))), new Promise((r) => setTimeout(r, 1500))]).then(() => (p.ok = true)));
+      }
+      return TEX[t];
+    };
+    const texOk = (t) => !!(TEX[t] && TEX[t].ok);
+    /** 그림 하나: 구운 그림이 있으면 그것, 없으면 점토·SVG 이모지. 가운데 맞춤, 비율 그대로 */
+    function dr(g, e, x, y, size, rot) {
+      const im = ART[e];
+      if (!im) {
+        const q = KP.eImage(e);
+        if (q && !q.complete) return; // 아직 읽는 중인 그림은 건너뜀 — 기기 글자 그림으로 그리면 느리고(글꼴 읽기) 화풍이 섞임
+        return KP.drawE(g, e, x, y, size, rot);
+      }
+      if (!ready(im)) return;
+      const k = size / Math.max(im.naturalWidth, im.naturalHeight),
+        w = im.naturalWidth * k,
+        h = im.naturalHeight * k;
+      if (!rot) return void g.drawImage(im, x - w / 2, y - h / 2, w, h);
+      g.save();
+      g.translate(x, y);
+      g.rotate(rot);
+      g.drawImage(im, -w / 2, -h / 2, w, h);
+      g.restore();
+    }
+    /** 단추 안 그림 (KP.E 와 같은 자리) */
+    const pic = (ctx.mzPic = (e) => (ART[e] ? '<img class="e" alt="" src="' + ART[e].getAttribute("src") + '">' : KP.E(e)));
     const FRUITS = ["🍓", "🍎", "🍇", "🍒", "🍊"];
-    const FRIENDS = ["🐥", "🐹", "🐨", "🐼", "🐸"];
-    const preload = KP.loadE(
-      ctx.PAIRS.flatMap((p) => [p[0], p[2]])
-        .concat(["🐾", "✨", "💕", "💤", "💨", "❓", "💫", "😆", "🎵", "👋", "⭐", "🫧"], FRUITS, FRIENDS, Object.values(ctx.CHASERS).map((c) => c[0]))
-        .concat(...Object.values(THEMES).map((t) => t.props))
-    );
+    const FRIENDS = ["🐥", "🐷", "🐨", "🐼", "🐸"];
+    const preload = Promise.all([
+      ...artLoad,
+      KP.loadE(
+        ctx.PAIRS.flatMap((p) => [p[0], p[2]])
+          .concat(["✨", "💕", "💤", "💨", "❓", "💫", "😆", "🎵", "👋", "⭐", "🫧"], FRUITS, FRIENDS, Object.values(ctx.CHASERS).map((c) => c[0]))
+          .concat(...Object.values(THEMES).map((t) => t.props))
+          .filter((e) => !ART[e])
+      ),
+    ]);
 
     const N = 1, E = 2, S = 4, W_ = 8;
     const DIRS = [
@@ -312,7 +363,15 @@ KP.game({
     ctx.mzFit = fit;
     addEventListener("resize", () => ctx._active && fit());
     // 그림이 다 불러와지면 미로판(소품 포함)을 한 번 다시 그림 (처음엔 글자 그림으로 그려질 수 있어서)
-    preload.then(() => ctx._active && st.ready && layout());
+    // 그림을 다 읽기 전에는 판을 굽지 않음 — 처음 열 때 (읽기 전 1번 + 읽은 뒤 1번) 두 번 굽던 것을 한 번으로. 1.5초가 지나면 읽은 것만으로 구움
+    let pre = false;
+    const preDone = () => {
+      if (pre) return;
+      pre = true;
+      ctx._active && st.ready && layout();
+    };
+    preload.then(preDone);
+    setTimeout(preDone, 1500);
 
     /** 판마다 같은 무늬가 나오게 하는 작은 난수 (화면 회전으로 다시 그려도 장식이 그대로) */
     function rng(seed) {
@@ -326,6 +385,7 @@ KP.game({
       };
     }
 
+    let patC = {};
     function layout() {
       const th = st.theme;
       board.style.background = th.bg;
@@ -345,6 +405,10 @@ KP.game({
       st.fo = fo;
       spot.style.width = spot.style.height = s * 0.8 + "px";
       spot.style.margin = -s * 0.4 + "px 0 0 " + -s * 0.4 + "px";
+      if (!pre || !texOk(st.themeId)) {
+        layer = trail = null;
+        return;
+      }
       // 고정된 미로 그림은 한 번만 그려 둔다
       const d = Math.min(devicePixelRatio || 1, 2);
       const rnd = rng(st.seed);
@@ -353,52 +417,88 @@ KP.game({
       layer.height = H * d;
       const g = layer.getContext("2d");
       g.setTransform(d, 0, 0, d, 0, 0);
-      // 바탕 무늬 (우주는 작은 별, 나머지는 말랑한 점)
-      g.fillStyle = th.dot;
-      for (let k = 0; k < 40; k++) {
-        g.beginPath();
-        g.arc(rnd() * W, rnd() * H, st.themeId === "space" ? 1 + rnd() * 1.8 : s * (0.04 + rnd() * 0.07), 0, 7);
-        g.fill();
+      // 구운 무늬를 화면 크기에 맞춰 깔기 (z: 무늬 한 장의 크기 px). 못 읽었으면 본색
+      const pat = (k, z, plain) => {
+        const im = ART[st.themeId + k];
+        if (!ready(im)) return plain;
+        // setTransform 이 없는 기기도 되게 미리 줄여 둠. 줄인 무늬는 기억해 둠(같은 테마·같은 크기면 판마다 다시 줄이지 않게)
+        const zz = Math.round(z * d),
+          key = st.themeId + k + zz;
+        let c = patC[key];
+        if (!c) {
+          if (Object.keys(patC).length > 8) patC = {};
+          c = patC[key] = document.createElement("canvas");
+          c.width = c.height = zz;
+          c.getContext("2d").drawImage(im, 0, 0, zz, zz);
+        }
+        const p = g.createPattern(c, "repeat");
+        if (p.setTransform && window.DOMMatrix) p.setTransform(new DOMMatrix([1 / d, 0, 0, 1 / d, 0, 0]));
+        return p;
+      };
+      const zoom = Math.max(230, Math.min(480, s * 2.6));
+      if (ready(ART[st.themeId + "bg"])) {
+        g.fillStyle = pat("bg", Math.max(300, Math.min(520, Math.min(W, H) * 0.8)), th.floor);
+        g.fillRect(0, 0, W, H);
+        const lg = g.createLinearGradient(0, 0, W, H);
+        lg.addColorStop(0, "rgba(255,246,215,.20)");
+        lg.addColorStop(0.55, "rgba(255,246,215,0)");
+        lg.addColorStop(1, "rgba(40,25,20,.20)");
+        g.fillStyle = lg;
+        g.fillRect(0, 0, W, H);
       }
-      // 점토 미로판: 그림자 → 옆면(두께) → 윗면 → 윗면 가장자리 하이라이트
       const fr = s * 0.17,
         X0 = ox - fr,
         Y0 = oy - fr,
         SW = s * cols + fr * 2,
         SH = s * rows + fr * 2,
         rad = Math.min(fr * 2.2, s * 0.45);
-      g.fillStyle = "rgba(0,0,0,.15)";
-      rr(g, X0 + dep * 0.4, Y0 + dep * 2.1, SW, SH, rad);
-      g.fill();
-      g.fillStyle = th.side;
+      // 미로판 옆 빈 땅에 소품 몇 개 (판과 겹치지 않는 곳에만, 넓은 화면)
+      const sz = Math.min(s * 0.5, 84);
+      if (th.props.length && X0 > sz * 1.3)
+        for (let k = 0; k < 8; k++) {
+          const left = k % 2 === 0,
+            x = left ? sz * 0.6 + rnd() * (X0 - sz * 1.5) : W - sz * 0.6 - rnd() * (X0 - sz * 1.7),
+            y = H * (0.3 + 0.19 * (k >> 1)) + (rnd() - 0.5) * sz * 0.7;
+          if (y > H - sz * 0.6 || (!left && y < 190)) continue; // 오른쪽 위는 단추 자리
+          g.fillStyle = "rgba(60,35,15,.24)";
+          g.beginPath();
+          g.ellipse(x + sz * 0.08, y + sz * 0.4, sz * 0.42, sz * 0.13, 0, 0, 7);
+          g.fill();
+          dr(g, th.props[(k + (st.seed & 7)) % th.props.length], x, y, sz * (0.8 + rnd() * 0.25));
+        }
+      // 점토 미로판: 그림자(두 겹) → 옆면(두께) → 윗면 무늬 → 둥근 모서리(왼쪽 위 밝게, 오른쪽 아래 어둡게)
+      for (const [k, a] of [[1.5, 0.12], [0.9, 0.2]]) {
+        g.fillStyle = "rgba(45,28,15," + a + ")";
+        rr(g, X0 + dep * k * 0.7 - 2, Y0 + dep * (1.2 + k), SW + 4, SH, rad);
+        g.fill();
+      }
+      const wall = pat("wall", zoom, th.wall);
+      const side = (c, k) => {
+        c.fillStyle = k;
+        c.fillRect(0, 0, W, H);
+      };
+      g.save();
       rr(g, X0, Y0 + dep * 1.3, SW, SH, rad);
-      g.fill();
-      g.fillStyle = th.wall;
-      rr(g, X0, Y0, SW, SH, rad);
-      g.fill();
+      g.clip();
+      side(g, wall);
+      g.globalAlpha = 0.62;
+      side(g, th.side);
+      g.restore();
       g.save();
       rr(g, X0, Y0, SW, SH, rad);
       g.clip();
-      g.globalAlpha = 0.5;
-      g.strokeStyle = th.hi;
-      g.lineWidth = Math.max(2, fr * 0.3);
-      rr(g, X0 + fr * 0.3, Y0 + fr * 0.25, SW - fr * 0.6, SH - fr * 0.7, rad * 0.8);
-      g.stroke();
-      // 손으로 누른 듯한 점토 자국
-      for (let k = 0; k < cols * rows * 5; k++) {
-        const x = X0 + rnd() * SW,
-          y = Y0 + rnd() * SH,
-          r = s * (0.025 + rnd() * 0.04);
-        g.globalAlpha = 0.08;
-        g.fillStyle = "#000";
-        g.beginPath();
-        g.arc(x + r * 0.3, y + r * 0.35, r, 0, 7);
-        g.fill();
-        g.globalAlpha = 0.3;
-        g.fillStyle = th.hi;
-        g.beginPath();
-        g.arc(x - r * 0.2, y - r * 0.25, r * 0.75, 0, 7);
-        g.fill();
+      side(g, wall);
+      if (th.tint) side(g, th.tint); // 눈: 흰 길과 한눈에 갈리게 벽을 조금 더 파랗게
+      const eg = g.createLinearGradient(X0, Y0, X0 + SW, Y0 + SH);
+      eg.addColorStop(0, "rgba(255,255,240,.34)");
+      eg.addColorStop(0.45, "rgba(255,255,240,.10)");
+      eg.addColorStop(0.55, "rgba(20,15,40,.10)");
+      eg.addColorStop(1, "rgba(20,15,40,.34)");
+      g.strokeStyle = eg;
+      for (const k of [1.15, 0.75, 0.4]) {
+        g.lineWidth = fr * k;
+        rr(g, X0, Y0, SW, SH, rad);
+        g.stroke();
       }
       g.restore();
       // 길: 칸 가운데끼리 굵은 선으로 이어 부드러운 길 모양
@@ -420,58 +520,120 @@ KP.game({
             segs.lineTo(x, y + s);
           }
         }
+      // 벽의 뾰족한 모서리(벽 끝·꺾인 바깥쪽)를 손으로 빚은 듯 둥글게: 네 귀 가운데 양옆에 벽이 없는 귀를 조금 깎음(그림만, 부딪힘 판정은 그대로)
+      const cuts = new Path2D(),
+        m0 = s * M,
+        wallH = (i, j) => i >= 0 && i < cols && !(open[j * cols + i] & N), // 꼭짓점 오른쪽 가로 벽
+        wallV = (i, j) => j >= 0 && j < rows && !(open[j * cols + i] & W_); // 꼭짓점 아래 세로 벽
+      for (let j = 1; j < rows; j++)
+        for (let i = 1; i < cols; i++)
+          for (const sx of [-1, 1])
+            for (const sy of [-1, 1]) {
+              if (wallH(sx > 0 ? i : i - 1, j) || wallV(i, sy > 0 ? j : j - 1)) continue;
+              const vx = ox + i * s,
+                vy = oy + j * s,
+                e = m0 + 0.6;
+              cuts.moveTo(vx + sx * e, vy + sy * e);
+              cuts.lineTo(vx + sx * e, vy);
+              cuts.arc(vx, vy, m0, sx > 0 ? 0 : Math.PI, (sy * Math.PI) / 2, sx * sy < 0);
+              cuts.lineTo(vx, vy + sy * e);
+              cuts.closePath();
+            }
+      /** 길 모양 긋기 (굵은 선 + 깎은 귀) */
+      const road = (c) => {
+        c.stroke(segs);
+        c.fillStyle = c.strokeStyle;
+        c.fill(cuts);
+        const more = c.lineWidth - w;
+        if (more > 0.5) {
+          c.save();
+          c.lineWidth = more;
+          c.stroke(cuts);
+          c.restore();
+        }
+      };
       g.lineCap = "round";
       g.lineJoin = "round";
-      // 홈 둘레: 점토 벽 윗면의 둥근 모서리(밝게) + 얇은 윤곽(어둡게)
-      g.save();
-      g.globalAlpha = 0.55;
-      g.strokeStyle = th.hi;
-      g.lineWidth = w + Math.max(3, s * 0.08);
-      g.translate(0, -dep * 0.3);
-      g.stroke(segs);
-      g.restore();
-      g.save();
-      g.globalAlpha = 0.45;
-      g.strokeStyle = th.side;
-      g.lineWidth = w + Math.max(2, s * 0.025);
-      g.stroke(segs);
-      g.restore();
-      // 홈(길) — 따로 그린 뒤 얹음: 위쪽엔 벽 옆면(두께), 그 아래 그늘, 바닥
-      const gc = document.createElement("canvas");
-      gc.width = layer.width;
-      gc.height = layer.height;
-      const gg = gc.getContext("2d");
-      gg.setTransform(d, 0, 0, d, 0, 0);
-      gg.lineCap = "round";
-      gg.lineJoin = "round";
-      gg.strokeStyle = th.face;
+      // 홈 둘레: 벽 윗면이 길 쪽으로 둥글게 말림 — 길의 오른쪽 아래 벽은 빛을 받고, 왼쪽 위 벽은 그늘 (얇은 선 여러 겹)
+      const b = s * 0.05;
+      for (let k = 3; k >= 1; k--) {
+        g.lineWidth = w + b * k * 0.5;
+        for (const [c, q] of [["rgba(20,15,40,.13)", -1], ["rgba(255,255,235,.24)", 1]]) {
+          g.save();
+          g.translate(q * b * 0.42 * k, q * b * 0.5 * k);
+          g.strokeStyle = c;
+          road(g);
+          g.restore();
+        }
+      }
+      // 홈(길) — 따로 그린 뒤 얹음: 벽 옆면(어두운 벽 무늬) → 바닥 무늬 → 바닥에 진 벽 그림자
+      // (세 장 모두 미로판 넓이만큼만 만듦 — 화면 전체 크기로 만들면 1단계처럼 판이 작을 때 대부분이 빈 곳)
+      const bx = Math.max(0, Math.round((X0 - 2) * d)),
+        by = Math.max(0, Math.round((Y0 - 2) * d)),
+        bw = Math.min(layer.width - bx, Math.ceil((SW + 4) * d)),
+        bh = Math.min(layer.height - by, Math.ceil((SH + 4) * d));
+      const part = () => {
+        const c = document.createElement("canvas");
+        c.width = bw;
+        c.height = bh;
+        const q = c.getContext("2d");
+        q.setTransform(d, 0, 0, d, -bx, -by);
+        q.lineCap = "round";
+        q.lineJoin = "round";
+        return [c, q];
+      };
+      const [gc, gg] = part();
       gg.lineWidth = w;
-      gg.stroke(segs);
+      gg.strokeStyle = wall;
+      road(gg);
       gg.globalCompositeOperation = "source-atop";
-      gg.save();
-      gg.translate(0, dep);
-      gg.strokeStyle = th.shade;
-      gg.stroke(segs);
-      gg.restore();
-      gg.save();
-      gg.translate(0, dep * 1.4);
-      gg.strokeStyle = th.floor;
-      gg.lineWidth = Math.max(4, w - dep * 0.5);
-      gg.stroke(segs);
-      gg.restore();
-      // 길 위 작은 점무늬
-      gg.fillStyle = th.speck;
-      for (let k = 0; k < cols * rows * 4; k++) {
-        const c = Math.floor(rnd() * cols * rows);
-        gg.beginPath();
-        gg.arc(ox + ((c % cols) + 0.2 + rnd() * 0.6) * s, oy + (((c / cols) | 0) + 0.25 + rnd() * 0.6) * s + fo, s * 0.022, 0, 7);
-        gg.fill();
+      gg.globalAlpha = 0.6;
+      side(gg, th.side);
+      gg.globalAlpha = 1;
+      const [floor, fg] = part();
+      fg.lineWidth = w;
+      const at = (c, k) => {
+        c.save();
+        c.translate(dep * 0.3 * k, dep * k);
+        road(c);
+        c.restore();
+      };
+      // 그림자 자리부터: 바닥 모양을 그늘색으로 칠하고, 조금씩 밀어 가며 밝은 바닥을 얹으면 가장자리가 부드러움
+      fg.strokeStyle = "#000";
+      at(fg, 1);
+      fg.globalCompositeOperation = "source-in";
+      side(fg, pat("floor", zoom, th.floor));
+      fg.globalCompositeOperation = "source-atop";
+      const [sh, sg] = part();
+      sg.fillStyle = "rgba(70,42,30,.46)";
+      sg.fillRect(0, 0, W, H);
+      sg.globalCompositeOperation = "destination-out";
+      sg.strokeStyle = "rgba(0,0,0,.45)";
+      sg.lineWidth = w * 0.99;
+      for (const k of [1.15, 1.5, 1.9, 2.4]) at(sg, k);
+      const whole = (c, im, x, y) => {
+        c.save();
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.drawImage(im, x || 0, y || 0);
+        c.restore();
+      };
+      whole(fg, sh);
+      whole(gg, floor);
+      // 길 위 작은 조약돌 (그늘 + 밝은 윗면)
+      for (let k = 0; k < cols * rows * 2; k++) {
+        const c = Math.floor(rnd() * cols * rows),
+          x = ox + ((c % cols) + 0.24 + rnd() * 0.52) * s,
+          y = oy + (((c / cols) | 0) + 0.3 + rnd() * 0.5) * s + fo,
+          r = s * (0.014 + rnd() * 0.014);
+        for (const [col, q] of [["rgba(70,42,20,.30)", 0.5], [th.shade, 0], ["rgba(255,255,255,.45)", -0.35]]) {
+          gg.fillStyle = col;
+          gg.beginPath();
+          gg.arc(x + r * q, y + r * q, q < 0 ? r * 0.5 : r, 0, 7);
+          gg.fill();
+        }
       }
       gg.globalCompositeOperation = "source-over";
-      g.save();
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.drawImage(gc, 0, 0);
-      g.restore();
+      whole(g, gc, bx, by);
       // 벽이 만나는 꼭짓점 위 작은 점토 꽃·알갱이 (꼭짓점은 늘 벽이라 길을 가리지 않음)
       const nest = st.nestCorner;
       for (let j = 0; j <= rows; j++)
@@ -480,28 +642,34 @@ KP.game({
           if (nest && i === nest[0] && j === nest[1]) continue;
           const x = ox + i * s + (i === 0 ? -fr * 0.35 : i === cols ? fr * 0.35 : 0),
             y = oy + j * s + (j === 0 ? -fr * 0.35 : j === rows ? fr * 0.35 : 0);
-          const col = th.deco[Math.floor(rnd() * th.deco.length)],
-            r = s * 0.04;
-          g.fillStyle = "rgba(0,0,0,.12)";
+          const r = s * (0.18 + rnd() * 0.05),
+            e = th.deco[0];
+          g.fillStyle = "rgba(30,20,20,.26)";
           g.beginPath();
-          g.arc(x + r * 0.4, y + r * 0.6, r * 1.9, 0, 7);
+          g.arc(x + r * 0.12, y + r * 0.16, r * 0.46, 0, 7);
           g.fill();
-          g.fillStyle = col;
-          for (let k = 0; k < 5; k++) {
-            const a = (k / 5) * Math.PI * 2 + rnd();
+          if (e) dr(g, e, x, y, r, (rnd() - 0.5) * 0.8);
+          else {
+            // 우주: 작은 점토 달돌
+            const m = g.createRadialGradient(x - r * 0.16, y - r * 0.18, r * 0.05, x, y, r * 0.44);
+            m.addColorStop(0, "#fff3c8");
+            m.addColorStop(1, "#d9b765");
+            g.fillStyle = m;
             g.beginPath();
-            g.arc(x + Math.cos(a) * r * 1.1, y + Math.sin(a) * r * 1.1, r * 0.8, 0, 7);
+            g.arc(x, y, r * 0.42, 0, 7);
             g.fill();
           }
-          g.fillStyle = col === "#ffe066" || col === "#fff3a0" || col === "#fff6a8" ? "#ff9f43" : "#ffd54a";
-          g.beginPath();
-          g.arc(x, y, r * 0.65, 0, 7);
-          g.fill();
         }
       // 막다른 길 소품: 막힌 쪽 벽 위에 (길은 가리지 않게)
       for (const pr of st.props) {
-        const c0 = center(pr.c);
-        KP.drawE(g, pr.e, px(c0.x + pr.dx * 0.5), py(c0.y + pr.dy * 0.5) - s * 0.02, s * 0.36);
+        const c0 = center(pr.c),
+          X = px(c0.x + pr.dx * 0.5),
+          Y = py(c0.y + pr.dy * 0.5) - s * 0.02;
+        g.fillStyle = "rgba(30,20,20,.28)";
+        g.beginPath();
+        g.ellipse(X + s * 0.03, Y + s * 0.15, s * 0.15, s * 0.05, 0, 0, 7);
+        g.fill();
+        dr(g, pr.e, X, Y, s * 0.36);
       }
       // 발자국 판 새로 만들고 지금까지의 발자국 다시 찍기
       trail = document.createElement("canvas");
@@ -527,14 +695,14 @@ KP.game({
       if (!trail) return;
       const g = trail.getContext("2d");
       g.globalAlpha = 0.42;
-      KP.drawE(g, "🐾", px(f.x), fy(f.y), s * 0.26, f.a + Math.PI / 2);
+      dr(g, "🐾", px(f.x), fy(f.y), s * 0.26, f.a + Math.PI / 2);
       g.globalAlpha = 1;
     }
     ctx.mzClearTrail = () => trail && trail.getContext("2d").clearRect(0, 0, W, H);
     function shadow(x, y, rx) {
-      cx.fillStyle = "rgba(0,0,0,.14)";
+      cx.fillStyle = "rgba(60,35,15,.26)";
       cx.beginPath();
-      cx.ellipse(x, y, rx, rx * 0.3, 0, 0, 7);
+      cx.ellipse(x + rx * 0.14, y, rx, rx * 0.32, 0, 0, 7);
       cx.fill();
     }
     function drawBush(c, alpha) {
@@ -542,22 +710,9 @@ KP.game({
         x = px(o.x),
         y = fy(o.y) + s * 0.1,
         r = s * 0.2;
-      const [base, hi] = st.theme.bush;
       cx.globalAlpha = alpha;
-      shadow(x, y + r * 0.9, r * 1.6);
-      cx.fillStyle = base;
-      for (const [a, b, k] of [[-1, 0.15, 1], [1, 0.15, 1], [0, -0.35, 1.15], [-0.45, 0.45, 0.9], [0.45, 0.45, 0.9]]) {
-        cx.beginPath();
-        cx.arc(x + a * r * 0.85, y + b * r, r * k, 0, 7);
-        cx.fill();
-      }
-      cx.fillStyle = hi;
-      cx.globalAlpha = alpha * 0.6;
-      for (const [a, b] of [[-0.9, -0.05], [0.15, -0.6], [0.95, 0]]) {
-        cx.beginPath();
-        cx.arc(x + a * r * 0.85 - r * 0.15, y + b * r - r * 0.2, r * 0.32, 0, 7);
-        cx.fill();
-      }
+      shadow(x, y + r * 0.9, r * 1.7);
+      dr(cx, st.themeId + "bush", x, y - r * 0.05, r * 3.9);
       cx.globalAlpha = 1;
     }
 
@@ -572,7 +727,7 @@ KP.game({
           const o = center(c);
           const a = 0.5 + 0.5 * Math.sin(t * 6 - k * 0.9);
           cx.globalAlpha = 0.35 + 0.6 * a;
-          KP.drawE(cx, "✨", px(o.x), fy(o.y), s * (0.32 + 0.12 * a));
+          dr(cx, "✨", px(o.x), fy(o.y), s * (0.32 + 0.12 * a));
         });
         cx.globalAlpha = 1;
       }
@@ -582,16 +737,13 @@ KP.game({
       const g = st.goal,
         gb = st.won ? 1.25 + 0.1 * Math.sin(t * 10) : 1 + 0.06 * Math.sin(t * 3);
       if (st.won) {
-        cx.fillStyle = "rgba(255,138,160,.55)";
-        cx.beginPath();
-        cx.ellipse(px(g.x), fy(g.y) + s * 0.08, s * 0.58, s * 0.3, 0, 0, 7);
-        cx.fill();
+        dr(cx, "mat", px(g.x), fy(g.y) + s * 0.1, s * 1.24);
       }
       cx.fillStyle = "rgba(255,213,74,.45)";
       cx.beginPath();
       cx.arc(px(g.x), fy(g.y), s * 0.36 * gb, 0, 7);
       cx.fill();
-      KP.drawE(cx, st.pair[2], px(g.x), fy(g.y) + Math.sin(t * 3) * s * 0.03, s * 0.6 * gb);
+      dr(cx, st.pair[2], px(g.x), fy(g.y) + Math.sin(t * 3) * s * 0.03, s * 0.6 * gb);
       // 특수 칸
       const hidden = kidHidden();
       let friend = null;
@@ -603,12 +755,12 @@ KP.game({
           if (it.done) return;
           const b = Math.sin(t * 3 + c) * s * 0.04;
           shadow(x, y + s * 0.2, s * 0.15);
-          KP.drawE(cx, it.e, x, y - b, s * 0.42, it.kind === "star" ? Math.sin(t * 2 + c) * 0.15 : 0);
+          dr(cx, it.e, x, y - b, s * 0.42, it.kind === "star" ? Math.sin(t * 2 + c) * 0.15 : 0);
         } else if (it.kind === "bubble") {
           if (it.done) return;
           const k = 1 + Math.sin(t * 4 + c) * 0.06;
           cx.globalAlpha = 0.9;
-          KP.drawE(cx, "🫧", x, y - s * 0.04, s * 0.5 * k);
+          dr(cx, "🫧", x, y - s * 0.04, s * 0.5 * k);
           cx.globalAlpha = 1;
         } else if (it.kind === "bush") {
           if (!hidden) drawBush(c, 1);
@@ -620,8 +772,8 @@ KP.game({
           fyy = fy(friend.y);
         const hop = friend.done ? Math.abs(Math.sin(t * 9)) * s * 0.05 : Math.abs(Math.sin(t * 3)) * s * 0.03;
         shadow(fxp, fyy + s * 0.2, s * 0.17);
-        KP.drawE(cx, friend.e, fxp, fyy - hop, s * 0.5, friend.done ? 0 : Math.sin(t * 3) * 0.12);
-        if (!friend.done) KP.drawE(cx, "👋", fxp + s * 0.26, fyy - s * 0.3 + Math.sin(t * 6) * s * 0.03, s * 0.24, Math.sin(t * 6) * 0.4);
+        dr(cx, friend.e, fxp, fyy - hop, s * 0.5, friend.done ? 0 : Math.sin(t * 3) * 0.12);
+        if (!friend.done) dr(cx, "👋", fxp + s * 0.26, fyy - s * 0.3 + Math.sin(t * 6) * s * 0.03, s * 0.24, Math.sin(t * 6) * 0.4);
       }
       // 술래
       const ch = st.ch;
@@ -647,7 +799,7 @@ KP.game({
         cx.rotate(st.tilt + wig);
         cx.drawImage(ctx.me.spr, -sz / 2, -sz / 2, sz, sz);
         cx.restore();
-      } else KP.drawE(cx, st.pair[0], px(p.x) + bx, fy(p.y) + by - hop - (lift - 1) * s * 0.4, s * 0.74 * lift, st.tilt + wig);
+      } else dr(cx, st.pair[0], px(p.x) + bx, fy(p.y) + by - hop - (lift - 1) * s * 0.4, s * 0.74 * lift, st.tilt + wig);
       if (hidden) drawBush(st.bushCell, 0.93);
       // 소풍: 모은 것들이 목표 둘레에서 폴짝, 과일은 냠냠 먹으면 작아짐
       if (st.won && st.got && st.got.length) {
@@ -660,7 +812,7 @@ KP.game({
           if (sz <= 0.05) return;
           const x = px(g.x) + Math.cos(a) * s * 0.5,
             y = fy(g.y) + s * 0.06 + Math.sin(a) * s * 0.34 - Math.abs(Math.sin(t * 8 + k)) * s * 0.06;
-          KP.drawE(cx, it.e, x, y, s * 0.3 * sz);
+          dr(cx, it.e, x, y, s * 0.3 * sz);
         });
       }
       // 반짝·하트 같은 짧은 효과
@@ -670,7 +822,7 @@ KP.game({
         for (const f of st.fx) {
           const a = (nowp - f.t0) / f.dur;
           cx.globalAlpha = 1 - a;
-          KP.drawE(cx, f.e, px(f.x + f.vx * a), fy(f.y) - a * s * f.up, s * f.size * (0.7 + a * 0.5));
+          dr(cx, f.e, px(f.x + f.vx * a), fy(f.y) - a * s * f.up, s * f.size * (0.7 + a * 0.5));
         }
         cx.globalAlpha = 1;
       }
@@ -691,19 +843,19 @@ KP.game({
         cx.beginPath();
         cx.ellipse(x, y + s * 0.16, s * 0.3, s * 0.11, 0, 0, 7);
         cx.fill();
-        cx.fillStyle = "#e9a05b";
-        cx.beginPath();
-        cx.ellipse(x, y + s * 0.1, s * 0.28, s * 0.12, 0, 0, 7);
-        cx.fill();
-        cx.fillStyle = "#ffcf8f";
-        cx.beginPath();
-        cx.ellipse(x, y + s * 0.08, s * 0.2, s * 0.07, 0, 0, 7);
-        cx.fill();
+        dr(cx, "nest", x, y + s * 0.08, s * 0.74);
         const br = 1 + Math.sin(t * 2.2) * 0.04;
-        KP.drawE(cx, ch.e, x, y - s * 0.04, s * 0.5 * br, -0.35);
+        dr(cx, ch.e, x, y - s * 0.06, s * 0.5 * br, -0.35);
+        const nf = ART.nestF,
+          nb = ART.nest;
+        if (ready(nf) && ready(nb)) {
+          // 앞면은 둥지 그림의 아래쪽에 맞춤 → 폭 닿게 안겨 보임
+          const k = (s * 0.74) / Math.max(nb.naturalWidth, nb.naturalHeight);
+          cx.drawImage(nf, x - (nf.naturalWidth * k) / 2, y + s * 0.08 + (nb.naturalHeight * k) / 2 - nf.naturalHeight * k, nf.naturalWidth * k, nf.naturalHeight * k);
+        }
         const zz = (t * 0.6) % 1;
         cx.globalAlpha = 1 - zz;
-        KP.drawE(cx, "💤", x + s * (0.2 + zz * 0.12), y - s * (0.28 + zz * 0.25), s * 0.26);
+        dr(cx, "💤", x + s * (0.2 + zz * 0.12), y - s * (0.28 + zz * 0.25), s * 0.26);
         cx.globalAlpha = 1;
         return;
       }
@@ -735,7 +887,7 @@ KP.game({
       cx.save();
       cx.translate(x + dx, y + dy);
       cx.scale(sx, sy);
-      KP.drawE(cx, ch.e, 0, 0, s * size, rot);
+      dr(cx, ch.e, 0, 0, s * size, rot);
       cx.restore();
       // 머리 위 신호
       let sig = null;
@@ -748,7 +900,7 @@ KP.game({
       else if (ch.mode === "join" && ch.arrived) sig = "💕";
       if (sig) {
         const b = Math.sin(t * 6) * s * 0.03;
-        KP.drawE(cx, sig, x + dx + s * 0.26, y - s * 0.42 + b, s * (sig === "💕" ? 0.34 : 0.28));
+        dr(cx, sig, x + dx + s * 0.26, y - s * 0.42 + b, s * (sig === "💕" ? 0.34 : 0.28));
       }
       if (ch.mode === "wake" && ch.t < 3.2) {
         cx.fillStyle = "#fff";
@@ -943,7 +1095,7 @@ KP.game({
         grid.appendChild(t);
         return t;
       };
-      tile(KP.E(st.pair ? st.pair[0] : "🐶"), "동물 친구", !ctx.me, () => {
+      tile(pic(st.pair ? st.pair[0] : "🐶"), "동물 친구", !ctx.me, () => {
         closePick();
         A.sfx("pop");
         useMe(null);
@@ -1094,6 +1246,11 @@ KP.game({
       st.pair = ctx.PAIRS[ctx.pairIdx];
       st.themeId = st.pair[4] || "garden";
       st.theme = THEMES[st.themeId];
+      const tid = st.themeId;
+      if (!texOk(tid)) texLoad(tid).then(() => ctx._active && st.ready && st.themeId === tid && layout());
+      // 다음 판 테마는 놀이 중에 미리 읽어 둠
+      const nx = ctx.PAIRS[(ctx.pairIdx + 1) % ctx.PAIRS.length][4] || "garden";
+      texOk(nx) || setTimeout(() => ctx._active && texLoad(nx), 1500);
       // 특수 칸
       st.items = new Map();
       st.deadEnds = [];
@@ -1527,7 +1684,7 @@ KP.game({
       const st = ctx.mz;
       const cs = (st.pair && ctx.CHASERS[st.pair[1]]) || ["🦊"];
       // 그림 버튼: 술래 얼굴 + 💤(쉬는 중) / 💨(술래잡기 중) — 글을 몰라도 스스로 켜고 끌 수 있게
-      ctx.bChase.innerHTML = KP.E(cs[0]) + (on ? KP.ui("dash", "💨") : KP.ui("sleep", "💤"));
+      ctx.bChase.innerHTML = ctx.mzPic(cs[0]) + (on ? KP.ui("dash", "💨") : KP.ui("sleep", "💤"));
       ctx.bChase.setAttribute("aria-label", on ? "술래잡기 끄기" : "술래잡기 켜기");
       ctx.bChase.classList.toggle("on", on);
       ctx.bChase.style.display = ctx.level >= 2 ? "" : "none";
@@ -1564,6 +1721,7 @@ KP.game({
   next(ctx) {
     const st = ctx.mz;
     ctx.mzDrop && ctx.mzDrop();
+    st.ready = false; // 크기만 다시 잼 — 켜 두면 지난 미로를 한 번 더 굽고 버림(판마다 두 번 굽던 것)
     ctx.mzFit();
     const bw = ctx.body.clientWidth,
       bh = ctx.body.clientHeight;

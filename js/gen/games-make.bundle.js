@@ -6302,50 +6302,68 @@ KP.game({
    - (2026-11-09 2라운드) '물→해님' 반복만 하던 것 → 물이 옆 화분으로 퍼져 여러 화분이 함께 자라고,
      꽃 한 번 피울 때마다 돌봄 일이 하나씩 끼어듦(번갈아): ☁️ 구름이 해님을 가림 → 쓱쓱 치우기 / 🐛 봉오리에 애벌레 → 콕 누르면 나비가 되어 날아감
    - (2026-12-24) 씨앗을 아이가 직접 고름(꽃 + 딸기·토마토·사과·옥수수·수박·가지) → 열매는 배고픈 동물 친구가 찾아와 톡톡 따 주면 냠냠
-     (무엇이 자랄지 고르고, 다 자란 뒤 할 일이 생김 — 예전엔 늘 정해진 꽃이 피고 끝) */
+     (무엇이 자랄지 고르고, 다 자란 뒤 할 일이 생김 — 예전엔 늘 정해진 꽃이 피고 끝)
+   - (2026-12-25) 점토 장면: 봄 밭 배경(assets/play-clay/seasons/spring.jpg) + 점토 해·구름·벌·나비·꽃·열매·동물(assets/clay).
+     화분·물뿌리개·씨앗·싹·줄기·봉오리·덤불(assets/grow/*.webp)은 코드로 빚은 임시 그림 — 코덱스 그림(w01·w02)이 오면 같은 이름으로 바꿔 끼움(자리는 아래 ART 표).
+     점토 그림이 아직 없는 꽃(장미·벚꽃·무궁화·히아신스)은 씨앗 고르기에 안 나옴 → assets/clay 에 그림이 생기면 저절로 다시 나옴. 꽃이 피면 무지개가 뜸 */
 "use strict";
 KP.game({
   id: "grow",
   icon: "🌱",
   name: "꽃 키우기",
   cat: "make",
+  art: "clay",
   setup(ctx) {
     const U = KP.u,
       A = KP.audio;
     KP.css("grow", `
       .gr{flex:1;min-height:0;position:relative;margin:0 12px 12px;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);
-        background:linear-gradient(#8fd3ff,#d9f2ff 58%,#a7df86 58%,#7fcc63)}
-      .gr-hill{position:absolute;left:-10%;right:-10%;top:52%;height:20%;background:#b6e797;border-radius:50% 50% 0 0}
-      .gr-sun{position:absolute;right:3%;top:3%;width:clamp(100px,17vh,160px);height:clamp(100px,17vh,160px);display:flex;align-items:center;justify-content:center;z-index:3}
-      .gr-sun .e{width:100%;height:100%;filter:drop-shadow(0 0 18px rgba(255,200,40,.7));animation:grSun 6s linear infinite}
-      @keyframes grSun{to{transform:rotate(360deg)}}
+        background:#bfe3f5 url(assets/play-clay/seasons/spring.jpg) 50% 100%/cover no-repeat}
+      .gr-veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.1) 55%,rgba(255,255,255,0))}
+      .gr-sun{position:absolute;right:3%;top:3%;width:clamp(100px,21vh,180px);height:clamp(100px,21vh,180px);display:flex;align-items:center;justify-content:center;z-index:3}
+      .gr-sun .e{width:100%;height:100%;animation:grSun 3.4s ease-in-out infinite}
+      .gr-sun:active .e{transform:scale(.92)}
+      @keyframes grSun{50%{transform:translateY(-4%) rotate(-5deg)}}
       .gr-sun.shine::before{content:"";position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(circle,rgba(255,236,120,.9),rgba(255,236,120,0) 65%);animation:grGlow 1.4s ease-out}
       @keyframes grGlow{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
       .gr-beam{position:absolute;pointer-events:none;z-index:1;background:linear-gradient(rgba(255,240,150,.75),rgba(255,240,150,0));transform-origin:top center;animation:grBeam 1.5s ease-out forwards;border-radius:40px}
       @keyframes grBeam{from{opacity:0}25%{opacity:1}to{opacity:0}}
       .gr-cloud{position:absolute;top:8%;font-size:clamp(50px,9vh,90px);opacity:.95;animation:grCloud 40s linear infinite}
       @keyframes grCloud{from{transform:translateX(-30vw)}to{transform:translateX(110vw)}}
-      .gr-garden{position:absolute;left:12px;top:12px;z-index:3;display:flex;align-items:center;gap:6px;font-size:clamp(18px,2.4vw,24px);background:#fff;border-radius:20px;padding:8px 14px;box-shadow:var(--shadow);min-height:64px}
+      .gr-garden{position:absolute;left:12px;top:12px;z-index:3;display:flex;align-items:center;gap:6px;font-size:clamp(18px,2.4vw,24px);background:#fff7e3;border-radius:22px;padding:8px 14px;box-shadow:0 5px 0 #d7b783,0 8px 6px rgba(70,35,10,.22);min-height:64px}
       .gr-garden .e{font-size:1.6em}
       .gr-garden b{font-weight:400;color:var(--coral)}
       .gr-pots{position:absolute;left:0;right:0;bottom:3%;display:flex;justify-content:space-evenly;align-items:flex-end;z-index:2;pointer-events:none}
       .gr-pots>.gr-pot{pointer-events:auto}
       .gr-pot{position:relative;width:clamp(100px,19vw,200px);aspect-ratio:100/170;transition:transform .2s}
-      .gr-pot svg{width:100%;height:100%;overflow:visible}
       .gr-pot.over{transform:scale(1.06)}
-      .gr-pot .grow{animation:grGrow .8s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:bottom center}
+      /* 화분 한 칸(가로 W, 세로 1.7W): 아래에 화분 그림, 흙 한가운데에서 식물이 올라옴. 식물 칸은 W×W 라 안의 % 가 곧 화분 폭 기준 */
+      .gr-pot::after{content:"";position:absolute;left:8%;right:8%;bottom:-2.5%;height:7%;border-radius:50%;background:rgba(60,35,15,.3);z-index:-1}
+      .gr-potimg{position:absolute;left:0;bottom:0;width:100%;display:block;pointer-events:none}
+      .gr-plant{position:absolute;left:0;width:100%;aspect-ratio:1;bottom:41.5%;pointer-events:none;transform-origin:50% 100%}
+      .gr-plant>*{position:absolute;left:50%;transform:translateX(-50%);display:block}
+      .gr-plant .e{height:auto;aspect-ratio:1}
+      .gr-plant.grow{animation:grGrow .8s cubic-bezier(.3,1.5,.5,1)}
       @keyframes grGrow{from{transform:scaleY(.4) scaleX(.8)}}
-      .gr-need{position:absolute;left:50%;top:76%;margin-left:-.8em;z-index:1;font-size:clamp(24px,3.6vh,38px);background:#fff;border-radius:50%;width:1.6em;height:1.6em;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);animation:bob 1.6s ease-in-out infinite;pointer-events:none}
-      .gr-need .e{font-size:.9em}
-      .gr-can{position:absolute;left:3%;top:38%;width:clamp(110px,15vw,170px);z-index:5;touch-action:none;cursor:grab;filter:drop-shadow(0 8px 6px rgba(0,0,0,.2))}
-      .gr-can svg{width:100%;display:block;transition:transform .2s;transform-origin:70% 60%}
-      .gr-can.pour svg{transform:rotate(-34deg)}
+      .gr-pot.over .gr-plant{animation:grSip .42s ease-in-out infinite}
+      @keyframes grSip{50%{transform:scale(1.07,.93)}}
+      .gr-wet{position:absolute;width:9%;pointer-events:none;animation:popIn .3s}
+      .gr-need{position:absolute;left:50%;top:76%;margin-left:-.8em;z-index:1;font-size:clamp(24px,3.6vh,38px);background:#fff7e3;border-radius:50%;width:1.6em;height:1.6em;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #d7b783,0 5px 5px rgba(70,35,10,.25);animation:bob 1.6s ease-in-out infinite;pointer-events:none}
+      .gr-need .e,.gr-need img{width:.95em;height:.95em;object-fit:contain}
+      .gr-can{position:absolute;left:2.5%;top:19%;width:clamp(110px,27vh,220px);z-index:5;touch-action:none;cursor:grab}
+      .gr-can::after{content:"";position:absolute;left:6%;right:28%;bottom:-9%;height:14%;border-radius:50%;background:rgba(60,35,15,.26);z-index:-1;transition:opacity .2s,transform .2s}
+      .gr-can.drag::after{opacity:.45;transform:translateY(14px) scale(.8)}
+      .gr-can img{width:100%;display:block;transition:transform .2s;transform-origin:70% 60%;pointer-events:none}
+      .gr-can.drag img{transform:scale(1.08)}
+      .gr-can.pour img{transform:rotate(28deg) scale(1.08)}
+      .gr-rainbow{position:absolute;left:42%;top:5%;width:min(190px,30vh,44vw);margin-left:calc(min(190px,30vh,44vw) / -2);z-index:1;pointer-events:none;animation:grRainbow 4.2s ease-in-out forwards}
+      @keyframes grRainbow{0%{transform:translateY(40%) scale(.3);opacity:0}14%{transform:translateY(-4%) scale(1.08);opacity:1}22%{transform:none}84%{transform:none;opacity:1}100%{transform:translateY(-10%);opacity:0}}
       .gr-can.drag{cursor:grabbing}
       .gr-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
       .gr-bug{position:absolute;left:0;top:0;font-size:clamp(34px,5vh,50px);z-index:3;pointer-events:none}
       /* 돌봄 일: 해님을 가리는 구름, 봉오리의 애벌레 */
       .gr-shade{position:absolute;right:-1%;top:-4%;width:clamp(160px,28vh,250px);height:clamp(160px,28vh,250px);z-index:4;touch-action:none;display:flex;align-items:center;justify-content:center;transition:transform .5s cubic-bezier(.3,1.2,.5,1),opacity .5s}
-      .gr-shade .e{width:100%;height:100%;filter:grayscale(.55) brightness(.92) drop-shadow(0 6px 6px rgba(40,60,90,.25));pointer-events:none}
+      .gr-shade .e{width:100%;height:100%;filter:grayscale(.55) brightness(.9);pointer-events:none}
       .gr-shade.in{animation:grShadeIn .9s cubic-bezier(.3,1.2,.5,1)}
       @keyframes grShadeIn{from{transform:translateX(-45vw);opacity:0}}
       .gr-shade.away{transform:translateX(60vw) !important;opacity:0}
@@ -6359,37 +6377,44 @@ KP.game({
       .gr-seed{width:clamp(84px,11vw,132px);min-height:clamp(96px,19vh,156px);background:linear-gradient(#f2d9a6 0 16%,#fff7e2 16%);border-radius:14px 14px 20px 20px;box-shadow:0 6px 0 #cfa869;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:18% 4px 8px;font-size:clamp(15px,1.7vw,20px);color:var(--ink);animation:itemIn .4s backwards;animation-delay:calc(var(--i) * 80ms)}
       .gr-seed .e{width:62%;height:auto;aspect-ratio:1}
       .gr-seed:active{transform:translateY(4px)}
-      .gr-pal{position:absolute;left:64%;bottom:42%;transform:translateX(-50%);z-index:2;width:clamp(76px,17vh,140px);height:clamp(76px,17vh,140px);animation:grPalIn .7s cubic-bezier(.3,1.4,.5,1);transition:transform .6s,opacity .6s;pointer-events:none}
-      .gr-pal .e{width:100%;height:100%;filter:drop-shadow(0 6px 4px rgba(0,0,0,.2))}
+      .gr-pal{position:absolute;left:64.5%;bottom:5%;transform:translateX(-50%);z-index:2;width:clamp(76px,17vh,140px);height:clamp(76px,17vh,140px);animation:grPalIn .7s cubic-bezier(.3,1.4,.5,1);transition:transform .6s,opacity .6s;pointer-events:none}
+      .gr-pal .e{width:100%;height:100%}
+      .gr-pal::after{content:"";position:absolute;left:12%;right:12%;bottom:-8%;height:14%;border-radius:50%;background:rgba(60,35,15,.26);z-index:-1}
       .gr-pal.nom .e{animation:grNom .22s ease-in-out 3}
       .gr-pal.bye{transform:translateX(40vw);opacity:0}
       @keyframes grPalIn{from{transform:translateX(40vw)}}
       @keyframes grNom{50%{transform:scale(1.12,.88)}}
-      @media (max-aspect-ratio:1/1){ .gr-seeds{top:24%;grid-template-columns:repeat(2,auto)} .gr-seed{width:clamp(104px,30vw,170px);min-height:clamp(96px,14vh,170px);padding-top:12%} .gr-pal{bottom:36%} }
-      @media (orientation:landscape) and (max-height:500px){ .gr-seeds{top:4%;padding:8px} .gr-seed{width:84px;min-height:92px;padding-top:20px;font-size:14px} .gr-seed .e{width:48px} .gr-pal{bottom:46%;width:70px;height:70px} }
-      .gr-view{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;background:linear-gradient(#bfe8ff,#e9f8ff 30%,#b8e79a 30%,#8fd56d)}
+      @media (max-aspect-ratio:1/1){ .gr-seeds{top:24%;grid-template-columns:repeat(2,auto)} .gr-seed{width:clamp(104px,30vw,170px);min-height:clamp(96px,14vh,170px);padding-top:12%} .gr-pal{left:17%;bottom:3%;width:min(17vh,29vw);height:min(17vh,29vw);animation-name:grPalInL} .gr-pal.bye{transform:translateX(-70vw)} }
+      @keyframes grPalInL{from{transform:translateX(-70vw)}}
+      @media (orientation:landscape) and (max-height:500px){ .gr-seeds{top:4%;padding:8px} .gr-seed{width:84px;min-height:92px;padding-top:20px;font-size:14px} .gr-seed .e{width:48px} .gr-pal{width:92px;height:92px} }
+      .gr-view{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;background:#8fd0f0 url(assets/play-clay/seasons/summer.jpg) 50% 100%/cover no-repeat}
       .gr-view.show{display:flex;animation:enter .3s}
       .gr-vtop{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:clamp(20px,3vw,30px)}
+      .gr-vtop>div{background:#fff7e3;border-radius:999px;padding:4px 16px;box-shadow:0 4px 0 #d7b783}
       .gr-vtop .btn{font-size:clamp(18px,2.4vw,22px);min-height:64px}
       .gr-vscroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;position:relative;z-index:1}
       .gr-vgrid{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:2px clamp(6px,2vw,22px);padding:20px 14px 18px}
       .gr-vgrid .gr-vf{min-width:var(--fs,74px)}
-      .gr-vsun{position:absolute;right:4%;top:9%;font-size:clamp(56px,10vh,96px);animation:grSun 8s linear infinite;pointer-events:none}
       .gr-vbug{position:absolute;left:0;top:0;font-size:clamp(32px,5vh,46px);pointer-events:none;z-index:2;animation:grFly var(--d,11s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
       @keyframes grFly{0%{transform:translate(8vw,42vh) rotate(-8deg)}25%{transform:translate(34vw,30vh) rotate(8deg)}50%{transform:translate(58vw,46vh) rotate(-6deg)}75%{transform:translate(76vw,32vh) rotate(6deg)}100%{transform:translate(86vw,48vh) rotate(-8deg)}}
-      .gr-vgrass{position:absolute;left:0;right:0;bottom:0;height:14%;background:repeating-linear-gradient(100deg,#7fcc63 0 10px,#8fd56d 10px 20px);pointer-events:none}
-      .gr-ghost{position:absolute;z-index:6;pointer-events:none;opacity:0;width:clamp(110px,15vw,170px);filter:drop-shadow(0 6px 4px rgba(0,0,0,.15))}
-      .gr-ghost svg{width:100%;display:block}
+      .gr-ghost{position:absolute;z-index:6;pointer-events:none;opacity:0;width:clamp(110px,27vh,220px)}
+      .gr-ghost img{width:100%;display:block}
       .gr-pot.bloom{animation:grBloom 1.2s ease-in-out infinite}
       @keyframes grBloom{50%{transform:translateY(-4%) rotate(2deg)}}
       .gr-vf{display:flex;flex-direction:column;align-items:center;font-size:var(--fs,74px);line-height:1;animation:itemIn .4s backwards;animation-delay:calc(var(--i) * 18ms)}
       .gr-vf .e{animation:grSway 3s ease-in-out infinite;animation-delay:calc(var(--i) * -0.37s);transform-origin:bottom center}
-      .gr-vf small{font-size:12px;color:#2e6b2a;margin-top:2px}
+      .gr-vf small{font-size:12px;color:#2e6b2a;margin-top:2px;background:#fff7e3;border-radius:999px;padding:1px 7px}
+      .gr-vgrid.many .e{animation:none} /* 꽃이 아주 많으면 살랑임을 멈춰 부드럽게 */
       @keyframes grSway{50%{transform:rotate(6deg)}}
-      .gr-vempty{grid-column:1/-1;width:100%;text-align:center;font-size:22px;color:#2e6b2a;padding-top:40px}
-      @media (max-aspect-ratio:1/1){ .gr{margin:0 10px 10px} .gr-pot{width:30vw} .gr-can,.gr-ghost{width:28vw} .gr-can{top:36%} }
+      .gr-vempty{grid-column:1/-1;width:auto;text-align:center;font-size:22px;color:#2e6b2a;margin-top:40px;background:#fff7e3;border-radius:22px;padding:12px 18px}
+      @media (prefers-reduced-motion:reduce){.gr-sun .e,.gr-cloud,.gr-vf .e{animation:none}}
+      @media (max-aspect-ratio:1/1){ .gr{margin:0 10px 10px} .gr-can,.gr-ghost{width:min(36vw,25vh)} .gr-can{top:21%}
+        /* 세로 화면: 화분 셋을 삼각형으로(가운데가 앞) — 한 줄이면 화분이 작고 가운데가 텅 빔 */
+        .gr-pots{--pw:min(37vw,19vh);justify-content:flex-start;bottom:2.5%} .gr-pot{width:var(--pw);flex:0 0 auto}
+        .gr-pot:nth-child(odd){margin-bottom:calc(var(--pw)*.92)} .gr-pot:nth-child(2){margin:0 calc((100% - var(--pw)*3)/2);z-index:1}
+        .gr-rainbow{left:50%;top:21%} }
       /* 폰 가로(키 작은 가로 화면): 화분 상자가 해님 자리까지 올라가 해님을 덮던 문제(2026-11-09) → 화분·물뿌리개를 높이 기준으로 줄임 */
-      @media (orientation:landscape) and (max-height:500px){ .gr-pot{width:min(19vw,25vh)} .gr-sun{width:clamp(80px,24vh,120px);height:clamp(80px,24vh,120px)} .gr-can,.gr-ghost{width:min(15vw,30vh)} .gr-can{top:30%} }
+      @media (orientation:landscape) and (max-height:500px){ .gr-pot{width:min(19vw,25vh)} .gr-sun{width:clamp(80px,24vh,120px);height:clamp(80px,24vh,120px)} .gr-can,.gr-ghost{width:clamp(104px,28vh,130px)} .gr-can{top:27%} }
     `);
 
     const FLOWERS = [
@@ -6419,22 +6444,51 @@ KP.game({
 
     /* ---------- 화면 ---------- */
     const scene = U.el("div", "gr");
-    scene.append(U.el("div", "gr-hill"));
-    const cl1 = U.el("div", "gr-cloud", KP.E("☁️"));
-    const cl2 = U.el("div", "gr-cloud", KP.E("☁️"));
-    cl2.style.top = "20%";
-    cl2.style.animationDelay = "-22s";
-    scene.append(cl1, cl2);
+    scene.append(U.el("div", "gr-veil"));
+    const cl1 = U.el("div", "gr-cloud", KP.E("☁️")); // 배경에 구름이 이미 있어 떠다니는 것은 하나만
+    cl1.style.animationDelay = "-9s";
+    scene.append(cl1);
+    // 그림 자리표: [파일, 화분 폭을 100 으로 본 폭, 흙에서 올라온 높이] — 코덱스 그림으로 바꿔 끼울 때 여기만 맞추면 됨
+    const GA = "assets/grow/";
+    const ART = { seed: ["seed", 34, -4], sprout: ["sprout", 54, -1], leaves: ["leaves", 60, -1], bud: ["bud", 60, -1], bush: ["bush", 86, -1] };
+    const BUD_TOP = 0.27; // 봉오리 그림에서 색을 입힐 윗부분(그림 높이 비율)
+    const part = (k, src) => '<img alt="" draggable="false" src="' + (src || GA + ART[k][0] + ".webp") + '" style="width:' + ART[k][1] + "%;bottom:" + ART[k][2] + '%">';
+    /** 봉오리는 크림색 한 장에 꽃 색을 입혀 씀(색마다 한 번만 만들어 둠) */
+    const budTint = {};
+    let budImg = null;
+    function budSrc(col) {
+      if (budTint[col]) return budTint[col];
+      if (!budImg) {
+        budImg = new Image();
+        budImg.onload = () => ctx._active && renderAll();
+        budImg.src = GA + "bud.webp";
+      }
+      if (!budImg.complete || !budImg.naturalWidth) return GA + "bud.webp";
+      try {
+        const c = document.createElement("canvas"),
+          w = (c.width = budImg.naturalWidth),
+          h = (c.height = budImg.naturalHeight),
+          g = c.getContext("2d");
+        g.drawImage(budImg, 0, 0);
+        g.globalCompositeOperation = "multiply";
+        const gr = g.createLinearGradient(0, 0, 0, h * (BUD_TOP + 0.05));
+        gr.addColorStop(0, col);
+        gr.addColorStop(BUD_TOP / (BUD_TOP + 0.05), col);
+        gr.addColorStop(1, "#ffffff");
+        g.fillStyle = gr;
+        g.fillRect(0, 0, w, h * (BUD_TOP + 0.05));
+        g.globalCompositeOperation = "destination-in";
+        g.drawImage(budImg, 0, 0);
+        return (budTint[col] = c.toDataURL("image/png"));
+      } catch (_) {
+        return GA + "bud.webp";
+      }
+    }
     const sun = U.el("button", "gr-sun", KP.E("☀️"));
     const bGarden = U.btn(KP.E("🌼") + "<span>내 정원</span> <b>0</b>", "gr-garden");
     const potsEl = U.el("div", "gr-pots");
     const can = U.el("div", "gr-can");
-    can.innerHTML =
-      '<svg viewBox="0 0 160 120"><path d="M112 54 L154 22 L158 30 L122 66Z" fill="#3fb0c9" stroke="#2c5a6b" stroke-width="5" stroke-linejoin="round"/>' +
-      '<ellipse cx="156" cy="26" rx="8" ry="12" fill="#7fd6ea" stroke="#2c5a6b" stroke-width="4" transform="rotate(-38 156 26)"/>' +
-      '<path d="M28 40 Q22 6 64 8 Q104 10 98 40" fill="none" stroke="#2c5a6b" stroke-width="9" stroke-linecap="round"/>' +
-      '<path d="M22 44 H118 L110 112 H30Z" fill="#4cc4dd" stroke="#2c5a6b" stroke-width="5" stroke-linejoin="round"/>' +
-      '<path d="M30 60 H112" stroke="#fff" stroke-width="7" opacity=".6"/><circle cx="56" cy="86" r="9" fill="#ffd23f"/><circle cx="82" cy="80" r="6" fill="#ff8fb3"/></svg>';
+    can.innerHTML = '<img alt="" draggable="false" src="' + GA + 'can.webp">'; // 주둥이가 오른쪽 위(물 나오는 자리는 spout())
     const fx = U.el("canvas", "gr-fx");
     const view = U.el("div", "gr-view");
     scene.append(sun, bGarden, potsEl, can, fx, view);
@@ -6442,37 +6496,26 @@ KP.game({
     const fg = fx.getContext("2d");
 
     /* ---------- 화분 그림 ---------- */
-    function plantSVG(p) {
+    const pic = (src, style, cls) => '<img alt="" draggable="false"' + (cls ? ' class="' + cls + '"' : "") + ' src="' + src + '" style="' + style + '">';
+    function plantHTML(p) {
       const [em, , col] = FLOWERS[p.kind];
-      const wet = p.water >= 1;
-      const soil = wet ? "#6b4426" : "#a8743f";
+      const wet = p.water >= 1,
+        st = p.stage;
       let plant = "";
-      const st = p.stage;
-      const leaf = (x, y, s, flip) =>
-        '<path d="M' + x + " " + y + " q" + (flip ? -1 : 1) * 16 * s + " " + -14 * s + " " + (flip ? -1 : 1) * 30 * s + " " + -4 * s + " q" + (flip ? 1 : -1) * 12 * s + " " + 12 * s + " " + (flip ? 1 : -1) * 30 * s + " " + 4 * s + 'Z" fill="#4cbf4a" stroke="#2b7a2e" stroke-width="2.5" stroke-linejoin="round"/>';
       if (p.empty) plant = "";
-      else if (st === 0) {
-        plant = '<ellipse cx="50" cy="98" rx="20" ry="7" fill="' + soil + '" opacity=".7"/><ellipse cx="50" cy="94" rx="8" ry="6" fill="#8a5a2b" stroke="#5a3a1a" stroke-width="2" transform="rotate(-20 50 94)"/><path d="M47 91 q3 -2 5 0" stroke="#c99a5c" stroke-width="2" fill="none"/>';
-      } else {
-        const topY = [0, 74, 46, 26, 14][st];
-        plant = '<path d="M50 100 Q' + (st > 2 ? 46 : 52) + " " + (100 + topY) / 2 + " 50 " + topY + '" stroke="#3ea33f" stroke-width="' + (st > 1 ? 6 : 5) + '" fill="none" stroke-linecap="round"/>';
-        if (st === 1) plant += leaf(50, 78, 0.55, true) + leaf(50, 78, 0.55, false);
-        if (st >= 2) plant += leaf(50, 84, 0.9, true) + leaf(50, 68, 0.85, false) + (st >= 3 ? leaf(50, 56, 0.7, true) : "");
-        if (st === 3)
-          plant += '<path d="M50 6 Q36 20 42 30 Q50 36 58 30 Q64 20 50 6Z" fill="' + col + '" stroke="#5a3a4a" stroke-width="2.5"/><path d="M40 30 Q50 22 60 30 Q56 38 50 36 Q44 38 40 30Z" fill="#4cbf4a" stroke="#2b7a2e" stroke-width="2.5"/>';
-        if (st === 4 && isFruit(p)) {
-          // 열매 나무: 둥근 잎 덤불에 열매가 주렁주렁 (딴 만큼 사라짐)
-          plant += '<g fill="#5fcb57" stroke="#2b7a2e" stroke-width="2.5"><circle cx="28" cy="34" r="21"/><circle cx="72" cy="34" r="21"/><circle cx="50" cy="16" r="25"/></g><circle cx="50" cy="32" r="24" fill="#5fcb57"/>';
-          [[7, 18], [59, 16], [33, -10]].slice(0, p.left == null ? FRUITS : p.left).forEach(([x, y]) => (plant += '<image href="' + KP.esrc(em) + '" x="' + x + '" y="' + y + '" width="35" height="35"/>'));
-        } else if (st === 4) plant += '<image href="' + KP.esrc(em) + '" x="18" y="-26" width="64" height="64"/>';
-      }
+      else if (st === 0) plant = part("seed");
+      else if (st === 1) plant = part("sprout");
+      else if (st === 2) plant = part("leaves");
+      else if (st === 3) plant = part("bud", budSrc(col));
+      else if (isFruit(p)) {
+        // 열매 나무: 둥근 잎 덤불에 열매가 주렁주렁 (딴 만큼 사라짐)
+        plant = part("bush");
+        [[30, 53], [70, 53], [50, 74]].slice(0, p.left == null ? FRUITS : p.left).forEach(([x, y]) => (plant += pic(KP.esrc(em), "width:29%;left:" + x + "%;bottom:" + y + "%")));
+      } else plant = part("leaves") + pic(KP.esrc(em), "width:70%;bottom:50%");
       return (
-        '<svg viewBox="0 -30 100 200"><g class="plant">' + plant + "</g>" +
-        '<path d="M18 104 H82 L74 166 H26Z" fill="#e8835a" stroke="#8a4a2e" stroke-width="3.5" stroke-linejoin="round"/>' +
-        '<rect x="12" y="96" width="76" height="14" rx="5" fill="#f19a70" stroke="#8a4a2e" stroke-width="3.5"/>' +
-        '<ellipse cx="50" cy="99" rx="34" ry="4.5" fill="' + soil + '"/>' +
-        (wet ? '<circle cx="34" cy="132" r="4" fill="#9fe0ff"/><circle cx="62" cy="142" r="3" fill="#9fe0ff"/>' : "") +
-        "</svg>"
+        pic(GA + "pot.webp", "", "gr-potimg") +
+        '<div class="gr-plant">' + plant + "</div>" +
+        (wet ? pic(GA + "drop.webp", "left:24%;bottom:17%", "gr-wet") + pic(GA + "drop.webp", "left:63%;bottom:8%;width:7%", "gr-wet") : "")
       );
     }
     const potEls = [0, 1, 2].map((i) => {
@@ -6500,9 +6543,9 @@ KP.game({
     function renderPot(i, grew) {
       const p = pots[i],
         el = potEls[i];
-      el.innerHTML = plantSVG(p);
-      if (grew) el.querySelector(".plant").classList.add("grow");
-      if (p.stage < 4 && !p.empty) el.appendChild(U.el("div", "gr-need", KP.E(p.water >= 1 ? "☀️" : "💧")));
+      el.innerHTML = plantHTML(p);
+      if (grew) el.querySelector(".gr-plant").classList.add("grow");
+      if (p.stage < 4 && !p.empty) el.appendChild(U.el("div", "gr-need", p.water >= 1 ? KP.E("☀️") : pic(GA + "drop.webp", "")));
     }
     const renderAll = () => pots.forEach((_, i) => renderPot(i));
     function updateGardenBtn() {
@@ -6532,11 +6575,14 @@ KP.game({
       e.preventDefault();
       const dx = e.clientX - drag.ox - drag.x0,
         dy = e.clientY - drag.oy - drag.y0;
+      if (Math.hypot(dx, dy) > 12) drag.moved = true;
       can.style.transform = "translate(" + dx + "px," + dy + "px)";
     });
     function release(e) {
       if (!drag || e.pointerId !== drag.id) return;
+      const tapped = !drag.moved;
       drag = null;
+      if (tapped && !seeding && !busy) showHow(); // 끌지 않고 콕 누르기만 하면 끄는 법을 바로 보여 줌
       can.classList.remove("drag", "pour");
       can.style.transition = "transform .4s cubic-bezier(.3,1.3,.5,1)";
       can.style.transform = "";
@@ -6548,8 +6594,9 @@ KP.game({
     function spout() {
       const r = can.getBoundingClientRect(),
         s = scene.getBoundingClientRect();
-      // 기울였을 때 주둥이 끝 (대략 오른쪽 위)
-      return { x: r.left - s.left + r.width * 0.96, y: r.top - s.top + r.height * (can.classList.contains("pour") ? 0.45 : 0.2) };
+      // 주둥이 끝: 그림의 오른쪽 위(88%, 26%) — 기울이면(28도) 오른쪽 가운데쯤으로 내려옴
+      const pour = can.classList.contains("pour");
+      return { x: r.left - s.left + r.width * (pour ? 0.97 : 0.88), y: r.top - s.top + r.height * (pour ? 0.41 : 0.26) };
     }
     /** 물 줄 화분: 주둥이 끝이 화분 위에 있거나, 물뿌리개 몸통이 화분(위쪽 공간 포함)과 겹치면 — 가장 많이 겹친 화분.
         (예전엔 주둥이 끝만 봐서 아이가 몸통을 화분 위에 올리면 물이 안 나왔음) */
@@ -6563,12 +6610,18 @@ KP.game({
         cy0 = c.top - s.top,
         cy1 = c.top - s.top + c.height * 0.9;
       let best = -1,
-        bestA = 0;
+        bestA = 0,
+        near = -1,
+        nearD = 1e9;
       for (let i = 0; i < 3; i++) {
         const r = potEls[i].getBoundingClientRect();
         const x = r.left - s.left,
           y = r.top - s.top;
-        if (sp.x > x - 30 && sp.x < x + r.width + 30 && sp.y < y + r.height * 0.75 && sp.y > y - r.height * 0.9) return i;
+        // 주둥이가 두 화분에 함께 걸치면(세로 화면은 화분이 겹쳐 섬) 화분 입구가 더 가까운 쪽
+        if (sp.x > x - 30 && sp.x < x + r.width + 30 && sp.y < y + r.height * 0.75 && sp.y > y - r.height * 0.9) {
+          const d = Math.hypot(sp.x - c.width * 0.24 - x - r.width / 2, sp.y + c.height * 0.15 - y - r.height * 0.3); // 주둥이와 몸통 사이를 기준으로
+          if (d < nearD) (nearD = d), (near = i);
+        }
         // 화분 + 그 위 공간(화분 높이의 0.9배)과 물뿌리개 몸통이 겹친 넓이
         const ox = Math.min(cx1, x + r.width) - Math.max(cx0, x),
           oy = Math.min(cy1, y + r.height * 0.7) - Math.max(cy0, y - r.height * 0.9);
@@ -6578,6 +6631,7 @@ KP.game({
           best = i;
         }
       }
+      if (near >= 0) return near;
       return bestA > c.width * c.height * 0.12 ? best : -1;
     }
     /** 물방울이 나올 자리: 주둥이가 화분 위면 주둥이, 아니면 물뿌리개 아래쪽에서 화분 가운데로 */
@@ -6684,8 +6738,15 @@ KP.game({
       closeSeeds();
       seeding = U.el("div", "gr-seeds");
       // 꽃 2 + 열매 2 (지난번에 나온 것은 빼고)
-      const idx = FLOWERS.map((_, i) => i).filter((i) => !seedPrev.includes(i));
-      const four = U.shuffle(U.sample(idx.filter((i) => !FLOWERS[i][3]), 2).concat(U.sample(idx.filter((i) => FLOWERS[i][3]), 2)));
+      // 한 번에 보이는 그림은 한 화풍으로: 점토 그림이 있는 것만(하나도 없으면 전부). 꽃이 모자라면 지난번 것도 다시
+      let all = FLOWERS.map((_, i) => i).filter((i) => KP.clayAll([FLOWERS[i][0]]));
+      if (all.length < 4) all = FLOWERS.map((_, i) => i);
+      const two = (fruit) => {
+        const mine = all.filter((i) => !!FLOWERS[i][3] === fruit),
+          fresh = mine.filter((i) => !seedPrev.includes(i));
+        return fresh.length >= 2 ? U.sample(fresh, 2) : fresh.concat(U.sample(mine.filter((i) => !fresh.includes(i)), 2 - fresh.length));
+      };
+      const four = U.shuffle(two(false).concat(two(true)));
       seedPrev = four;
       four.forEach((i, k) => {
         const b = U.btn(KP.E(FLOWERS[i][0]) + "<span>" + FLOWERS[i][1] + "</span>", "gr-seed");
@@ -6722,6 +6783,7 @@ KP.game({
       closeSeeds();
       ctx.say(FLOWERS[kind][1] + "! 새 씨앗을 심었어요! 물을 주세요!");
       setHint();
+      if (!drag) idle = 6; // 3초 뒤 물 주는 시늉(글을 못 읽어도 끌어야 하는 걸 알게)
     }
     /** 그림이 한 곳에서 다른 곳으로 날아감 (단위: 초) */
     function fly(em, from, to, sec) {
@@ -6803,6 +6865,8 @@ KP.game({
       ctx.cancel(wetSayT);
       wetSayT = ctx.after(350, () => {
         if (shade || catEl || busy) return;
+        // 옆 화분이 1초쯤 뒤에 마저 젖을 때 방금 한 같은 뜻의 말을 끊고 또 말하던 것 → 말하는 중이면 넘어감
+        if (saidSun && KP.voice.busy()) return;
         if (pots.some((q) => q.stage < 4 && q.water < 1)) ctx.say(saidSun ? "꿀꺽꿀꺽! 촉촉해졌어요!" : "꿀꺽꿀꺽! 이제 해님을 눌러 주세요!");
         else ctx.say("꿀꺽꿀꺽! 이제 해님을 눌러 주세요!");
         saidSun = true;
@@ -6913,6 +6977,13 @@ KP.game({
     ctx.clearShade = clearShade; // 점검용
 
     let idle = 0;
+    /** 목마른 화분까지 반투명 물뿌리개가 날아가 물 주는 법을 보여 줌 */
+    function showHow() {
+      const k = pots.findIndex((p) => !p.empty && p.stage < 4 && p.water < 1);
+      if (k < 0) return;
+      idle = 0;
+      ghostTo(k);
+    }
     const ghost = U.el("div", "gr-ghost", can.innerHTML);
     function ghostTo(k) {
       if (!ghost.animate) return;
@@ -6929,11 +7000,16 @@ KP.game({
           { transform: "translate(0,0)", opacity: 0 },
           { transform: "translate(0,0)", opacity: 0.6, offset: 0.15 },
           { transform: "translate(" + (x1 - x0) + "px," + (y1 - y0) + "px)", opacity: 0.6, offset: 0.65 },
-          { transform: "translate(" + (x1 - x0) + "px," + (y1 - y0) + "px) rotate(-30deg)", opacity: 0.6, offset: 0.85 },
-          { transform: "translate(" + (x1 - x0) + "px," + (y1 - y0) + "px) rotate(-30deg)", opacity: 0 },
+          { transform: "translate(" + (x1 - x0) + "px," + (y1 - y0) + "px) rotate(28deg)", opacity: 0.6, offset: 0.75 },
+          { transform: "translate(" + (x1 - x0) + "px," + (y1 - y0) + "px) rotate(28deg)", opacity: 0.6, offset: 0.92 },
+          { transform: "translate(" + (x1 - x0) + "px," + (y1 - y0) + "px) rotate(28deg)", opacity: 0 },
         ],
-        { duration: 2200, easing: "ease-in-out" }
+        { duration: 2400, easing: "ease-in-out" }
       );
+      for (let n = 0; n < 9; n++)
+        ctx.after(1750 + n * 60, () => {
+          if (!drag) drops.push({ x: r.left - s.left + r.width * (0.44 + Math.random() * 0.16), y: r.top - s.top + r.height * 0.02, vx: 0, vy: 60, life: 0.8 });
+        });
       U.replay(can, "wig");
     }
     let D = 1;
@@ -7046,6 +7122,7 @@ KP.game({
         updateGardenBtn();
         U.replay(bGarden, "bump");
       }
+      rainbow();
       // 여러 송이가 함께 피어도 말은 한 번 (예전엔 송이마다 말해서 앞 말이 바로 끊김 — 2026-11-09 콜드 리뷰)
       const first = pots[bloomed[0]];
       const grown = isFruit(first) ? FLOWERS[first.kind][1] + "! 열매가 열렸어요!" : bloomMsg(FLOWERS[first.kind][1]);
@@ -7078,6 +7155,16 @@ KP.game({
       openSeeds("씨앗을 콕 심어 봐요!");
     });
     let busy = false;
+    /** 꽃이 피면 하늘에 무지개가 뿅 */
+    function rainbow() {
+      U.$$(".gr-rainbow", scene).forEach((e) => e.remove());
+      const r = U.el("img", "gr-rainbow");
+      r.alt = "";
+      r.src = "assets/clay/rainbow.webp";
+      scene.insertBefore(r, sun);
+      ["C5", "E5", "G5", "C6", "E6"].forEach((n, i) => A.note(n, { inst: "bell", dur: 0.5, vol: 0.12, when: 0.25 + i * 0.09 }));
+      ctx.after(4300, () => r.remove());
+    }
 
     /* ---------- 내 정원 ---------- */
     ctx.tap(bGarden, () => {
@@ -7087,8 +7174,8 @@ KP.game({
       const top = U.el("div", "gr-vtop");
       const back = U.btn(KP.ui("undo", "↩️") + " 돌아가기", "btn");
       top.append(back, U.el("div", "", KP.E("🌼") + " 내 정원 · " + g.length + "개"));
-      // 하늘·해님·나비가 있는 정원: 꽃은 아래 풀밭부터 크게 심음 (꽃이 많아지면 조금씩 작게, 넘치면 위로 스크롤)
-      view.append(U.el("div", "gr-vsun", KP.E("☀️")), U.el("div", "gr-vgrass"));
+      // 여름 밭 그림 위의 정원: 꽃은 아래 풀밭부터 크게 심음 (꽃이 많아지면 조금씩 작게, 넘치면 위로 스크롤)
+      const gcls = KP.clayCls(g.map((f) => f.e)); // 점토 그림이 없는 꽃이 하나라도 있으면 정원은 모두 같은 화풍으로
       const nb = Math.min(4, 1 + Math.floor(g.length / 4));
       for (let k = 0; k < nb; k++) {
         const b = U.el("div", "gr-vbug", KP.E(k % 2 ? "🐝" : "🦋"));
@@ -7097,14 +7184,14 @@ KP.game({
         view.appendChild(b);
       }
       const scroll = U.el("div", "gr-vscroll");
-      const grid = U.el("div", "gr-vgrid");
+      const grid = U.el("div", "gr-vgrid" + (g.length > 80 ? " many" : ""));
       scroll.appendChild(grid);
       const fs = g.length > 80 ? 48 : g.length > 40 ? 62 : g.length > 16 ? 84 : 112;
       grid.style.setProperty("--fs", fs + "px");
       if (!g.length) grid.appendChild(U.el("div", "gr-vempty", "아직 핀 꽃이 없어요. 물을 주고 해님을 눌러 꽃을 피워요!"));
       requestAnimationFrame(() => (scroll.scrollTop = scroll.scrollHeight));
       g.forEach((f, i) => {
-        const c = U.el("div", "gr-vf", KP.E(f.e) + "<small>" + (f.d || "") + "</small>");
+        const c = U.el("div", "gr-vf", KP.E(f.e, gcls) + "<small>" + (f.d || "") + "</small>");
         c.style.setProperty("--i", Math.min(i, 60));
         c.addEventListener("pointerdown", () => {
           U.replay(c, "jump");
@@ -7128,7 +7215,7 @@ KP.game({
       else if (catEl) ctx.hint(() => catEl, "애벌레를 콕 눌러 봐요!");
       else if (shade) ctx.hint(() => shade, "쓱쓱 치워 봐요!");
       else if (pots.some((p) => p.stage < 4 && p.water >= 1)) ctx.hint(() => sun, "해님을 눌러요!");
-      else ctx.hint(() => can, "물뿌리개를 화분으로 끌어 와요!");
+      else ctx.hint(() => can, "물뿌리개를 화분으로 끌어 와요!", { dest: () => potEls[pots.findIndex((p) => p.stage < 4 && p.water < 1)] });
     }
     ctx.begin = () => {
       busy = false;
@@ -7156,6 +7243,7 @@ KP.game({
       });
       const any = pots.some((p) => p.stage > 0);
       if (pots.some((p) => p.empty)) return openSeeds("씨앗을 콕 심어 봐요!");
+      idle = 5;
       ctx.say(any ? "꽃이 자라고 있어요! 물을 주고 해님을 눌러요." : "물뿌리개를 끌어서 화분에 물을 주세요!");
       setHint();
     };
@@ -13367,7 +13455,10 @@ KP.game({
    - 썸네일 줄: 개수·저장 상태 표시, 누르면 바로 그 친구가 숨음, ✖ 꾹 누르면 삭제
    - 예전 버전 localStorage "kidsWipePhotos" 가 있으면 db 로 옮기고 지움
    - 단계: 1 큰 친구 → 3 작은 친구
-   - 3단계: 친구 둘이 함께 숨음 (하나 찾으면 "하나 더!" → 둘 다 찾아야 성공, 2026-11-09 2라운드) */
+   - 3단계: 친구 둘이 함께 숨음 (하나 찾으면 "하나 더!" → 둘 다 찾아야 성공, 2026-11-09 2라운드)
+   - 화면(2026-12-25): 덮개는 구워 둔 점토 질감(assets/wipe/<테마>.webp, 640px 이어 붙는 무늬)을 판마다 한 번만 깔고, 그 위에 조개·눈송이·발자국·낱장 낙엽을 흩뿌림.
+     문지른 자리 둘레에는 덮개 두께(왼쪽 위 그늘·오른쪽 아래 밝은 단면)가 보임 — 불투명한 선이라 겹쳐 문질러도 진해지지 않음.
+     그림 굽기: tools/out/newgames4/b2-shapes/bake-wipe.py(질감·소품), wfr.py(친구 360px) */
 "use strict";
 KP.game({
   id: "wipe",
@@ -13376,11 +13467,12 @@ KP.game({
   cat: "make",
   levels: 3,
   score: "⭐",
+  art: "clay",
   setup(ctx) {
     const U = KP.u,
       A = KP.audio;
     KP.css("wipe", `
-      .wp-top{display:flex;align-items:center;gap:10px;padding:8px 12px 8px;flex:0 0 auto;min-width:0}
+      .wp-top{position:relative;z-index:4;background:linear-gradient(rgba(255,250,236,.45),rgba(255,244,220,.2)),url(assets/play-clay/table/wood-add.webp) 30% 40%/cover;border-bottom:5px solid #c79b62;box-shadow:0 6px 9px rgba(60,35,15,.3);display:flex;align-items:center;gap:10px;padding:8px 12px 8px;flex:0 0 auto;min-width:0}
       .wp-add{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:clamp(17px,2.3vw,22px);background:var(--cat);color:#fff;border-radius:20px;padding:8px 14px;
         box-shadow:0 5px 0 color-mix(in srgb,var(--cat) 60%,#000);min-height:64px}
       .wp-add .e{font-size:1.6em}
@@ -13400,20 +13492,27 @@ KP.game({
       .wp-empty{font-size:clamp(14px,1.9vw,17px);color:var(--ink2);white-space:nowrap}
       .wp-new{flex:0 0 auto;width:64px;height:64px;border-radius:20px;background:#fff;box-shadow:var(--shadow);font-size:34px;display:flex;align-items:center;justify-content:center}
       .wp-new:active{transform:translateY(3px)}
-      .wp-board{background:#fff}
-      .wp-scene{position:absolute;inset:0}
+      .wp-board{background:#e9dcc0;margin:0;border-radius:0}
+      .wp-scene{position:absolute;inset:0;background-size:cover;background-position:50% 60%}
+      .wp-scene::after{content:"";position:absolute;inset:0;background:rgba(255,250,238,.16)}
       .wp-char{position:absolute;display:flex;align-items:center;justify-content:center;line-height:1;pointer-events:none}
-      .wp-char .e{width:100%;height:100%;filter:drop-shadow(0 6px 4px rgba(0,0,0,.18))}
+      .wp-char::before{content:"";position:absolute;left:8%;right:-4%;bottom:-5%;height:20%;background:radial-gradient(closest-side,rgba(50,30,15,.5),rgba(50,30,15,.26) 60%,rgba(50,30,15,0))}
+      .wp-char img.fr{position:relative;width:100%;height:100%;object-fit:contain}
       .wp-char img.ph{width:100%;height:100%;object-fit:cover;border-radius:20%;border:5px solid #fff;box-shadow:0 8px 16px rgba(0,0,0,.25)}
-      .wp-char.found{animation:wpFound 1.1s cubic-bezier(.3,1.6,.5,1) 2}
-      @keyframes wpFound{0%{transform:scale(1)}25%{transform:translateY(-18%) scale(1.18) rotate(-6deg)}50%{transform:scale(.94,1.06)}75%{transform:translateY(-8%) scale(1.1) rotate(5deg)}100%{transform:scale(1)}}
+      /* 찾으면: 부르르 털고 → 폴짝 두 번 */
+      .wp-char.found{transform-origin:50% 90%;animation:wpShake .42s linear,wpFound .9s .42s ease-out 2}
+      @keyframes wpShake{0%,100%{transform:none}12%,36%,60%,84%{transform:rotate(-8deg) scale(1.04,.97)}24%,48%,72%{transform:rotate(8deg) scale(1.04,.97)}}
+      @keyframes wpFound{0%,100%{transform:none}14%{transform:scale(1.14,.84)}42%{transform:translateY(-22%) scale(.96,1.1) rotate(-5deg)}72%{transform:scale(1.1,.88)}86%{transform:scale(.97,1.04)}}
       .wp-name{position:absolute;left:50%;top:100%;transform:translate(-50%,6px);background:#fff;border-radius:999px;padding:4px 16px;font-size:clamp(22px,3.4vw,34px);white-space:nowrap;box-shadow:var(--shadow);animation:popIn .4s cubic-bezier(.2,1.5,.4,1)}
       .wp-name.up{top:auto;bottom:100%;transform:translate(-50%,-6px)}
       .wp-cover{transition:none}
       .wp-cover.gone{transition:opacity 1.1s ease;opacity:0}
       .wp-fx{pointer-events:none}
       .wp-spot{position:absolute;pointer-events:none;border-radius:50%}
-      .wp-sponge{position:absolute;font-size:clamp(54px,8vw,80px);line-height:1;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3;transform:translate(-30%,-75%) rotate(-12deg)}
+      .wp-sponge{position:absolute;left:0;top:0;width:clamp(72px,10vw,118px);pointer-events:none;opacity:0;transition:opacity .15s;z-index:3;will-change:transform}
+      .wp-sponge img{display:block;width:100%;transform:translate(-36%,-66%) rotate(-14deg)}
+      .wp-sponge.on img{animation:wpSq .16s}
+      @keyframes wpSq{45%{transform:translate(-36%,-62%) rotate(-14deg) scale(1.12,.82)}}
       .wp-sponge.on{opacity:1}
       /* 폰: 글자는 숨기고 그림 단추만 — 그래도 64px 이상 (2026-11-08) */
       @media (max-width:600px){ .wp-add span{display:none} .wp-add{padding:8px 12px;min-width:64px;min-height:64px;justify-content:center} .wp-new{width:64px;height:64px;font-size:32px} }
@@ -13421,178 +13520,100 @@ KP.game({
 
     /* ---------- 기본 친구들 ---------- */
     const FRIENDS = [
-      ["🦖", "공룡"], ["🚂", "기차"], ["🐳", "고래"], ["🦒", "기린"], ["🐘", "코끼리"], ["🚒", "소방차"], ["🦁", "사자"], ["🐧", "펭귄"],
-      ["🚀", "로켓"], ["🐶", "강아지"], ["🦄", "유니콘"], ["🐙", "문어"], ["🚜", "트랙터"], ["🐢", "거북이"], ["🦋", "나비"], ["🐼", "판다"],
-      ["🚓", "경찰차"], ["🐰", "토끼"], ["🦕", "목 긴 공룡"], ["🐬", "돌고래"], ["🚁", "헬리콥터"], ["🐸", "개구리"], ["🍉", "수박"], ["⛄", "눈사람"],
+      ["🦖", "공룡", "t-rex"], ["🚂", "기차", "locomotive"], ["🐳", "고래", "spouting-whale"], ["🦒", "기린", "giraffe"], ["🐘", "코끼리", "elephant"], ["🚒", "소방차", "fire-engine"], ["🦁", "사자", "lion"], ["🐧", "펭귄", "penguin"],
+      ["🚀", "로켓", "rocket"], ["🐶", "강아지", "dog-face"], ["🦄", "유니콘", "assets/egg/baby-unicorn.webp"], ["🐙", "문어", "octopus"], ["🚜", "트랙터", "tractor"], ["🐢", "거북이", "turtle"], ["🦋", "나비", "butterfly"], ["🐼", "판다", "panda"],
+      ["🚓", "경찰차", "police-car"], ["🐰", "토끼", "rabbit-face"], ["🦕", "목 긴 공룡", "assets/egg/baby-sauropod.webp"], ["🐬", "돌고래", "dolphin"], ["🚁", "헬리콥터", "helicopter"], ["🐸", "개구리", "frog"], ["🍉", "수박", "watermelon"], ["⛄", "눈사람", "snowman-without-snow"],
     ];
-    KP.loadE(FRIENDS.map((f) => f[0]).concat(["🐚", "⭐", "❄️", "🐾", "🍂", "🍁"]));
+    // 그림 불러 풀어 두기: 이름만 쓰면 assets/wipe 안의 것
+    const ims = {};
+    const load = (n) => {
+      if (ims[n]) return ims[n].p;
+      const im = new Image();
+      im.src = n.includes("/") ? n : "assets/wipe/" + n + ".webp";
+      const p = (im.decode ? im.decode() : new Promise((ok, no) => ((im.onload = ok), (im.onerror = no)))).then(
+        () => im,
+        () => (delete ims[n], null) // 못 받으면 다음에 다시
+      );
+      ims[n] = { im, p };
+      return p;
+    };
+    const got = (n) => ims[n] && ims[n].im.naturalWidth && ims[n].im;
 
     /* ---------- 덮개 테마 ---------- */
+    // scene: 아래 숨은 장소, fx: 부스러기 색, lo·hi: 문지른 자리 둘레의 덮개 두께(그늘·밝은 단면), deco: 위에 흩뿌릴 것, n: 개수·크기(짧은 변 비율), base: 그림을 못 읽었을 때 색
     const THEMES = [
       {
-        id: "sand", name: "모래", scene: "linear-gradient(#8fd3ff 0 30%,#5bbbe9 30% 44%,#f7e0a8 44%)", fx: ["#fff3c4", "#ffd98a", "#ffffff"],
+        id: "sand", name: "모래", scene: "assets/wipe/beach.webp", fx: ["#f7dda4", "#e2b768", "#fff0c9"], lo: "#b98a48", hi: "#f9e4b0", deco: ["shell", "assets/clay/star.webp", "shell"], n: [5, 0.105], base: "#e6c486",
         say: "모래 속에 누가 숨었을까요? 문질문질 털어 봐요!",
-        draw(g, W, H, r) {
-          g.fillStyle = "#e6c486";
-          g.fillRect(0, 0, W, H);
-          const cs = ["#d4ab66", "#f3dcaa", "#c79a55", "#fff0cc", "#e0b878"];
-          for (let i = 0; i < (W * H) / 26; i++) {
-            g.fillStyle = cs[(r() * cs.length) | 0];
-            const s = 0.7 + r() * 1.8;
-            g.fillRect(r() * W, r() * H, s, s);
-          }
-          for (let i = 0; i < 8; i++) {
-            g.globalAlpha = 0.18;
-            g.strokeStyle = "#a77d3d";
-            g.lineWidth = 3;
-            g.beginPath();
-            const y = r() * H;
-            g.moveTo(0, y);
-            for (let x = 0; x <= W; x += 30) g.lineTo(x, y + Math.sin(x / 60 + i) * 10);
-            g.stroke();
-          }
-          g.globalAlpha = 0.9;
-          for (let i = 0; i < 5; i++) KP.drawE(g, r() < 0.6 ? "🐚" : "⭐", r() * W, r() * H, 34 + r() * 20, r() * 6);
-          g.globalAlpha = 1;
-        },
         snd: () => A.noise({ dur: 0.07, vol: 0.07, bp: 3800 + Math.random() * 800, q: 0.6 }),
       },
       {
-        id: "snow", name: "눈", scene: "linear-gradient(#b9dcff,#eef7ff 62%,#ffffff 62%)", fx: ["#ffffff", "#d6ecff", "#eaf6ff"],
+        id: "snow", name: "눈", scene: "assets/play-clay/seasons/winter.jpg", fx: ["#ffffff", "#dcebfa", "#f4faff"], lo: "#9db8d8", hi: "#ffffff", deco: ["flake"], n: [6, 0.085], base: "#eaf2fb",
         say: "하얀 눈 밑에 누가 있을까요? 쓱쓱 치워 봐요!",
-        draw(g, W, H, r) {
-          const gr = g.createLinearGradient(0, 0, 0, H);
-          gr.addColorStop(0, "#fbfdff");
-          gr.addColorStop(1, "#dce9f8");
-          g.fillStyle = gr;
-          g.fillRect(0, 0, W, H);
-          for (let i = 0; i < 26; i++) {
-            const x = r() * W,
-              y = r() * H,
-              rr = 40 + r() * 120;
-            const rg = g.createRadialGradient(x, y, 0, x, y, rr);
-            rg.addColorStop(0, "rgba(160,190,230,.22)");
-            rg.addColorStop(1, "rgba(160,190,230,0)");
-            g.fillStyle = rg;
-            g.fillRect(x - rr, y - rr, rr * 2, rr * 2);
-          }
-          g.fillStyle = "#fff";
-          for (let i = 0; i < (W * H) / 900; i++) {
-            g.globalAlpha = 0.5 + r() * 0.5;
-            g.beginPath();
-            g.arc(r() * W, r() * H, 0.8 + r() * 2.2, 0, 6.28);
-            g.fill();
-          }
-          g.globalAlpha = 0.75;
-          for (let i = 0; i < 6; i++) KP.drawE(g, "❄️", r() * W, r() * H, 26 + r() * 22, r() * 6);
-          g.globalAlpha = 1;
-        },
         snd: () => {
           A.noise({ dur: 0.08, vol: 0.08, lp: 2200, hp: 350 });
           if (Math.random() < 0.3) A.noise({ dur: 0.03, vol: 0.05, hp: 2500, when: 0.04 });
         },
       },
       {
-        id: "fog", name: "뿌연 유리", scene: "linear-gradient(#a8dbff,#e8f6ff 60%,#9ed98a 60%)", fx: ["#ffffff", "#e6f3ff", "#c9e6ff"],
+        id: "fog", name: "뿌연 유리", scene: "assets/train/bg-l.webp", fx: ["#ffffff", "#dcecf7", "#bcd9ec"], lo: "#93aec2", hi: "#f0f8fd", deco: [], n: [0, 0], base: "#c9dbe8",
         say: "뿌연 유리창이에요. 뽀득뽀득 닦아 봐요!",
-        draw(g, W, H, r) {
-          g.fillStyle = "#c3d1df";
-          g.fillRect(0, 0, W, H);
-          for (let i = 0; i < 40; i++) {
-            const x = r() * W,
-              y = r() * H,
-              rr = 50 + r() * 140;
-            const rg = g.createRadialGradient(x, y, 0, x, y, rr);
-            rg.addColorStop(0, "rgba(255,255,255,.35)");
-            rg.addColorStop(1, "rgba(255,255,255,0)");
-            g.fillStyle = rg;
-            g.fillRect(x - rr, y - rr, rr * 2, rr * 2);
-          }
-          for (let i = 0; i < (W * H) / 2500; i++) {
-            const x = r() * W,
-              y = r() * H,
-              s = 1.5 + r() * 4.5;
-            g.fillStyle = "rgba(120,140,165,.35)";
-            g.beginPath();
-            g.arc(x, y, s, 0, 6.28);
-            g.fill();
-            g.fillStyle = "rgba(255,255,255,.8)";
-            g.beginPath();
-            g.arc(x - s * 0.3, y - s * 0.3, s * 0.35, 0, 6.28);
-            g.fill();
-          }
-        },
         snd: () => A.tone(1000 + Math.random() * 500, { to: 1500 + Math.random() * 600, dur: 0.07, vol: 0.03, type: "sine" }),
       },
       {
-        id: "mud", name: "진흙", scene: "linear-gradient(#a6dcff 0 38%,#9bd67a 38%)", fx: ["#a0703f", "#6b4423", "#c48a52"],
+        id: "mud", name: "진흙", scene: "assets/zoo-bg/bg-B-farm.jpg", fx: ["#a86f42", "#7c4c29", "#c08a58"], lo: "#4e2d15", hi: "#b98153", deco: ["paw"], n: [6, 0.1], base: "#8a5832",
         say: "진흙 속에 누가 숨었을까요? 철벅철벅 닦아 봐요!",
-        draw(g, W, H, r) {
-          g.fillStyle = "#86562f";
-          g.fillRect(0, 0, W, H);
-          for (let i = 0; i < 70; i++) {
-            const x = r() * W,
-              y = r() * H,
-              rr = 20 + r() * 70;
-            g.fillStyle = r() < 0.5 ? "rgba(98,60,30,.55)" : "rgba(170,115,66,.45)";
-            g.beginPath();
-            g.ellipse(x, y, rr, rr * (0.5 + r() * 0.4), r() * 3, 0, 6.28);
-            g.fill();
-          }
-          for (let i = 0; i < 26; i++) {
-            g.fillStyle = "rgba(255,240,220,.25)";
-            g.beginPath();
-            g.ellipse(r() * W, r() * H, 6 + r() * 12, 3 + r() * 5, r() * 3, 0, 6.28);
-            g.fill();
-          }
-          g.globalAlpha = 0.55;
-          for (let i = 0; i < 5; i++) KP.drawE(g, "🐾", r() * W, r() * H, 34 + r() * 16, r() * 6);
-          g.globalAlpha = 1;
-        },
         snd: () => A.noise({ dur: 0.12, vol: 0.09, bp: 240 + Math.random() * 80, bpTo: 520, q: 2.5 }),
       },
       {
-        id: "leaf", name: "낙엽", scene: "linear-gradient(#ffe7a8,#fff6dc 52%,#c3e39a 52%)", fx: ["#ffb347", "#e2553a", "#ffd166"],
+        id: "leaf", name: "낙엽", scene: "assets/play-clay/seasons/autumn.jpg", fx: ["#e8923a", "#d9482e", "#f2c035"], lo: "#5f3115", hi: "#d98a45", deco: ["leaf0", "leaf1", "leaf2", "leaf3"], n: [14, 0.2], base: "#b5622c",
         say: "낙엽 밑에 누가 숨었을까요? 바스락바스락 치워 봐요!",
-        draw(g, W, H, r) {
-          g.fillStyle = "#c97a33";
-          g.fillRect(0, 0, W, H);
-          const sz = Math.max(46, Math.min(W, H) * 0.12);
-          const n = Math.ceil(((W * H) / (sz * sz)) * 2.6);
-          for (let i = 0; i < n; i++) KP.drawE(g, r() < 0.55 ? "🍂" : "🍁", r() * (W + sz) - sz / 2, r() * (H + sz) - sz / 2, sz * (0.8 + r() * 0.5), r() * 6.28);
-        },
         snd: () => A.noise({ dur: 0.09, vol: 0.07, hp: 2800 + Math.random() * 1500 }),
       },
       {
-        id: "foam", name: "거품", scene: "linear-gradient(#bfe6ff,#e9f8ff)", fx: ["#ffffff", "#bfe6ff", "#ffd6f5"],
+        id: "foam", name: "거품", scene: "assets/play-clay/bath/bg.jpg", fx: ["#ffffff", "#dff0ff", "#fbe6f6"], lo: "#a3c3de", hi: "#ffffff", deco: [], n: [0, 0], base: "#eaf5fd",
         say: "보글보글 거품 속에 누가 있을까요? 문질러 봐요!",
-        draw(g, W, H, r) {
-          g.fillStyle = "#eef8ff";
-          g.fillRect(0, 0, W, H);
-          for (let i = 0; i < (W * H) / 1400; i++) {
-            const x = r() * W,
-              y = r() * H,
-              s = 6 + r() * 26;
-            g.fillStyle = "rgba(255,255,255,.95)";
-            g.strokeStyle = "rgba(140,190,235,.55)";
-            g.lineWidth = 1.5;
-            g.beginPath();
-            g.arc(x, y, s, 0, 6.28);
-            g.fill();
-            g.stroke();
-            g.fillStyle = "rgba(255,190,240,.35)";
-            g.beginPath();
-            g.arc(x + s * 0.25, y + s * 0.3, s * 0.35, 0, 6.28);
-            g.fill();
-            g.fillStyle = "#fff";
-            g.beginPath();
-            g.arc(x - s * 0.35, y - s * 0.35, s * 0.18, 0, 6.28);
-            g.fill();
-          }
-        },
         snd: () => A.tone(500 + Math.random() * 400, { to: 1300, dur: 0.08, vol: 0.06 }),
       },
     ];
+    /** 덮개 한 장 그리기 (판마다 한 번): 이어 붙는 점토 질감 → 흩뿌린 소품 → 왼쪽 위 햇빛 */
+    function drawCover(t, g, W, H, r) {
+      const S0 = Math.min(W, H),
+        im = got(t.id);
+      g.fillStyle = t.base;
+      g.fillRect(0, 0, W, H);
+      if (im) {
+        const k = Math.max(0.62, Math.min(1.25, S0 / 480)),
+          z = 640 * k,
+          x0 = -r() * z,
+          y0 = -r() * z;
+        for (let y = y0; y < H; y += z) for (let x = x0; x < W; x += z) g.drawImage(im, x, y, z + 0.6, z + 0.6);
+      }
+      const n = Math.round(t.n[0] * Math.max(1, (W * H) / (S0 * S0 * 1.6)));
+      for (let i = 0; i < n; i++) {
+        const d = got(t.deco[(r() * t.deco.length) | 0]);
+        if (!d) continue;
+        const z = S0 * t.n[1] * (0.8 + r() * 0.5);
+        g.save();
+        g.translate(r() * W, r() * H);
+        // 점토 그림자는 오른쪽 아래로 (눌린 발자국은 없음)
+        if (t.id !== "mud") {
+          g.fillStyle = "rgba(60,35,15,.2)";
+          g.beginPath();
+          g.ellipse(z * 0.06, z * 0.1, z * 0.42, z * 0.4, 0, 0, 7);
+          g.fill();
+        }
+        g.rotate((r() - 0.5) * (t.id === "leaf" ? 6.28 : 1.2));
+        g.drawImage(d, -z / 2, -z / 2, z, (z * d.naturalHeight) / d.naturalWidth);
+        g.restore();
+      }
+      const lg = g.createLinearGradient(0, 0, W, H);
+      lg.addColorStop(0, "rgba(255,246,220,.22)");
+      lg.addColorStop(0.5, "rgba(255,246,220,0)");
+      lg.addColorStop(1, "rgba(50,30,20,.16)");
+      g.fillStyle = lg;
+      g.fillRect(0, 0, W, H);
+    }
 
     /* ---------- 화면 ---------- */
     const top = U.el("div", "wp-top");
@@ -13609,7 +13630,7 @@ KP.game({
     const charEl2 = U.el("div", "wp-char"); // 3단계 두 번째 친구
     const cover = U.el("canvas", "wp-cover");
     const fx = U.el("canvas", "wp-fx");
-    const sponge = U.el("div", "wp-sponge", KP.E("🧽"));
+    const sponge = U.el("div", "wp-sponge", '<img alt="" draggable="false" src="assets/wipe/sponge.webp">');
     const spot = U.el("div", "wp-spot"); // 힌트 손가락이 가리킬 자리(덮개 위, 투명)
     const spot2 = U.el("div", "wp-spot");
     board.append(scene, charEl, charEl2, cover, fx, spot, spot2, sponge);
@@ -13684,7 +13705,7 @@ KP.game({
           del,
           800,
           async () => {
-            await KP.db.del("photos", p.id);
+            if ((await KP.db.del("photos", p.id)) === false) return KP.toast("지우지 못했어요. 다시 해 주세요"); // 실패면 false(성공은 undefined) — 지운 척하면 다음에 다시 나타남
             photos = photos.filter((x) => x.id !== p.id);
             queue = queue.filter((id) => id !== p.id);
             KP.toast("사진을 지웠어요");
@@ -13733,6 +13754,7 @@ KP.game({
       lastTheme = "",
       lastPos = null,
       samples = [],
+      rest = [], // 아직 안 지워진 표본점
       cleared = 0,
       tgs = [], // 숨은 친구들 [{el, spot, name, samples, cleared, done}] — 3단계는 2명
       done = false,
@@ -13765,8 +13787,10 @@ KP.game({
       }
       const pool = FRIENDS.filter((f) => "e" + f[0] !== lastKey);
       const f = U.pick(pool);
-      return { em: f[0], name: f[1] };
+      return { em: f[0], name: f[1], file: f[2] };
     }
+    let roundId = 0;
+    const face = (file) => '<img class="fr" alt="" src="' + (file.includes("/") ? file : "assets/wipe/" + file + ".webp") + '">';
     /** 친구 하나 자리 잡기 (다른 친구와 겹치지 않게) */
     function place(el, sp, S, avoid) {
       const m = 12;
@@ -13805,21 +13829,27 @@ KP.game({
       let two = null;
       if (lv >= 3) {
         const f = U.pick(FRIENDS.filter((q) => q[0] !== cur.em));
-        two = { em: f[0], name: f[1], xy: place(charEl2, spot2, S, [x, y]) };
-        charEl2.innerHTML = KP.E(two.em);
+        two = { em: f[0], name: f[1], file: f[2], xy: place(charEl2, spot2, S, [x, y]) };
+        charEl2.innerHTML = face(two.file);
       } else {
         charEl2.style.display = "none";
         spot2.style.display = "none";
         charEl2.innerHTML = "";
       }
       lastPos = [x, y];
-      charEl.innerHTML = cur.photo ? '<img class="ph" src="' + KP.safeImg(cur.photo.img) + '" alt="">' : KP.E(cur.em);
-      scene.style.background = theme.scene;
+      charEl.innerHTML = cur.photo ? '<img class="ph" src="' + KP.safeImg(cur.photo.img) + '" alt="">' : face(cur.file);
+      scene.style.backgroundImage = "url(" + theme.scene + ")";
       U.$$(".wp-th", strip).forEach((t) => t.classList.toggle("now", !!(cur.photo && t.dataset.id === cur.photo.id)));
       // 덮개
       cover.classList.remove("gone");
-      await KP.loadE((cur.em ? [cur.em] : []).concat(two ? [two.em] : []));
-      if (!ctx._active) return;
+      tgs = [];
+      samples = [];
+      rest = [];
+      cg.fillStyle = theme.base; // 그림을 읽는 동안에도 친구가 먼저 보이지 않게
+      cg.fillRect(0, 0, W, H);
+      const rid = ++roundId;
+      await Promise.all([theme.id, ...theme.deco, theme.scene, cur.file, two && two.file].filter(Boolean).map(load));
+      if (!ctx._active || rid !== roundId) return; // 그림을 기다리는 사이 다른 판이 시작됐으면 그만
       const seed = (Math.random() * 1e9) | 0;
       let a = seed;
       const r = () => {
@@ -13828,26 +13858,29 @@ KP.game({
       };
       cg.globalCompositeOperation = "source-over";
       cg.clearRect(0, 0, W, H);
-      theme.draw(cg, W, H, r);
+      drawCover(theme, cg, W, H, r);
       // 친구 영역 표본점 (그림이면 실제 윤곽, 사진이면 둥근 네모)
-      tgs = [{ el: charEl, spot, name: cur.photo ? "우리 친구" : cur.name, samples: makeSamples(x, y, S, cur.em), cleared: 0, done: false }];
-      if (two) tgs.push({ el: charEl2, spot: spot2, name: two.name, samples: makeSamples(two.xy[0], two.xy[1], S, two.em), cleared: 0, done: false });
+      tgs = [{ el: charEl, spot, name: cur.photo ? "우리 친구" : cur.name, samples: makeSamples(x, y, S, cur.file), cleared: 0, done: false }];
+      if (two) tgs.push({ el: charEl2, spot: spot2, name: two.name, samples: makeSamples(two.xy[0], two.xy[1], S, two.file), cleared: 0, done: false });
       samples = tgs[0].samples.concat(two ? tgs[1].samples : []);
       tgs.forEach((t) => t.samples.forEach((s) => (s.t = t)));
+      rest = samples.slice();
       ctx.say(cur.photo && Math.random() < 0.5 ? "우리 캐릭터가 숨었어요! 어디 있을까요?" : theme.say);
       setHint();
     }
     // 친구 자리를 알려 주는 힌트 → 그 판은 열쇠 별 없음 (3단계는 아직 못 찾은 친구 자리)
-    const setHint = () => ctx.hint(() => (tgs.find((t) => !t.done) || tgs[0]).spot, "여기를 문질문질 해 봐요!", { answer: true });
-    function makeSamples(x, y, S, em) {
+    const setHint = () => ctx.hint(() => (tgs.find((t) => !t.done) || tgs[0] || { spot }).spot, "여기를 문질문질 해 봐요!", { answer: true });
+    function makeSamples(x, y, S, file) {
       const N = 44,
         out = [];
       let mask = null;
-      if (em) {
+      const pic = file && got(file);
+      if (pic) {
         const c = document.createElement("canvas");
         c.width = c.height = N;
         const g = c.getContext("2d");
-        KP.drawE(g, em, N / 2, N / 2, N);
+        const q = N / Math.max(pic.naturalWidth, pic.naturalHeight); // 화면의 object-fit:contain 과 같은 자리
+        g.drawImage(pic, (N - pic.naturalWidth * q) / 2, (N - pic.naturalHeight * q) / 2, pic.naturalWidth * q, pic.naturalHeight * q);
         try {
           mask = g.getImageData(0, 0, N, N).data;
         } catch (e) {
@@ -13867,7 +13900,7 @@ KP.game({
               dy = Math.max(rr - v, 0, v - (1 - rr));
             inside = dx * dx + dy * dy <= rr * rr;
           }
-          if (inside) out.push({ x: x + ((i + 0.5) / N) * S, y: y + ((j + 0.5) / N) * S, c: false });
+          if (inside) out.push({ x: x + ((i + 0.5) / N) * S, y: y + ((j + 0.5) / N) * S });
         }
       return out;
     }
@@ -13883,17 +13916,23 @@ KP.game({
     };
     function rubSeg(x1, y1, x2, y2) {
       cg.save();
-      cg.globalCompositeOperation = "destination-out";
       cg.lineCap = "round";
-      cg.strokeStyle = "#000";
-      cg.globalAlpha = 0.35;
-      cg.lineWidth = R * 2.5;
+      // 덮개 두께: 남은 덮개 위에만(source-atop) 그늘·밝은 단면을 조금 비켜 긋고, 가운데를 지움
+      const e = R * 0.13;
+      cg.globalCompositeOperation = "source-atop";
+      cg.lineWidth = R * 2.06;
+      for (const [c, d] of [[theme.lo, -e], [theme.hi, e]]) {
+        cg.strokeStyle = c;
+        cg.beginPath();
+        cg.moveTo(x1 + d, y1 + d * 1.2);
+        cg.lineTo(x2 + d + 0.01, y2 + d * 1.2);
+        cg.stroke();
+      }
+      cg.globalCompositeOperation = "destination-out";
+      cg.lineWidth = R * 2;
       cg.beginPath();
       cg.moveTo(x1, y1);
       cg.lineTo(x2 + 0.01, y2);
-      cg.stroke();
-      cg.globalAlpha = 1;
-      cg.lineWidth = R * 2;
       cg.stroke();
       cg.restore();
       // 표본점 지우기 판정 (선분과의 거리)
@@ -13901,21 +13940,31 @@ KP.game({
         dy = y2 - y1,
         L2 = dx * dx + dy * dy || 1,
         R2 = R * R;
-      for (const s of samples) {
-        if (s.c) continue;
-        let t = ((s.x - x1) * dx + (s.y - y1) * dy) / L2;
-        t = t < 0 ? 0 : t > 1 ? 1 : t;
-        const ex = x1 + dx * t - s.x,
-          ey = y1 + dy * t - s.y;
-        if (ex * ex + ey * ey <= R2) {
-          s.c = true;
-          cleared++;
-          if (s.t) s.t.cleared++;
+      // 아직 안 지워진 점만 남겨 가며 셈 (문지를수록 가벼워짐)
+      const bx0 = Math.min(x1, x2) - R,
+        bx1 = Math.max(x1, x2) + R,
+        by0 = Math.min(y1, y2) - R,
+        by1 = Math.max(y1, y2) + R;
+      let keep = 0;
+      for (let i = 0; i < rest.length; i++) {
+        const s = rest[i];
+        if (s.x >= bx0 && s.x <= bx1 && s.y >= by0 && s.y <= by1) {
+          let t = ((s.x - x1) * dx + (s.y - y1) * dy) / L2;
+          t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const ex = x1 + dx * t - s.x,
+            ey = y1 + dy * t - s.y;
+          if (ex * ex + ey * ey <= R2) {
+            cleared++;
+            if (s.t) s.t.cleared++;
+            continue;
+          }
         }
+        rest[keep++] = s;
       }
+      rest.length = keep;
       // 반짝이
       for (let i = 0; i < 2; i++)
-        parts.push({ x: x2 + (Math.random() - 0.5) * R * 1.6, y: y2 + (Math.random() - 0.5) * R * 1.6, vx: (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 60, life: 1, s: 3 + Math.random() * 5, c: U.pick(theme.fx), star: Math.random() < 0.4 });
+        parts.push({ x: x2 + (Math.random() - 0.5) * R * 1.6, y: y2 + (Math.random() - 0.5) * R * 1.6, vx: (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 60, life: 1, s: 3 + Math.random() * 5, c: U.pick(theme.fx), im: theme.id === "leaf" && Math.random() < 0.5 ? got(U.pick(theme.deco)) : null, a: Math.random() * 6 });
       const d = Math.hypot(dx, dy);
       sndAcc += d;
       if (sndAcc > 20) {
@@ -13936,8 +13985,8 @@ KP.game({
         }
         return found(t);
       }
-      const rest = tgs.filter((t) => !t.done);
-      const ratio = rest.length ? Math.max(...rest.map((t) => t.cleared / t.samples.length)) : cleared / samples.length;
+      const todo = tgs.filter((t) => !t.done);
+      const ratio = todo.length ? Math.max(...todo.map((t) => t.cleared / t.samples.length)) : cleared / samples.length;
       if (ratio > 0.45 && said < 1) {
         said = 1;
         KP.voice.say(U.pick(["와, 조금 보여요! 누구일까?", "어? 뭔가 보여요!", "누구지? 조금 더!"]));
@@ -14035,8 +14084,7 @@ KP.game({
     cover.addEventListener("pointerup", up);
     cover.addEventListener("pointercancel", up);
     function moveSponge(p) {
-      sponge.style.left = p[0] + "px";
-      sponge.style.top = p[1] + "px";
+      sponge.style.transform = "translate(" + p[0] + "px," + p[1] + "px)";
     }
 
     /* ---------- 반짝이 그리기 ---------- */
@@ -14055,7 +14103,14 @@ KP.game({
         p.y += p.vy * dt;
         fg.globalAlpha = Math.min(1, p.life);
         fg.fillStyle = p.c;
-        if (p.star) {
+        if (p.im) {
+          const z = p.s * 5;
+          fg.save();
+          fg.translate(p.x, p.y);
+          fg.rotate(p.a + p.life * 5);
+          fg.drawImage(p.im, -z / 2, -z / 2, z, z);
+          fg.restore();
+        } else if (p.star) {
           fg.beginPath();
           for (let k = 0; k < 8; k++) {
             const rad = k % 2 ? p.s * 0.4 : p.s * 1.3,
@@ -14065,7 +14120,11 @@ KP.game({
           fg.fill();
         } else {
           fg.beginPath();
-          fg.arc(p.x, p.y, p.s * 0.6, 0, 6.28);
+          fg.arc(p.x, p.y, p.s * 0.8, 0, 6.28);
+          fg.fill();
+          fg.fillStyle = "rgba(60,35,15,.16)"; // 부스러기 아래쪽 그늘
+          fg.beginPath();
+          fg.arc(p.x, p.y, p.s * 0.8, 0.1, 2.4);
           fg.fill();
         }
         next.push(p);
@@ -14074,6 +14133,14 @@ KP.game({
       parts = next.length > 500 ? next.slice(-500) : next;
     };
     ctx.newRound = newRound;
+    // 나머지 덮개·친구 그림은 첫 판이 시작된 뒤 천천히 (판이 바뀔 때 기다리지 않게)
+    ctx.wpWarm = async () => {
+      const list = ["leaf0", "leaf1", "leaf2", "leaf3", "shell", "flake", "paw"].concat(...THEMES.map((t) => [t.id, t.scene]), FRIENDS.map((f) => f[2]));
+      for (const n of list) {
+        if (!ctx._active) return;
+        await load(n);
+      }
+    };
     ctx.isLoaded = () => loaded;
     // 화면 크기 변화: 회전·크게 바뀜이면 새 판, 조금(주소창·내비게이션 바)이면 닦던 덮개를 그대로 옮겨 이어 하기
     function onResize() {
@@ -14099,7 +14166,7 @@ KP.game({
       fit();
       // 새로 생긴 가장자리는 새 덮개로, 원래 자리는 닦은 그대로
       cg.globalCompositeOperation = "source-over";
-      theme.draw(cg, W, H, Math.random);
+      drawCover(theme, cg, W, H, Math.random);
       cg.clearRect(0, 0, oW, oH);
       cg.setTransform(1, 0, 0, 1, 0, 0);
       cg.drawImage(keep, 0, 0);
@@ -14114,6 +14181,7 @@ KP.game({
     const go = () => {
       if (!ctx._active) return;
       ctx.newRound();
+      ctx.after(1500, ctx.wpWarm);
       ctx.loop((dt) => {
         ctx.fxLoop(dt);
       });

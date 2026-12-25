@@ -63,6 +63,10 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
 - **점토 화풍**(2026-12-24 차장 결정: 모든 놀이를 점토 디오라마로): 기준은 `docs/CLAY_STYLE.md`, 함께 쓰는 소품은 `assets/clay`. 소품 색이 이모지와 다른 것이 있어 색깔 문제에는 쓰지 말 것.
   - 1차 묶음 17개(2026-12-25): icecream train candle light mole egg fruit balloon colorpop roulette bubble count add more size memory missing. 놀이 등록에 `art:"clay"` → 그 놀이 안에서만 `KP.E` 등이 점토 그림을 씀(코어 화면은 `KP.Ef`=늘 SVG). 한 문제의 그림은 `KP.clayCls([...])` 로 한 화풍.
     그림은 `assets/<놀이>/`, 탁자 놀이 공용 `js/games/_shared/clay-table.js`, 풍선 물들이기 `js/games/play/_toy.js`, 인형 자세 `node tools/doll-poses.js` → `assets/clay/pose/`. 계획·브리프·검사 기록 `tools/out/newgames4/`(style.md, batch1-brief.md, b1-review-brief.md).
+  - 2·3차 묶음 28개(2026-12-25): feed rps croc candy firework fish rocket race simon colororder dots peekaboo sorter spatial maze wipe sort listen animals connect jigsaw drum inst piano xylo dress grow musicbox. 기록 `tools/out/newgames4/`(batch2-brief.md, b2-*.md, b2-rev-*.md). dress·grow·musicbox·fish·rocket·race 의 일부 소품은 코드로 구운 임시 그림(주문 목록 props-sheets2.json).
+    음악 놀이는 **소리를 먼저 내고 그림은 다음 장면에** — 누를 때마다 층을 만들었다 없애면 소리가 두 배 늦어짐(실로폰 15→30ms). 관객은 `js/games/_shared/clay-crowd.js`(`KP.clayCrowd`).
+  - 축하(celebrate.js, 2026-12-25): 점토 놀이는 장면이 비치는 크림빛 막 + 점토 인형. 단계 올라감+스티커는 "한 단계 올라갔어요!"만 말해 8.5초 → 4.8초("이제 N단계! 최고!"와 스티커 이름 말은 뺌 — 되살리면 약 8초). 말 끝 소식 뒤에도 소리가 나면 더 기다림(최대 1.6초).
+  - 보기 저절로 눌림: `ctx.choices` 는 '그 단추에서 누르기 시작한 손가락'만 받음(`KP._ghostTap`, ui.js). `ctx.tap` 일반 단추는 놀이 쪽에서 `KP._ghostTap` 을 쓸 것. 사파리는 '뗀 지 0.7초 안'으로 판단(실기기 미확인).
   - **이모지만 점토로 바꾸면 허전함** — 배경·바닥·만지는 물건·그림자까지 한 장면으로. 웃긴 장면은 첫 판과 가끔만 길게, 콕 누르면 건너뛰기.
 - `js/games/make/robot.js` — 변신 로봇(2026-11-14, 아이와 만듦). 친구 일곱(하송 h·삐뽀 p·소방이 f·두두 c·쿵쿵이 d·어흥이 l·깡총이 r), 도구 9가지, 시키기(집)·출동 임무.
   그림은 힉스필드(gpt_image_2_6, 투명 배경)로 뽑아 `assets/robot/*.webp`(약 12MB) — `<친구>-robot/-veh/-eat/-brush/-hello/-t-<도구>` 낱장, `<친구>-tf-veh`·`<친구>-dance` 는 3×2 시트(칸을 넘겨 움직임), `bg-*` 배경.
@@ -111,6 +115,8 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
 - 로봇 임무 그림 `assets/robot/x-*.webp` 는 `tools/out/round3/art-bake.js` 로 구움. `tools/out/robot/hf/bake.js` 는 assets/robot 을 비우므로 그 뒤 다시 구울 것.
 - 악기 소리: `tools/make-sounds.js`(CC0 녹음, `assets/sounds/LICENSES.md`). 시험할 때는 출력 폴더를 인자로 줄 것. 이모지 CSS 에서 변수 이름 `--r` 은 겹치니 쓰지 말 것.
 - `css/app.css`, `css/games/*.css`.
+- **홈 = 점토 마을**(2026-12-25 차장 결정, `js/core/village.js`): 집 6채 = 탭 6개(열린 집 낮·잠긴 집 밤, 잠긴 집은 예전 탭과 같은 `gate.ask`), 기차 3칸(또 하자·오늘의 놀이·새 놀이), 집 안 = 나무 선반에서 놀이 고르기. 놀이에서 나오면 그 집 안, 앱을 새로 켤 때만 마을(`KP.goVillage`/`KP.goCat`).
+  그림은 `node tools/home-art.js` 가 기존 그림을 합쳐 `assets/home/` 에 구움(원본이 바뀌면 다시). `assets/home/house-<탭id>.webp` 를 넣고 빌드하면 그 집 그림을 먼저 씀. 시안·측정 기록 `tools/out/newgames4/home-mock/`, 작업 사본 기록 `home-build.md`.
 - 홈 메뉴: 탭 6개(`KP.CATS`, id 는 잠금 설정과 묶여 있어 바꾸지 말 것). `name` 은 화면·음성용, `short` 는 폰(세로·가로)에서 보이는 짧은 이름.
   탭 안 순서는 `catalog.js` 의 `ORDER_HINT`(쉬운 것 → 어려운 것), 탭 소속은 각 놀이 파일의 `cat`. 놀이 아이콘은 서로 겹치지 않게.
 

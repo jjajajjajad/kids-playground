@@ -1,7 +1,9 @@
 /* 숫자 세기 — 하나씩 눌러 세고, 알맞은 숫자 고르기
    1단계: 2~4개 / 2단계: 1~5개 / 3단계: 3~10개(보기 4개) — 앞 판과 같은 개수·같은 그림은 피함
    화면(2026-12-25): 점토 탁자(js/games/_shared/clay-table.js) 위 펠트 깔개. 물건마다 작은 접시 — 세면 노란 접시+숫자.
-   맞히면 센 물건이 하나씩 곰 앞에 쌓여 곰이 파묻혔다가 "뿅!" (첫 판과 3판에 한 번, 누르면 건너뜀 — 나머지는 폴짝만)
+   물건 크기는 개수와 남는 자리에 맞춰 fit() 이 정함(2~4개는 큼직하게, 10개도 안 겹치게). 누르면 물건이 폴짝, 곰이 그쪽으로 기웃
+   맞히면 센 물건이 하나씩 곰 앞에 쌓여 곰이 파묻혔다가 "뿅!" (첫 판과 3판에 한 번, 누르면 건너뜀 — 나머지는 하나가 곰 품에 쏙, 0.6초)
+   틀리면 고른 카드의 점과 물건을 하나씩 짝지어 남는 것이 흔들림(정답 수는 안 보여 줌)
    3단계 판 둘 중 하나는 '흩어진 그림'(줄 맞춤 대신 여기저기) → 어디까지 셌는지 기억하는 게 진짜 과제 */
 "use strict";
 KP.game({
@@ -17,31 +19,50 @@ KP.game({
     KP.css("count", `
       .countItems{margin:calc(var(--hz) + 12px) auto 0;width:calc(100% - 24px)}
       .countItems::before{content:"";position:absolute;inset:0;border:1px solid transparent;border-image:url(assets/play-clay/table/mat.webp) 56 fill/36px stretch;border-radius:26px;box-shadow:5px 8px 12px rgba(60,35,15,.22)}
-      .countItems{max-width:760px}.countItems.many{max-width:900px}
-      .countTile{position:relative;isolation:isolate;background:none;border-radius:30px;padding:2px 12px 22px;font-size:clamp(46px,7.5vw,84px);line-height:1}
+      .countTile{position:relative;isolation:isolate;background:none;border-radius:30px;padding:calc(var(--ts) * .02) calc(var(--ts) * .14) calc(var(--ts) * .26);line-height:1}
+      .countItems .countTile{font-size:var(--ts)}
+      .stage.tbOn.cnBig{--hz:26vh}
+      @media (max-aspect-ratio:1/1){.stage.tbOn.cnBig{--hz:17vh}}
+      @media (max-height:500px){.stage.tbOn.cnBig{--hz:22vh}}
+      .tbOn .cnFr{transform-origin:50% 95%;transition:left .35s,rotate .16s,translate .16s}
+      /* 세기: 납작해졌다가 접시에서 두 번 폴짝 */
+      .cnBo .e{animation:cnBo .52s}
+      @keyframes cnBo{12%{transform:scale(1.24,.72)}36%{transform:translateY(-32%) scale(.92,1.1)}56%{transform:scale(1.14,.86)}74%{transform:translateY(-11%)}90%{transform:scale(1.05,.95)}}
+      .cnNo .e{animation:cnNo .5s}
+      @keyframes cnNo{20%{transform:translateX(-9%) rotate(-14deg)}45%{transform:translateX(9%) rotate(14deg)}70%{transform:translateX(-6%) rotate(-9deg)}}
+      .tbOn .choice.num.cnPr{font-size:clamp(30px,4.6vw,50px);flex-direction:column;justify-content:center;gap:5px}
+      .cnDots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;width:calc(var(--dt) * 5 + 14px);--dt:clamp(9px,1.6vw,19px)}
+      .cnDots i{width:var(--dt);height:var(--dt);border-radius:50%;background:#d9c7a4}
+      .cnDots i.y{background:#f0a91c;transform:scale(1.15)}
+      .cnDots i.n{background:#d8432a;animation:cnDn .5s}
+      @keyframes cnDn{25%{transform:translateY(-60%)}50%{transform:none}75%{transform:translateY(-40%)}}
       .countTile::before{content:"";position:absolute;z-index:-2;left:-3%;right:-9%;bottom:-3%;height:62%;
         background:url(assets/play-clay/table/dish.webp) 0 0/94% auto no-repeat,radial-gradient(closest-side,rgba(40,50,40,.42),rgba(40,50,40,.25) 70%,rgba(40,50,40,0)) 100% 100%/96% 88% no-repeat}
       .countTile[data-n]::before{background-image:url(assets/play-clay/table/dish-on.webp),radial-gradient(closest-side,rgba(40,50,40,.42),rgba(40,50,40,.25) 70%,rgba(40,50,40,0))}
       .countTile.tbSh{--sb:15%}
       .countTile.off::after{opacity:0}
       .countTile .e{display:block}
-      .countBadge{position:absolute;top:-6px;right:-8px;min-width:38px;height:38px;border-radius:50%;background:#d8432a;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:inset 2px 2px 3px rgba(255,255,255,.35),0 3px 0 #9c2c19;animation:popBig .4s}
-      @media (max-width:500px){.countBadge{top:-5px;right:-5px;min-width:28px;height:28px;font-size:19px}}
-      /* 작은 폰(360×640): 6개부터는 조금 줄여 한 줄에 4개 — 숫자표가 깔개 밖으로 나가지 않게 */
-      @media (max-height:700px) and (max-aspect-ratio:1/1){.countItems.many .countTile{font-size:min(42px,11.4vw);padding:2px 9px 18px}.countItems.many .countBadge{top:-7px;right:-7px;min-width:24px;height:24px;font-size:16px}}
+      .countBadge{position:absolute;top:-2%;right:3%;--bs:clamp(26px,calc(var(--ts) * .32),48px);min-width:var(--bs);height:var(--bs);border-radius:50%;background:#d8432a;color:#fff;font-size:calc(var(--bs) * .66);display:flex;align-items:center;justify-content:center;box-shadow:inset 2px 2px 3px rgba(255,255,255,.35),0 3px 0 #9c2c19;animation:popBig .4s}
       /* 흩어진 판(3단계): 칸 안에서 자리를 잡아 겹치지 않게 (scatter) */
       .countItems.scat{position:relative;display:block;width:100%;max-width:none!important;flex:1;min-height:0}
-      .countItems.scat .countTile{position:absolute;font-size:var(--ts);padding:calc(var(--ts) * .02) calc(var(--ts) * .14) calc(var(--ts) * .26)}
-      /* 폰 가로(낮은 화면): 타일을 높이 기준으로 줄여 8~10개도 한 줄에 — 위로 잘리거나 보기와 겹치지 않게 */
-      @media (max-height:500px) and (min-aspect-ratio:1/1){.qStage .countTile{font-size:clamp(36px,12vh,70px);padding:1px 9px 17px;border-radius:20px}.countItems,.countItems.many{max-width:none}.countItems{padding:10px 6px 6px;gap:8px;margin-top:calc(var(--hz) + 6px)}.countBadge{top:-8px;right:-8px;min-width:32px;height:32px;font-size:20px}}
+      .countItems.scat .countTile{position:absolute}
+      @media (max-height:500px) and (min-aspect-ratio:1/1){.countItems{margin-top:calc(var(--hz) + 6px)}
+        .stage.tbOn .countItems~.qAns .choice{min-width:92px;min-height:88px;font-size:52px}.countItems~.qAns{padding-bottom:10px}}
     `);
     ctx.tb = KP.clayTable(ctx, { skin: "count", who: "bear" });
+    ctx.tb.el.classList.add("cnFr");
     ctx.items = U.el("div", "qStage countItems");
     ctx.ans = U.el("div", "qAns");
     ctx.body.append(ctx.items, ctx.ans);
+    // 앞 판부터 누르고 있던 손가락을 떼는 순간 새로 나온 보기가 눌리지 않게: 보기가 나타난 뒤 새로 누른 것만 받음
+    ctx.stage.addEventListener("pointerdown", () => (ctx.downAt = performance.now()), true);
+    ctx.stage.addEventListener("click", (e) => e.isTrusted && ctx.downAt < ctx.madeAt && (e.stopPropagation(), e.preventDefault()), true);
     // 흩어진 판에서 화면을 돌리면 자리를 다시 잡음 (예전 자리 그대로면 화면 밖으로 나감)
     const self = this;
-    addEventListener("resize", () => ctx._active && ctx.scatTiles && ctx.items.classList.contains("scat") && requestAnimationFrame(() => self.scatter(ctx, ctx.scatTiles)));
+    const again = () => ctx._active && ctx.tiles && (ctx.scatTiles ? self.scatter(ctx, ctx.scatTiles) : self.fit(ctx));
+    addEventListener("resize", () => requestAnimationFrame(again));
+    // 말풍선이 두 줄이 되면 놀이판 높이만 바뀜 → 줄 맞춘 판은 크기를 다시 맞춤 (흩어진 판은 자리가 뛰지 않게 그대로)
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(() => ctx._active && ctx.tiles && !ctx.items.classList.contains("scat") && self.fit(ctx))).observe(ctx.stage);
     ctx.THINGS = [
       ["🍎", "사과"], ["🍌", "바나나"], ["🐟", "물고기"], ["🚗", "자동차"], ["🌼", "꽃"], ["🍪", "쿠키"],
       ["🐥", "병아리"], ["⚽", "공"], ["🦆", "오리"], ["🍓", "딸기"], ["🦋", "나비"], ["⭐", "별"],
@@ -72,7 +93,9 @@ KP.game({
     ctx.items.innerHTML = "";
     ctx.tb.pose("wait");
     const cls = KP.clayCls([em]); // 점토 그림이 없으면 이 문제는 모두 SVG
-    ctx.items.classList.toggle("many", answer > 5);
+    ctx.unpair = null;
+    ctx.stage.classList.toggle("cnBig", lv < 3); // 물건이 적은 단계는 곰도 크게
+    this.lean(ctx);
     ctx.items.classList.toggle("scat", scat);
     const tiles = [];
     for (let i = 0; i < answer; i++) {
@@ -80,22 +103,36 @@ KP.game({
       t.style.setProperty("--i", i);
       t.addEventListener("pointerdown", (e) => {
         e.preventDefault();
-        if (t.dataset.n || busy) return;
+        if (busy) return;
+        if (ctx.unpair) ctx.unpair();
+        this.lean(ctx, t);
+        if (t.dataset.n) return U.replay(t, "cnBo"); // 이미 센 것은 폴짝만
         counted++;
         t.dataset.n = counted;
         t.appendChild(U.el("span", "countBadge", counted));
-        U.replay(t, "tbSq");
+        U.replay(t, "cnBo");
         A.note(A.SCALE[Math.min(counted - 1, A.SCALE.length - 1)], { inst: "marimba", dur: 0.4, vol: 0.3 });
         KP.voice.say(U.NAT[counted] || String(counted));
-        if (counted === answer) ctx.after(700, () => busy || KP.voice.say("모두 몇 개예요?"));
+        if (counted === answer) {
+          // 다 셌어요: 물건들이 차례로 출렁, 곰이 활짝
+          ctx.after(380, () => {
+            if (busy) return;
+            ctx.tb.pose("wow");
+            ctx.tb.hop();
+            tiles.forEach((x, k) => ctx.after(k * 35, () => busy || U.replay(x, "cnBo")));
+          });
+          ctx.after(1150, () => busy || (ctx.tb.pose("wait"), this.lean(ctx)));
+          ctx.after(700, () => busy || KP.voice.say("모두 몇 개예요?"));
+        }
         hint();
       });
       tiles.push(t);
       ctx.items.appendChild(t);
     }
 
+    ctx.tiles = tiles;
     ctx.scatTiles = scat ? tiles : null;
-    if (scat) this.scatter(ctx, tiles);
+    let bad = 0;
     // 보기
     // 정답 근처 수 중에서 보기 고르기 (정답 10처럼 근처 수가 모자라면 아래로 넓혀 채움 — 무한 반복 방지)
     const opts = new Set([answer]);
@@ -112,6 +149,8 @@ KP.game({
         KP.audio.unlock();
         if (n === answer) {
           busy = true;
+          if (ctx.unpair) ctx.unpair();
+          this.lean(ctx);
           b.classList.add("right");
           // 하나씩 다 세기 전에 숫자를 찍어 맞힌 판은 열쇠 별 제외 (1단계는 보기 3개라 찍어도 1/3) — 축하·단계는 그대로
           if (counted < answer) ctx._softMiss = (ctx._softMiss || 0) + 2;
@@ -124,21 +163,115 @@ KP.game({
           if (ok) this.next(ctx);
         } else {
           ctx.miss(b, counted < answer ? "하나씩 눌러서 같이 세어 볼까?" : "다시 세어 볼까요?");
+          this.pair(ctx, tiles, b, n, bad++ > 0);
         }
       });
       ctx.ans.appendChild(b);
       return b;
     });
 
+    ctx.madeAt = performance.now();
+    // 보기까지 놓인 뒤에 남는 자리를 재서 물건 크기를 정함
+    if (scat) this.scatter(ctx, tiles);
+    else this.fit(ctx);
+
     const hint = () =>
       ctx.hint(() => tiles.find((t) => !t.dataset.n) || btns.find((b) => +b.dataset.v === answer), counted < answer ? "하나씩 눌러서 세어 봐요!" : "몇 개였지? 숫자를 눌러요!");
     hint();
   },
-  /** 맞힌 뒤(보통 판): 물건이 차례로 폴짝, 곰이 만세 — 0.6초 */
+  /** 물건 크기와 줄 수: 깔개 자리에 들어가는 가장 큰 크기 (타일 = 물건의 1.28배, 틈 .12배) */
+  fit(ctx) {
+    const U = KP.u,
+      box = ctx.items,
+      n = ctx.tiles.length,
+      W = ctx.stage.clientWidth - 24,
+      H = box.clientHeight;
+    if (W < 1 || H < 1) return;
+    const cap = Math.min(170, innerHeight * 0.24, innerWidth * 0.34);
+    const all = [];
+    for (let c = 1; c <= n; c++) {
+      const rw = Math.ceil(n / c);
+      const ts = Math.min(cap, (W - 34) / (c * 1.4 - 0.12), (H - 26) / (rw * 1.4 - 0.12));
+      all.push({ ts, c });
+    }
+    // 가장 큰 배치와 비슷한 것(72% 이상) 중에서: 마지막 줄에 하나만 남지 않고, 한 줄이 6개를 넘지 않는 쪽 → 그다음 큰 쪽
+    const top = Math.max(...all.map((x) => x.ts)),
+      odd = (x) => (n > x.c && n % x.c === 1 ? 1 : 0) + (x.c > 6 ? 1 : 0);
+    const best = all.filter((x) => x.ts >= top * 0.72).sort((x, y) => odd(x) - odd(y) || y.ts - x.ts || y.c - x.c)[0];
+    const ts = Math.floor(best.ts),
+      gap = Math.floor(ts * 0.12),
+      tw = ts * 1.28,
+      in1 = best.c * tw + (best.c - 1) * gap + 3; // 한 줄에 딱 c 개만 들어가는 폭
+    const px = Math.max(14, (Math.min(W, Math.max(in1 + 60, W * (innerWidth < innerHeight ? 0.8 : 0.55))) - in1) / 2);
+    box.style.setProperty("--ts", ts + "px");
+    box.style.gap = gap + "px";
+    box.style.padding = "8px " + px + "px 10px";
+    box.style.maxWidth = Math.ceil(in1 + px * 2) + "px";
+  },
+  /** 곰이 그 물건 쪽으로 기웃 (el 이 없으면 바로) */
+  lean(ctx, el) {
+    const f = ctx.tb.el;
+    if (!el) return void (f.style.rotate = f.style.translate = "");
+    const a = f.getBoundingClientRect(),
+      b = el.getBoundingClientRect();
+    const k = KP.u.clamp((b.left + b.width / 2 - a.left - a.width / 2) / (innerWidth * 0.35), -1, 1);
+    f.style.rotate = (k * 10).toFixed(1) + "deg";
+    f.style.translate = (k * 8).toFixed(1) + "% 4%";
+  },
+  /** 왜 아닌지(1초쯤): 고른 카드의 점 v 개와 물건을 하나씩 짝짓기 → 짝이 없는 쪽이 흔들흔들. 정답 수는 말하지 않음 */
+  pair(ctx, things, b, v, quick) {
+    const U = KP.u,
+      A = KP.audio;
+    ctx.unpair && ctx.unpair();
+    const ts = [],
+      n = things.length,
+      m = Math.min(n, v),
+      step = Math.min(quick ? 90 : 150, (quick ? 450 : 750) / Math.max(n, v));
+    const dots = U.el("div", "cnDots", "<i></i>".repeat(v));
+    b.classList.add("cnPr");
+    b.appendChild(dots);
+    ctx.tb.pose("wait");
+    ctx.tb.el.style.rotate = "-10deg"; // 갸웃
+    for (let i = 0; i < m; i++)
+      ts.push(
+        ctx.after(120 + i * step, () => {
+          U.replay(things[i], "cnBo");
+          dots.children[i].className = "y";
+          A.note(A.SCALE[Math.min(i, 11)], { inst: "marimba", dur: 0.2, vol: 0.16 });
+        })
+      );
+    ts.push(
+      ctx.after(120 + m * step + 60, () => {
+        things.slice(m).forEach((x) => U.replay(x, "cnNo"));
+        [...dots.children].slice(m).forEach((x) => (x.className = "n"));
+        A.note("E3", { inst: "marimba", dur: 0.25, vol: 0.22 });
+        ctx.tb.el.style.rotate = "10deg";
+      })
+    );
+    ctx.unpair = () => {
+      ctx.unpair = null;
+      ts.forEach(ctx.cancel);
+      dots.remove();
+      b.classList.remove("cnPr");
+      things.forEach((x) => x.classList.remove("cnBo", "cnNo"));
+      ctx.tb.el.style.rotate = "";
+    };
+    ts.push(ctx.after(120 + m * step + 800, () => ctx.unpair && ctx.unpair()));
+  },
+  /** 맞힌 뒤(보통 판): 물건 하나가 곰 품에 쏙, 나머지는 폴짝, 곰이 만세 — 0.6초 */
   cheer(ctx, tiles) {
-    ctx.tb.pose("wow");
-    ctx.tb.hop();
-    tiles.forEach((t, k) => ctx.after(k * 45, () => KP.u.replay(t, "tbSq")));
+    const T = ctx.tb,
+      last = tiles[tiles.length - 1],
+      im = last.querySelector(".e"),
+      f = T.at(0.5, 0.7);
+    tiles.slice(0, -1).forEach((t, k) => ctx.after(k * 30, () => KP.u.replay(t, "cnBo")));
+    last.classList.remove("cnBo");
+    last.classList.add("off");
+    T.fly(im, f, { ms: 330, scale: Math.min(1, (f.h * 0.46) / Math.max(1, im.offsetWidth)), arc: 50, rot: 12 });
+    ctx.after(320, () => {
+      T.pose("wow");
+      KP.audio.sfx("pop");
+    });
     return ctx.wait(600);
   },
   /** 맞힌 뒤: 센 물건이 하나씩 곰 앞에 쌓임(하나마다 음 하나) → 곰이 파묻혔다가 만세, 물건은 사방으로 */
@@ -185,6 +318,7 @@ KP.game({
   scatter(ctx, tiles) {
     const U = KP.u;
     const box = ctx.items;
+    box.style.maxWidth = box.style.padding = box.style.gap = "";
     const M = 10; // 깔개 가장자리(접시·숫자표가 밖으로 나가지 않게)
     const W = box.clientWidth - M * 2,
       H = box.clientHeight - M;
@@ -198,12 +332,13 @@ KP.game({
     const cw = W / cols,
       ch = H / rows;
     // 그림 크기: 칸보다 작게(배지 자리까지), 너무 작지 않게
-    const ts = Math.round(Math.min(Math.min(cw, ch) * 0.52, 84));
+    const ts = Math.round(Math.min(Math.min(cw, ch) * 0.58, 120));
     // 작은 화면(360×640 등)에서 타일이 64px 보다 작아지면 흩어진 판 대신 보통 줄 배치
     if (ts * 1.28 < 64) {
       box.classList.remove("scat");
       tiles.forEach((t) => (t.style.left = t.style.top = "")); // 화면을 돌려 작아졌을 때 옛 자리가 남지 않게
-      return;
+      ctx.scatTiles = null;
+      return this.fit(ctx);
     }
     box.style.setProperty("--ts", ts + "px");
     const tw = ts * 1.28; // 타일 한 변(여백 포함)

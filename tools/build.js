@@ -36,7 +36,7 @@ const OVERRIDE = {
 };
 // 자연 음성 저장소 이름 — sw.js(옛 저장소 정리)와 voice.js(KP.VOICE_CACHE)가 함께 씀. 바꾸면 옛 저장소는 지워짐
 const VOICE_CACHE = "kp-voice-1";
-const CORE = ["kp", "GEN:emoji-map", "GEN:version", "art", "store", "settings", "audio", "voice", "GEN:clips", "ui", "drag", "paint", "notebook", "celebrate", "home", "earn", "perfmon", "stats", "pages", "catalog"];
+const CORE = ["kp", "GEN:emoji-map", "GEN:version", "art", "store", "settings", "audio", "voice", "GEN:clips", "ui", "drag", "paint", "notebook", "celebrate", "home", "village", "earn", "perfmon", "stats", "pages", "catalog"];
 
 const srcFiles = [...walk(P("js"), [".js"]).filter((f) => !f.includes(path.join("js", "gen"))), ...walk(P("css"), [".css"])];
 // 문법 검사: 깨진 파일이 하나라도 있으면 아무것도 바꾸지 않고 멈춤 (예전엔 그대로 묶여서 그 묶음의 놀이가 통째로 안 열렸음)
@@ -252,7 +252,9 @@ const STATS_URL = (envStats || STATS_URL_DEFAULT).replace(/^["']|["']$/g, "");
 // 놀이 화면 안 작은 단추 그림(assets/ui/*.svg, Gemini 시안 '미니 스티커 팝', 2026-11-28) — KP.ui 가 있으면 그림, 없으면 이모지
 const UI_ICONS = fs.existsSync(P("assets", "ui")) ? fs.readdirSync(P("assets", "ui")).filter((f) => f.endsWith(".svg")).map((f) => f.slice(0, -4)).sort() : [];
 const ICON_ART = fs.existsSync(P("assets", "icons")) ? fs.readdirSync(P("assets", "icons")).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)).sort() : [];
-fs.writeFileSync(P("js", "gen", "version.js"), "/* 자동 생성 */\nKP.VERSION=" + JSON.stringify(VERSION + " (" + stamp + " KST)") + ";\nKP.STATS_URL=" + JSON.stringify(STATS_URL) + ";\nKP.ICON_ART=" + JSON.stringify(ICON_ART) + ";\nKP.UI_ICONS=" + JSON.stringify(UI_ICONS) + ";\n");
+// 홈(점토 마을) 그림(assets/home/*.webp, tools/home-art.js 로 구움) 목록 — 있는 것만 쓰고, 없으면 예전 그림으로 (village.js)
+const HOME_ART = fs.existsSync(P("assets", "home")) ? fs.readdirSync(P("assets", "home")).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)).sort() : [];
+fs.writeFileSync(P("js", "gen", "version.js"), "/* 자동 생성 */\nKP.VERSION=" + JSON.stringify(VERSION + " (" + stamp + " KST)") + ";\nKP.STATS_URL=" + JSON.stringify(STATS_URL) + ";\nKP.HOME_ART=" + JSON.stringify(HOME_ART) + ";\nKP.ICON_ART=" + JSON.stringify(ICON_ART) + ";\nKP.UI_ICONS=" + JSON.stringify(UI_ICONS) + ";\n");
 
 // 파일마다 내용 지문(8자리) — 내용이 바뀐 파일만 주소(?v=)가 바뀌어, 업데이트 때 바뀐 파일만 새로 받음
 const FH = {};

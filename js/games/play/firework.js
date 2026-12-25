@@ -2,7 +2,9 @@
    - 아래 버튼으로 불꽃 모양 고르기: 랜덤/하트/별/웃는얼굴/꽃/무지개고리/버드나무/그림불꽃
    - 손가락으로 쓸면 반짝이 꼬리
    - 위쪽 별 8칸: 한 번 쏠 때마다 하나씩 켜짐 → 다 켜지면 피날레(7발 + 동요) + 커다란 그림 불꽃("짠! 토끼!") → 하늘 배경이 다음 곳으로
-     (도시 → 바다 → 눈 마을 → 놀이동산). 그림·배경 차례는 저장(firework:n)해 열 때마다 새로운 것부터
+     (점토 마을 → 연못 → 눈 언덕 → 깃발 놀이 마당). 그림·배경 차례는 저장(firework:n)해 열 때마다 새로운 것부터
+   - 불꽃이 터지면 마을이 환해지고(풍경 띠를 한 번 더 '빛 더하기'로 그림) 구경하는 인형 친구들이 만세
+   풍경 그림 assets/firework/{town,pond,snow,park}.webp — 위쪽이 하늘색으로 스르르 사라지는 띠. 굽기 tools/out/newgames4/b2-crocandy/bake.py
    - 가만히 있으면 저절로 불꽃이 올라감 */
 "use strict";
 KP.game({
@@ -17,8 +19,9 @@ KP.game({
     KP.css("firework", `
       .fwBoard{background:#0b1030}
       .fwTools{position:absolute;left:0;right:0;bottom:10px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 10px;z-index:2;pointer-events:none}
-      .fwBtn{pointer-events:auto;font-size:clamp(26px,4.2vw,40px);width:clamp(64px,9vw,72px);height:clamp(64px,9vw,72px);border-radius:50%;background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
-      .fwBtn.sel{background:rgba(255,255,255,.9);border-color:#ffd54a;transform:scale(1.12)}
+      .fwBtn{pointer-events:auto;font-size:clamp(26px,4.2vw,40px);width:clamp(64px,9vw,72px);height:clamp(64px,9vw,72px);border-radius:50%;background:radial-gradient(circle at 36% 28%,#6a70b8,#474c8e 58%,#363a74);border:3px solid #6f75bd;box-shadow:0 5px 0 #23264f,0 9px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transition:transform .1s}
+      .fwBtn:active{transform:translateY(4px) scale(.93)}
+      .fwBtn.sel{background:radial-gradient(circle at 36% 28%,#fffdf6,#fbeecb 60%,#ecd5a0);border-color:#ffd54a;box-shadow:0 5px 0 #b98a2a,0 9px 10px rgba(0,0,0,.35);transform:scale(1.1)}
       /* 폰 세로: 두 줄로 하늘 아래를 가리지 않게 — 왼쪽·오른쪽 가장자리에 4개씩 세로로 */
       @media (max-width:600px) and (orientation:portrait){
         .fwTools{left:8px;right:8px;bottom:8px;padding:0;display:grid;grid-template-columns:64px 1fr 64px;grid-template-rows:repeat(4,64px);gap:8px}
@@ -32,11 +35,25 @@ KP.game({
       }
       .fwHint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:clamp(24px,4vw,40px);pointer-events:none;text-shadow:0 2px 8px #000;transition:opacity .6s}
       .fwBoard.dragHint .fwHint{opacity:0}
-      .fwStars{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:clamp(4px,.8vw,10px);padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);pointer-events:none;z-index:2}
+      .fwStars{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:clamp(4px,.8vw,10px);padding:6px 12px;border-radius:999px;background:rgba(60,66,130,.62);border:3px solid rgba(120,128,200,.45);pointer-events:none;z-index:2}
       .fwStars i{display:block;width:clamp(24px,3.4vw,38px);height:clamp(24px,3.4vw,38px);font-size:clamp(24px,3.4vw,38px);line-height:1}
-      .fwStars i>*{width:100%;height:100%;display:block;filter:grayscale(1) brightness(.75);opacity:.35;transition:opacity .2s}
+      .fwStars i>*{width:100%;height:100%;display:block;filter:grayscale(1) brightness(.8);opacity:.4;transition:opacity .2s}
       .fwStars i.on>*{filter:none;opacity:1}
       .fwStars i.on{animation:popBig .4s cubic-bezier(.2,1.6,.4,1)}
+      /* 구경하는 친구들: 평소엔 밤빛으로 어둑하게, 불꽃이 터지면 밝은 그림(.b)이 겹쳐졌다 사라짐 */
+      .fwPal{position:absolute;bottom:var(--b,2%);left:var(--x);width:var(--w);height:var(--w);margin-left:calc(var(--w) / -2);z-index:1;pointer-events:none;transition:opacity .35s}
+      .fwPal::before{content:"";position:absolute;left:18%;width:72%;bottom:3%;height:11%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,12,.55),rgba(0,0,12,0))}
+      .fwPal div{position:absolute;inset:0;transform-origin:50% 92%;animation:fwBr 3.2s ease-in-out infinite}
+      .fwPal img{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.64) saturate(.85)}
+      .fwPal .h,.fwPal .b{opacity:0}
+      .fwPal .b{filter:none}
+      .fwPal.wow .s{opacity:0}.fwPal.wow .h{opacity:1}
+      .fwPal.wow .b{animation:fwLit .9s ease-out}
+      .fwPal.wow div{animation:fwHop .45s cubic-bezier(.3,.6,.4,1) 2}
+      @keyframes fwBr{50%{transform:scale(1.01,.98)}}
+      @keyframes fwLit{0%{opacity:.95}100%{opacity:0}}
+      @keyframes fwHop{0%,100%{transform:scale(1.05,.94)}45%{transform:translateY(-13%) scale(.97,1.04)}}
+      .fwBoard.turn .fwPal{opacity:0}
       .fwBoard canvas{transition:opacity .35s}
       .fwBoard.turn canvas{opacity:0}
       .fwStars.full{animation:fw-full .5s ease-in-out 4}
@@ -51,9 +68,31 @@ KP.game({
     const cv = U.el("canvas");
     const hint = U.el("div", "fwHint", KP.E("👆") + " 하늘을 콕! 눌러 보세요");
     const tools = U.el("div", "fwTools");
-    const starBox = U.el("div", "fwStars", ("<i>" + KP.E("⭐") + "</i>").repeat(8));
+    const starBox = U.el("div", "fwStars", ('<i><img src="assets/clay/star.webp" alt=""></i>').repeat(8));
     const nameEl = U.el("div", "fwName");
-    board.append(cv, hint, tools, starBox, nameEl);
+    // 친구 넷(폰은 둘) — 단추가 없는 자리에 섬
+    const pals = [0, 1, 2, 3].map(() => U.el("div", "fwPal"));
+    const PALS = [["bear", "rabbit", "dog", "elephant"], ["cat", "pig", "lion", "dino"]];
+    const setPals = () =>
+      pals.forEach((e, i) => {
+        const f = PALS[n % 2][i];
+        if (e.dataset.f === f) return;
+        e.dataset.f = f;
+        const im = (p, c) => '<img class="' + c + '" src="assets/clay/pose/' + f + "-" + p + '.webp" alt="" draggable="false">';
+        e.innerHTML = "<div>" + im("stand", "s") + im("happy", "h") + im("happy", "b") + "</div>";
+        U.$$("img", e).forEach((i) => i.decode && i.decode().catch(() => {}));
+      });
+    // 다음 배경의 친구들 그림도 미리 받아 둠
+    const warmPals = () => PALS[(n + 1) % 2].forEach((f) => ["stand", "happy"].forEach((p) => (new Image().src = "assets/clay/pose/" + f + "-" + p + ".webp")));
+    const cheer = () =>
+      pals.forEach((e, i) => {
+        if (e.classList.contains("wow")) return;
+        ctx.after(120 + i * 70, () => {
+          e.classList.add("wow");
+          ctx.after(900, () => e.classList.remove("wow"));
+        });
+      });
+    board.append(cv, hint, tools, starBox, nameEl, ...pals);
     ctx.body.appendChild(board);
     const cx = cv.getContext("2d");
     ctx.cv = cv;
@@ -110,6 +149,10 @@ KP.game({
       starBox.classList.remove("full");
       board.classList.remove("turn");
       nameEl.classList.remove("show");
+      lit = 0;
+      pals.forEach((e) => e.classList.remove("wow"));
+      setPals();
+      warmPals();
     };
     function fit() {
       const r = board.getBoundingClientRect();
@@ -131,172 +174,64 @@ KP.game({
       }));
       paintSky(d);
     }
-    /* 배경 4가지: 하늘색(rgb) + 아래쪽 그림자 풍경 */
+    /* 배경 4가지: 하늘색(rgb) + 아래쪽 점토 풍경 띠 */
     const SCENES = [
-      { bg: [11, 16, 48], draw: city },
-      { bg: [8, 30, 62], draw: sea },
-      { bg: [28, 22, 66], draw: snow },
-      { bg: [44, 14, 54], draw: park },
+      { bg: [11, 17, 65], art: "town" },
+      { bg: [10, 30, 66], art: "pond", cut: 0.66 },
+      { bg: [28, 22, 66], art: "snow" },
+      { bg: [44, 14, 54], art: "park" },
     ];
-    let bg = SCENES[0].bg;
+    const pic = (S) => {
+      if (!S.im) {
+        S.im = new Image();
+        S.im.src = "assets/firework/" + S.art + ".webp";
+        S.ok = S.im.decode().then(() => true, () => false);
+      }
+      return S;
+    };
+    let bg = SCENES[0].bg,
+      lit = 0; // 불꽃 빛을 받아 풍경이 환해진 정도 (0~1)
     function paintSky(d) {
-      const S = SCENES[n % SCENES.length];
+      const S = pic(SCENES[n % SCENES.length]);
+      pic(SCENES[(n + 1) % SCENES.length]); // 다음 배경 미리
       bg = S.bg;
       cv.style.background = "rgb(" + bg + ")";
       cx.globalCompositeOperation = "source-over";
       cx.globalAlpha = 1;
       cx.fillStyle = "rgb(" + bg + ")";
       cx.fillRect(0, 0, W, H);
-      // 풍경은 한 번만 그려 두고 매 장면 한 번에 찍음 (예전엔 매 장면 네모 100개 가까이 다시 그림)
-      // 태블릿은 아래 단추에 풍경이 가려지지 않게 크게 (k 배)
-      const k = W >= 700 && H > 480 ? 1.9 : W < 600 ? 1.25 : 1.35;
-      const SH = 100 * k;
-      sky.width = cv.width;
-      sky.height = Math.round(SH * d);
-      const g = sky.getContext("2d");
-      g.setTransform(d, 0, 0, d, 0, 0);
-      g.scale(k, k);
-      g.translate(0, 100 - H);
-      S.draw(g, W / k);
-      skyH = SH;
-    }
-    function city(g, W) {
-      g.fillStyle = "#141a44";
-      const bw = W / 14;
-      for (let i = 0; i < 15; i++) {
-        const bh = 30 + ((i * 53) % 70);
-        g.fillRect(i * bw, H - bh, bw - 4, bh);
-      }
-      g.fillStyle = "rgba(255,220,120,.5)";
-      for (let i = 0; i < 15; i++) {
-        const bh = 30 + ((i * 53) % 70);
-        for (let kk = 12; kk < bh - 8; kk += 16) if ((i * 7 + kk) % 3) g.fillRect(i * bw + 8, H - bh + kk, 5, 6);
-      }
-    }
-    function sea(g, W) {
-      // 물결 + 달빛 + 돛단배 + 등대
-      g.fillStyle = "#0f3f73";
-      g.fillRect(0, H - 46, W, 46);
-      g.strokeStyle = "rgba(170,220,255,.35)";
-      g.lineWidth = 2;
-      for (let y = 0; y < 3; y++)
-        for (let x = (y % 2) * 30; x < W; x += 74) {
-          g.beginPath();
-          g.arc(x + 14, H - 32 + y * 13, 14, Math.PI * 0.2, Math.PI * 0.8);
-          g.stroke();
-        }
-      const boat = (x, k) => {
-        g.fillStyle = "#1d2b5c";
-        g.beginPath();
-        g.moveTo(x - 30 * k, H - 50);
-        g.lineTo(x + 30 * k, H - 50);
-        g.lineTo(x + 18 * k, H - 50 + 15 * k);
-        g.lineTo(x - 18 * k, H - 50 + 15 * k);
-        g.fill();
-        g.fillStyle = "#9db4e6";
-        g.beginPath();
-        g.moveTo(x - 2, H - 52 - 42 * k);
-        g.lineTo(x - 2, H - 53);
-        g.lineTo(x - 24 * k, H - 53);
-        g.fill();
-        g.fillStyle = "#e58a9a";
-        g.beginPath();
-        g.moveTo(x + 2, H - 52 - 34 * k);
-        g.lineTo(x + 2, H - 53);
-        g.lineTo(x + 20 * k, H - 53);
-        g.fill();
+      // 풍경은 한 번만 그려 두고 매 장면 한 번에 찍음. 그림이 아직이면 하늘만 먼저
+      skyH = 0;
+      const paint = () => {
+        const iw = S.im.naturalWidth,
+          ih = S.im.naturalHeight,
+          use = ih * (S.cut || 1); // 연못은 물가 풀밭까지만 (친구들이 물 위에 서지 않게)
+        if (!iw || !W) return;
+        // 가로는 화면을 채우고, 세로 화면은 높이 36%에 맞춰 가운데만. 화면 절반보다 높으면 아래 땅을 자름
+        const k = Math.max(W / iw, H > W ? (H * 0.36) / use : 0),
+          SH = Math.round(Math.min(use * k, H * 0.52));
+        sky.width = Math.round(W * d);
+        sky.height = Math.round(SH * d);
+        const g = sky.getContext("2d");
+        g.setTransform(d, 0, 0, d, 0, 0);
+        g.imageSmoothingQuality = "high";
+        g.drawImage(S.im, (W - iw * k) / 2, 0, iw * k, ih * k);
+        skyH = SH;
       };
-      boat(W * 0.2, 1);
-      boat(W * 0.66, 0.75);
-      g.fillStyle = "#c9d3ee";
-      g.beginPath();
-      g.moveTo(W * 0.9 - 12, H - 40);
-      g.lineTo(W * 0.9 - 7, H - 86);
-      g.lineTo(W * 0.9 + 7, H - 86);
-      g.lineTo(W * 0.9 + 12, H - 40);
-      g.fill();
-      g.fillStyle = "#d9596b";
-      g.fillRect(W * 0.9 - 10, H - 66, 20, 9);
-      g.fillStyle = "#ffe9a0";
-      g.fillRect(W * 0.9 - 6, H - 96, 12, 10);
-    }
-    function tree(g, x, k, c) {
-      g.fillStyle = c;
-      for (let i = 0; i < 3; i++) {
-        g.beginPath();
-        g.moveTo(x, H - 20 - (62 - i * 16) * k);
-        g.lineTo(x - (12 + i * 6) * k, H - 20 - (36 - i * 16) * k);
-        g.lineTo(x + (12 + i * 6) * k, H - 20 - (36 - i * 16) * k);
-        g.fill();
-      }
-    }
-    function snow(g, W) {
-      // 눈 언덕 + 나무 + 불 켜진 작은 집
-      g.fillStyle = "#4a4f8f";
-      g.beginPath();
-      g.ellipse(W * 0.25, H + 20, W * 0.45, 78, 0, 0, 7);
-      g.ellipse(W * 0.85, H + 20, W * 0.4, 88, 0, 0, 7);
-      g.fill();
-      [0.06, 0.13, 0.46, 0.53, 0.94].forEach((x, i) => tree(g, W * x, 0.8 + (i % 3) * 0.2, "#2c3f6e"));
-      g.fillStyle = "#aab4e0";
-      g.beginPath();
-      g.ellipse(W * 0.5, H + 34, W * 0.7, 60, 0, 0, 7);
-      g.fill();
-      [0.25, 0.72].forEach((x) => {
-        x *= W;
-        g.fillStyle = "#6b4a5e";
-        g.fillRect(x - 20, H - 58, 40, 32);
-        g.fillStyle = "#e6ecff";
-        g.beginPath();
-        g.moveTo(x - 28, H - 56);
-        g.lineTo(x, H - 82);
-        g.lineTo(x + 28, H - 56);
-        g.fill();
-        g.fillStyle = "#ffd978";
-        g.fillRect(x - 13, H - 50, 10, 11);
-        g.fillRect(x + 4, H - 50, 10, 11);
-      });
-    }
-    function park(g, W) {
-      // 놀이동산: 관람차 + 천막 + 전구 줄
-      g.fillStyle = "#2a1440";
-      g.fillRect(0, H - 20, W, 20);
-      const C = ["#ff8fa8", "#ffd76a", "#8fe0b0", "#8fc8ff", "#c9a2ff", "#ffb37a"];
-      [0.17, 0.8].forEach((x) => {
-        x *= W;
-        g.strokeStyle = "#8d78c9";
-        g.lineWidth = 3;
-        g.beginPath();
-        g.arc(x, H - 54, 36, 0, 7);
-        g.moveTo(x - 20, H - 14);
-        g.lineTo(x, H - 54);
-        g.lineTo(x + 20, H - 14);
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * 6.283;
-          g.moveTo(x, H - 54);
-          g.lineTo(x + Math.cos(a) * 36, H - 54 + Math.sin(a) * 36);
-        }
-        g.stroke();
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * 6.283;
-          g.fillStyle = C[i];
-          g.beginPath();
-          g.arc(x + Math.cos(a) * 36, H - 54 + Math.sin(a) * 36, 7, 0, 7);
-          g.fill();
-        }
-      });
-      [0.4, 0.58].forEach((x, k) => {
-        x *= W;
-        const w = 46;
-        for (let i = 0; i < 4; i++) {
-          g.fillStyle = i % 2 ? "#f4e4ff" : C[k * 3];
-          g.beginPath();
-          g.moveTo(x, H - 74);
-          g.lineTo(x - w + (i * w) / 2, H - 42);
-          g.lineTo(x - w + ((i + 1) * w) / 2, H - 42);
-          g.fill();
-          g.fillRect(x - w * 0.86 + (i * w * 1.72) / 4, H - 42, (w * 1.72) / 4, 26);
-        }
+      if (S.im.complete && S.im.naturalWidth) paint();
+      else S.ok.then((ok) => ok && S === SCENES[n % SCENES.length] && ctx._active && paint());
+      // 친구 자리: 폰 세로는 단추 사이, 가로는 단추 양옆
+      const tall = W < 600 && H > W;
+      const w = tall ? Math.min((W - 150) / 2, 92) : U.clamp(Math.min(W * 0.1, H * 0.24), 60, 150);
+      const side = W / 2 - Math.min(W * 0.46, (8 * Math.min(72, Math.max(64, W * 0.09)) + 70) / 2 + 12); // 단추 줄 왼쪽에 남는 너비
+      const two = !tall && side > w * 1.75;
+      const xs = tall ? [W / 2 - w * 0.5, W / 2 + w * 0.5] : two ? [side - w * 1.45, side - w * 0.52, W - side + w * 0.52, W - side + w * 1.45] : [side / 2, W - side / 2];
+      pals.forEach((e, i) => {
+        e.style.display = xs[i] == null ? "none" : "";
+        if (xs[i] == null) return;
+        e.style.setProperty("--w", Math.round(!tall && !two ? Math.min(w, side * 1.02) : w) + "px");
+        e.style.setProperty("--x", Math.round(xs[i]) + "px");
+        e.style.setProperty("--b", (two && (i === 0 || i === 3) ? 5 : 1.5) + "%");
       });
     }
     const sky = document.createElement("canvas");
@@ -386,6 +321,10 @@ KP.game({
         return [Math.cos(a) * r, Math.sin(a) * r];
       }),
     };
+    function glowTown(k = 0.55) {
+      lit = Math.min(1, lit + k);
+      cheer();
+    }
     function explode(x, y, type, hue) {
       if (hue == null) hue = U.rand(360);
       const sc = Math.min(W, H) / 110;
@@ -459,6 +398,7 @@ KP.game({
             P(x, y, Math.cos(a) * s, Math.sin(a) * s, hue + U.rand(40), { glitter: Math.random() < 0.3, crackle: Math.random() < 0.1 });
           }
       }
+      glowTown();
       // 터지는 순간 번쩍
       parts.push({ flash: true, x, y, life: 1, decay: 0.08, r: sc * 9, hue });
       boom(type === "willow" || type === "double");
@@ -490,6 +430,7 @@ KP.game({
             dy = ((j + 0.5) / G) * 2 - 1;
           parts.push({ x, y, vx: dx * half * k * 1.35, vy: dy * half * k * 1.35, hue: 0, rgb: "rgb(" + px[o] + "," + px[o + 1] + "," + px[o + 2] + ")", life: 1.35, decay: 0.0062 + Math.random() * 0.002, size: ((half * 2) / G) * 0.6, grav: 0.002 });
         }
+      glowTown(1);
       parts.push({ flash: true, x, y, life: 1, decay: 0.05, r: half, hue: 0 });
       boom(true);
       crackle();
@@ -523,6 +464,7 @@ KP.game({
       await ctx.wait(350);
       if (!ctx._active) return;
       paintSky(Math.round(cv.width / W) || 1);
+      setPals();
       board.classList.remove("turn");
       KP.loadE([PICS[n % PICS.length][0]]);
       taps = 0;
@@ -588,6 +530,16 @@ KP.game({
       if (skyH && sky.width && sky.height) cx.drawImage(sky, 0, H - skyH, W, skyH);
 
       cx.globalCompositeOperation = "lighter";
+      // 불꽃 빛에 풍경이 환해졌다가 서서히 어두워짐
+      // (빛 더하기로 넓은 띠를 한 번 더 그리는 일이라 느린 기기에 무거움 → 0.5초쯤 만에 꺼지게, 흐릿해지면 그만 그림)
+      if (lit > 0.07) {
+        if (skyH) {
+          cx.globalAlpha = lit * 0.75;
+          cx.drawImage(sky, 0, H - skyH, W, skyH);
+          cx.globalAlpha = 1;
+        }
+        lit *= Math.pow(0.935, k);
+      }
       rockets = rockets.filter((r) => {
         r.y += r.vy * k;
         r.wob += 0.3 * k;

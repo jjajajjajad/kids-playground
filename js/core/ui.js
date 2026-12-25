@@ -56,6 +56,35 @@
     },
   };
 
+  /* ---------------- 저절로 눌림 막기 ----------------
+     손가락을 누른 채 다음 문제가 나오면, 손 밑에 새로 나타난 단추가 손 뗄 때의 click 을 받아 저절로 눌림
+     (배포판 시험에서 4번 중 3번). 그래서 '방금 뗀 손가락이 누르기 시작한 곳'을 기억해 두었다가,
+     그곳이 이 단추가 아니면 그 click 은 받지 않음 = 단추가 나타난 뒤 새로 시작한 누름만 받음.
+     - 키보드·보조 기술·코드가 낸 click 은 손가락 뗌과 이어지지 않으므로 그대로 받음
+     - 잘 모르겠으면 받는 쪽으로(누름을 놓치는 것보다 나음). e.detail 은 손가락에서 0일 수 있어 쓰지 않음 */
+  const downs = new Map(); // pointerId → 누르기 시작한 순간의 요소 길(자기 + 조상들)
+  let lastUp = null, // 가장 최근에 뗀 손가락: { id, path, at }
+    lastKey = 0;
+  addEventListener("pointerdown", (e) => {
+    if (downs.size > 12) downs.clear(); // 뗌 소식이 안 온 것이 쌓이지 않게
+    downs.set(e.pointerId, e.composedPath());
+  }, true);
+  addEventListener("pointerup", (e) => {
+    lastUp = { id: e.pointerId, path: downs.get(e.pointerId), at: performance.now() };
+    downs.delete(e.pointerId);
+  }, true);
+  addEventListener("pointercancel", (e) => downs.delete(e.pointerId), true);
+  addEventListener("keydown", () => (lastKey = performance.now()), true);
+  /** 이 click 이 '다른 곳을 누르고 있던 손가락을 뗀 것'인가 (true 면 무시할 것). el: click 을 받는 단추 */
+  KP._ghostTap = function (e, el) {
+    const up = lastUp;
+    if (!e || !e.isTrusted || !up || !up.path) return false; // 코드가 낸 click, 손가락 기록 없음
+    if (e.pointerType === "") return false; // 키보드(크롬)
+    if (typeof e.pointerId === "number" && e.pointerId >= 0 && e.pointerId !== up.id) return false; // 다른 손가락의 click
+    if (performance.now() - up.at > 700 || lastKey > up.at) return false; // 손가락 뗌과 이어지지 않은 click(키보드·보조 기술)
+    return !up.path.includes(el);
+  };
+
   /* ---------------- 화면 전환 ---------------- */
   let current = null; // 현재 ctx (홈이면 null)
   const screens = {};
@@ -81,6 +110,7 @@
     U.$$(".screen.on").forEach((s) => s.classList.remove("on"));
     ctx.root.classList.add("on");
     U.replay(ctx.root, "enter");
+    if (def.art === "clay" && KP._celebratePrep) setTimeout(KP._celebratePrep, 1200); // 점토 축하 그림 미리 풀어 두기(여는 순간을 피해서)
     current = ctx;
     ctx._active = true;
     ctx._session = (ctx._session || 0) + 1; // 나갔다 다시 들어오면 이전 판의 후속 동작 무효
@@ -454,8 +484,9 @@
           const b = U.el("button", "choice " + (o.cls || ""), o.render ? o.render(v) : KP.E(String(v)));
           b.style.setProperty("--i", i);
           if (o.right(v)) b.dataset.right = "1";
-          b.addEventListener("click", async () => {
+          b.addEventListener("click", async (e) => {
             if (busy) return;
+            if (KP._ghostTap(e, b)) return; // 꾹 누른 채 넘어온 손가락을 뗀 것 — 새 보기가 저절로 눌리지 않게
             KP.audio.unlock();
             if (o.right(v)) {
               busy = true;

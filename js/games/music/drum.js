@@ -1,5 +1,6 @@
 /* 신나는 드럼 — 악기 패드 8개 (큰북·작은북·심벌즈·탬버린·트라이앵글·우드블록·봉고·마라카스)
-   - 그림(SVG)이 맞을 때마다 출렁, 물결 + 음표, 여러 손가락 동시에 OK
+   - 점토 공연장: 계단 무대 위 받침마다 악기(assets/drum, 코드로 빚어 구운 그림 tools/out/newgames4/b2-music/bake.js), 뒤에 인형 관객(KP.clayCrowd, js/games/_shared/clay-crowd.js)
+     맞은 악기는 제 몸짓(심벌즈는 갸우뚱, 트라이앵글은 흔들), 물결 + 점토 음표, 여러 손가락 동시에 OK. 소리를 먼저 내고 그림은 그다음
    - 🎵 반주 켜기: 동요 멜로디 + 화음 + 부드러운 박자 (빠르기 3단계), 박자 불빛과 춤추는 곰
      → 반주에 맞춰 치면 칭찬. 화면을 나가면 반주 자동 정지
    - 50번 칠 때마다 축하 (자유 연주라 열쇠 별은 없음)
@@ -18,66 +19,85 @@ KP.game({
   setup(ctx) {
     const U = KP.u,
       A = KP.audio;
+    const D = "assets/drum/";
     KP.css("drum", `
-      .dr{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}
-      .dr-top{flex:0 0 auto;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
-      .dr-acc{font-size:clamp(18px,2.4vw,24px);min-height:62px;padding:10px 18px}
+      .dr{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;padding:0 12px;position:relative;overflow:hidden;background:linear-gradient(rgba(255,236,205,.16),rgba(255,236,205,.16)),url(assets/play-clay/band/bg.jpg) 50% 12%/cover;--cw:clamp(96px,25vh,210px)}
+      .dr-top{flex:0 0 auto;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding-top:6px;position:relative;z-index:2}
+      .dr-acc,.dr-tp{background:#fff6e2;box-shadow:0 5px 0 #c79a63,3px 9px 8px rgba(60,30,15,.3)}
+      .dr-acc{font-size:clamp(18px,2.4vw,24px);min-height:62px;padding:10px 18px;border-radius:24px}
+      .dr-top,.dr-goal{pointer-events:none}.dr-top>.btn,.dr-top>.dr-tp{pointer-events:auto}
       .dr-acc .e{font-size:1.5em}
-      .dr-acc.on{background:var(--grass);color:#fff;box-shadow:0 7px 0 #1d7f45}
-      .dr-tp{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:var(--shadow);font-size:32px;display:flex;align-items:center;justify-content:center}
-      .dr-tp.sel{background:var(--sun);box-shadow:0 6px 0 #d9a000}
-      .dr-lights{display:flex;gap:8px;align-items:center}
-      .dr-light{width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #d6dcef;transition:background .08s}
-      .dr-light.on{background:#ffd23f;box-shadow:0 0 12px 3px rgba(255,210,63,.9)}
-      .dr-light.on.one{background:#ff5d73;box-shadow:0 0 12px 3px rgba(255,93,115,.8)}
-      .dr-goal{flex:0 0 auto;display:none;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:20px;max-width:100%}
+      .dr-acc.on{background:var(--grass);color:#fff;box-shadow:0 5px 0 #1d7f45,3px 9px 8px rgba(60,30,15,.3)}
+      .dr-tp{width:64px;height:64px;border-radius:24px;font-size:32px;display:flex;align-items:center;justify-content:center}
+      .dr-tp.sel{background:var(--sun);box-shadow:0 5px 0 #c98f00,0 0 0 4px #fff6e2}
+      /* 박자 전구 (무대 앞 전구와 같은 생김새) */
+      .dr-lights{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:20px;background:#9a5f31;box-shadow:inset 0 3px 3px rgba(255,220,170,.35),inset 0 -4px 4px rgba(60,25,10,.4),3px 6px 8px rgba(60,30,15,.3)}
+      .dr-light{width:22px;height:22px;border-radius:50%;background:#6f4a33;box-shadow:0 0 0 3px #e2aa35;position:relative}
+      .dr-light::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;transition:opacity .08s;background:radial-gradient(circle at 40% 35%,#fffbe2,#ffd95a 65%);box-shadow:0 0 12px 5px rgba(255,214,90,.85)}
+      .dr-light.one::after{background:radial-gradient(circle at 40% 35%,#ffe9e2,#ff6a63 65%);box-shadow:0 0 12px 5px rgba(255,110,90,.85)}
+      .dr-light.on::after{opacity:1}
+      .dr-goal{flex:0 0 auto;display:none;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center;align-self:center;min-height:20px;max-width:100%;background:#fff6e2;border-radius:16px;padding:4px 14px;box-shadow:0 4px 0 #c79a63;position:relative;z-index:2}
       .dr-goal.on{display:flex}
-      .dr-goal i{width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #d6dcef;transition:transform .2s}
-      .dr-goal i.ok{background:#ffd23f;box-shadow:0 0 6px 1px rgba(255,190,40,.8);transform:scale(1.15)}
+      .dr-goal i{width:16px;height:16px;border-radius:50%;background:#efdcbb;box-shadow:inset 0 2px 2px rgba(90,50,20,.3);transition:transform .2s}
+      .dr-goal i.ok{background:#ffb81f;box-shadow:inset 0 -2px 2px rgba(150,80,0,.35);transform:scale(1.15)}
       .dr-goal.many i{width:12px;height:12px}
       .dr-goal b{font-weight:400;font-size:20px;line-height:1;margin-left:4px}
-      /* 박자 놀이 1·2단계: 칠 북이 박자 반 박 앞부터 반짝 (밝기 한 장만 바꿈 — 저가 태블릿) */
-      .dr-pad::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 7px #ffd23f,inset 0 0 30px 8px rgba(255,230,120,.9);transition:opacity .12s}
-      .dr-pad.beat::after{opacity:1}
-      .dr-pad.goal{outline:4px dashed rgba(255,190,40,.7);outline-offset:-4px}
-      .dr-dancer{font-size:clamp(46px,7vh,64px);line-height:1;transform-origin:bottom center}
-      .dr-dancer.hop{animation:drHop .3s ease-out}
-      @keyframes drHop{40%{transform:translateY(-16px) rotate(-8deg) scale(1.05,.95)}80%{transform:rotate(6deg)}}
-      .dr-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
-      .dr-pad{position:relative;border-radius:28px;background:var(--bg);box-shadow:0 8px 0 color-mix(in srgb,var(--bg) 70%,#000);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;touch-action:none;min-height:0;padding:6px}
-      .dr-pad svg{width:auto;height:72%;max-width:92%;flex:0 1 auto;min-height:0;overflow:visible;transform-origin:center 70%}
-      .dr-pad span{font-size:clamp(16px,2.3vw,24px);color:#3a3a55}
-      .dr-pad.pr{transform:translateY(5px);box-shadow:0 3px 0 color-mix(in srgb,var(--bg) 70%,#000)}
-      .dr-pad.hit svg{animation:drSquash .28s ease-out}
-      @keyframes drSquash{30%{transform:scale(1.12,.88)}65%{transform:scale(.95,1.05)}}
-      .dr-pad.shake svg{animation:drShake .35s ease-out}
-      @keyframes drShake{20%{transform:rotate(-14deg)}50%{transform:rotate(12deg)}80%{transform:rotate(-6deg)}}
-      .dr-wave{position:absolute;left:50%;top:45%;width:60%;aspect-ratio:1;border-radius:50%;border:6px solid rgba(255,255,255,.9);pointer-events:none;animation:drWave .5s ease-out forwards}
-      @keyframes drWave{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
-      .dr-fly{position:absolute;pointer-events:none;font-size:34px;animation:pnFly3 .9s ease-out forwards;z-index:3}
-      @keyframes pnFly3{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--dx)),-160%) scale(1.1);opacity:0}}
+      .dr-grid{flex:1;min-height:0;position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));column-gap:12px;--row:50%}
+      /* 계단 무대: 줄마다 판자 윗면 + 전구 달린 앞면. 맨 뒤 단의 뒤쪽 끝은 줄 높이의 34% 자리 */
+      .dr-tier{position:absolute;left:-12px;right:-12px;height:var(--row);pointer-events:none}
+      .dr-tier::before{content:"";position:absolute;left:0;right:0;top:0;bottom:12%;background:linear-gradient(rgba(70,30,10,.5),rgba(70,30,10,.05) 40%,rgba(255,226,170,.2)),url(${D}planks.webp) 50% 0/100% 50% #8f5629}
+      .dr-tier.t0::before{top:34%;box-shadow:0 -4px 0 #e9b67c}
+      .dr-tier::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12%;background:url(${D}lip.webp) 50% 0/auto 100%;box-shadow:0 -3px 0 #f0c48c}
+      .dr-tier.t2,.dr-tier.t3{display:none}
+      .dr-crowd{position:absolute;left:0;right:0;top:0;height:calc(var(--row) * .37);pointer-events:none}
+      .dr-crowd .cwd{bottom:calc(var(--cw) * -.03)}
+      .dr-pad{position:relative;touch-action:none;min-height:0;min-width:0}
+      .dr-pad img{pointer-events:none}
+      .dr-pod{position:absolute;left:0;right:0;margin:auto;bottom:9%;height:42%;max-width:100%;object-fit:contain;object-position:50% 100%;will-change:transform}
+      .dr-pod+.dr-pod{display:none}
+      /* 박자 놀이: 칠 북이 반 박 앞부터 반짝 — 조명과 받침 빛의 밝기만 바꿈 (저가 태블릿) */
+      .dr-glow{position:absolute;left:0;right:0;margin:auto;top:-6%;bottom:6%;aspect-ratio:1.12;max-width:100%;pointer-events:none;opacity:0;transition:opacity .12s;background:radial-gradient(50% 24% at 50% 74%,rgba(255,242,120,1) 60%,rgba(255,214,70,.7) 80%,rgba(255,214,70,0))}
+      .dr-glow::before{content:"";position:absolute;inset:0 0 24%;background:linear-gradient(rgba(255,244,180,.85),rgba(255,240,150,.3));-webkit-clip-path:polygon(38% 0,62% 0,94% 100%,6% 100%);clip-path:polygon(38% 0,62% 0,94% 100%,6% 100%)}
+      .dr-pad.beat .dr-glow{opacity:1}
+      .dr-ins{position:absolute;left:0;right:0;margin:auto;bottom:23%;height:80%;aspect-ratio:1;max-width:100%;pointer-events:none}
+      .dr-ins::before{content:"";position:absolute;left:14%;right:2%;bottom:1%;height:17%;background:radial-gradient(closest-side,rgba(60,30,15,.42),rgba(60,30,15,.2) 60%,rgba(60,30,15,0))}
+      /* 움직이는 그림은 층을 늘 따로 둠 — 칠 때마다 층을 만들었다 없애면 무대 전체를 다시 그려 다음 누름이 늦어짐 */
+      .dr-ins img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 88%;will-change:transform}
+      .dr-ins img+img{transform-origin:var(--o)}
+      .dr-pad span{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(16px,2.3vw,24px);line-height:1.15;color:#4a3324;background:#fff6e2;border-radius:12px;padding:2px 12px 3px;box-shadow:0 3px 0 #d5ae78,2px 5px 5px rgba(60,30,15,.25)}
+      .dr-pad.goal span{background:#ffe16b;box-shadow:0 3px 0 #c98f00,0 0 0 3px #fff6e2}
+      /* 물결(악기마다 하나)·음표(6개)는 미리 만들어 두고 돌려 씀 — 누를 때마다 새로 만들지 않음 */
+      .dr-wave{position:absolute;left:50%;bottom:16%;height:34%;aspect-ratio:2.4;border-radius:50%;border:6px solid rgba(255,250,225,.95);pointer-events:none;opacity:0;transform:translateX(-50%)}
+      .dr-fly{position:absolute;left:0;top:0;pointer-events:none;width:clamp(40px,8vh,60px);opacity:0;z-index:3}
       @media (max-aspect-ratio:1/1){
-        .dr-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:9px}
-        .dr-pad{border-radius:22px}
-        .dr-pad svg{height:66%}
-        .dr-pad span{font-size:15px}
+        .dr{padding:0 9px;--cw:clamp(84px,13vh,170px);background-size:auto 62%;background-position:50% 0}
+        .dr-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));--row:25%}
+        .dr-tier.t2,.dr-tier.t3{display:block}
+        .dr-pad span{font-size:clamp(15px,2.6vw,22px);padding:1px 9px 2px}
         .dr-acc{min-height:54px;padding:8px 12px;font-size:16px}
         .dr-tp{width:56px;height:56px;font-size:28px}
         .dr-top{gap:7px}
-        .dr-lights{gap:5px}
+        .dr-lights{gap:7px;padding:5px 10px}
         .dr-light{width:14px;height:14px}
-        .dr-dancer{display:none}
+      }
+      /* 폰 가로: 두 줄이면 악기가 74px 로 작아짐 → 한 줄에 8개(악기 약 110px, 누르는 칸은 화면 높이 그대로) */
+      @media (max-height:500px) and (orientation:landscape){
+        .dr{gap:4px;--cw:104px;padding:0 6px}
+        .dr-grid{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:minmax(0,1fr);column-gap:2px;--row:100%}
+        .dr-tier.t1{display:none}
+        .dr-tier{left:-6px;right:-6px}
+        .dr-crowd{height:34%}
+        .dr-pod{height:40%;bottom:11%}
+        .dr-ins{left:50%;right:auto;margin:0 0 0 -58%;width:116%;height:auto;max-width:none;bottom:26%}
+        .dr-pad span{font-size:14px;padding:0 6px 1px;bottom:5%}
+        .dr-crowd .cwd:nth-child(2){display:none}
       }
     `);
-    const K = "#4a3a50";
     /** 진짜 악기 녹음 (못 불러왔으면 false → 합성음) — 큰북·작은북·심벌즈·탬버린·트라이앵글·마라카스 */
     const real = (kit, name, o) => !!KP.sampler && KP.sampler.hit(kit, name, o);
     const PADS = [
       {
-        id: "kick", name: "큰북", bg: "#ffd4d9",
-        svg: '<svg viewBox="0 0 100 100"><path d="M22 86 L14 98 M78 86 L86 98" stroke="' + K + '" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="50" r="44" fill="#e8394d" stroke="' + K + '" stroke-width="4"/><circle cx="50" cy="50" r="34" fill="#fff6e0" stroke="#d6bf8f" stroke-width="3"/>' +
-          [0, 45, 90, 135, 180, 225, 270, 315].map((a) => '<circle cx="' + (50 + Math.cos((a * Math.PI) / 180) * 39) + '" cy="' + (50 + Math.sin((a * Math.PI) / 180) * 39) + '" r="3" fill="#f4f4f4"/>').join("") +
-          '<path d="M50 36 L54 46 L65 46 L56 53 L60 64 L50 57 L40 64 L44 53 L35 46 L46 46Z" fill="#ffc531" stroke="' + K + '" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+        id: "kick", name: "큰북", img: ["kick"], mv: "hit",
         snd: () => {
           if (real("drums", "kick", { vol: 0.9 }) && real("drums", "kick2", { vol: 0.5 })) return;
           A.kick({ vol: 0.85 });
@@ -85,9 +105,7 @@ KP.game({
         },
       },
       {
-        id: "snare", name: "작은북", bg: "#d4e8ff",
-        svg: '<svg viewBox="0 0 100 100"><path d="M14 40 V70 Q50 84 86 70 V40" fill="#3f7de0" stroke="' + K + '" stroke-width="4"/><path d="M14 46 L26 66 L38 48 L50 70 L62 48 L74 66 L86 46" fill="none" stroke="#e6eefc" stroke-width="3"/><ellipse cx="50" cy="40" rx="36" ry="12" fill="#fff8ea" stroke="' + K + '" stroke-width="4"/>' +
-          '<path d="M30 6 L56 36 M74 8 L46 36" stroke="#c98a4a" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="6" r="4" fill="#e6b47a"/><circle cx="74" cy="8" r="4" fill="#e6b47a"/></svg>',
+        id: "snare", name: "작은북", img: ["snare"], mv: "hit",
         snd: () => {
           if (real("drums", "snare", { vol: 0.7 })) return;
           A.noise({ dur: 0.2, vol: 0.24, bp: 1900, q: 0.7 });
@@ -95,8 +113,7 @@ KP.game({
         },
       },
       {
-        id: "cymbal", name: "심벌즈", bg: "#fff1c2",
-        svg: '<svg viewBox="0 0 100 100"><path d="M50 40 V96 M50 96 L32 100 M50 96 L68 100" stroke="' + K + '" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="38" rx="46" ry="13" fill="#f7c843" stroke="' + K + '" stroke-width="4"/><ellipse cx="50" cy="38" rx="30" ry="8" fill="none" stroke="#e0a91c" stroke-width="3"/><ellipse cx="50" cy="38" rx="14" ry="4" fill="none" stroke="#e0a91c" stroke-width="3"/><ellipse cx="50" cy="35" rx="6" ry="3" fill="#fff4c4"/></svg>',
+        id: "cymbal", name: "심벌즈", img: ["cymbal-stand", "cymbal-top"], mv: "rock",
         snd: () => {
           if (real("drums", "crash", { vol: 0.55 })) return;
           A.noise({ dur: 1.5, vol: 0.12, hp: 5500 });
@@ -104,10 +121,7 @@ KP.game({
         },
       },
       {
-        id: "tamb", name: "탬버린", bg: "#ffe0f0",
-        svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#fff3d9" stroke="#d99a4a" stroke-width="12"/><circle cx="50" cy="50" r="44" fill="none" stroke="' + K + '" stroke-width="3"/><circle cx="50" cy="50" r="31" fill="none" stroke="' + K + '" stroke-width="3"/>' +
-          [20, 80, 140, 200, 260, 320].map((a) => '<ellipse cx="' + (50 + Math.cos((a * Math.PI) / 180) * 38) + '" cy="' + (50 + Math.sin((a * Math.PI) / 180) * 38) + '" rx="7" ry="5" fill="#ffd23f" stroke="' + K + '" stroke-width="2.5"/>').join("") +
-          '<path d="M40 44 Q50 34 60 44 Q50 62 40 44Z" fill="#ff7aa8"/></svg>',
+        id: "tamb", name: "탬버린", img: ["tamb"], mv: "shake",
         snd: () => {
           if (real("tamb", "hit", { vol: 0.6 })) return;
           for (let k = 0; k < 4; k++) A.noise({ dur: 0.1, vol: 0.09, hp: 6500, when: k * 0.028 });
@@ -116,8 +130,7 @@ KP.game({
         },
       },
       {
-        id: "tri", name: "트라이앵글", bg: "#e4f7ff",
-        svg: '<svg viewBox="0 0 100 100"><path d="M50 4 V16" stroke="' + K + '" stroke-width="3"/><path d="M42 18 L12 84 H88 L56 18" fill="none" stroke="#9fb0c8" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M42 18 L12 84 H88 L56 18" fill="none" stroke="#e6edf7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M70 40 L96 22" stroke="#9fb0c8" stroke-width="5" stroke-linecap="round"/></svg>',
+        id: "tri", name: "트라이앵글", img: ["tri-stand", "tri-ring"], mv: "swing",
         snd: () => {
           if (real("tri", "hit", { vol: 0.6 })) return;
           const f = A.hz("E6");
@@ -127,17 +140,14 @@ KP.game({
         },
       },
       {
-        id: "wood", name: "우드블록", bg: "#f5e1c8",
-        svg: '<svg viewBox="0 0 100 100"><rect x="12" y="34" width="76" height="38" rx="14" fill="#c98a4a" stroke="' + K + '" stroke-width="4"/><rect x="22" y="48" width="56" height="8" rx="4" fill="#6b3f1f"/><path d="M20 40 H80" stroke="#e8b07a" stroke-width="4" stroke-linecap="round"/><path d="M62 4 L46 32" stroke="#a46a35" stroke-width="5" stroke-linecap="round"/><circle cx="62" cy="6" r="6" fill="#e05a5a" stroke="' + K + '" stroke-width="2.5"/></svg>',
+        id: "wood", name: "우드블록", img: ["wood"], mv: "hit",
         snd: () => {
           A.tone(980, { to: 880, dur: 0.07, vol: 0.32 });
           A.tone(1960, { dur: 0.04, vol: 0.06 });
         },
       },
       {
-        id: "bongo", name: "봉고", bg: "#e2f7d9",
-        svg: '<svg viewBox="0 0 100 100"><path d="M8 42 L14 88 H44 L50 42Z" fill="#d9773f" stroke="' + K + '" stroke-width="4" stroke-linejoin="round"/><ellipse cx="29" cy="42" rx="21" ry="7" fill="#fff3d9" stroke="' + K + '" stroke-width="4"/>' +
-          '<path d="M52 48 L57 88 H85 L90 48Z" fill="#e8a13f" stroke="' + K + '" stroke-width="4" stroke-linejoin="round"/><ellipse cx="71" cy="48" rx="19" ry="6" fill="#fff3d9" stroke="' + K + '" stroke-width="4"/><path d="M44 66 H57" stroke="' + K + '" stroke-width="5"/></svg>',
+        id: "bongo", name: "봉고", img: ["bongo"], mv: "hit",
         snd: () => {
           const hi = Math.random() < 0.5;
           A.tone(hi ? 420 : 300, { to: hi ? 360 : 240, dur: 0.2, vol: 0.32 });
@@ -145,15 +155,12 @@ KP.game({
         },
       },
       {
-        id: "maraca", name: "마라카스", bg: "#efe2ff",
-        svg: '<svg viewBox="0 0 100 100"><path d="M40 60 L22 96 M60 60 L78 96" stroke="#a46a35" stroke-width="7" stroke-linecap="round"/><ellipse cx="38" cy="38" rx="20" ry="26" fill="#ff8a3d" stroke="' + K + '" stroke-width="4" transform="rotate(20 38 38)"/><ellipse cx="64" cy="36" rx="20" ry="26" fill="#3cc45a" stroke="' + K + '" stroke-width="4" transform="rotate(-20 64 36)"/>' +
-          '<circle cx="34" cy="30" r="4" fill="#ffe14d"/><circle cx="42" cy="44" r="4" fill="#ffe14d"/><circle cx="66" cy="28" r="4" fill="#fff"/><circle cx="60" cy="44" r="4" fill="#fff"/></svg>',
+        id: "maraca", name: "마라카스", img: ["maraca"], mv: "shake",
         snd: () => {
           if (real("shaker", "down", { vol: 0.6 }) && real("shaker", "up", { vol: 0.5, when: 0.12 })) return;
           A.noise({ dur: 0.12, vol: 0.13, hp: 4500, attack: 0.02 });
           A.noise({ dur: 0.08, vol: 0.08, hp: 5000, when: 0.09 });
         },
-        shake: true,
       },
     ];
 
@@ -164,7 +171,7 @@ KP.game({
     const TEMPOS = [["🐢", 84, "느리게"], ["🚶", 104, "보통"], ["🐇", 126, "빠르게"]];
     let tempo = KP.store.get("drum:tempo", 104);
     const tpBtns = TEMPOS.map(([em, bpm, name]) => {
-      const b = U.btn(KP.E(em), "dr-tp");
+      const b = U.btn(KP.E(em, "flat"), "dr-tp");
       ctx.tap(b, () => {
         tempo = bpm;
         KP.store.set("drum:tempo", bpm);
@@ -183,43 +190,87 @@ KP.game({
       lights.appendChild(l);
       return l;
     });
-    const dancer = U.el("div", "dr-dancer", KP.E("🐻"));
-    top.append(bAcc, ...tpBtns, lights, dancer);
+    top.append(bAcc, ...tpBtns, lights);
     const goalEl = U.el("div", "dr-goal");
     const grid = U.el("div", "dr-grid");
+    const crowdBox = U.el("div", "dr-crowd");
+    grid.append(crowdBox, ...[0, 1, 2, 3].map((k) => {
+      const t = U.el("div", "dr-tier t" + k);
+      t.style.top = "calc(var(--row) * " + k + ")";
+      return t;
+    }));
+    const crowd = KP.clayCrowd(ctx, crowdBox, [["rabbit", "left:3%"], ["bear", "left:25%"], ["dino", "left:75%"], ["pig", "left:97%"]]);
+    /** 악기마다 맞는 몸짓 (transform 만) */
+    const MOVES = {
+      hit: [{ transform: "none" }, { transform: "scale(1.12,.84)", offset: 0.25 }, { transform: "scale(.95,1.07)", offset: 0.6 }, { transform: "none" }],
+      shake: [{ transform: "none" }, { transform: "rotate(-15deg)", offset: 0.2 }, { transform: "rotate(13deg)", offset: 0.48 }, { transform: "rotate(-7deg)", offset: 0.75 }, { transform: "none" }],
+      rock: [{ transform: "none" }, { transform: "rotate(13deg) translateY(3%)", offset: 0.12 }, { transform: "rotate(-9deg)", offset: 0.35 }, { transform: "rotate(5deg)", offset: 0.6 }, { transform: "rotate(-2deg)", offset: 0.8 }, { transform: "none" }],
+      swing: [{ transform: "none" }, { transform: "rotate(16deg)", offset: 0.11 }, { transform: "rotate(-12deg)", offset: 0.4 }, { transform: "rotate(7deg)", offset: 0.65 }, { transform: "rotate(-3deg)", offset: 0.85 }, { transform: "none" }],
+      press: [{ transform: "none" }, { transform: "translateY(5%) scale(1.03,.93)", offset: 0.3 }, { transform: "none" }],
+    };
+    const MS = { hit: 300, shake: 360, rock: 800, swing: 800, press: 220 };
+    const running = new Map();
+    function move(el, k, delay) {
+      if (!el.animate) return;
+      const was = running.get(el);
+      if (was) was.cancel();
+      running.set(el, el.animate(MOVES[k], { duration: MS[k], delay: delay || 0, easing: "ease-out" }));
+    }
     wrap.append(top, goalEl, grid);
     ctx.body.appendChild(wrap);
 
+    const flies = [0, 1, 2, 3, 4, 5].map((k) => {
+      const f = U.el("img", "dr-fly");
+      f.alt = "";
+      f.src = D + "note" + (1 + (k % 4)) + ".webp";
+      return grid.appendChild(f);
+    });
+    let fxQ = [],
+      fxRaf = 0,
+      fxN = 0,
+      geo = null; // 무대 자리 — 배치가 바뀔 때만 다시 잼(누를 때마다 재지 않음)
+    addEventListener("resize", () => (geo = null));
+    function draw() {
+      fxRaf = 0;
+      const q = fxQ;
+      fxQ = [];
+      if (!geo) geo = grid.getBoundingClientRect();
+      for (let k = Math.max(0, q.length - 12); k < q.length; k += 3) {
+        const el = padEls[q[k]];
+        PADS[q[k]].show();
+        move(el.firstChild, "press");
+        const w = el.querySelector(".dr-wave");
+        if (!w.animate) continue;
+        w.animate([{ transform: "translateX(-50%) scale(.5)", opacity: 1 }, { transform: "translateX(-50%) scale(1.35)", opacity: 0 }], { duration: 500, easing: "ease-out" });
+        const at = "translate(" + Math.round(q[k + 1] - geo.left) + "px," + Math.round(q[k + 2] - geo.top) + "px) ";
+        flies[fxN++ % 6].animate([{ transform: at + "translate(-50%,-50%) scale(.4)", opacity: 1 }, { transform: at + "translate(calc(-50% + " + Math.round((Math.random() - 0.5) * 80) + "px),-190%) scale(1.1) rotate(" + Math.round((Math.random() - 0.5) * 50) + "deg)", opacity: 0 }], { duration: 900, easing: "ease-out" });
+      }
+      crowd.hit();
+    }
     let hits = 0,
       onBeat = 0,
       accHits = 0; // 반주 켜고 친 횟수 (박자 맞힌 비율 계산)
     const padEls = PADS.map((p, pi) => {
-      const el = U.el("div", "dr-pad", p.svg + "<span>" + p.name + "</span>");
-      el.style.setProperty("--bg", p.bg);
+      const im = (f, cls) => '<img alt="" draggable="false" class="' + cls + '" src="' + D + f + '.webp">';
+      const el = U.el("div", "dr-pad", im("pod" + pi, "dr-pod") + '<div class="dr-glow"></div><div class="dr-ins">' + p.img.map((f) => im(f, "")).join("") + '</div><div class="dr-wave"></div><span>' + p.name + "</span>");
+      const parts = U.$$(".dr-ins img", el),
+        part = parts[parts.length - 1]; // 움직이는 쪽(심벌즈 접시·매달린 세모)
+      el.style.setProperty("--o", p.id === "tri" ? "50% 6%" : "50% 27%");
+      p.show = (d) => move(part, p.mv === "hit" ? "hit" : p.mv, d);
       el.addEventListener("pointerdown", async (e) => {
         e.preventDefault();
         A.unlock();
         if (KP.celebrating) return; // 축하 중엔 쉬기
         p.snd();
-        el.classList.add("pr");
-        setTimeout(() => el.classList.remove("pr"), 110);
-        U.replay(el, p.shake || p.id === "tamb" || p.id === "tri" ? "shake" : "hit");
-        const w = U.el("div", "dr-wave");
-        el.appendChild(w);
-        setTimeout(() => w.remove(), 520);
-        const r = el.getBoundingClientRect();
-        const f = U.el("div", "dr-fly", KP.E(U.pick(["🎵", "🎶", "⭐"])));
-        f.style.left = e.clientX - r.left + "px";
-        f.style.top = e.clientY - r.top + "px";
-        f.style.setProperty("--dx", (Math.random() - 0.5) * 80 + "px");
-        el.appendChild(f);
-        setTimeout(() => f.remove(), 900);
-        U.replay(dancer, "hop");
+        // 그림은 다음 장면에 한꺼번에 (소리는 이미 나감 — 여러 손가락·연타 때 뒤 소리가 앞 그림을 기다리지 않게)
+        fxQ.push(pi, e.clientX, e.clientY);
+        if (!fxRaf) fxRaf = requestAnimationFrame(draw);
         ctx.hint(null);
         if (acc) beatHint();
         hits++;
         if (checkBeat(pi)) return;
         if (hits % 50 === 0) {
+          bravo();
           ctx.noStar ? ctx.noStar() : (ctx._fewChoice = true); // 아무렇게나 50번 두드려도 되는 자유 연주 → 열쇠 별 제외
           await ctx.win({ msg: "멋진 드러머!", noLevel: true }); // 박자 놀이 단계에도 안 넣음
         }
@@ -227,6 +278,13 @@ KP.game({
       grid.appendChild(el);
       return el;
     });
+
+    /** 축하: 악기들이 왼쪽부터 저절로 들썩들썩 + 관객 파도 */
+    function bravo() {
+      crowd.cheer();
+      PADS.forEach((p, i) => p.show(i * 90));
+    }
+    ctx.crowd = crowd;
 
     /* ---------- 반주 (미리 예약하는 박자 스케줄러) ---------- */
     const ACC_SONGS = ["twinkle", "bears", "airplane", "schoolbell", "butterfly"];
@@ -260,6 +318,7 @@ KP.game({
       lightEls.forEach((l) => l.classList.remove("on"));
       padEls.forEach((el) => el.classList.remove("beat", "goal"));
       goalEl.classList.remove("on");
+      geo = null;
       ctx.hint(null);
     }
     /* ---------- 박자 놀이 단계 ---------- */
@@ -277,6 +336,7 @@ KP.game({
       goalEl.appendChild(U.el("b", "", KP.E("🏆")));
       goalEl.classList.toggle("many", n > 12);
       goalEl.classList.add("on");
+      geo = null;
       padEls.forEach((el, i) => el.classList.toggle("goal", lvI() === 0 ? i === 0 : lvI() === 1 ? i < 2 : false));
       beatHint();
     }
@@ -350,7 +410,7 @@ KP.game({
         }
         ctx.after(Math.max(0, w * 1000), () => {
           lightEls.forEach((l, i) => l.classList.toggle("on", i === p));
-          U.replay(dancer, "hop");
+          crowd.beat(p);
         });
         acc.beat++;
         acc.beatT += spb;
@@ -383,8 +443,10 @@ KP.game({
         accHits = 0;
         hits = 0; // 바로 뒤 '50번' 축하와 겹치지 않게
         padEls.forEach((el) => el.classList.remove("beat"));
+        bravo();
         const was = ctx.level;
         ctx.win({ msg: "박자 박사!", say: "박자에 딱딱 맞아요!" }).then((ok) => {
+          if (ok) crowd.swap();
           if (!ok || !acc) return;
           renderGoal(); // 단계가 바뀌었으면 진행 점·칠 북도 새로
           if (ctx.level !== was) goalHelp();
@@ -411,6 +473,7 @@ KP.game({
   start(ctx) {
     if (KP.sampler) KP.sampler.load(["drums", "tamb", "shaker", "tri"]); // 기다리지 않음 — 그사이엔 합성음
     ctx.stopAcc();
+    ctx.crowd.reset();
     ctx.bgmWas = KP.audio.bgm.on;
     if (ctx.bgmWas) KP.audio.bgm.stop();
     ctx.say("악기를 두드려 봐요! 반주를 켜면 노래에 맞춰 칠 수 있어요.");
