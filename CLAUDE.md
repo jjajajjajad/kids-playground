@@ -179,6 +179,10 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
 - **업데이트 화면·이어 받기**(2026-12-25 저녁, 미배포 시 git log 확인): sw.js 는 받은 파일을 임시 저장소에 두어 끊겨도 다음에 이어 받음(`deep/swinstall-final.patch` 적용, 시험 `KP_ROOT=… node D:/hasung/kp-sw-wt/tools/out/swtest/all.js` — 먼저 `git archive HEAD | tar -x -C tools/out/head`).
   화면(app.js): 받는 중 알림은 홈에서만·진행 막대, 멈추면 이유(`fail.why` net/full/mix), 다 받으면 '새 놀이가 도착했어요' 창(소식은 `tools/whatsnew.txt` 위 3줄 — **배포 때마다 고쳐 쓸 것**), '나중에'는 그 실행 동안 다시 안 물음, 적용 뒤 처음 켤 때 알림(`ver:seen`).
   인터넷이 돌아오면(online) 업데이트·목소리 받기를 이어서. 설정 맨 아래: 새 버전 확인·인터넷 없이 쓰기 준비 상태(`KP.checkUpdate`·`KP.offlineReport`). 화면 점검 `tools/out/newgames4/upd/shot.js`, 오프라인 전수 `upd/offall.js 0..2`.
+  2차 보강(제미나이 지적 검증, `tools/out/newgames4/upd/swfix/report.md`): **저장 실패는 하나라도 설치 중단**(옛 버전 유지, `fail:full`), 설치 중 표시 `__kp_installing__`(정리와 다음 설치가 겹치지 않게), 실패한 버전의 `?v=` 코드 파일은 다음 설치 시작 때 치움, `ready.miss`(빠진 파일 수). 시험은 `swfix/all2.js`(all.js [3]은 브라우저 자동 확인과 경주해 가끔 실패) + `swfix/t1~t4.js`. 그림은 지문 없는 주소라 "옛 버전인데 그림 일부만 새 것"은 설계상 남음.
+- **만들고 와르르 계열**(2026-12-25 밤): 새 놀이 5종 `js/games/make/{domino,marbles,caketower,sand,snow}.js` — 틀린 답 없음·만든 것은 남음(`KP.store` + 📸 사진은 `KP.db` art, kind=놀이 id, 설정 '내 작품'의 `GAL_KIND`)·마지막 큰 장면. 진짜 그림은 각 파일 위쪽 `const ART = [...]`(caketower 는 `EXTRA`, blocks 는 `ART2`)에 이름을 적어야 쓰임(없는 파일을 찔러 보면 404 로 test.js 실패). 그림 대기열·굽기: `tools/out/newgames4/phys/art/{run.sh,bake.py,report.md}`, 주문서 `phys/<id>/order.md`·`blocks-up/order.md`.
+  블록 와르르: 📸 사진·내 블록 선반(최근 12)·↩ 다시 세우기(`blocks:last`), 부수는 친구 6종, 낮/밤(`blocks:night`), 높이 보상, 다시 보기, 따라 쌓기(`blocks:guide`, 도안 5), 세 번째 재료 쪽(얼음·젤리·바퀴 — 쌓는 중엔 보통 블록, 와르르 때만 성질 다름).
+- **업데이트 소식**: `tools/whatsnew.txt`("## 날짜" 묶음, 맨 위가 이번 버전) → `KP.NEWS`/`KP.NEWS_LOG`. 배포할 때마다 맨 위에 묶음 추가. 설정 → 소리의 '최근 기기 목소리로 나온 말'(`KP.voice.whyLog()`, 이유 none/net/disk/fail/off). 커밋 검토 훅의 제미나이 모델은 `agy models` 에 있는 이름이어야 함(없어진 이름이면 검토가 조용히 실패).
 - 아직 안 넣은 것(차장 결정·실기기 확인 대기): 통계 서버 새 코드(`server/`, 미배포), 용량 줄이기(size.md), 시험판 5종(`lab/salon·carwash·laundry·cake·kimbap`, 임시 그림).
 
 ## 보류 중인 아이디어 (사용자가 요청하면)

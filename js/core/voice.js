@@ -163,7 +163,8 @@
       // 영어 낱말도 미리 만든 음성이 있으면 그것으로 ("A! Apple!")
       const urls = natUrls(text);
       if (urls) return playNatural(text, urls, o, vol);
-    }
+      why(text, "none");
+    } else why(text, "off");
     speakTTS(text, o, vol);
   }
   /* 이름 음성이 없는 이름이 든 말 → [[글, 음성 주소들 | null(이름: 기기 목소리)]...].
@@ -209,6 +210,19 @@
     };
     step(0);
   }
+  /* 왜 기기 목소리로 나왔는지 최근 30개 기록 (설정 → 소리에서 어른이 봄 — 기기 안에만 남음)
+     none=녹음 없음, net=받는 중이라 늦음, disk=저장돼 있는데 푸는 데 오래 걸림, fail=파일을 못 받거나 못 풂, off=자연 음성 꺼 둠 */
+  const WHY = [];
+  let whyT = 0;
+  function why(text, r) {
+    try {
+      WHY.push({ t: String(text || "").slice(0, 40), r, at: Date.now() });
+      if (WHY.length > 30) WHY.shift();
+      clearTimeout(whyT);
+      whyT = setTimeout(() => KP.store && KP.store.set("voice:why", WHY.slice(-30)), 1500);
+    } catch (e) {}
+  }
+  V.whyLog = () => (WHY.length ? WHY : (KP.store && KP.store.get("voice:why", [])) || []).slice();
   function speakTTS(text, o, vol) {
     V.lastVia = "tts";
     if (!has) {
@@ -474,11 +488,21 @@
     const onDisk = urls.every((u) => bufs.has(u) || stored.has(u));
     const all = Promise.all(urls.map(loadBuf));
     // 기기에 저장된 파일이면 풀 때까지 기다림(최대 4초), 인터넷에서 받아야 하면 1.2초 넘으면 이번만 기기 목소리
-    const late = new Promise((res) => setTimeout(() => res("late"), ready ? 0 : onDisk ? 4000 : 1200));
+    // 앱을 막 켠 직후에는 '저장 목록'을 아직 못 읽었을 수 있음 → 읽을 때까지(최대 1.5초) 기다린 뒤 판단 (저장돼 있는데 1.2초 규칙으로 기기 목소리가 나오던 것 방지)
+    let lateWhy = "net";
+    const late = new Promise((res) => {
+      if (ready || onDisk) return void setTimeout(() => res("late"), ready ? 0 : ((lateWhy = "disk"), 4000));
+      const t0 = Date.now();
+      Promise.race([Promise.resolve(loadStored()).catch(() => {}), new Promise((r) => setTimeout(r, 1500))]).then(() => {
+        const disk = urls.every((u) => bufs.has(u) || stored.has(u));
+        lateWhy = disk ? "disk" : "net";
+        setTimeout(() => res("late"), Math.max(0, (disk ? 4000 : 1200) - (Date.now() - t0)));
+      });
+    });
     Promise.race([all, late])
       .then((list) => {
         if (tok !== natTok) return;
-        if (list === "late") return speakTTS(text, o, vol); // 이번엔 기계 음성, 파일은 계속 받는 중
+        if (list === "late") return why(text, lateWhy), speakTTS(text, o, vol); // 이번엔 기계 음성, 파일은 계속 받는 중
         if (o.queue && has && (speechSynthesis.speaking || speechSynthesis.pending) && !(o._w > 80)) {
           // 이어 말하기: 기기 목소리가 끝날 때까지 기다렸다가(최대 8초) — 끊지도 겹치지도 않게
           o._w = (o._w || 0) + 1;
@@ -521,7 +545,7 @@
         natEnd = t;
       })
       .catch(() => {
-        if (tok === natTok) speakTTS(text, o, vol);
+        if (tok === natTok) why(text, "fail"), speakTTS(text, o, vol);
       });
   }
   function stopNatural(keepTok) {

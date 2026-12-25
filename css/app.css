@@ -2226,8 +2226,20 @@ body:has(.panel) #home * { animation-play-state: paused !important; }
 .updBar b { display: block; height: 100%; border-radius: 9px; background: #f08a4b; transition: width 0.5s ease; }
 .updPct { min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; }
 .pVerBox { text-align: center; margin-top: 8px; }
+.whyBox summary { cursor: pointer; padding: 6px 0; }
+.whyRow { margin: 2px 0 2px 10px; font-size: 14px; }
 .pVerMsg { min-height: 1.4em; font-size: 15px; color: #8a6a45; margin: 6px 0 0; }
 .pVerWarn { font-size: 15px; color: #a4502a; background: #ffeec8; border-radius: 14px; padding: 8px 12px; margin: 6px auto; max-width: 420px; }
+.updPill.updDone { pointer-events: auto; border: 0; font-family: inherit; cursor: pointer; z-index: 97; }
+.newsBox { max-width: 520px; display: flex; flex-direction: column; gap: 10px; }
+.newsBox .updTxt .em { width: 30px; height: 30px; vertical-align: -5px; }
+.newsList { overflow: auto; max-height: min(56vh, 460px); text-align: left; padding: 2px 4px; }
+.newsDay { margin: 0 0 10px; padding: 10px 14px; border-radius: 18px; background: #fbeed0; color: #5a381a; }
+.newsDay.now { background: #ffe3a6; box-shadow: inset 0 2px 0 rgba(120, 80, 30, 0.12); }
+.newsDay b { font-size: 15px; color: #a0703a; }
+.newsDay ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: 18px; line-height: 1.55; }
+.pVerBox .btn { margin: 4px; }
+.newsBox > .btn { align-self: center; justify-content: center; min-width: 200px; }
 @keyframes updFade { from { opacity: 0; } }
 @keyframes updPop { from { transform: scale(0.8) translateY(20px); opacity: 0; } }
 @keyframes updGift { 0%, 60%, 100% { transform: rotate(0) scale(1); } 70% { transform: rotate(-8deg) scale(1.08); } 80% { transform: rotate(8deg) scale(1.08); } 90% { transform: rotate(-4deg); } }

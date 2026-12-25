@@ -253,10 +253,17 @@ const STATS_URL = (envStats || STATS_URL_DEFAULT).replace(/^["']|["']$/g, "");
 const UI_ICONS = fs.existsSync(P("assets", "ui")) ? fs.readdirSync(P("assets", "ui")).filter((f) => f.endsWith(".svg")).map((f) => f.slice(0, -4)).sort() : [];
 const ICON_ART = fs.existsSync(P("assets", "icons")) ? fs.readdirSync(P("assets", "icons")).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)).sort() : [];
 // 홈(점토 마을) 그림(assets/home/*.webp, tools/home-art.js 로 구움) 목록 — 있는 것만 쓰고, 없으면 예전 그림으로 (village.js)
-// 업데이트 소식(tools/whatsnew.txt 위 3줄) — 업데이트 창(sw.js 가 알려 줌)과 적용 뒤 알림(version.js)에 씀
-const NEWS = fs.existsSync(P("tools", "whatsnew.txt")) ? fs.readFileSync(P("tools", "whatsnew.txt"), "utf8").split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#")).slice(0, 3) : [];
+// 업데이트 소식(tools/whatsnew.txt): "## 날짜" 묶음들. 맨 위 묶음 위 3줄 = 업데이트 창(sw.js 가 알려 줌)·적용 뒤 알림, 최근 8묶음 = 설정의 '업데이트 소식'
+const NEWS_LOG = [];
+if (fs.existsSync(P("tools", "whatsnew.txt")))
+  for (const l of fs.readFileSync(P("tools", "whatsnew.txt"), "utf8").split(/\r?\n/).map((x) => x.trim())) {
+    if (l.startsWith("## ")) NEWS_LOG.push({ d: l.slice(3).trim(), items: [] });
+    else if (l && !l.startsWith("#") && NEWS_LOG.length && NEWS_LOG[NEWS_LOG.length - 1].items.length < 8) NEWS_LOG[NEWS_LOG.length - 1].items.push(l);
+  }
+NEWS_LOG.splice(8);
+const NEWS = NEWS_LOG.length ? NEWS_LOG[0].items.slice(0, 3) : [];
 const HOME_ART = fs.existsSync(P("assets", "home")) ? fs.readdirSync(P("assets", "home")).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)).sort() : [];
-fs.writeFileSync(P("js", "gen", "version.js"), "/* 자동 생성 */\nKP.VERSION=" + JSON.stringify(VERSION + " (" + stamp + " KST)") + ";\nKP.STATS_URL=" + JSON.stringify(STATS_URL) + ";\nKP.NEWS=" + JSON.stringify(NEWS) + ";\nKP.HOME_ART=" + JSON.stringify(HOME_ART) + ";\nKP.ICON_ART=" + JSON.stringify(ICON_ART) + ";\nKP.UI_ICONS=" + JSON.stringify(UI_ICONS) + ";\n");
+fs.writeFileSync(P("js", "gen", "version.js"), "/* 자동 생성 */\nKP.VERSION=" + JSON.stringify(VERSION + " (" + stamp + " KST)") + ";\nKP.STATS_URL=" + JSON.stringify(STATS_URL) + ";\nKP.FILES_N=" + (precache.length - 2) + ";\nKP.NEWS=" + JSON.stringify(NEWS) + ";\nKP.NEWS_LOG=" + JSON.stringify(NEWS_LOG) + ";\nKP.HOME_ART=" + JSON.stringify(HOME_ART) + ";\nKP.ICON_ART=" + JSON.stringify(ICON_ART) + ";\nKP.UI_ICONS=" + JSON.stringify(UI_ICONS) + ";\n");
 
 // 파일마다 내용 지문(8자리) — 내용이 바뀐 파일만 주소(?v=)가 바뀌어, 업데이트 때 바뀐 파일만 새로 받음
 const FH = {};
@@ -328,10 +335,11 @@ const STAGE = "kp-app-next";
 const HK = "x-kp-h"; // 저장한 응답에 붙이는 지문 표시 — 끊겼다 다시 설치할 때 '이미 받아 확인한 파일'을 알아봄
 const POOL = 6; // 동시에 받는 개수
 const WAITS = [600, 2000, 5000]; // 받기 실패 때 다시 시도 전 기다림(ms) — 3번 다시
-const SOFT_MAX = 20; // 그림·폰트 중 '잠깐 안 됨'(끊김·서버 바쁨·저장 실패)이 이 개수를 넘으면 설치를 멈춤 → 다음에 이어 받음
+const SOFT_MAX = 20; // 그림·폰트 중 '잠깐 안 됨'(끊김·서버 바쁨)이 이 개수를 넘으면 설치를 멈춤 → 다음에 이어 받음 (저장 실패는 하나라도 바로 멈춤)
 const TIMEOUT = 60000; // 파일 하나를 기다리는 한도(ms) — 멈춘 와이파이에서 설치가 끝없이 매달리지 않게
 const TRY = "__kp_try__"; // 이 버전 설치가 '그림·폰트가 많이 안 됨'으로 멈춘 횟수 { v, n }
 const TRY_MAX = 3; // 이만큼 멈췄으면 다음부터는 빠진 그림은 건너뛰고 설치를 끝냄(빠진 건 쓸 때 받음) — 늘 오류를 내는 파일 때문에 업데이트가 영영 안 되는 일 방지
+const BUSY = "__kp_installing__"; // 지금 설치 중인 버전 { v } — 앞 버전의 정리(activate)가 이 표시를 보면 지우기를 건너뜀(설치 중인 파일을 지우지 않게)
 const openStage = () => caches.open(STAGE);
 // 인터넷이 살아 있는지 작은 파일 하나로 확인(3초 동안은 지난 답을 씀) — '인터넷이 끊김'과 '이 파일들만 안 됨'을 가름
 let liveAt = 0,
@@ -444,6 +452,20 @@ self.addEventListener("install", (e) => {
         if (!t.includes("kp:" + VERSION)) throw new Error(f + " 이 버전 화면이 아님"); // 와이파이 로그인 화면·옛 화면 방지
         return [f, new Response(t, { headers: { "Content-Type": "text/html; charset=utf-8" } })]; // 리다이렉트 표시 등이 붙지 않은 깨끗한 응답으로 저장 (fetch 쪽과 같은 형태)
       }));
+      // 설치 중 표시 — 파일을 쓰기 전에 먼저 적음(앞 버전의 정리가 겹쳐도 이 설치의 파일을 지우지 않게). 다 끝나면 지움
+      await c.put(BUSY, jres({ v: VERSION, at: Date.now() }));
+      // 설치에 실패한 '다른 버전'이 남긴 코드 파일(주소에 지문이 든 것) 치우기 — 안 치우면 실패한 버전마다 쌓여 공간을 먹음(2026-12-25 시험 t4)
+      // 지금 화면(저장된 index.html)이 부르는 파일이 모두 지난 목록에 있을 때만(=화면과 목록이 같은 버전일 때만) 치움. 지난 목록·직전 목록·이 버전의 파일은 남김
+      if (!migrate) {
+        try {
+          const cur = await c.match("index.html");
+          const refs = cur ? [...(await cur.text()).matchAll(/(?:src|href)="([^"]+\\?v=[^"]+)"/g)].map((m) => m[1]) : [];
+          if (refs.length && refs.every((u) => old[u] !== undefined)) {
+            const mine = new Set([...KNOWN, ...Object.keys(old).map(abs), ...Object.keys(await getMan(c, PREV)).map(abs)]);
+            for (const r of await c.keys()) if (r.url.includes("?v=") && !mine.has(r.url)) await c.delete(r);
+          }
+        } catch (e) {}
+      }
       const core = Object.entries(CORE);
       const extra = Object.entries(EXTRA);
       const total = core.length + extra.length;
@@ -452,7 +474,6 @@ self.addEventListener("install", (e) => {
         fetched = 0,
         bytes = 0,
         soft = 0,
-        full = 0, // 저장 실패(공간 부족) 수
         told = 0;
       const man = {};
       const moves = []; // 임시 저장소 → 본 저장소로 옮길 것 [주소, 지문, 그림·폰트인지]
@@ -484,8 +505,9 @@ self.addEventListener("install", (e) => {
           if (r.stage) opt.add(u);
         } catch (err) {
           if (err && err.kpMismatch) throw err;
-          // 저장 공간 부족은 건너뛰지 않음 — 건너뛰면 켤 때마다 전부 다시 받다가 끝에 또 저장을 못 함(시험으로 확인) → 조금만 받고 멈춤, 공간이 생기면 이어 받음
-          if (err && err.kpStore && ++full > SOFT_MAX) throw err;
+          // 저장 공간 부족은 하나라도 건너뛰지 않고 멈춤(옛 버전 그대로, 화면에 '공간 부족' 알림) — 예전엔 20개까지는 건너뛰어, 바뀐 그림 몇 개뿐인 업데이트가
+          // 꽉 찬 기기에서 '옛 그림은 지우고 새 그림은 못 넣은 채' 알림 없이 끝났음(2026-12-25 시험 t3). 공간이 생기면 이어 받음
+          if (err && err.kpStore) throw err;
           if (!(err && err.kpGone) && ++soft > SOFT_MAX) {
             // 인터넷이 끊긴 것이면 그냥 멈춤(횟수에 안 셈, 다음에 이어 받음). 인터넷은 되는데 이 파일들만 안 되면 횟수를 세고, TRY_MAX 번 뒤부터는 건너뜀
             const alive = await online();
@@ -503,13 +525,20 @@ self.addEventListener("install", (e) => {
         const r = await stage.match(u);
         if (!r) throw new Error(u + " 임시 저장본이 없음");
         await c.put(u, r);
+        await stage.delete(u); // 옮긴 것은 임시 저장소에서 바로 지움(같은 내용이 두 군데 자리를 차지하지 않게). 여기서 멈춰도 다음 설치가 본 저장소의 지문 표시를 보고 이어 감
       }
       for (const [u] of moves) {
         if (!opt.has(u)) continue;
         try {
           const r = await stage.match(u);
           if (!r) throw new Error(u);
-          await c.put(u, r);
+          try {
+            await c.put(u, r.clone());
+          } catch (e1) {
+            await c.delete(u); // 자리가 모자라 못 넣음 → 어차피 바뀔 옛 것을 먼저 지워 자리를 만들고 다시 (예전엔 새 것·옛 것 둘 다 잃었음 — 시험 t4 move)
+            await c.put(u, r);
+          }
+          await stage.delete(u);
         } catch (err) {
           delete man[u]; // 저장 공간 부족 등 — 이 파일만 빠짐(쓸 때 받음)
           exDrop.push(u);
@@ -540,7 +569,8 @@ self.addEventListener("install", (e) => {
       if (!migrate) for (const k of await caches.keys()) if (k.startsWith("kids-playground-")) await caches.delete(k);
       // '준비됐어요'는 새 서비스 워커가 완전히 넘겨받은 뒤(activate)에 알림 — 넘겨받는 순간 화면이 그림을 불러오면 넘겨받기가 멈춰 앱이 안 열리는 문제가 있었음(2026-10-20 시험으로 확인)
       await c.delete(TRY);
-      await c.put(UPD, jres({ changed, fetched, bytes }));
+      await c.put(UPD, jres({ v: VERSION, changed, fetched, bytes, miss: total - Object.keys(man).length }));
+      await c.delete(BUSY); // 목록(MANIFEST)을 저장한 뒤에 지움 — 앞 버전의 정리는 '표시가 없으면 목록을 믿고', '표시가 있으면 건너뜀'
       await self.skipWaiting();
      } catch (err) {
       if (err && err.kpSoft) {
@@ -565,13 +595,40 @@ self.addEventListener("activate", (e) => {
       // 옛 음성 저장소 지우기
       for (const k of await caches.keys()) if (k !== CACHE && k !== VOICE_CACHE && k !== STAGE && !k.startsWith("kids-playground-")) await caches.delete(k); // 임시 저장소는 설치가 스스로 지움(다음 버전 설치가 벌써 쓰고 있을 수 있어 여기서는 안 지움)
       // 이번 목록과 직전 버전 목록, 지금 저장된 목록(다음 버전이 벌써 설치를 끝냈을 때) 어디에도 없는 파일만 지움
+      // 다음 버전 설치와 겹쳐도 그 설치가 방금 받은 파일을 지우지 않게(2026-12-25 시험 t1): ① 지울 후보(저장된 주소)를 '먼저' 찍어 두고 ② 그 뒤에 설치 중 표시·목록을 읽음
+      //  → 찍은 뒤에 생긴 파일은 후보에 없고, 찍기 전에 생긴 파일은 '설치 중 표시'(건너뜀)나 '새 목록'(남김) 중 하나에 반드시 걸림
       const c = await openCache();
-      const keep = new Set([...KNOWN, ...Object.keys(await getMan(c, PREV)).map(abs), ...Object.keys(await getMan(c, MANIFEST)).map(abs), abs(MANIFEST), abs(PREV), abs(UPD), abs(TRY)]);
-      for (const r of await c.keys()) if (!keep.has(r.url)) await c.delete(r);
+      const keys = await c.keys();
+      const busy = await getMan(c, BUSY);
+      const man = await getMan(c, MANIFEST);
+      const keep = new Set([...KNOWN, ...Object.keys(await getMan(c, PREV)).map(abs), ...Object.keys(man).map(abs), abs(MANIFEST), abs(PREV), abs(UPD), abs(TRY), abs(BUSY)]);
+      if (!busy.v || busy.v === VERSION) for (const r of keys) if (!keep.has(r.url)) await c.delete(r);
+      // 꼭 필요한 파일, 그리고 목록에 '받았다'고 적힌 그림·폰트가 저장소에 없으면 다시 받아 채움 — 이미 배포된 옛 서비스 워커의 정리가 이 버전 설치와 겹쳐 지운 드문 경우(인터넷이 될 때만, 15초 한도, 안 돼도 넘겨받기는 계속)
+      const have = new Set(keys.map((r) => r.url));
+      const want = Object.assign({}, CORE);
+      for (const u of Object.keys(man)) if (EXTRA[u] !== undefined && EXTRA[u] === man[u]) want[u] = man[u];
+      const lost = Object.keys(want).filter((u) => !have.has(abs(u)));
+      if (lost.length) {
+        const heal = (async () => {
+          if (!(await online())) return;
+          await pool(lost, POOL, async (u) => {
+            const got = await grab(u);
+            if ((await hashBuf(got.buf, u)) !== want[u]) return;
+            const hd = { "Content-Length": String(got.buf.byteLength) };
+            hd[HK] = want[u];
+            if (got.type) hd["Content-Type"] = got.type;
+            await c.put(u, new Response(got.buf, { headers: hd }));
+          });
+        })().catch(() => {});
+        await Promise.race([heal, nap(15000)]);
+      }
       await self.clients.claim();
       const st = await getMan(c, UPD);
-      await c.delete(UPD);
-      if (st.changed) await tell({ phase: "ready", changed: st.changed, fetched: st.fetched || 0, bytes: st.bytes || 0, version: VERSION, news: ${JSON.stringify(NEWS)} });
+      if (st.v === VERSION) {
+        // 이 버전 설치가 적어 둔 것만 알리고 지움(다음 버전 설치가 벌써 적어 둔 것이면 그 버전이 알림)
+        await c.delete(UPD);
+        if (st.changed) await tell({ phase: "ready", changed: st.changed, fetched: st.fetched || 0, bytes: st.bytes || 0, miss: st.miss || 0, version: VERSION, news: ${JSON.stringify(NEWS)} });
+      }
     })()
   );
 });

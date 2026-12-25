@@ -112,7 +112,7 @@
     },
   });
   // 작품 종류 → 만든 놀이 (단추 그림·이름)
-  const GAL_KIND = { draw: "draw", paint: "paintbook", decal: "decal", face: "face", icecream: "icecream", pizza: "pizza", burger: "burger", myname: "myname" };
+  const GAL_KIND = { draw: "draw", paint: "paintbook", decal: "decal", face: "face", icecream: "icecream", pizza: "pizza", burger: "burger", blocks: "blocks", domino: "domino", marbles: "marbles", caketower: "caketower", sand: "sand", snow: "snow", myname: "myname" };
   /** 작은 그림 칸: 화면 가까이 왔을 때만 그림을 채움 */
   let galIO = null;
   function thumbCell(m) {
@@ -396,6 +396,18 @@
       showN(v === "natural" ? "▶ 방금 소리: 자연 음성 ✓" : v === "el" ? "▶ 방금 소리: 자연 음성 ✓ (인터넷으로 재생)" : v === "tts" ? "▶ 방금 소리: 기기 목소리 (자연 음성 아님)" : "▶ 소리 크기가 0이거나 소리가 꺼져 있어요.");
     });
     sSnd.appendChild(bNat);
+    // 최근에 기기 목소리로 나온 말과 까닭 (어른용 — 원인을 가리는 데 씀)
+    const wl = KP.voice.whyLog ? KP.voice.whyLog().slice(-8).reverse() : [];
+    if (wl.length) {
+      const WHYS = { none: "녹음이 없는 말", net: "아직 받는 중", disk: "저장돼 있지만 여는 데 오래 걸림", fail: "파일을 못 받음", off: "자연 음성 꺼 둠" };
+      const d = U.el("details", "pNote whyBox", "<summary>최근 기기 목소리로 나온 말 " + wl.length + "개 보기</summary>");
+      wl.forEach((w) => {
+        const li = U.el("p", "whyRow", "");
+        li.textContent = "“" + w.t + "” — " + (WHYS[w.r] || w.r);
+        d.appendChild(li);
+      });
+      sSnd.appendChild(d);
+    }
     const vName = KP.voice.koName();
     sSnd.appendChild(U.el("p", "pNote", vName ? "사용 중인 목소리: " + vName : "이 기기에서 한국어 음성을 찾지 못했어요. 기기 설정 > 손쉬운 사용 > 음성 콘텐츠에서 한국어 음성을 내려받으면 안내 목소리가 나와요."));
 
@@ -991,7 +1003,8 @@
       KP.offlineReport().then((r) => {
         if (!r.app) return (oMsg.textContent = "📶 인터넷 없이 쓰기: 아직 준비 중이에요 (와이파이에서 잠시 켜 두세요)");
         const vAll = r.voiceAll && r.voice >= r.voiceAll;
-        oMsg.textContent = (vAll ? "✅" : "📴") + " 인터넷 없이 쓰기: 놀이·그림 준비됨 · 목소리 " + r.voice + " / " + r.voiceAll + (vAll ? "" : " (모자란 말은 기기 목소리 — 소리 설정에서 받아 둘 수 있어요)");
+        const appOk = !r.appAll || r.app >= r.appAll - 5; // 그림 몇 개 빠진 것은 쓸 때 받음
+        oMsg.textContent = (vAll && appOk ? "✅" : "📴") + " 인터넷 없이 쓰기: " + (appOk ? "놀이·그림 준비됨" : "놀이·그림 " + r.app + " / " + r.appAll + " (와이파이에서 다시 켜면 채워져요)") + " · 목소리 " + r.voice + " / " + r.voiceAll + (vAll ? "" : " (모자란 말은 기기 목소리 — 소리 설정에서 받아 둘 수 있어요)");
       });
     }
     if (KP.checkUpdate) {
@@ -1006,6 +1019,11 @@
         busy = false;
       });
       vBox.append(bUp, vMsg);
+    }
+    if (KP.showNews && (KP.NEWS_LOG || []).length) {
+      const bNews = U.btn(KP.Ef("📰") + " 업데이트 소식", "btn");
+      bNews.addEventListener("click", () => KP.showNews());
+      vBox.appendChild(bNews);
     }
     box.appendChild(vBox);
     document.body.appendChild(panel);

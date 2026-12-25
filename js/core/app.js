@@ -71,16 +71,43 @@
      멈춤(인터넷 끊김·앱 닫음·저장 공간 부족): 받은 것은 남고 다음에 이어 받음 — 홈에 있을 때만 한 줄로 알림
      다 받으면: '새 놀이가 도착했어요' 창 — 놀이 도중에 다시 시작하면 하던 놀이가 끊기므로 홈에 있을 때만. '나중에'면 다음에 켤 때 적용
      적용된 뒤: 처음 켤 때 '새 버전이 됐어요' 한 번 */
+  /** 업데이트 소식 창 (tools/whatsnew.txt → KP.NEWS_LOG). 바깥이나 단추를 누르면 닫힘 */
+  KP.newsHtml = (max) =>
+    (KP.NEWS_LOG || [])
+      .slice(0, max || 8)
+      .map((g, i) => '<div class="newsDay' + (i ? "" : " now") + '"><b>' + String(g.d).replace(/[<>&]/g, "") + (i ? "" : " · 이번 버전") + "</b><ul>" + g.items.map((x) => "<li>" + String(x).replace(/[<>&]/g, "") + "</li>").join("") + "</ul></div>")
+      .join("");
+  KP.showNews = () => {
+    if (U.$(".updOv")) return;
+    const ov = U.el("div", "updOv", '<div class="updBox newsBox" role="dialog" aria-label="업데이트 소식"><div class="updTxt">' + KP.Ef("📰") + ' 업데이트 소식</div><div class="newsList">' + (KP.newsHtml() || "<p>아직 소식이 없어요</p>") + "</div></div>");
+    const b = U.btn("확인", "btn big primary");
+    b.addEventListener("click", () => ov.remove());
+    ov.addEventListener("click", (e) => e.target === ov && ov.remove());
+    ov.firstChild.appendChild(b);
+    document.body.appendChild(ov);
+  };
   const verNow = String(KP.VERSION || "").split(" ")[0];
   const verSeen = KP.store.get("ver:seen", "");
   if (verNow && verSeen !== verNow) {
     KP.store.set("ver:seen", verNow);
     KP.store.set("upd:full", false);
-    if (verSeen) setTimeout(() => KP.toast("✨ 새 버전이 됐어요!" + ((KP.NEWS || [])[0] ? " " + KP.NEWS[0] : "")), 1800);
+    // 적용 뒤 처음 켰을 때: 아래 알림 한 줄(8초) — 누르면 업데이트 소식
+    if (verSeen)
+      setTimeout(() => {
+        if (KP.current()) return;
+        const n = U.el("button", "updPill updDone", KP.Ef("✨") + "<span>새 버전이 됐어요! 뭐가 바뀌었나 보기</span>");
+        n.type = "button";
+        n.addEventListener("click", () => {
+          n.remove();
+          KP.showNews();
+        });
+        document.body.appendChild(n);
+        setTimeout(() => n.remove(), 8000);
+      }, 1800);
   }
   if ("serviceWorker" in navigator) {
     // 앱을 열 때 이미 서비스 워커가 화면을 맡고 있었을 때만 '업데이트' (처음 설치 때는 알림 없음)
-    const wasUpdate = !!navigator.serviceWorker.controller;
+    let wasUpdate = !!navigator.serviceWorker.controller;
     let pill = null,
       pillT = 0,
       ready = false,
@@ -132,15 +159,22 @@
     const ch = typeof BroadcastChannel === "function" ? new BroadcastChannel("kp-update") : null;
     if (ch) ch.addEventListener("message", (e) => {
       const m = e.data || {};
-      if (m.kp !== "update" || !wasUpdate) return;
+      if (m.kp !== "update") return;
+      if (m.phase === "fail" && m.why === "full") KP.store.set("upd:full", true); // 설정 화면에 안내(처음 설치 때도)
+      if (!wasUpdate) {
+        if (m.phase === "ready") { wasUpdate = true; KP.store.set("upd:full", false); } // 처음 설치가 끝남 — 이 화면을 계속 열어 두면 다음 업데이트부터 알림
+        return;
+      }
       if (m.phase === "progress" && m.changed > 0 && m.total) {
         pct = Math.max(pct, Math.min(99, Math.round((m.done / m.total) * 100))); // 뒤로 가지 않게
         if (!atHome()) return dropPill();
-        showPill("", KP.Ef("📦") + '<span>새 놀이 받는 중</span><i class="updBar"><b style="width:' + pct + '%"></b></i><span class="updPct">' + pct + "%</span>");
+        showPill("", KP.Ef("📦") + '<span>새 놀이 받는 중</span><i class="updBar"><b style="width:' + pct + '%"></b></i><span class="updPct">' + pct + "%</span>", 120000); // 2분 동안 소식이 없으면 치움(브라우저가 설치를 말없이 끝낸 경우)
       } else if (m.phase === "ready") {
         dropPill();
         pct = 0;
+        KP.store.set("upd:full", false);
         if (m.changed > 0) {
+          later = false; // 새로 받은 버전은 다시 물어봄
           news = Array.isArray(m.news) ? m.news.slice(0, 3) : [];
           ready = true;
           offer();
@@ -148,7 +182,6 @@
       } else if (m.phase === "fail") {
         const had = !!pill;
         pct = 0;
-        if (m.why === "full") KP.store.set("upd:full", true); // 설정 화면에 안내
         if (!had || !atHome()) return dropPill(); // 받는 중 알림을 보고 있던 사람에게만
         if (m.why === "full") showPill("stop", KP.Ef("🧺") + "<span>저장 공간이 모자라 멈췄어요</span>", 7000);
         else showPill("stop", KP.Ef("💤") + "<span>잠깐 멈췄어요 · 받은 건 그대로, 다음에 이어 받아요</span>", 6000);
@@ -161,6 +194,7 @@
       setTimeout(offer, 600);
       return r;
     };
+    document.addEventListener("visibilitychange", () => !document.hidden && setTimeout(offer, 400)); // 화면을 껐다 켰을 때도
     // 놀이를 열면 받는 중 알림을 치움
     const open0 = KP.open;
     if (typeof open0 === "function") KP.open = function () {
@@ -172,14 +206,20 @@
     addEventListener("online", () => {
       if (Date.now() - backT < 300000) return;
       backT = Date.now();
+      const again = (n) =>
+        navigator.serviceWorker.getRegistration().then((reg) => {
+          if (!reg) return;
+          if (reg.installing) return n > 0 && setTimeout(() => again(n - 1), 30000); // 앞 설치가 아직 정리 중 — 조금 뒤 다시
+          return reg.update();
+        }).catch(() => {});
       setTimeout(() => {
-        navigator.serviceWorker.getRegistration().then((reg) => reg && !reg.installing && reg.update()).catch(() => {});
+        again(4);
         if (KP.voice && KP.voice.prefetch) KP.voice.prefetch().catch(() => {});
       }, 4000); // 연결이 자리 잡을 때까지 잠깐
     });
     // 설정 화면의 '인터넷 없이 쓰기' 준비 상태
     KP.offlineReport = async () => {
-      const r = { app: 0, voice: 0, voiceAll: 0 };
+      const r = { app: 0, appAll: KP.FILES_N || 0, voice: 0, voiceAll: 0 };
       try {
         const c = await caches.open("kp-app");
         const m = await c.match("__kp_manifest__");
@@ -197,10 +237,13 @@
       try {
         const reg = await navigator.serviceWorker.getRegistration();
         if (!reg) return "이 기기에서는 자동 업데이트를 쓸 수 없어요";
-        if (ready) return "새 버전을 다 받았어요 — 홈에서 '지금 바꾸기'를 누르거나 다음에 켜면 바뀌어요";
+        const got = () => (later ? "새 버전을 다 받았어요 — 앱을 껐다 켜면 바뀌어요" : "새 버전을 다 받았어요 — 홈에서 '지금 바꾸기'를 누르거나 다음에 켜면 바뀌어요");
+        if (ready) return got();
         if (!navigator.onLine) return "인터넷이 없어요. 연결된 뒤 다시 눌러 주세요";
         await reg.update();
-        if (reg.installing || reg.waiting) return "새 버전을 받고 있어요. 앱을 써도 괜찮아요";
+        await new Promise((r) => setTimeout(r, 1200)); // 아주 작은 업데이트는 그새 끝남
+        if (ready || reg.waiting) return got();
+        if (reg.installing) return "새 버전을 받고 있어요. 앱을 써도 괜찮아요";
         return "지금이 가장 새 버전이에요";
       } catch (e) {
         return "확인하지 못했어요. 인터넷을 확인해 주세요";
