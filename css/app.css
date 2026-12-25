@@ -2210,9 +2210,29 @@ body:has(.panel) #home * { animation-play-state: paused !important; }
   to { transform: translate(calc(var(--dw) * 0.34), calc(var(--dw) * 0.19)) scale(0.2) rotate(540deg); opacity: 0; }
 }
 
-/* ---- 업데이트 알림: 크림색 판 ---- */
-.updBox { background: #fff7e3; color: #4a2c12; box-shadow: 0 10px 0 #d7b07a, 0 20px 26px rgba(40, 25, 10, 0.3); }
+/* ---- 업데이트 알림: 크림색 점토 판 ---- */
+.updOv { background: rgba(60, 38, 18, 0.5); animation: updFade 0.25s ease-out; }
+.updBox { background: #fff7e3; color: #4a2c12; box-shadow: 0 10px 0 #d7b07a, 0 20px 26px rgba(40, 25, 10, 0.3); animation: updPop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow: auto; }
+.updEm { display: inline-block; animation: updGift 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+.updTxt { color: #4a2c12; }
 .updSub { color: #8a6a45; }
+.updNews { list-style: none; margin: 10px auto 2px; padding: 10px 14px; max-width: 320px; background: #ffeec8; border-radius: 18px; box-shadow: inset 0 2px 0 rgba(120, 80, 30, 0.12); text-align: left; font-size: 18px; line-height: 1.5; color: #5a381a; }
+.updOv.go .updEm { animation: updSpin 0.7s ease-in-out infinite; transform-origin: 50% 50%; }
+.updOv.go .updNews, .updOv.go .updSub { opacity: 0.45; }
+.updPill { display: flex; align-items: center; gap: 8px; background: #fff7e3; color: #5a381a; font-size: 15px; padding: 7px 14px; box-shadow: 0 4px 0 #d7b07a, 0 8px 12px rgba(40, 25, 10, 0.25); max-width: calc(100vw - 24px); animation: updFade 0.3s ease-out; }
+.updPill .em { width: 22px; height: 22px; flex: none; }
+.updPill.stop { background: #f3ead9; color: #7a6248; }
+.updBar { display: block; width: 84px; height: 9px; flex: none; border-radius: 9px; background: #ecd4a4; overflow: hidden; box-shadow: inset 0 1px 2px rgba(90, 56, 26, 0.3); }
+.updBar b { display: block; height: 100%; border-radius: 9px; background: #f08a4b; transition: width 0.5s ease; }
+.updPct { min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.pVerBox { text-align: center; margin-top: 8px; }
+.pVerMsg { min-height: 1.4em; font-size: 15px; color: #8a6a45; margin: 6px 0 0; }
+.pVerWarn { font-size: 15px; color: #a4502a; background: #ffeec8; border-radius: 14px; padding: 8px 12px; margin: 6px auto; max-width: 420px; }
+@keyframes updFade { from { opacity: 0; } }
+@keyframes updPop { from { transform: scale(0.8) translateY(20px); opacity: 0; } }
+@keyframes updGift { 0%, 60%, 100% { transform: rotate(0) scale(1); } 70% { transform: rotate(-8deg) scale(1.08); } 80% { transform: rotate(8deg) scale(1.08); } 90% { transform: rotate(-4deg); } }
+@keyframes updSpin { 50% { transform: rotate(180deg) scale(0.85); } 100% { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .updEm, .updBox, .updOv, .updPill { animation: none !important; } }
 
 /* ---- 내 작품: 빈 벽에 빈 액자와 친구 ---- */
 .galEmpty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 3vh, 24px); padding: clamp(6px, 4vh, 40px) 0 10px; }

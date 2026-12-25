@@ -176,7 +176,10 @@ node tools/phone-audit.js        # 폰 화면 넘침 점검 (n100 은 알려진 
 - 인형 번짐 지도 미리 굽기: `assets/doll/<종>-bleed.bin`(`node tools/doll-bake.js --bleed`), 1.2초 안에 못 읽으면 예전 계산.
 - 입력칸은 `user-select:text`(옛 iOS 타자), 소리 풀림은 pointerup·touchend·click 에도.
 - 쓰기 공책 [다 썼어요] 기준은 '전체 70% + 획마다 50% + 획마다 직접 25%'(nbcheck.md — 65%로 낮출지는 차장 결정 대기).
-- 아직 안 넣은 것(차장 결정·실기기 확인 대기): 첫 설치 이어 받기(`deep/swinstall-final.patch`, 시험 `D:/hasung/kp-sw-wt/tools/out/swtest/all.js`), 통계 서버 새 코드(`server/`, 미배포), 용량 줄이기(size.md), 시험판 5종(`lab/salon·carwash·laundry·cake·kimbap`, 임시 그림).
+- **업데이트 화면·이어 받기**(2026-12-25 저녁, 미배포 시 git log 확인): sw.js 는 받은 파일을 임시 저장소에 두어 끊겨도 다음에 이어 받음(`deep/swinstall-final.patch` 적용, 시험 `KP_ROOT=… node D:/hasung/kp-sw-wt/tools/out/swtest/all.js` — 먼저 `git archive HEAD | tar -x -C tools/out/head`).
+  화면(app.js): 받는 중 알림은 홈에서만·진행 막대, 멈추면 이유(`fail.why` net/full/mix), 다 받으면 '새 놀이가 도착했어요' 창(소식은 `tools/whatsnew.txt` 위 3줄 — **배포 때마다 고쳐 쓸 것**), '나중에'는 그 실행 동안 다시 안 물음, 적용 뒤 처음 켤 때 알림(`ver:seen`).
+  인터넷이 돌아오면(online) 업데이트·목소리 받기를 이어서. 설정 맨 아래: 새 버전 확인·인터넷 없이 쓰기 준비 상태(`KP.checkUpdate`·`KP.offlineReport`). 화면 점검 `tools/out/newgames4/upd/shot.js`, 오프라인 전수 `upd/offall.js 0..2`.
+- 아직 안 넣은 것(차장 결정·실기기 확인 대기): 통계 서버 새 코드(`server/`, 미배포), 용량 줄이기(size.md), 시험판 5종(`lab/salon·carwash·laundry·cake·kimbap`, 임시 그림).
 
 ## 보류 중인 아이디어 (사용자가 요청하면)
 - Higgsfield 3D 소품(동물원 2단계), 서버 기능(가족 동기화 등), 앱스토어 준비(학교종·곰 세 마리 곡 교체, 라이선스 고지, 음성 자체 호스팅, 부모 확인 묶기 — `tools/out/ai-review/` 의 Gemini·Codex 판매 검토 참고).

@@ -67,28 +67,63 @@
     addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   }
   /* 업데이트 알림 (처음 설치 때는 안 띄움 — 이미 서비스 워커가 화면을 맡고 있을 때만)
-     받는 동안: 아래 작은 알림 "새 버전 받는 중 37%" (바뀐 파일이 있을 때만)
-     다 받으면: '새 버전이 준비됐어요' 창 — 놀이 도중에 다시 시작하면 하던 놀이가 끊기므로 홈에 있을 때만. 안 눌러도 다음에 켤 때 적용 */
+     받는 동안: 홈에 있을 때만 아래 작은 알림(진행 막대). 놀이 중에는 안 보임(아이 방해 금지)
+     멈춤(인터넷 끊김·앱 닫음·저장 공간 부족): 받은 것은 남고 다음에 이어 받음 — 홈에 있을 때만 한 줄로 알림
+     다 받으면: '새 놀이가 도착했어요' 창 — 놀이 도중에 다시 시작하면 하던 놀이가 끊기므로 홈에 있을 때만. '나중에'면 다음에 켤 때 적용
+     적용된 뒤: 처음 켤 때 '새 버전이 됐어요' 한 번 */
+  const verNow = String(KP.VERSION || "").split(" ")[0];
+  const verSeen = KP.store.get("ver:seen", "");
+  if (verNow && verSeen !== verNow) {
+    KP.store.set("ver:seen", verNow);
+    KP.store.set("upd:full", false);
+    if (verSeen) setTimeout(() => KP.toast("✨ 새 버전이 됐어요!" + ((KP.NEWS || [])[0] ? " " + KP.NEWS[0] : "")), 1800);
+  }
   if ("serviceWorker" in navigator) {
     // 앱을 열 때 이미 서비스 워커가 화면을 맡고 있었을 때만 '업데이트' (처음 설치 때는 알림 없음)
     const wasUpdate = !!navigator.serviceWorker.controller;
     let pill = null,
+      pillT = 0,
       ready = false,
-      got = { fetched: 0, bytes: 0 };
-    const mb = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB");
+      later = false,
+      news = [],
+      pct = 0;
+    const atHome = () => !KP.current() && !document.hidden;
     const dropPill = () => {
+      clearTimeout(pillT);
       if (pill) pill.remove();
       pill = null;
     };
+    const showPill = (cls, html, ms) => {
+      if (!pill) {
+        pill = U.el("div", "updPill");
+        document.body.appendChild(pill);
+      }
+      pill.className = "updPill " + cls;
+      pill.innerHTML = html;
+      clearTimeout(pillT);
+      if (ms) pillT = setTimeout(dropPill, ms);
+    };
     const offer = () => {
-      if (!ready || KP.current() || U.$(".updOv")) return; // 놀이 중이면 홈으로 돌아올 때
-      ready = false;
-      const ov = U.el("div", "updOv", '<div class="updBox"><div class="updEm">' + KP.Ef("✨") + '</div><div class="updTxt">새 버전이 준비됐어요!</div><div class="updSub">' + (got.fetched ? "파일 " + got.fetched + "개 (" + mb(got.bytes) + ")를 받았어요.<br>" : "") + '지금 적용하면 앱이 잠깐 다시 시작해요</div></div>');
+      if (!ready || later || !atHome() || U.$(".updOv")) return; // 놀이 중이면 홈으로 돌아올 때
+      const list = news.length ? '<ul class="updNews">' + news.map((n) => "<li>" + String(n).replace(/[<>&]/g, "") + "</li>").join("") + "</ul>" : "";
+      const ov = U.el("div", "updOv", '<div class="updBox" role="dialog" aria-label="새 버전"><div class="updEm">' + KP.Ef("🎁") + '</div><div class="updTxt">새 놀이가 도착했어요!</div>' + list + '<div class="updSub">바꾸는 데 몇 초 걸려요. 그림과 별은 그대로예요.</div></div>');
       const row = U.el("div", "updBtns");
-      const bNow = U.btn(KP.Ef("🔄") + " 지금 적용", "btn big primary");
+      const bNow = U.btn(KP.Ef("✨") + " 지금 바꾸기", "btn big primary");
       const bLater = U.btn("나중에", "btn");
-      bNow.addEventListener("click", () => location.reload());
-      bLater.addEventListener("click", () => ov.remove()); // 다음에 켤 때 적용됨
+      let going = false;
+      bNow.addEventListener("click", () => {
+        if (going) return; // 연타해도 한 번만
+        going = true;
+        ov.classList.add("go");
+        ov.querySelector(".updTxt").textContent = "새 옷으로 갈아입는 중…";
+        row.remove();
+        setTimeout(() => location.reload(), 700);
+      });
+      bLater.addEventListener("click", () => {
+        later = true; // 이번에는 다시 묻지 않음 — 다음에 켤 때 저절로 바뀜
+        ov.remove();
+        KP.toast("다음에 켤 때 바뀌어요");
+      });
       row.append(bNow, bLater);
       ov.firstChild.appendChild(row);
       document.body.appendChild(ov);
@@ -99,20 +134,25 @@
       const m = e.data || {};
       if (m.kp !== "update" || !wasUpdate) return;
       if (m.phase === "progress" && m.changed > 0 && m.total) {
-        if (!pill) {
-          pill = U.el("div", "updPill");
-          document.body.appendChild(pill);
-        }
-        // 받은 양(인터넷에서 내려받은 파일 수·크기) · 설치 진행률(전체 파일 중 확인을 마친 비율)
-        pill.innerHTML = KP.Ef("⬇️") + " 새 버전 받는 중 · 받은 파일 " + (m.fetched || 0) + "개 (" + mb(m.bytes || 0) + ") · 설치 " + Math.min(99, Math.round((m.done / m.total) * 100)) + "%";
+        pct = Math.max(pct, Math.min(99, Math.round((m.done / m.total) * 100))); // 뒤로 가지 않게
+        if (!atHome()) return dropPill();
+        showPill("", KP.Ef("📦") + '<span>새 놀이 받는 중</span><i class="updBar"><b style="width:' + pct + '%"></b></i><span class="updPct">' + pct + "%</span>");
       } else if (m.phase === "ready") {
         dropPill();
+        pct = 0;
         if (m.changed > 0) {
-          got = { fetched: m.fetched || 0, bytes: m.bytes || 0 };
+          news = Array.isArray(m.news) ? m.news.slice(0, 3) : [];
           ready = true;
           offer();
         }
-      } else if (m.phase === "fail") dropPill();
+      } else if (m.phase === "fail") {
+        const had = !!pill;
+        pct = 0;
+        if (m.why === "full") KP.store.set("upd:full", true); // 설정 화면에 안내
+        if (!had || !atHome()) return dropPill(); // 받는 중 알림을 보고 있던 사람에게만
+        if (m.why === "full") showPill("stop", KP.Ef("🧺") + "<span>저장 공간이 모자라 멈췄어요</span>", 7000);
+        else showPill("stop", KP.Ef("💤") + "<span>잠깐 멈췄어요 · 받은 건 그대로, 다음에 이어 받아요</span>", 6000);
+      }
     });
     // 놀이에서 홈으로 돌아오면 그때 '준비됐어요' 창
     const goHome = KP.home;
@@ -120,6 +160,51 @@
       const r = goHome.apply(this, arguments);
       setTimeout(offer, 600);
       return r;
+    };
+    // 놀이를 열면 받는 중 알림을 치움
+    const open0 = KP.open;
+    if (typeof open0 === "function") KP.open = function () {
+      dropPill();
+      return open0.apply(this, arguments);
+    };
+    // 인터넷이 다시 되면: 멈췄던 업데이트·목소리 받기를 앱을 다시 켜지 않아도 이어서 (5분에 한 번까지)
+    let backT = 0;
+    addEventListener("online", () => {
+      if (Date.now() - backT < 300000) return;
+      backT = Date.now();
+      setTimeout(() => {
+        navigator.serviceWorker.getRegistration().then((reg) => reg && !reg.installing && reg.update()).catch(() => {});
+        if (KP.voice && KP.voice.prefetch) KP.voice.prefetch().catch(() => {});
+      }, 4000); // 연결이 자리 잡을 때까지 잠깐
+    });
+    // 설정 화면의 '인터넷 없이 쓰기' 준비 상태
+    KP.offlineReport = async () => {
+      const r = { app: 0, voice: 0, voiceAll: 0 };
+      try {
+        const c = await caches.open("kp-app");
+        const m = await c.match("__kp_manifest__");
+        r.app = m ? Object.keys(await m.json()).length : 0;
+      } catch (e) {}
+      try {
+        const v = await KP.voice.natReport();
+        r.voice = v.stored || 0;
+        r.voiceAll = v.total || 0;
+      } catch (e) {}
+      return r;
+    };
+    // 설정 화면의 '새 버전 확인' — 결과를 글로 돌려줌
+    KP.checkUpdate = async () => {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (!reg) return "이 기기에서는 자동 업데이트를 쓸 수 없어요";
+        if (ready) return "새 버전을 다 받았어요 — 홈에서 '지금 바꾸기'를 누르거나 다음에 켜면 바뀌어요";
+        if (!navigator.onLine) return "인터넷이 없어요. 연결된 뒤 다시 눌러 주세요";
+        await reg.update();
+        if (reg.installing || reg.waiting) return "새 버전을 받고 있어요. 앱을 써도 괜찮아요";
+        return "지금이 가장 새 버전이에요";
+      } catch (e) {
+        return "확인하지 못했어요. 인터넷을 확인해 주세요";
+      }
     };
   }
   // iPad/iPhone 의 Safari 탭으로 쓰는 중이면 '홈 화면에 추가' 한 번 안내 (기록 보존을 위해)

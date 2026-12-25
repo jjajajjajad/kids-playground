@@ -253,8 +253,10 @@ const STATS_URL = (envStats || STATS_URL_DEFAULT).replace(/^["']|["']$/g, "");
 const UI_ICONS = fs.existsSync(P("assets", "ui")) ? fs.readdirSync(P("assets", "ui")).filter((f) => f.endsWith(".svg")).map((f) => f.slice(0, -4)).sort() : [];
 const ICON_ART = fs.existsSync(P("assets", "icons")) ? fs.readdirSync(P("assets", "icons")).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)).sort() : [];
 // 홈(점토 마을) 그림(assets/home/*.webp, tools/home-art.js 로 구움) 목록 — 있는 것만 쓰고, 없으면 예전 그림으로 (village.js)
+// 업데이트 소식(tools/whatsnew.txt 위 3줄) — 업데이트 창(sw.js 가 알려 줌)과 적용 뒤 알림(version.js)에 씀
+const NEWS = fs.existsSync(P("tools", "whatsnew.txt")) ? fs.readFileSync(P("tools", "whatsnew.txt"), "utf8").split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#")).slice(0, 3) : [];
 const HOME_ART = fs.existsSync(P("assets", "home")) ? fs.readdirSync(P("assets", "home")).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)).sort() : [];
-fs.writeFileSync(P("js", "gen", "version.js"), "/* 자동 생성 */\nKP.VERSION=" + JSON.stringify(VERSION + " (" + stamp + " KST)") + ";\nKP.STATS_URL=" + JSON.stringify(STATS_URL) + ";\nKP.HOME_ART=" + JSON.stringify(HOME_ART) + ";\nKP.ICON_ART=" + JSON.stringify(ICON_ART) + ";\nKP.UI_ICONS=" + JSON.stringify(UI_ICONS) + ";\n");
+fs.writeFileSync(P("js", "gen", "version.js"), "/* 자동 생성 */\nKP.VERSION=" + JSON.stringify(VERSION + " (" + stamp + " KST)") + ";\nKP.STATS_URL=" + JSON.stringify(STATS_URL) + ";\nKP.NEWS=" + JSON.stringify(NEWS) + ";\nKP.HOME_ART=" + JSON.stringify(HOME_ART) + ";\nKP.ICON_ART=" + JSON.stringify(ICON_ART) + ";\nKP.UI_ICONS=" + JSON.stringify(UI_ICONS) + ";\n");
 
 // 파일마다 내용 지문(8자리) — 내용이 바뀐 파일만 주소(?v=)가 바뀌어, 업데이트 때 바뀐 파일만 새로 받음
 const FH = {};
@@ -316,21 +318,109 @@ async function hashOf(r, url) {
   const d = await crypto.subtle.digest("SHA-1", buf);
   return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 8);
 }
-// 이미 가진 것이면 null, 아니면 저장할 응답 (아직 저장하지 않음 — 다 받은 뒤 한꺼번에)
+// ---- 이어 받는 설치 (2026-12-25) ----
+// 예전: 2,600여 개(약 88MB)를 전부 받아 메모리에 쥐고 있다가 끝에 한꺼번에 저장 → 중간에 끊기면 저장된 것이 0 (처음부터 다시)
+// 지금: 받은 파일은 지문을 확인한 즉시 저장(메모리에 쌓지 않음). 다시 설치할 때 지문이 맞는 저장본은 다시 받지 않음
+//  - 옛 버전이 안 쓰는 주소(새 파일, 주소에 지문이 든 코드)는 본 저장소에 바로 저장 — 옛 버전은 그 주소를 부르지 않음
+//  - 옛 버전이 쓰는 주소(내용만 바뀐 그림 등)는 임시 저장소(STAGE)에 두었다가, 전부 확인된 뒤에 본 저장소로 옮김
+//  - 새 버전으로 넘어가는 규칙은 그대로: 모든 파일의 지문이 확인된 뒤에만 화면(index.html)·목록을 바꿈. 틀리면 옛 버전 유지
+const STAGE = "kp-app-next";
+const HK = "x-kp-h"; // 저장한 응답에 붙이는 지문 표시 — 끊겼다 다시 설치할 때 '이미 받아 확인한 파일'을 알아봄
+const POOL = 6; // 동시에 받는 개수
+const WAITS = [600, 2000, 5000]; // 받기 실패 때 다시 시도 전 기다림(ms) — 3번 다시
+const SOFT_MAX = 20; // 그림·폰트 중 '잠깐 안 됨'(끊김·서버 바쁨·저장 실패)이 이 개수를 넘으면 설치를 멈춤 → 다음에 이어 받음
+const TIMEOUT = 60000; // 파일 하나를 기다리는 한도(ms) — 멈춘 와이파이에서 설치가 끝없이 매달리지 않게
+const TRY = "__kp_try__"; // 이 버전 설치가 '그림·폰트가 많이 안 됨'으로 멈춘 횟수 { v, n }
+const TRY_MAX = 3; // 이만큼 멈췄으면 다음부터는 빠진 그림은 건너뛰고 설치를 끝냄(빠진 건 쓸 때 받음) — 늘 오류를 내는 파일 때문에 업데이트가 영영 안 되는 일 방지
+const openStage = () => caches.open(STAGE);
+// 인터넷이 살아 있는지 작은 파일 하나로 확인(3초 동안은 지난 답을 씀) — '인터넷이 끊김'과 '이 파일들만 안 됨'을 가름
+let liveAt = 0,
+  liveOk = false;
+async function online() {
+  if (Date.now() - liveAt < 3000) return liveOk;
+  const ac = typeof AbortController === "function" ? new AbortController() : null;
+  const t = ac ? setTimeout(() => ac.abort(), 10000) : 0;
+  try {
+    liveOk = (await fetch(req("manifest.webmanifest"), ac ? { signal: ac.signal } : undefined)).ok;
+  } catch (e) {
+    liveOk = false;
+  } finally {
+    clearTimeout(t);
+  }
+  liveAt = Date.now();
+  return liveOk;
+}
+const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+async function hashBuf(buf, url) {
+  if (TEXT.test(url || "")) buf = new TextEncoder().encode(new TextDecoder().decode(buf).replace(/\\r\\n/g, "\\n"));
+  const d = await crypto.subtle.digest("SHA-1", buf);
+  return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 8);
+}
+// 인터넷에서 파일 하나 받기 (끊김·서버 바쁨은 몇 번 다시, '없는 파일'(404 등)은 바로 포기)
+async function grab(url) {
+  for (let n = 0; ; n++) {
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    const t = ac ? setTimeout(() => ac.abort(), TIMEOUT) : 0;
+    try {
+      const r = await fetch(req(url), ac ? { signal: ac.signal } : undefined);
+      if (!r.ok) throw Object.assign(new Error(url + " " + r.status), { kpGone: r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 });
+      return { buf: await r.arrayBuffer(), type: r.headers.get("content-type") || "" };
+    } catch (err) {
+      if ((err && err.kpGone) || n >= WAITS.length) throw err;
+    } finally {
+      clearTimeout(t);
+    }
+    await nap(WAITS[n]);
+  }
+}
+// 이 파일이 이미 있으면 그대로, 없으면 받아 지문을 확인하고 곧바로 저장. 돌려주는 값: { stage: 임시 저장소에 있음(끝에 옮김), net: 이번에 인터넷에서 받은 크기 }
 async function need(c, old, url, hash, migrate) {
   const hit = await c.match(url);
-  if (hit && (url.endsWith("?v=" + hash) || old[url] === hash)) return null; // 주소에 지문이 있거나 지난번 지문과 같음
+  const hk = hit ? hit.headers.get(HK) : null;
+  if (hit && (url.endsWith("?v=" + hash) || (hk ? hk === hash : old[url] === hash))) return {}; // 주소에 지문이 있거나, 지난번 지문과 같거나, 지난 설치 시도에서 받아 둔 것
+  const stage = await openStage();
+  const st = await stage.match(url);
+  if (st && st.headers.get(HK) === hash) return { stage: true }; // 지난 설치 시도에서 임시 저장소에 받아 둔 것
+  let got = null,
+    net;
   if (migrate) {
     // 처음 이 방식으로 바뀔 때: 옛 저장소의 그림·폰트를 내용이 같을 때만 옮겨 씀
     const prev = await caches.match(url);
-    if (prev && (await hashOf(prev, url)) === hash) return prev;
+    if (prev && (await hashOf(prev, url)) === hash) got = { buf: await prev.arrayBuffer(), type: prev.headers.get("content-type") || "" };
   }
-  const r = await fetch(req(url));
-  if (!r.ok) throw new Error(url + " " + r.status);
-  // 받은 내용이 이 버전의 지문과 같은지 확인 (받는 도중 다음 배포가 올라오면 다른 버전 내용이 섞일 수 있음 → 설치 중단, 다음에 다시)
-  if ((await hashOf(r, url)) !== hash) throw Object.assign(new Error(url + " 내용이 이 버전과 다름"), { kpMismatch: true });
-  r.kpNet = (await r.clone().arrayBuffer()).byteLength; // 인터넷에서 받은 크기(바이트) — 알림용
-  return r;
+  if (!got) {
+    got = await grab(url);
+    // 받은 내용이 이 버전의 지문과 같은지 확인 (받는 도중 다음 배포가 올라오면 다른 버전 내용이 섞일 수 있음 → 설치 중단, 다음에 다시)
+    if ((await hashBuf(got.buf, url)) !== hash) throw Object.assign(new Error(url + " 내용이 이 버전과 다름"), { kpMismatch: true });
+    net = got.buf.byteLength; // 인터넷에서 받은 크기(바이트) — 알림용
+  }
+  const hd = { "Content-Length": String(got.buf.byteLength) };
+  hd[HK] = hash;
+  if (got.type) hd["Content-Type"] = got.type;
+  // 옛 버전이 이 주소를 쓰고 있으면(저장본이 있으면) 임시 저장소로, 아니면 본 저장소로 바로
+  try {
+    await (hit ? stage : c).put(url, new Response(got.buf, { headers: hd }));
+  } catch (err) {
+    throw Object.assign(new Error(url + " 저장 실패: " + (err && err.name)), { kpStore: true }); // 저장 공간 부족 등
+  }
+  return { stage: !!hit, net };
+}
+// 여러 개를 동시에 n 개씩 처리. 하나라도 던지면 새로 시작하지 않고(하던 것만 마치고) 그 오류를 던짐
+async function pool(items, n, fn) {
+  let i = 0,
+    stop = null;
+  const run = async () => {
+    while (i < items.length && !stop) {
+      const it = items[i++];
+      try {
+        await fn(it);
+      } catch (err) {
+        stop = stop || err;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, run));
+  if (stop) throw stop;
 }
 // 화면에 진행 상황 알리기 (화면 쪽 app.js 가 '받는 중' 알림·'새 버전 준비' 창을 띄움)
 // (clients.postMessage 로 보내면 다음 업데이트 때 새 서비스 워커가 '대기'에서 안 넘어가 앱이 안 열리는 문제가 있어 방송 채널로 보냄 — 2026-10-20 시험으로 확인)
@@ -345,7 +435,9 @@ self.addEventListener("install", (e) => {
       const c = await openCache();
       const old = await getMan(c, MANIFEST);
       const migrate = !Object.keys(old).length;
-      // 1) 화면 + 꼭 필요한 파일: 전부 받은 것을 확인한 뒤에만 저장 (중간에 실패하면 아무것도 안 바꿈 → 옛 버전 그대로)
+      const tries = await getMan(c, TRY);
+      const lenient = tries.v === VERSION && tries.n >= TRY_MAX;
+      // 1) 화면: 이 버전 화면인지 확인만 하고 쥐고 있다가 맨 끝에 저장 (중간에 실패하면 화면·목록은 안 바뀜 → 옛 버전 그대로)
       const page = await Promise.all(ALWAYS.map(async (f) => {
         const r = await fetch(req(f));
         const t = r.ok ? await r.clone().text() : "";
@@ -356,69 +448,113 @@ self.addEventListener("install", (e) => {
       const extra = Object.entries(EXTRA);
       const total = core.length + extra.length;
       let done = 0,
-        changed = 0,
+        changed = 0, // 지난 버전과 달라진 파일 수 (이번 시도에서 받았든, 지난 시도에서 받아 뒀든)
         fetched = 0,
-        bytes = 0;
-      const count = (r) => {
-        if (r && r.kpNet !== undefined) {
-          fetched++;
-          bytes += r.kpNet;
+        bytes = 0,
+        soft = 0,
+        full = 0, // 저장 실패(공간 부족) 수
+        told = 0;
+      const man = {};
+      const moves = []; // 임시 저장소 → 본 저장소로 옮길 것 [주소, 지문, 그림·폰트인지]
+      const exDrop = [];
+      const note = async (u, h, r) => {
+        if (r) {
+          man[u] = h;
+          if (r.stage) moves.push([u, h]);
+          if (old[u] !== h) changed++;
+          if (r.net !== undefined) {
+            fetched++;
+            bytes += r.net;
+          }
+        }
+        done++;
+        if (done === total || Date.now() - told > 250) {
+          told = Date.now();
+          await tell({ phase: "progress", done, total, changed, fetched, bytes });
         }
       };
-      const got = [];
-      for (let i = 0; i < core.length; i += 8) {
-        const rs = await Promise.all(core.slice(i, i + 8).map(([u, h]) => need(c, old, u, h, false)));
-        rs.forEach((r, k) => {
-          if (r) got.push([core[i + k][0], r]);
-          count(r);
-        });
-        done += rs.length;
-        changed = got.length;
-        await tell({ phase: "progress", done, total, changed, fetched, bytes });
-      }
-      // 2) 그림·폰트 받기 (못 받은 건 쓸 때 받음). 내용이 다르면(받는 도중 다른 배포) 설치 전체를 멈춤
-      const man = Object.assign({}, CORE);
-      const exGot = [],
-        exDrop = [];
-      for (let i = 0; i < extra.length; i += 8) {
-        const part = extra.slice(i, i + 8);
-        const rs = await Promise.allSettled(part.map(([u, h]) => need(c, old, u, h, migrate)));
-        const mis = rs.find((r) => r.status === "rejected" && r.reason && r.reason.kpMismatch);
-        if (mis) throw mis.reason;
-        for (let k = 0; k < part.length; k++) {
-          const [u, h] = part[k];
-          if (rs[k].status === "fulfilled") {
-            if (rs[k].value) {
-              count(rs[k].value);
-              exGot.push([u, h, rs[k].value]);
-            } else man[u] = h;
-          } else if (old[u] && old[u] !== h) exDrop.push(u); // 바뀐 걸 못 받음 → 옛 것을 지워 쓸 때 새로 받게
-        }
-        done += part.length;
-        await tell({ phase: "progress", done, total, changed: got.length + exGot.length, fetched, bytes });
-      }
-      // 3) 여기까지 모두 확인됐을 때만 저장 시작 (코드 → 그림 → 화면 순, 화면이 마지막이라 중간에 멈춰도 옛 화면으로 열림)
-      for (const [u, r] of got) await c.put(u, r);
-      changed = got.length;
-      for (const [u, h, r] of exGot) {
+      // 2) 꼭 필요한 파일: 하나라도 못 받으면 설치 실패 (받아 둔 것은 남아서 다음 시도 때 다시 받지 않음)
+      await pool(core, POOL, async ([u, h]) => note(u, h, await need(c, old, u, h, false)));
+      // 3) 그림·폰트: 없는 파일(404)은 건너뜀(쓸 때 받음). 끊김·저장 실패가 많으면 설치를 멈추고 다음에 이어 받음. 내용이 다르면(받는 도중 다른 배포) 바로 멈춤
+      const opt = new Set();
+      await pool(extra, POOL, async ([u, h]) => {
+        let r = null;
         try {
+          r = await need(c, old, u, h, migrate);
+          if (r.stage) opt.add(u);
+        } catch (err) {
+          if (err && err.kpMismatch) throw err;
+          // 저장 공간 부족은 건너뛰지 않음 — 건너뛰면 켤 때마다 전부 다시 받다가 끝에 또 저장을 못 함(시험으로 확인) → 조금만 받고 멈춤, 공간이 생기면 이어 받음
+          if (err && err.kpStore && ++full > SOFT_MAX) throw err;
+          if (!(err && err.kpGone) && ++soft > SOFT_MAX) {
+            // 인터넷이 끊긴 것이면 그냥 멈춤(횟수에 안 셈, 다음에 이어 받음). 인터넷은 되는데 이 파일들만 안 되면 횟수를 세고, TRY_MAX 번 뒤부터는 건너뜀
+            const alive = await online();
+            if (!alive || !lenient) throw Object.assign(err || new Error("soft"), { kpSoft: alive });
+          }
+          if (old[u] && old[u] !== h) exDrop.push(u); // 바뀐 걸 못 받음 → 옛 것을 지워 쓸 때 새로 받게
+        }
+        await note(u, h, r);
+      });
+      // 4) 여기까지 모두 확인됐을 때만 바꾸기 시작 (코드 → 그림 → 화면 순, 화면이 마지막이라 중간에 멈춰도 옛 화면으로 열림)
+      //    임시 저장소는 다 끝난 뒤에 지움 — 옮기다 멈춰도 다음 시도 때 다시 받지 않고 이어서 옮김
+      const stage = await openStage();
+      for (const [u] of moves) {
+        if (opt.has(u)) continue;
+        const r = await stage.match(u);
+        if (!r) throw new Error(u + " 임시 저장본이 없음");
+        await c.put(u, r);
+      }
+      for (const [u] of moves) {
+        if (!opt.has(u)) continue;
+        try {
+          const r = await stage.match(u);
+          if (!r) throw new Error(u);
           await c.put(u, r);
-          man[u] = h;
-          changed++;
-        } catch (err) {} // 저장 공간 부족 등 — 이 파일만 빠짐(쓸 때 받음)
+        } catch (err) {
+          delete man[u]; // 저장 공간 부족 등 — 이 파일만 빠짐(쓸 때 받음)
+          exDrop.push(u);
+        }
       }
       for (const u of exDrop) await c.delete(u);
+      // 목록에 적을 파일이 정말 저장돼 있는지 마지막으로 확인 — 앞 버전의 정리(activate)가 이 설치와 겹쳐 방금 받은 파일을 지운 드문 경우, 다시 받아 채움
+      const have = new Set((await c.keys()).map((r) => r.url));
+      for (const u of Object.keys(man)) {
+        if (have.has(abs(u))) continue;
+        try {
+          const r = await need(c, old, u, man[u], false);
+          if (r.stage) {
+            const s = await stage.match(u);
+            if (!s) throw new Error(u + " 임시 저장본이 없음");
+            await c.put(u, s);
+          }
+        } catch (err) {
+          if (CORE[u]) throw err; // 꼭 필요한 파일이면 설치 실패 → 다음에 다시
+          delete man[u]; // 그림·폰트는 목록에서 빼 둠(쓸 때 받고 다음 설치 때 채움)
+        }
+      }
       for (const [f, r] of page) await c.put(f, r);
       await c.put(PREV, jres(old));
       await c.put(MANIFEST, jres(man));
+      await caches.delete(STAGE);
       // 옛 방식 저장소(kids-playground-버전)는 새 방식으로 한 번 바뀐 다음 업데이트 때 지움 (열려 있던 옛 화면 보호)
       if (!migrate) for (const k of await caches.keys()) if (k.startsWith("kids-playground-")) await caches.delete(k);
       // '준비됐어요'는 새 서비스 워커가 완전히 넘겨받은 뒤(activate)에 알림 — 넘겨받는 순간 화면이 그림을 불러오면 넘겨받기가 멈춰 앱이 안 열리는 문제가 있었음(2026-10-20 시험으로 확인)
+      await c.delete(TRY);
       await c.put(UPD, jres({ changed, fetched, bytes }));
       await self.skipWaiting();
      } catch (err) {
-      await tell({ phase: "fail" });
-      throw err; // 설치 실패 → 옛 버전 그대로
+      if (err && err.kpSoft) {
+        try {
+          const c = await openCache();
+          const t = await getMan(c, TRY);
+          await c.put(TRY, jres({ v: VERSION, n: (t.v === VERSION ? t.n || 0 : 0) + 1 }));
+        } catch (e) {}
+      }
+      // 왜 멈췄는지 화면에 알림: full=저장 공간 부족, net=인터넷 끊김·파일 못 받음(다음에 이어 받음), mix=받는 도중 새 배포(곧 다시)
+      let why = err && err.kpStore ? "full" : err && err.kpMismatch ? "mix" : "net";
+      if (why === "net" && err && /Quota/i.test((err.name || "") + (err.message || ""))) why = "full";
+      await tell({ phase: "fail", why });
+      throw err; // 설치 실패 → 옛 버전 그대로 (받아 둔 파일은 남겨 둠 — 다음 설치 때 이어 받음)
      }
     })()
   );
@@ -427,15 +563,15 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(
     (async () => {
       // 옛 음성 저장소 지우기
-      for (const k of await caches.keys()) if (k !== CACHE && k !== VOICE_CACHE && !k.startsWith("kids-playground-")) await caches.delete(k);
-      // 이번 목록과 직전 버전 목록 어디에도 없는 파일만 지움
+      for (const k of await caches.keys()) if (k !== CACHE && k !== VOICE_CACHE && k !== STAGE && !k.startsWith("kids-playground-")) await caches.delete(k); // 임시 저장소는 설치가 스스로 지움(다음 버전 설치가 벌써 쓰고 있을 수 있어 여기서는 안 지움)
+      // 이번 목록과 직전 버전 목록, 지금 저장된 목록(다음 버전이 벌써 설치를 끝냈을 때) 어디에도 없는 파일만 지움
       const c = await openCache();
-      const keep = new Set([...KNOWN, ...Object.keys(await getMan(c, PREV)).map(abs), abs(MANIFEST), abs(PREV), abs(UPD)]);
+      const keep = new Set([...KNOWN, ...Object.keys(await getMan(c, PREV)).map(abs), ...Object.keys(await getMan(c, MANIFEST)).map(abs), abs(MANIFEST), abs(PREV), abs(UPD), abs(TRY)]);
       for (const r of await c.keys()) if (!keep.has(r.url)) await c.delete(r);
       await self.clients.claim();
       const st = await getMan(c, UPD);
       await c.delete(UPD);
-      if (st.changed) await tell({ phase: "ready", changed: st.changed, fetched: st.fetched || 0, bytes: st.bytes || 0, version: VERSION });
+      if (st.changed) await tell({ phase: "ready", changed: st.changed, fetched: st.fetched || 0, bytes: st.bytes || 0, version: VERSION, news: ${JSON.stringify(NEWS)} });
     })()
   );
 });

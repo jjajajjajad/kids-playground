@@ -981,7 +981,33 @@
       drawPerf();
     }
 
-    box.appendChild(U.el("p", "pVer", "아이 놀이터 · 버전 " + (KP.VERSION || "dev")));
+    // 버전 · 새 버전 확인 (저장 공간이 모자라 업데이트가 멈췄으면 알림)
+    const vBox = U.el("div", "pVerBox");
+    vBox.appendChild(U.el("p", "pVer", "아이 놀이터 · 버전 " + (KP.VERSION || "dev")));
+    if (KP.store.get("upd:full", false)) vBox.appendChild(U.el("p", "pVerWarn", "저장 공간이 모자라 새 버전을 받지 못했어요. 기기의 사진·앱을 조금 정리하면 저절로 이어 받아요."));
+    if (KP.offlineReport) {
+      const oMsg = U.el("p", "pVerMsg", "");
+      vBox.appendChild(oMsg);
+      KP.offlineReport().then((r) => {
+        if (!r.app) return (oMsg.textContent = "📶 인터넷 없이 쓰기: 아직 준비 중이에요 (와이파이에서 잠시 켜 두세요)");
+        const vAll = r.voiceAll && r.voice >= r.voiceAll;
+        oMsg.textContent = (vAll ? "✅" : "📴") + " 인터넷 없이 쓰기: 놀이·그림 준비됨 · 목소리 " + r.voice + " / " + r.voiceAll + (vAll ? "" : " (모자란 말은 기기 목소리 — 소리 설정에서 받아 둘 수 있어요)");
+      });
+    }
+    if (KP.checkUpdate) {
+      const vMsg = U.el("p", "pVerMsg", "");
+      const bUp = U.btn("새 버전 확인", "btn small");
+      let busy = false;
+      bUp.addEventListener("click", async () => {
+        if (busy) return;
+        busy = true;
+        vMsg.textContent = "확인하는 중…";
+        vMsg.textContent = await KP.checkUpdate();
+        busy = false;
+      });
+      vBox.append(bUp, vMsg);
+    }
+    box.appendChild(vBox);
     document.body.appendChild(panel);
   };
 })(window.KP);
