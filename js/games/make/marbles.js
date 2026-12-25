@@ -45,7 +45,7 @@
   const IMG = {};
   // 그림팀 그림이 들어오면 여기에 파일 이름(확장자 빼고)을 적음 — 없는 파일을 부르면 404 오류가 남으므로 있는 것만.
   // 쓸 수 있는 이름: bg-l bg-p ramp funnel wheel xylo shroom bell tunnel tunnel-back hopper button basket (규격은 order.md)
-  const ART = [];
+  const ART = ["bg-l", "bg-p", "ramp", "wheel", "xylo", "shroom", "bell", "tunnel", "hopper", "button", "basket"];
   let artWait = null;
   function loadArt() {
     if (artWait) return artWait;
@@ -328,7 +328,7 @@
         }
         // 구슬 통 뒤(안쪽)
         q.save(); q.translate(V.hx, 0);
-        if (IMG.hopper) q.drawImage(IMG.hopper, -130, -24, 260, 140);
+        if (IMG.hopper) q.drawImage(IMG.hopper, -140, -24, 280, 140);
         else { q.save(); q.translate(5, 7); hopPath(q); q.fillStyle = "rgba(60,35,15,.28)"; q.fill(); q.restore(); hopPath(q); q.fillStyle = "#fbeed3"; q.fill(); q.save(); hopPath(q); q.clip(); const gr = q.createLinearGradient(-116, 0, 116, 0); gr.addColorStop(0, "rgba(120,70,30,.2)"); gr.addColorStop(0.3, "rgba(120,70,30,0)"); gr.addColorStop(1, "rgba(120,70,30,.24)"); q.fillStyle = gr; q.fillRect(-120, -20, 240, 130); q.restore(); }
         q.restore();
         // 바구니 안쪽

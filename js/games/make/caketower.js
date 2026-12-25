@@ -11,8 +11,8 @@
   const U = KP.u, A = KP.audio, TAU = Math.PI * 2;
   const DIR = "assets/caketower/", FDIR = "assets/blocks/", CDIR = "assets/clay/";
   const G = 1750, MAX = 16, ZMIN = 0.3, PLATE = 440, FSZ = 135, TSZ = 62;
-  const EXTRA = []; // 아직 안 온 그림: 파일이 들어오면 이름을 적음("plate", "shaker", "giraffe-wow") — 없는 파일을 찾으면 404 가 찍혀 자동 점검에 걸림. 없으면 코드 그림
-  const BGE = { l: 0.4444, p: 0.4297 }; // 배경 그림에서 탁자 끝(위에서 몇 %)
+  const EXTRA = ["plate", "shaker", "giraffe-wow"]; // 아직 안 온 그림: 파일이 들어오면 이름을 적음("plate", "shaker", "giraffe-wow") — 없는 파일을 찾으면 404 가 찍혀 자동 점검에 걸림. 없으면 코드 그림
+  const BGE = { l: 0.4444, p: 0.58 }; // 배경 그림에서 탁자 끝(위에서 몇 %)
   // 층: w·h(세상 단위), ry = 윗면 타원 반높이, sq 네모 · donut 도넛 · mac 마카롱
   const KIND = {
     L: { w: 300, h: 92, ry: 26 }, M: { w: 230, h: 86, ry: 21 }, S: { w: 164, h: 80, ry: 16 },
@@ -1486,8 +1486,8 @@
       function drawGiraffe() {
         const im = (gir.wow > 0 && IMG["giraffe-wow"]) || IMG.giraffe;
         if (!im) return;
-        if (!gir.col) { try { const c = canvas(1, 1), q = c.getContext("2d", { willReadFrequently: true }); q.drawImage(im, im.width * 0.3, im.height * 0.42, 2, 2, 0, 0, 1, 1); const d = q.getImageData(0, 0, 1, 1).data; gir.col = d[3] > 200 ? [d[0], d[1], d[2]] : [240, 180, 50]; } catch (e) { gir.col = [240, 180, 50]; } }
-        const hs = V.s * 1.25 * V.fb, x = (gir.sx = bX(gir.u * V.W)) + sway * 30 + (gir.wow > 0 ? Math.sin(T * 22) * 3 : 0), yb = bY(V.yE), y = Math.min(gir.y, yb - hs * 0.5), nw = hs * 0.3;
+        if (!gir.col) { try { const c = canvas(1, 1), q = c.getContext("2d", { willReadFrequently: true }); q.drawImage(im, im.width * 0.5, im.height * 0.975, 2, 2, 0, 0, 1, 1); const d = q.getImageData(0, 0, 1, 1).data; gir.col = d[3] > 200 ? [d[0], d[1], d[2]] : [240, 180, 50]; } catch (e) { gir.col = [240, 180, 50]; } }
+        const hs = V.s * 1.6 * V.fb, x = (gir.sx = bX(gir.u * V.W)) + sway * 30 + (gir.wow > 0 ? Math.sin(T * 22) * 3 : 0), yb = bY(V.yE), y = Math.min(gir.y, yb - hs * 0.5), nw = hs * 0.27;
         gir.wx = iX(x);
         g.setTransform(V.r, 0, 0, V.r, 0, 0);
         g.save(); g.beginPath(); g.rect(0, 0, V.W, yb); g.clip();
@@ -1498,7 +1498,7 @@
         for (let yy = yb - nw * 0.5, i = 0; yy > y + hs * 0.42; yy -= nw * 0.72, i++) { g.beginPath(); g.ellipse(x + (i % 2 ? 0.2 : -0.2) * nw, yy, nw * 0.2, nw * 0.24, i, 0, TAU); g.fill(); }
         const tl = Math.sin(T * 1.1) * 0.04 + gir.vy * 0.0004 + (gir.wow > 0 ? Math.sin(T * 16) * 0.09 : 0);
         setT(x, y + hs * 0.3, tl, 1, 1);
-        g.drawImage(im, -hs / 2, -hs * 0.8, hs, hs);
+        g.drawImage(im, -hs / 2, -hs * 0.72, hs, hs);
         g.restore();
       }
       function drawItem(t, x, by, sc, a) { // 재료 줄의 물건 (밑 가운데 기준)

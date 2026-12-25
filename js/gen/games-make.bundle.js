@@ -117,7 +117,9 @@
   }
   /* 주문해 둔 그림(tools/out/newgames4/blocks-up/order.md). 그림 파일을 assets/blocks/ 에 넣은 뒤 **아래 ART2 에 이름을 적으면** 그 그림을 쓰고,
      안 적힌 것은 있는 점토 그림이나 코드로 그린 임시 그림을 씀. (없는 파일을 찔러 보면 404 가 나서 점검(tools/test.js)에 걸리고 통신도 낭비라 목록으로 함) */
-  const ART2 = []; // 예: ["b-ice", "b-wheel", "tornado"]
+  const ART2 = ["b-ice", "b-icebar", "b-jelly", "b-jellybar", "b-wheel", "wballoon", "tornado", "eleph-stand", "eleph-spray", "bird-sit", "f-peek2"];
+  const WAVE2 = false; // f-peek2 아랫줄(손 흔들기)은 아직 진짜 그림이 아님 → 깜빡임만 새 그림, 손 흔들기는 두 손 든 얼굴을 살랑살랑. 진짜 그림을 받으면 true
+  const NOSE = ART2.includes("eleph-spray") ? [69, 232] : [10, 92]; // 물줄기가 나오는 코끝: 코끼리 가운데에서 오른쪽, 땅 위(세상 단위)
   const OPT = { wballoon: 0, tornado: 0, "eleph-stand": "pose/elephant-stand", "eleph-spray": "pose/elephant-happy", "f-peek2": 0, "bird-sit": "bird", "b-ice": 0, "b-icebar": 0, "b-jelly": 0, "b-jellybar": 0, "b-wheel": 0 };
   const CLAYS = { moon: "crescent-moon", sun: "sun", rainbow: "rainbow", "act-hose": "elephant" }; // 있는 점토 그림을 그대로 씀
   // 창문 속 친구 얼굴(f-*-peek.webp 340×300)의 눈 자리 [왼 x,y, 오른 x,y] — 깜빡임(임시: 눈꺼풀을 덧그림)
@@ -467,7 +469,7 @@
         const id = k + c;
         let o = spr.get(id);
         if (o) return o;
-        const sh = SHAPE[k], u = unit(), w = sh.w * u, h = sh.h * u, im = IMG[k], col = tintOf(k, c);
+        const sh = SHAPE[k], u = unit(), w = sh.w * u, h = sh.h * u, im = IMG[k], col = tintOf(k, c), own = im && (isIce(k) || k === "b-wheel"); // own = 완성된 색으로 받은 그림(얼음·바퀴): 색을 또 곱하지 않음(두께 색은 그대로)
         const f0 = canvas(w, h), q = f0.getContext("2d");
         q.imageSmoothingQuality = "high";
         if (im) q.drawImage(im, 0, 0, w, h);
@@ -476,11 +478,11 @@
         if (isTint(k)) {
           const mask = canvas(w, h), seed = (k.length * 37 + c * 53) % 120;
           mask.getContext("2d").drawImage(f0, 0, 0);
-          q.globalCompositeOperation = "multiply";
-          if (im) { q.globalAlpha = 0.55; q.drawImage(im, 0, 0, w, h); q.globalAlpha = 1; } // 그림의 결·명암을 한 번 더 곱해 진하게
-          q.fillStyle = col; q.fillRect(0, 0, w, h);
+          q.globalCompositeOperation = own ? "source-atop" : "multiply";
+          if (im && !own && !isJelly(k)) { q.globalAlpha = 0.55; q.drawImage(im, 0, 0, w, h); q.globalAlpha = 1; } // 그림의 결·명암을 한 번 더 곱해 진하게
+          if (!own) { q.fillStyle = col; q.fillRect(0, 0, w, h); }
           q.globalCompositeOperation = "source-atop";
-          q.drawImage(grain(), seed, seed / 2, 300, 170, 0, 0, 300 * u, 170 * u);
+          if (!own && !(im && isJelly(k))) q.drawImage(grain(), seed, seed / 2, 300, 170, 0, 0, 300 * u, 170 * u);
           if (!im && NEWK.includes(k)) { q.globalCompositeOperation = "source-atop"; q.setTransform(u, 0, 0, u, w / 2, h / 2); deco(q, k, c); q.setTransform(1, 0, 0, 1, 0, 0); }
           q.globalCompositeOperation = "destination-in"; q.drawImage(mask, 0, 0);
           f = canvas(w, h);
@@ -1415,7 +1417,7 @@
           M.Body.setAngularVelocity(p.body, p.body.angularVelocity + U.randf(-0.03, 0.03) * f);
         });
       }
-      const hoseY = (x) => { const u = U.clamp((x - fx.x - 10) / Math.max(60, fx.tx - fx.x - 10), 0, 1.3); return -92 + (fx.ty + 92) * u - 280 * u * (1 - u); };
+      const hoseY = (x) => { const u = U.clamp((x - fx.x - NOSE[0]) / Math.max(60, fx.tx - fx.x - NOSE[0]), 0, 1.3); return -NOSE[1] + (fx.ty + NOSE[1]) * u - 280 * u * (1 - u); };
       /** 새 친구 셋의 움직임. d = 느린 화면이 반영된 시간 */
       function moveFx(dt, d) {
         const st = dt * slow * 60; // 지나간 물리 걸음 수
@@ -2263,8 +2265,8 @@
             // 가끔 눈을 깜빡(3.7초마다)이고 손을 흔듦(9.5초마다 1.3초) — 주문한 그림(f-peek2: 6칸×2줄)이 오면 그 그림, 그 전에는 눈꺼풀·손을 덧그림
             const calm = !(inside.wow > 0) && !inside.fall && !p.dyn, E = EYES[inside.k], blink = calm && (T + inside.id * 1.37) % 3.7 < 0.13, wave = calm && (T * 1 + inside.id * 2.3) % 9.5 < 1.3, sh2 = IMG["f-peek2"];
             const u = inside.fall ? Math.min(1, Math.abs(inside.oy) / 60) * 60 : 0, bob = Math.sin(T * 2.2 + inside.id) * 1.2 + (inside.wow > 0 ? Math.sin(T * 14) * 2 : 0), lean = (finger && T - fingerT < 3 ? U.clamp((finger[0] - px) / 200, -1, 1) * 4 : Math.sin(T * 0.9 + inside.id) * 3) + (wave ? Math.sin(T * 13) * 2.2 : 0);
-            const fx0 = -sp.w / 2 + lean, fy0 = D.bot + 4 - sp.h * (1 + inside.sq) + u + bob, fh = sp.h * (1 + inside.sq), hi2 = wave && !sh2 && small(inside.k + "-peek-wow", D.ph);
-            if (sh2 && (blink || wave)) g.drawImage(sh2, FRIENDS.indexOf(inside.k) * 340, wave ? 300 : 0, 340, 300, fx0, fy0, sp.w, fh);
+            const fx0 = -sp.w / 2 + lean, fy0 = D.bot + 4 - sp.h * (1 + inside.sq) + u + bob, fh = sp.h * (1 + inside.sq), hi2 = wave && !(sh2 && WAVE2) && small(inside.k + "-peek-wow", D.ph);
+            if (sh2 && (wave ? WAVE2 : blink)) g.drawImage(sh2, FRIENDS.indexOf(inside.k) * 340, wave ? 300 : 0, 340, 300, fx0, fy0, sp.w, fh);
             else if (hi2) { g.save(); g.translate(lean, D.bot + 4); g.rotate(Math.sin(T * 13) * 0.07); g.drawImage(hi2.f, -sp.w / 2, -fh + u + bob - Math.abs(Math.sin(T * 6.5)) * 3, sp.w, fh); g.restore(); } // 임시: 두 손 든 얼굴로 살랑살랑
             else {
               g.drawImage(sp.f, fx0, fy0, sp.w, fh);
@@ -2333,7 +2335,7 @@
           shade(x, V.gy, 170 * k, 1 - Math.min(0.6, fx.y / 120));
           if (fx.ph === 2 && fx.u > 0) { // 물줄기: 굵은 파란 줄 + 흰 속줄 + 흘러가는 물방울
             g.setTransform(V.r, 0, 0, V.r, 0, 0);
-            const n = 14, end = fx.x + 10 + (fx.tx - fx.x - 10) * fx.u, pt = (i) => { const wx = fx.x + 10 + ((end - fx.x - 10) * i) / n; return [X(wx), Y(hoseY(wx))]; };
+            const n = 14, x0 = fx.x + NOSE[0], end = x0 + (fx.tx - x0) * fx.u, pt = (i) => { const wx = x0 + ((end - x0) * i) / n; return [X(wx), Y(hoseY(wx))]; };
             g.lineCap = g.lineJoin = "round";
             [["rgba(105,180,240,.85)", 26], ["rgba(215,242,255,.9)", 10]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w * k; g.beginPath(); for (let i = 0; i <= n; i++) { const q = pt(i); g[i ? "lineTo" : "moveTo"](q[0], q[1]); } g.stroke(); });
             for (let i = 0; i < 7; i++) { const q = pt(((i + (T * 5) % 1) / 7) * n), r = (13 + (i % 3) * 4) * k; g.drawImage(FX.drop, q[0] - r, q[1] - r + Math.sin(T * 20 + i * 2) * 5 * k, r * 2, r * 2); }
@@ -4563,8 +4565,8 @@
   const U = KP.u, A = KP.audio, TAU = Math.PI * 2;
   const DIR = "assets/caketower/", FDIR = "assets/blocks/", CDIR = "assets/clay/";
   const G = 1750, MAX = 16, ZMIN = 0.3, PLATE = 440, FSZ = 135, TSZ = 62;
-  const EXTRA = []; // 아직 안 온 그림: 파일이 들어오면 이름을 적음("plate", "shaker", "giraffe-wow") — 없는 파일을 찾으면 404 가 찍혀 자동 점검에 걸림. 없으면 코드 그림
-  const BGE = { l: 0.4444, p: 0.4297 }; // 배경 그림에서 탁자 끝(위에서 몇 %)
+  const EXTRA = ["plate", "shaker", "giraffe-wow"]; // 아직 안 온 그림: 파일이 들어오면 이름을 적음("plate", "shaker", "giraffe-wow") — 없는 파일을 찾으면 404 가 찍혀 자동 점검에 걸림. 없으면 코드 그림
+  const BGE = { l: 0.4444, p: 0.58 }; // 배경 그림에서 탁자 끝(위에서 몇 %)
   // 층: w·h(세상 단위), ry = 윗면 타원 반높이, sq 네모 · donut 도넛 · mac 마카롱
   const KIND = {
     L: { w: 300, h: 92, ry: 26 }, M: { w: 230, h: 86, ry: 21 }, S: { w: 164, h: 80, ry: 16 },
@@ -6038,8 +6040,8 @@
       function drawGiraffe() {
         const im = (gir.wow > 0 && IMG["giraffe-wow"]) || IMG.giraffe;
         if (!im) return;
-        if (!gir.col) { try { const c = canvas(1, 1), q = c.getContext("2d", { willReadFrequently: true }); q.drawImage(im, im.width * 0.3, im.height * 0.42, 2, 2, 0, 0, 1, 1); const d = q.getImageData(0, 0, 1, 1).data; gir.col = d[3] > 200 ? [d[0], d[1], d[2]] : [240, 180, 50]; } catch (e) { gir.col = [240, 180, 50]; } }
-        const hs = V.s * 1.25 * V.fb, x = (gir.sx = bX(gir.u * V.W)) + sway * 30 + (gir.wow > 0 ? Math.sin(T * 22) * 3 : 0), yb = bY(V.yE), y = Math.min(gir.y, yb - hs * 0.5), nw = hs * 0.3;
+        if (!gir.col) { try { const c = canvas(1, 1), q = c.getContext("2d", { willReadFrequently: true }); q.drawImage(im, im.width * 0.5, im.height * 0.975, 2, 2, 0, 0, 1, 1); const d = q.getImageData(0, 0, 1, 1).data; gir.col = d[3] > 200 ? [d[0], d[1], d[2]] : [240, 180, 50]; } catch (e) { gir.col = [240, 180, 50]; } }
+        const hs = V.s * 1.6 * V.fb, x = (gir.sx = bX(gir.u * V.W)) + sway * 30 + (gir.wow > 0 ? Math.sin(T * 22) * 3 : 0), yb = bY(V.yE), y = Math.min(gir.y, yb - hs * 0.5), nw = hs * 0.27;
         gir.wx = iX(x);
         g.setTransform(V.r, 0, 0, V.r, 0, 0);
         g.save(); g.beginPath(); g.rect(0, 0, V.W, yb); g.clip();
@@ -6050,7 +6052,7 @@
         for (let yy = yb - nw * 0.5, i = 0; yy > y + hs * 0.42; yy -= nw * 0.72, i++) { g.beginPath(); g.ellipse(x + (i % 2 ? 0.2 : -0.2) * nw, yy, nw * 0.2, nw * 0.24, i, 0, TAU); g.fill(); }
         const tl = Math.sin(T * 1.1) * 0.04 + gir.vy * 0.0004 + (gir.wow > 0 ? Math.sin(T * 16) * 0.09 : 0);
         setT(x, y + hs * 0.3, tl, 1, 1);
-        g.drawImage(im, -hs / 2, -hs * 0.8, hs, hs);
+        g.drawImage(im, -hs / 2, -hs * 0.72, hs, hs);
         g.restore();
       }
       function drawItem(t, x, by, sc, a) { // 재료 줄의 물건 (밑 가운데 기준)
@@ -8546,13 +8548,14 @@ async function loadGLB(url) {
 "use strict";
 (function () {
   const U = KP.u, A = KP.audio;
-  const ART = []; // 그림팀이 넣은 파일 이름(확장자 없이): "bg", "bell", "balloon", "drum", "box", "flag", "ball", "star", "slide", "stairs"
+  const ART = ["bell", "balloon", "drum", "box", "flag", "ball", "star", "slide", "stairs"]; // 그림팀이 넣은 파일 이름(확장자 없이): "bg", "bell", "balloon", "drum", "box", "flag", "ball", "star", "slide", "stairs"
   const SRC = {
     bell: "assets/clay/bell.webp", balloon: "assets/clay/balloon.webp", drum: "assets/clay/drum.webp", box: "assets/clay/wrapped-gift.webp",
     flag: "assets/blocks/d-flag.webp", ball: "assets/blocks/ball.webp", star: "assets/clay/star.webp", fly: "assets/clay/butterfly.webp",
     "bg-l": "assets/blocks/bg-l.webp", "bg-p": "assets/blocks/bg-p.webp",
   };
   ART.forEach((n) => (SRC[n] = "assets/domino/" + n + ".webp"));
+  const AV = (n, a, b) => (ART.includes(n) ? a : b); // 크기·자리 수치: 진짜 그림(assets/domino)이면 a, 빌려 쓰는 그림이면 b
   // 배경: ar = 가로/세로, fy = 울타리 밑(풀밭이 시작되는 곳)의 높이 비율
   const BG = ART.includes("bg") ? { l: { k: "bg", ar: 4 / 3, fy: 0.36 }, p: { k: "bg", ar: 4 / 3, fy: 0.36 } } : { l: { k: "bg-l", ar: 1.5, fy: 0.668 }, p: { k: "bg-p", ar: 2 / 3, fy: 0.635 } };
   const COL = ["#f06a5e", "#ffa24f", "#ffd04f", "#8ac75e", "#5b9fe8", "#b48de4", "#ffa3b8"]; // 무지개 차례
@@ -9380,26 +9383,26 @@ async function loadGLB(url) {
         if (k === "bell") {
           bar(q, -42, 0, -42, -132, 12, "#b9793f"); bar(q, 42, 0, 42, -132, 12, "#b9793f"); bar(q, -50, -132, 50, -132, 13, "#c98a4b");
           const sw = on ? 0.6 * Math.exp(-2.4 * tau) * Math.sin(tau * 13) : Math.sin(T * 1.3 + seed) * 0.035;
-          q.save(); q.translate(0, -128); q.rotate(sw); pic(q, "bell", 0, 92, 84); q.restore();
+          q.save(); q.translate(0, -128); q.rotate(sw); pic(q, "bell", 0, AV("bell", 88, 92), AV("bell", 72, 84)); q.restore();
         } else if (k === "balloon") {
           if (on && tau >= 0.07) { // 터진 뒤: 말뚝과 늘어진 끈
             q.strokeStyle = "#f4ecd8"; q.lineWidth = 3; q.lineCap = "round"; q.beginPath(); q.moveTo(0, -4); q.quadraticCurveTo(16, -22, 26, -2); q.stroke();
             q.fillStyle = "#b9793f"; q.beginPath(); q.ellipse(0, -4, 7, 7, 0, 0, 6.283); q.fill();
           } else {
             const sc = on ? 1 + tau * 5 : 1;
-            q.save(); q.rotate(Math.sin(T * 1.1 + seed) * 0.06); q.scale(sc, sc); pic(q, "balloon", 0, 0, 104); q.restore();
+            q.save(); q.rotate(Math.sin(T * 1.1 + seed) * 0.06); q.scale(sc, sc); pic(q, "balloon", 0, 0, AV("balloon", 88, 104)); q.restore();
           }
         } else if (k === "drum") {
           const sq = on ? 0.24 * Math.exp(-7 * tau) * Math.cos(tau * 28) : 0;
-          q.save(); q.scale(1 + sq * 0.5, 1 - sq); pic(q, "drum", 0, 8, 118); q.restore();
+          q.save(); q.scale(1 + sq * 0.5, 1 - sq); pic(q, "drum", 0, 8, AV("drum", 126, 118)); q.restore();
         } else if (k === "box") {
           const sq = on ? 0.3 * Math.exp(-5 * tau) * Math.cos(tau * 22) : Math.sin(T * 2.2 + seed) * 0.012;
-          q.save(); q.scale(1 + sq * 0.5, 1 - sq); pic(q, "box", 0, 4, 100); q.restore();
+          q.save(); q.scale(1 + sq * 0.5, 1 - sq); pic(q, "box", 0, 4, AV("box", 114, 100)); q.restore();
         } else if (k === "flag") {
           const im = IMG.flag, w = 110, h = im ? (w * ih(im)) / iw(im) : 150;
           const jump = on && tau < 0.9 ? -46 * Math.abs(Math.sin((tau / 0.9) * Math.PI * 2)) * (1 - tau / 0.9) : 0;
           q.save(); q.translate(0, jump); q.rotate(Math.sin(T * 2 + seed) * 0.04 + (on ? 0.22 * Math.exp(-3 * tau) * Math.sin(tau * 16) : 0));
-          if (im) q.drawImage(fit("flag", w), -w * 0.09, -h, w, h); else { bar(q, 0, 0, 0, -150, 9, "#b9793f"); q.fillStyle = "#ffd04f"; q.fillRect(4, -150, 80, 46); }
+          if (im) q.drawImage(fit("flag", w), -w * AV("flag", 0.125, 0.09), -h, w, h); else { bar(q, 0, 0, 0, -150, 9, "#b9793f"); q.fillStyle = "#ffd04f"; q.fillRect(4, -150, 80, 46); }
           q.restore();
         } else if (k === "slide") {
           q.save(); q.scale(f, 1);
@@ -9414,10 +9417,11 @@ async function loadGLB(url) {
           q.restore();
           // 공
           const R = 22, d = GD.slide.dur;
-          let bx = -58, by = -146, rot = 0;
+          const B = IMG.slide ? [-53, -129, 33, -1, 106, 94] : [-58, -146, 26, 22, 120, 100];
+          let bx = B[0], by = B[1], rot = 0;
           if (on) {
             const a = U.clamp(tau / (d * 0.14), 0, 1), b = U.clamp((tau - d * 0.14) / (d * 0.5), 0, 1), c = U.clamp((tau - d * 0.64) / (d * 0.36), 0, 1);
-            bx = -58 + 26 * a + 120 * b * b; by = -146 + 22 * a + 100 * b * b; rot = (26 * a + 158 * b * b) / R;
+            bx = B[0] + B[2] * a + B[4] * b * b; by = B[1] + B[3] * a + B[5] * b * b; rot = (B[2] * a + Math.hypot(B[4], B[5]) * b * b) / R;
             bx *= f;
             if (c > 0) { const tx = tgt ? tgt[0] : f * 128, ty = tgt ? tgt[1] - R : -R, cc = 1 - (1 - c) * (1 - c); bx = bx + (tx - bx) * cc; by = by + (ty - by) * cc; rot += (Math.hypot(tx - f * 88, ty + 24) * cc) / R; }
             rot *= f;
@@ -9433,7 +9437,7 @@ async function loadGLB(url) {
             q.fillStyle = "rgba(80,30,60,.1)"; q.fillRect(x + 28, -h + 8, 6, h - 8);
           }
           for (let i = 0; i < 4; i++) { // 계단 위 꼬마 도미노
-            const x = -68 + 34 * i + 14, y = -27 * (i + 1), a = on ? 1.2 * ease((tau - 0.08 - i * 0.2) / 0.2) : 0;
+            const x = IMG.stairs ? -62 + 37 * i : -68 + 34 * i + 14, y = IMG.stairs ? -33 - 27.4 * i : -27 * (i + 1), a = on ? 1.2 * ease((tau - 0.08 - i * 0.2) / 0.2) : 0;
             q.save(); q.translate(x + 5, y); q.rotate(a);
             q.fillStyle = shades(COL[(i * 2) % 7])[7]; rr(q, -10, -34, 10, 34, 3); q.fill();
             q.fillStyle = "rgba(255,255,255,.4)"; q.fillRect(-9, -32, 3, 28);
@@ -14279,7 +14283,7 @@ KP.game({
   const IMG = {};
   // 그림팀 그림이 들어오면 여기에 파일 이름(확장자 빼고)을 적음 — 없는 파일을 부르면 404 오류가 남으므로 있는 것만.
   // 쓸 수 있는 이름: bg-l bg-p ramp funnel wheel xylo shroom bell tunnel tunnel-back hopper button basket (규격은 order.md)
-  const ART = [];
+  const ART = ["bg-l", "bg-p", "ramp", "wheel", "xylo", "shroom", "bell", "tunnel", "hopper", "button", "basket"];
   let artWait = null;
   function loadArt() {
     if (artWait) return artWait;
@@ -14562,7 +14566,7 @@ KP.game({
         }
         // 구슬 통 뒤(안쪽)
         q.save(); q.translate(V.hx, 0);
-        if (IMG.hopper) q.drawImage(IMG.hopper, -130, -24, 260, 140);
+        if (IMG.hopper) q.drawImage(IMG.hopper, -140, -24, 280, 140);
         else { q.save(); q.translate(5, 7); hopPath(q); q.fillStyle = "rgba(60,35,15,.28)"; q.fill(); q.restore(); hopPath(q); q.fillStyle = "#fbeed3"; q.fill(); q.save(); hopPath(q); q.clip(); const gr = q.createLinearGradient(-116, 0, 116, 0); gr.addColorStop(0, "rgba(120,70,30,.2)"); gr.addColorStop(0.3, "rgba(120,70,30,0)"); gr.addColorStop(1, "rgba(120,70,30,.24)"); q.fillStyle = gr; q.fillRect(-120, -20, 240, 130); q.restore(); }
         q.restore();
         // 바구니 안쪽
@@ -21101,7 +21105,7 @@ KP.game({
   // 진짜 그림: assets/sand/<이름>.webp 를 넣고 아래 ART 에 이름을 적으면 그 그림을 씀. 안 적힌 것은 여기서 그린 임시 그림
   // (없는 파일을 불러 보면 404 가 찍혀 tools/test.js 가 오류로 세므로, 있는 것만 적어 둠)
   // 쓸 수 있는 이름: bg · p-bucket p-round p-wall p-star p-fish p-mound · d-shell d-shell2 d-starfish d-crab · t-bucket t-shovel t-water
-  const ART = ["bg", "p-bucket", "p-round", "p-wall", "p-star", "p-fish", "p-mound"];
+  const ART = ["bg", "p-bucket", "p-round", "p-wall", "p-star", "p-fish", "p-mound", "d-shell", "d-shell2", "d-starfish", "d-crab", "t-bucket", "t-shovel", "t-water"];
   const PD = ["#f9e8ba", "#e9c98c", "#c99d61", "#a47641"], PW = ["#deba7d", "#c09458", "#94693a", "#6c4a27"]; // 마른 모래 / 젖은 모래
   const C0 = [236, 206, 150]; // 모래밭 바탕색(높이 지도 그림자 계산의 기준)
   const NOTES = ["C4", "D4", "E4", "G4", "A4", "C5", "D5", "E5", "G5", "A5"];
@@ -22316,7 +22320,7 @@ KP.game({
         g.save();
         g.translate(x, y + bob - (crab ? d.hy : 0) - (crab ? Math.abs(Math.sin(d.walk)) * s * 0.05 : 0));
         g.rotate((f ? Math.sin(d.a) * 0.5 : d.a) + (crab && !f ? Math.sin(d.walk) * 0.09 : 0));
-        g.drawImage(sDeco(d.k, d.v), -s / 2, -s * (crab ? 0.92 : 0.8), s, s);
+        g.drawImage(sDeco(d.k, d.v), -s / 2, -s * (crab ? 0.86 : 0.8), s, s);
         g.restore();
         if (d.gift && T - d.gift < 2.2 && !lite) { // 선물 반짝
           const k = (T - d.gift) / 2.2;
@@ -22482,7 +22486,7 @@ KP.game({
   const DECO = ["eyes", "carrot", "hat", "beanie", "scarf", "twig", "mitten"];
   const NAME = { eyes: "단추 눈", carrot: "당근 코", hat: "모자", beanie: "털모자", scarf: "목도리", twig: "나뭇가지 팔", mitten: "장갑" };
   /** 그림팀 그림이 assets/snow/ 에 들어오면 여기에 이름을 적음(없는 파일을 부르면 오류가 찍히므로 있는 것만). 쓸 수 있는 이름: bg ball coal carrot hat beanie scarf twig mitten sun */
-  const ART = ["bg"];
+  const ART = ["bg", "ball", "coal", "carrot", "hat", "beanie", "scarf", "twig", "mitten", "sun"];
   const TINT = ["#d9483a", "#4f8ebf", "#769e2f", "#f2c035", "#9566bd", "#ee8585"]; // 목도리·털모자·장갑·모자 띠
   const FR = ["bear", "cat", "rabbit"], POSES = ["stand", "happy", "wave"];
   const ACTS = ["fight", "sun", "dance"];
@@ -22578,7 +22582,7 @@ KP.game({
     },
   };
   /** 꾸미기 그림 굽기(칸에 딱 맞게, 1.5배 — 큰 빈 칸을 줄여 그리면 느린 기기에서 무거움). 그림 파일이 오면 같은 칸에 그 그림을 놓음. 칸 = [왼쪽, 위, 폭, 높이], 0,0 = 붙는 자리 */
-  const BOX = { coal: [-19, -19, 38, 38], carrot: [-10, -17, 92, 34], hat: [-49, -73, 98, 81], beanie: [-42, -72, 84, 75], scarf: [-51, -16, 102, 78], twig: [-6, -38, 96, 48], mitten: [-28, -27, 46, 54] };
+  const BOX = { coal: [-17, -17, 34, 34], carrot: [-18, -20, 107, 39.5], hat: [-49, -73, 98, 81], beanie: [-48.5, -83, 97, 86.6], scarf: [-49, -10, 102, 78], twig: [-3, -31, 92, 44.2], mitten: [-28, -28, 48, 56] };
   const hasCol = (k) => k === "beanie" || k === "scarf" || k === "mitten" || k === "hat";
   const SPR = {};
   function spr(k, c) {

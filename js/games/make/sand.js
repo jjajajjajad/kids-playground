@@ -20,7 +20,7 @@
   // 진짜 그림: assets/sand/<이름>.webp 를 넣고 아래 ART 에 이름을 적으면 그 그림을 씀. 안 적힌 것은 여기서 그린 임시 그림
   // (없는 파일을 불러 보면 404 가 찍혀 tools/test.js 가 오류로 세므로, 있는 것만 적어 둠)
   // 쓸 수 있는 이름: bg · p-bucket p-round p-wall p-star p-fish p-mound · d-shell d-shell2 d-starfish d-crab · t-bucket t-shovel t-water
-  const ART = ["bg", "p-bucket", "p-round", "p-wall", "p-star", "p-fish", "p-mound"];
+  const ART = ["bg", "p-bucket", "p-round", "p-wall", "p-star", "p-fish", "p-mound", "d-shell", "d-shell2", "d-starfish", "d-crab", "t-bucket", "t-shovel", "t-water"];
   const PD = ["#f9e8ba", "#e9c98c", "#c99d61", "#a47641"], PW = ["#deba7d", "#c09458", "#94693a", "#6c4a27"]; // 마른 모래 / 젖은 모래
   const C0 = [236, 206, 150]; // 모래밭 바탕색(높이 지도 그림자 계산의 기준)
   const NOTES = ["C4", "D4", "E4", "G4", "A4", "C5", "D5", "E5", "G5", "A5"];
@@ -1235,7 +1235,7 @@
         g.save();
         g.translate(x, y + bob - (crab ? d.hy : 0) - (crab ? Math.abs(Math.sin(d.walk)) * s * 0.05 : 0));
         g.rotate((f ? Math.sin(d.a) * 0.5 : d.a) + (crab && !f ? Math.sin(d.walk) * 0.09 : 0));
-        g.drawImage(sDeco(d.k, d.v), -s / 2, -s * (crab ? 0.92 : 0.8), s, s);
+        g.drawImage(sDeco(d.k, d.v), -s / 2, -s * (crab ? 0.86 : 0.8), s, s);
         g.restore();
         if (d.gift && T - d.gift < 2.2 && !lite) { // 선물 반짝
           const k = (T - d.gift) / 2.2;

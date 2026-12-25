@@ -13,7 +13,7 @@
   const DECO = ["eyes", "carrot", "hat", "beanie", "scarf", "twig", "mitten"];
   const NAME = { eyes: "단추 눈", carrot: "당근 코", hat: "모자", beanie: "털모자", scarf: "목도리", twig: "나뭇가지 팔", mitten: "장갑" };
   /** 그림팀 그림이 assets/snow/ 에 들어오면 여기에 이름을 적음(없는 파일을 부르면 오류가 찍히므로 있는 것만). 쓸 수 있는 이름: bg ball coal carrot hat beanie scarf twig mitten sun */
-  const ART = ["bg"];
+  const ART = ["bg", "ball", "coal", "carrot", "hat", "beanie", "scarf", "twig", "mitten", "sun"];
   const TINT = ["#d9483a", "#4f8ebf", "#769e2f", "#f2c035", "#9566bd", "#ee8585"]; // 목도리·털모자·장갑·모자 띠
   const FR = ["bear", "cat", "rabbit"], POSES = ["stand", "happy", "wave"];
   const ACTS = ["fight", "sun", "dance"];
@@ -109,7 +109,7 @@
     },
   };
   /** 꾸미기 그림 굽기(칸에 딱 맞게, 1.5배 — 큰 빈 칸을 줄여 그리면 느린 기기에서 무거움). 그림 파일이 오면 같은 칸에 그 그림을 놓음. 칸 = [왼쪽, 위, 폭, 높이], 0,0 = 붙는 자리 */
-  const BOX = { coal: [-19, -19, 38, 38], carrot: [-10, -17, 92, 34], hat: [-49, -73, 98, 81], beanie: [-42, -72, 84, 75], scarf: [-51, -16, 102, 78], twig: [-6, -38, 96, 48], mitten: [-28, -27, 46, 54] };
+  const BOX = { coal: [-17, -17, 34, 34], carrot: [-18, -20, 107, 39.5], hat: [-49, -73, 98, 81], beanie: [-48.5, -83, 97, 86.6], scarf: [-49, -10, 102, 78], twig: [-3, -31, 92, 44.2], mitten: [-28, -28, 48, 56] };
   const hasCol = (k) => k === "beanie" || k === "scarf" || k === "mitten" || k === "hat";
   const SPR = {};
   function spr(k, c) {

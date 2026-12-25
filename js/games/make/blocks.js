@@ -114,7 +114,9 @@
   }
   /* 주문해 둔 그림(tools/out/newgames4/blocks-up/order.md). 그림 파일을 assets/blocks/ 에 넣은 뒤 **아래 ART2 에 이름을 적으면** 그 그림을 쓰고,
      안 적힌 것은 있는 점토 그림이나 코드로 그린 임시 그림을 씀. (없는 파일을 찔러 보면 404 가 나서 점검(tools/test.js)에 걸리고 통신도 낭비라 목록으로 함) */
-  const ART2 = []; // 예: ["b-ice", "b-wheel", "tornado"]
+  const ART2 = ["b-ice", "b-icebar", "b-jelly", "b-jellybar", "b-wheel", "wballoon", "tornado", "eleph-stand", "eleph-spray", "bird-sit", "f-peek2"];
+  const WAVE2 = false; // f-peek2 아랫줄(손 흔들기)은 아직 진짜 그림이 아님 → 깜빡임만 새 그림, 손 흔들기는 두 손 든 얼굴을 살랑살랑. 진짜 그림을 받으면 true
+  const NOSE = ART2.includes("eleph-spray") ? [69, 232] : [10, 92]; // 물줄기가 나오는 코끝: 코끼리 가운데에서 오른쪽, 땅 위(세상 단위)
   const OPT = { wballoon: 0, tornado: 0, "eleph-stand": "pose/elephant-stand", "eleph-spray": "pose/elephant-happy", "f-peek2": 0, "bird-sit": "bird", "b-ice": 0, "b-icebar": 0, "b-jelly": 0, "b-jellybar": 0, "b-wheel": 0 };
   const CLAYS = { moon: "crescent-moon", sun: "sun", rainbow: "rainbow", "act-hose": "elephant" }; // 있는 점토 그림을 그대로 씀
   // 창문 속 친구 얼굴(f-*-peek.webp 340×300)의 눈 자리 [왼 x,y, 오른 x,y] — 깜빡임(임시: 눈꺼풀을 덧그림)
@@ -464,7 +466,7 @@
         const id = k + c;
         let o = spr.get(id);
         if (o) return o;
-        const sh = SHAPE[k], u = unit(), w = sh.w * u, h = sh.h * u, im = IMG[k], col = tintOf(k, c);
+        const sh = SHAPE[k], u = unit(), w = sh.w * u, h = sh.h * u, im = IMG[k], col = tintOf(k, c), own = im && (isIce(k) || k === "b-wheel"); // own = 완성된 색으로 받은 그림(얼음·바퀴): 색을 또 곱하지 않음(두께 색은 그대로)
         const f0 = canvas(w, h), q = f0.getContext("2d");
         q.imageSmoothingQuality = "high";
         if (im) q.drawImage(im, 0, 0, w, h);
@@ -473,11 +475,11 @@
         if (isTint(k)) {
           const mask = canvas(w, h), seed = (k.length * 37 + c * 53) % 120;
           mask.getContext("2d").drawImage(f0, 0, 0);
-          q.globalCompositeOperation = "multiply";
-          if (im) { q.globalAlpha = 0.55; q.drawImage(im, 0, 0, w, h); q.globalAlpha = 1; } // 그림의 결·명암을 한 번 더 곱해 진하게
-          q.fillStyle = col; q.fillRect(0, 0, w, h);
+          q.globalCompositeOperation = own ? "source-atop" : "multiply";
+          if (im && !own && !isJelly(k)) { q.globalAlpha = 0.55; q.drawImage(im, 0, 0, w, h); q.globalAlpha = 1; } // 그림의 결·명암을 한 번 더 곱해 진하게
+          if (!own) { q.fillStyle = col; q.fillRect(0, 0, w, h); }
           q.globalCompositeOperation = "source-atop";
-          q.drawImage(grain(), seed, seed / 2, 300, 170, 0, 0, 300 * u, 170 * u);
+          if (!own && !(im && isJelly(k))) q.drawImage(grain(), seed, seed / 2, 300, 170, 0, 0, 300 * u, 170 * u);
           if (!im && NEWK.includes(k)) { q.globalCompositeOperation = "source-atop"; q.setTransform(u, 0, 0, u, w / 2, h / 2); deco(q, k, c); q.setTransform(1, 0, 0, 1, 0, 0); }
           q.globalCompositeOperation = "destination-in"; q.drawImage(mask, 0, 0);
           f = canvas(w, h);
@@ -1412,7 +1414,7 @@
           M.Body.setAngularVelocity(p.body, p.body.angularVelocity + U.randf(-0.03, 0.03) * f);
         });
       }
-      const hoseY = (x) => { const u = U.clamp((x - fx.x - 10) / Math.max(60, fx.tx - fx.x - 10), 0, 1.3); return -92 + (fx.ty + 92) * u - 280 * u * (1 - u); };
+      const hoseY = (x) => { const u = U.clamp((x - fx.x - NOSE[0]) / Math.max(60, fx.tx - fx.x - NOSE[0]), 0, 1.3); return -NOSE[1] + (fx.ty + NOSE[1]) * u - 280 * u * (1 - u); };
       /** 새 친구 셋의 움직임. d = 느린 화면이 반영된 시간 */
       function moveFx(dt, d) {
         const st = dt * slow * 60; // 지나간 물리 걸음 수
@@ -2260,8 +2262,8 @@
             // 가끔 눈을 깜빡(3.7초마다)이고 손을 흔듦(9.5초마다 1.3초) — 주문한 그림(f-peek2: 6칸×2줄)이 오면 그 그림, 그 전에는 눈꺼풀·손을 덧그림
             const calm = !(inside.wow > 0) && !inside.fall && !p.dyn, E = EYES[inside.k], blink = calm && (T + inside.id * 1.37) % 3.7 < 0.13, wave = calm && (T * 1 + inside.id * 2.3) % 9.5 < 1.3, sh2 = IMG["f-peek2"];
             const u = inside.fall ? Math.min(1, Math.abs(inside.oy) / 60) * 60 : 0, bob = Math.sin(T * 2.2 + inside.id) * 1.2 + (inside.wow > 0 ? Math.sin(T * 14) * 2 : 0), lean = (finger && T - fingerT < 3 ? U.clamp((finger[0] - px) / 200, -1, 1) * 4 : Math.sin(T * 0.9 + inside.id) * 3) + (wave ? Math.sin(T * 13) * 2.2 : 0);
-            const fx0 = -sp.w / 2 + lean, fy0 = D.bot + 4 - sp.h * (1 + inside.sq) + u + bob, fh = sp.h * (1 + inside.sq), hi2 = wave && !sh2 && small(inside.k + "-peek-wow", D.ph);
-            if (sh2 && (blink || wave)) g.drawImage(sh2, FRIENDS.indexOf(inside.k) * 340, wave ? 300 : 0, 340, 300, fx0, fy0, sp.w, fh);
+            const fx0 = -sp.w / 2 + lean, fy0 = D.bot + 4 - sp.h * (1 + inside.sq) + u + bob, fh = sp.h * (1 + inside.sq), hi2 = wave && !(sh2 && WAVE2) && small(inside.k + "-peek-wow", D.ph);
+            if (sh2 && (wave ? WAVE2 : blink)) g.drawImage(sh2, FRIENDS.indexOf(inside.k) * 340, wave ? 300 : 0, 340, 300, fx0, fy0, sp.w, fh);
             else if (hi2) { g.save(); g.translate(lean, D.bot + 4); g.rotate(Math.sin(T * 13) * 0.07); g.drawImage(hi2.f, -sp.w / 2, -fh + u + bob - Math.abs(Math.sin(T * 6.5)) * 3, sp.w, fh); g.restore(); } // 임시: 두 손 든 얼굴로 살랑살랑
             else {
               g.drawImage(sp.f, fx0, fy0, sp.w, fh);
@@ -2330,7 +2332,7 @@
           shade(x, V.gy, 170 * k, 1 - Math.min(0.6, fx.y / 120));
           if (fx.ph === 2 && fx.u > 0) { // 물줄기: 굵은 파란 줄 + 흰 속줄 + 흘러가는 물방울
             g.setTransform(V.r, 0, 0, V.r, 0, 0);
-            const n = 14, end = fx.x + 10 + (fx.tx - fx.x - 10) * fx.u, pt = (i) => { const wx = fx.x + 10 + ((end - fx.x - 10) * i) / n; return [X(wx), Y(hoseY(wx))]; };
+            const n = 14, x0 = fx.x + NOSE[0], end = x0 + (fx.tx - x0) * fx.u, pt = (i) => { const wx = x0 + ((end - x0) * i) / n; return [X(wx), Y(hoseY(wx))]; };
             g.lineCap = g.lineJoin = "round";
             [["rgba(105,180,240,.85)", 26], ["rgba(215,242,255,.9)", 10]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w * k; g.beginPath(); for (let i = 0; i <= n; i++) { const q = pt(i); g[i ? "lineTo" : "moveTo"](q[0], q[1]); } g.stroke(); });
             for (let i = 0; i < 7; i++) { const q = pt(((i + (T * 5) % 1) / 7) * n), r = (13 + (i % 3) * 4) * k; g.drawImage(FX.drop, q[0] - r, q[1] - r + Math.sin(T * 20 + i * 2) * 5 * k, r * 2, r * 2); }

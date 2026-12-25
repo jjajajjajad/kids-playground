@@ -8,13 +8,14 @@
 "use strict";
 (function () {
   const U = KP.u, A = KP.audio;
-  const ART = []; // 그림팀이 넣은 파일 이름(확장자 없이): "bg", "bell", "balloon", "drum", "box", "flag", "ball", "star", "slide", "stairs"
+  const ART = ["bell", "balloon", "drum", "box", "flag", "ball", "star", "slide", "stairs"]; // 그림팀이 넣은 파일 이름(확장자 없이): "bg", "bell", "balloon", "drum", "box", "flag", "ball", "star", "slide", "stairs"
   const SRC = {
     bell: "assets/clay/bell.webp", balloon: "assets/clay/balloon.webp", drum: "assets/clay/drum.webp", box: "assets/clay/wrapped-gift.webp",
     flag: "assets/blocks/d-flag.webp", ball: "assets/blocks/ball.webp", star: "assets/clay/star.webp", fly: "assets/clay/butterfly.webp",
     "bg-l": "assets/blocks/bg-l.webp", "bg-p": "assets/blocks/bg-p.webp",
   };
   ART.forEach((n) => (SRC[n] = "assets/domino/" + n + ".webp"));
+  const AV = (n, a, b) => (ART.includes(n) ? a : b); // 크기·자리 수치: 진짜 그림(assets/domino)이면 a, 빌려 쓰는 그림이면 b
   // 배경: ar = 가로/세로, fy = 울타리 밑(풀밭이 시작되는 곳)의 높이 비율
   const BG = ART.includes("bg") ? { l: { k: "bg", ar: 4 / 3, fy: 0.36 }, p: { k: "bg", ar: 4 / 3, fy: 0.36 } } : { l: { k: "bg-l", ar: 1.5, fy: 0.668 }, p: { k: "bg-p", ar: 2 / 3, fy: 0.635 } };
   const COL = ["#f06a5e", "#ffa24f", "#ffd04f", "#8ac75e", "#5b9fe8", "#b48de4", "#ffa3b8"]; // 무지개 차례
@@ -842,26 +843,26 @@
         if (k === "bell") {
           bar(q, -42, 0, -42, -132, 12, "#b9793f"); bar(q, 42, 0, 42, -132, 12, "#b9793f"); bar(q, -50, -132, 50, -132, 13, "#c98a4b");
           const sw = on ? 0.6 * Math.exp(-2.4 * tau) * Math.sin(tau * 13) : Math.sin(T * 1.3 + seed) * 0.035;
-          q.save(); q.translate(0, -128); q.rotate(sw); pic(q, "bell", 0, 92, 84); q.restore();
+          q.save(); q.translate(0, -128); q.rotate(sw); pic(q, "bell", 0, AV("bell", 88, 92), AV("bell", 72, 84)); q.restore();
         } else if (k === "balloon") {
           if (on && tau >= 0.07) { // 터진 뒤: 말뚝과 늘어진 끈
             q.strokeStyle = "#f4ecd8"; q.lineWidth = 3; q.lineCap = "round"; q.beginPath(); q.moveTo(0, -4); q.quadraticCurveTo(16, -22, 26, -2); q.stroke();
             q.fillStyle = "#b9793f"; q.beginPath(); q.ellipse(0, -4, 7, 7, 0, 0, 6.283); q.fill();
           } else {
             const sc = on ? 1 + tau * 5 : 1;
-            q.save(); q.rotate(Math.sin(T * 1.1 + seed) * 0.06); q.scale(sc, sc); pic(q, "balloon", 0, 0, 104); q.restore();
+            q.save(); q.rotate(Math.sin(T * 1.1 + seed) * 0.06); q.scale(sc, sc); pic(q, "balloon", 0, 0, AV("balloon", 88, 104)); q.restore();
           }
         } else if (k === "drum") {
           const sq = on ? 0.24 * Math.exp(-7 * tau) * Math.cos(tau * 28) : 0;
-          q.save(); q.scale(1 + sq * 0.5, 1 - sq); pic(q, "drum", 0, 8, 118); q.restore();
+          q.save(); q.scale(1 + sq * 0.5, 1 - sq); pic(q, "drum", 0, 8, AV("drum", 126, 118)); q.restore();
         } else if (k === "box") {
           const sq = on ? 0.3 * Math.exp(-5 * tau) * Math.cos(tau * 22) : Math.sin(T * 2.2 + seed) * 0.012;
-          q.save(); q.scale(1 + sq * 0.5, 1 - sq); pic(q, "box", 0, 4, 100); q.restore();
+          q.save(); q.scale(1 + sq * 0.5, 1 - sq); pic(q, "box", 0, 4, AV("box", 114, 100)); q.restore();
         } else if (k === "flag") {
           const im = IMG.flag, w = 110, h = im ? (w * ih(im)) / iw(im) : 150;
           const jump = on && tau < 0.9 ? -46 * Math.abs(Math.sin((tau / 0.9) * Math.PI * 2)) * (1 - tau / 0.9) : 0;
           q.save(); q.translate(0, jump); q.rotate(Math.sin(T * 2 + seed) * 0.04 + (on ? 0.22 * Math.exp(-3 * tau) * Math.sin(tau * 16) : 0));
-          if (im) q.drawImage(fit("flag", w), -w * 0.09, -h, w, h); else { bar(q, 0, 0, 0, -150, 9, "#b9793f"); q.fillStyle = "#ffd04f"; q.fillRect(4, -150, 80, 46); }
+          if (im) q.drawImage(fit("flag", w), -w * AV("flag", 0.125, 0.09), -h, w, h); else { bar(q, 0, 0, 0, -150, 9, "#b9793f"); q.fillStyle = "#ffd04f"; q.fillRect(4, -150, 80, 46); }
           q.restore();
         } else if (k === "slide") {
           q.save(); q.scale(f, 1);
@@ -876,10 +877,11 @@
           q.restore();
           // 공
           const R = 22, d = GD.slide.dur;
-          let bx = -58, by = -146, rot = 0;
+          const B = IMG.slide ? [-53, -129, 33, -1, 106, 94] : [-58, -146, 26, 22, 120, 100];
+          let bx = B[0], by = B[1], rot = 0;
           if (on) {
             const a = U.clamp(tau / (d * 0.14), 0, 1), b = U.clamp((tau - d * 0.14) / (d * 0.5), 0, 1), c = U.clamp((tau - d * 0.64) / (d * 0.36), 0, 1);
-            bx = -58 + 26 * a + 120 * b * b; by = -146 + 22 * a + 100 * b * b; rot = (26 * a + 158 * b * b) / R;
+            bx = B[0] + B[2] * a + B[4] * b * b; by = B[1] + B[3] * a + B[5] * b * b; rot = (B[2] * a + Math.hypot(B[4], B[5]) * b * b) / R;
             bx *= f;
             if (c > 0) { const tx = tgt ? tgt[0] : f * 128, ty = tgt ? tgt[1] - R : -R, cc = 1 - (1 - c) * (1 - c); bx = bx + (tx - bx) * cc; by = by + (ty - by) * cc; rot += (Math.hypot(tx - f * 88, ty + 24) * cc) / R; }
             rot *= f;
@@ -895,7 +897,7 @@
             q.fillStyle = "rgba(80,30,60,.1)"; q.fillRect(x + 28, -h + 8, 6, h - 8);
           }
           for (let i = 0; i < 4; i++) { // 계단 위 꼬마 도미노
-            const x = -68 + 34 * i + 14, y = -27 * (i + 1), a = on ? 1.2 * ease((tau - 0.08 - i * 0.2) / 0.2) : 0;
+            const x = IMG.stairs ? -62 + 37 * i : -68 + 34 * i + 14, y = IMG.stairs ? -33 - 27.4 * i : -27 * (i + 1), a = on ? 1.2 * ease((tau - 0.08 - i * 0.2) / 0.2) : 0;
             q.save(); q.translate(x + 5, y); q.rotate(a);
             q.fillStyle = shades(COL[(i * 2) % 7])[7]; rr(q, -10, -34, 10, 34, 3); q.fill();
             q.fillStyle = "rgba(255,255,255,.4)"; q.fillRect(-9, -32, 3, 28);

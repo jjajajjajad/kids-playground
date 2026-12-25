@@ -614,7 +614,7 @@ KP.game({
         const d = dolls[p.id];
         if (d && where[p.id] != null) {
           const s = spots[where[p.id]];
-          if (s) (d.act.place(s.x, s.z, s.h * d.kh), (d.spot = where[p.id]));
+          if (s && d.act) (d.act.place(s.x, s.z, s.h * d.kh), (d.spot = where[p.id]));
         }
       });
     }
@@ -711,7 +711,7 @@ KP.game({
         layoutSpots();
         PLAYERS.forEach((p) => {
           const d = dolls[p.id];
-          if (d && !d.leaving && where[p.id] != null && spots[where[p.id]]) {
+          if (d && d.act && !d.leaving && where[p.id] != null && spots[where[p.id]]) {
             const sp = spots[where[p.id]];
             d.act.setH(sp.h * d.kh);
             if (!d.act._jump && d.act.a.state === "idle") d.act.place(sp.x, sp.z);
